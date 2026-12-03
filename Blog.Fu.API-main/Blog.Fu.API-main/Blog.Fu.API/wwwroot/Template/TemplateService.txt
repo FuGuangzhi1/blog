@@ -1,0 +1,164 @@
+namespace Blog.Fu.API.Services;
+/// <summary>
+/// $Template$ service CURD
+/// </summary>
+public class $Template$Service : IAutoApi, I$Template$Interface
+{
+    /// <summary>
+    /// Constructor，Inversion of control the container dependency injection need object
+    /// </summary>
+    /// <param name="dBContext"></param>
+    public $Template$Service(BlogDBContext dBContext)
+      => this.DBContext = dBContext;
+    /// <summary>
+    /// Database context
+    /// </summary>
+    private BlogDBContext DBContext { get; }
+    /// <summary>
+    /// Add data in  $template$ table
+    /// </summary>
+    /// <param name="entity">$Template$</param>
+    /// <returns>ApiResult</returns>
+    public async Task<IActionResult> Add$Template$Async($Template$ entity)
+    {
+        entity.ID = null;
+        await this.DBContext.AddAsync(entity);
+        await this.DBContext.SaveChangesAsync();
+        return IAutoApi.AddSucceeTip(id: entity.ID);
+    }
+    /// <summary>
+    /// Batch add data in $template$ table
+    /// </summary>
+    /// <param name="entities">$Template$ list</param>
+    /// <returns>ApiResult</returns>
+    public async Task<IActionResult> AddRange$Template$Async($Template$[] entities)
+    {
+        entities.MyForEach(e => { e.ID = null; });
+        await this.DBContext.AddRangeAsync(entities);
+        await this.DBContext.SaveChangesAsync();
+        return IAutoApi.AddSucceeTip(ids: entities.Select(e => e.ID));
+    }
+    /// <summary>
+    /// Soft delete data in $template$ table
+    /// </summary>
+    /// <param name="id">Primary key</param>
+    /// <returns>ApiResult</returns>
+    public async Task<IActionResult> Remove$Template$Async(Guid id)
+    {
+        var $template$ = await this.DBContext
+                                     .$Template$s
+                                     .FirstOrDefaultAsync(e => e.ID == id);
+        if ($template$ is null) return IAutoApi.DeleteFailedTip(id);
+        $template$.IsDeleted = true;
+        this.DBContext.$Template$s.Update($template$);
+        await this.DBContext.SaveChangesAsync();
+        return IAutoApi.DeleteSucceeTip(id: id);
+    }
+    /// <summary>
+    /// Batch soft delete data in $template$ table
+    /// </summary>
+    /// <param name="ids">Primary key lsit</param>
+    /// <returns>ApiResult</returns>
+    public async Task<IActionResult> RemoveRange$Template$Async(IEnumerable<Guid> ids)
+    {
+        var $template$s = await this.DBContext.$Template$s
+            .Where(e => ids.Select(GuidHelper.GuidNull).Contains(e.ID))
+            .ToListAsync();
+        if ($template$s is { Length: 0 }) return IAutoApi.DeleteFailedTip(ids);
+        $template$s.MyForEach(e => { e.IsDeleted = true; });
+        this.DBContext.$Template$s.UpdateRange($template$s);
+        await this.DBContext.SaveChangesAsync();
+        return IAutoApi.DeleteSucceeTip(ids: $template$s.Select(e => e.ID));
+    }
+    /// <summary>
+    /// Delete data in $template$ table
+    /// </summary>
+    /// <param name="id">Primary key</param>
+    /// <returns>ApiResult</returns>
+    public async Task<IActionResult> RemoveReal$Template$Async(Guid id)
+    {
+        var $template$ = await this.DBContext
+                                      .$Template$s
+                                      .FirstOrDefaultAsync(e => e.ID == id);
+        if ($template$ is null) return IAutoApi.DeleteFailedTip(id);
+        $template$.IsDeleted = true;
+        this.DBContext.$Template$s.Remove($template$);
+        await this.DBContext.SaveChangesAsync();
+        return IAutoApi.DeleteSucceeTip(id: id);
+    }
+    /// <summary>
+    /// Batch delete data in $template$ table
+    /// </summary>
+    /// <param name="ids">Primary key list</param>
+    /// <returns>ApiResult</returns>
+    public async Task<IActionResult> RemoveRangeReal$Template$Async(IEnumerable<Guid> ids)
+    {
+        var $template$s = await this.DBContext.$Template$s
+                                                 .Where(e => ids.Select(GuidHelper.GuidNull).Contains(e.ID))
+                                                 .ToListAsync();
+        if ($template$s is { Length: 0 }) return IAutoApi.DeleteFailedTip(ids);
+        this.DBContext.$Template$s.RemoveRange($template$s);
+        await this.DBContext.SaveChangesAsync();
+        return IAutoApi.DeleteSucceeTip(ids: $template$s.Select(e => e.ID));
+    }
+    /// <summary>
+    /// Edit data in $template$ table
+    /// </summary>
+    /// <param name="entity">$Template$</param>
+    /// <returns>ApiResult</returns>
+    public async Task<IActionResult> Edit$Template$Async($Template$ entity)
+    {
+        var $template$ = await this.DBContext.$Template$s
+            .FirstOrDefaultAsync(e => e.ID == entity.ID);
+        if ($template$ is null) return IAutoApi.EditFailedTip(id: entity.ID);
+        this.DBContext.Update(entity);
+        await this.DBContext.SaveChangesAsync();
+        return IAutoApi.EditSucceeTip(id: $template$.ID);
+    }
+    /// <summary>
+    /// Batch edit data in $template$ table
+    /// </summary>
+    /// <param name="entities">$Template$</param>
+    /// <returns>ApiResult</returns>
+    public async Task<IActionResult> EditRange$Template$Async($Template$[] entities)
+    {
+        var $template$s = await this.DBContext.$Template$s
+            .Where(e => entities.Select(e => e.ID.ToGuidNull()).Contains(e.ID))
+            .ToListAsync();
+        if ($template$s is { Length: 0 }) return IAutoApi.EditFailedTip(ids: entities.Select(x => x.ID));
+        this.DBContext.UpdateRange(entities);
+        await this.DBContext.SaveChangesAsync();
+        return IAutoApi.EditSucceeTip(ids: $template$s.Select(x => x.ID));
+    }
+    /// <summary>
+    /// Query all data in $Template$ table
+    /// </summary>
+    /// <returns>ApiResult</returns>
+    public async Task<IActionResult> QueryAll$Template$Async()
+    {
+        var data = await this.DBContext.$Template$s
+             .ToListAsync();
+        return IAutoApi.QuerySucceeTip(data: data, count: data.Length);
+    }
+    /// <summary>
+    /// Fuzzy query based on conditions in $template$ table
+    /// </summary>
+    /// <param name="jsonWhere">Query where</param>
+    /// <returns>ApiResult</returns>
+    public async Task<IActionResult> Query$Template$Async(string jsonWhere)
+    {
+        var (predicate, sQLWhere) = jsonWhere.JsonToSqlWhere<$Template$>();
+        var data = await this.DBContext.$Template$s
+            .WhereAll(predicate: predicate)
+            .ToPage(sQLWhere: sQLWhere)
+            .ToListAsync();
+        return IAutoApi.QuerySucceeTip(data: data, count: data.Length);
+    }
+        /// <summary>
+    /// Get field and describe
+    /// </summary>
+    /// <returns></returns>
+    public IActionResult GetFieldAndDescribe()
+        =>
+         IAutoApi.QuerySucceeTip(Extensions.GetEntityFieldAndDescribe<$Template$>(), 0);
+}

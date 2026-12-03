@@ -1,0 +1,54 @@
+<!-- 新增人：fgz -->
+<!-- 新增时间：2026-12-03 21:04 -->
+<!-- 新增内容：用户管理页模板，替换原来的空文件。 -->
+<div class="page">
+  <div class="toolbar">
+    <nz-input-group nzPlaceHolder="搜索账号 / 姓名 / 昵称 / 邮箱" [nzPrefix]="prefixIcon">
+      <input nz-input [(ngModel)]="keyword" />
+    </nz-input-group>
+    <ng-template #prefixIcon>
+      <span nz-icon nzType="search"></span>
+    </ng-template>
+    <button nz-button nzType="primary" [nzLoading]="loading" (click)="load()">
+      刷新
+    </button>
+  </div>
+
+  <nz-table #table [nzData]="filteredUsers" [nzLoading]="loading" nzSize="middle" [nzPageSize]="10">
+    <thead>
+      <tr>
+        <th>账号</th>
+        <th>姓名</th>
+        <th>昵称</th>
+        <th>邮箱</th>
+        <th>性别</th>
+        <th>年龄</th>
+        <th>创建时间</th>
+        <th nzWidth="90px">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let user of table.data">
+        <td>{{ user.account || '-' }}</td>
+        <td>{{ user.name || '-' }}</td>
+        <td>{{ user.nickName || '-' }}</td>
+        <td>{{ user.email || '-' }}</td>
+        <td>{{ user.sex || '-' }}</td>
+        <td>{{ user.age ?? '-' }}</td>
+        <td>{{ user.createTime | date: 'yyyy-MM-dd HH:mm' }}</td>
+        <td>
+          <button
+            nz-button
+            nzType="link"
+            nzDanger
+            nz-popconfirm
+            nzPopconfirmTitle="确定删除该用户？"
+            (nzOnConfirm)="remove(user.id)"
+          >
+            删除
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>

@@ -1,0 +1,33 @@
+﻿@page "/Index"
+@model Blog.Fu.Blazor.Pages.Movies.IndexModel
+@{
+    ViewData["Title"] = "Index";
+}
+@Html.AntiForgeryToken()
+<button onclick="callPageModelMethod()">调用方法</button>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+    async function callPageModelMethod(parameter) {
+       // 获取 CSRF 令牌
+    const csrfToken = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+      try {
+        const response = await axios.post('?handler=MyMethod',[
+            {
+                "name": "string"
+            }
+        ], {
+            headers: {
+                'Content-Type': 'application/json',
+                "XSRF-TOKEN":csrfToken
+            }
+        });
+        // 处理响应
+        console.log(response.data);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+</script>

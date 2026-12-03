@@ -1,0 +1,251 @@
+<div id="app">
+  <div class="textString">{{ loginService.text }}</div>
+  <form
+    nz-form
+    class="form-container animate__animated animate__bounceInDown"
+    *ngIf="isLogin"
+    [formGroup]="loginForm">
+    <nz-spin nzSimple class="example" *ngIf="loginService.isLoginOK"></nz-spin>
+    <nz-form-item style="width: 100%">
+      <span class="tilte">登录</span>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-control
+        nzDisableAutoTips
+        nzHasFeedback
+        [nzErrorTip]="emailOrAccountErrorTpl">
+        <nz-input-group nzSize="large" [nzPrefix]="prefixTemplateUser">
+          <input
+            type="text"
+            nz-input
+            placeholder="账号/邮箱"
+            formControlName="emailOrAccount" />
+          <ng-template #prefixTemplateUser>
+            <i nz-icon nzType="user"></i>
+          </ng-template>
+          <ng-template #emailOrAccountErrorTpl let-control>
+            <ng-container *ngIf="control.hasError('required')">
+              <p>请输入账号/邮箱</p>
+            </ng-container>
+            <ng-container *ngIf="control.hasError('checkBlank')">
+              <p>邮箱或账号不能有空格</p>
+            </ng-container>
+            <ng-container *ngIf="control.hasError('minlength')">
+              <p>邮箱或账号太短了</p>
+            </ng-container>
+            <ng-container *ngIf="control.hasError('maxlength')">
+              <p>邮箱或账号太长了</p>
+            </ng-container>
+            <ng-container *ngIf="control.hasError('checkEmailOrAccount')">
+              <p>邮箱格式或账号不对</p>
+            </ng-container>
+          </ng-template>
+        </nz-input-group>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-control nzHasFeedback [nzErrorTip]="passwordErrorTpl">
+        <nz-input-group
+          nzSize="large"
+          [nzPrefix]="prefixTemplateLock"
+          [nzSuffix]="suffixTemplate">
+          <input
+            [type]="loginService.passwordVisible ? 'text' : 'password'"
+            nz-input
+            placeholder="密码"
+            autocomplete="off"
+            formControlName="password" />
+        </nz-input-group>
+        <ng-template #prefixTemplateLock><i nz-icon
+            nzType="lock"></i></ng-template>
+        <ng-template #suffixTemplate>
+          <i
+            nz-icon
+            [nzType]="loginService.passwordVisible ? 'eye' : 'eye-invisible'"
+            (click)="
+              loginService.passwordVisible = !loginService.passwordVisible
+            "></i>
+        </ng-template>
+        <ng-template #passwordErrorTpl let-control>
+          <ng-container *ngIf="control.hasError('required')">
+            <p>请输入密码</p>
+          </ng-container>
+          <ng-container *ngIf="control.hasError('checkBlank')">
+            <p>密码不能有空格</p>
+          </ng-container>
+          <ng-container *ngIf="control.hasError('checkPassword')">
+            <p>
+              必须包含大小写字母和数字的组合,可以使用特殊字符,长度在6-18之间
+            </p>
+          </ng-container>
+        </ng-template>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-control [nzErrorTip]="verificationCodeErrorTpl">
+        <input
+          style="width: 70%; float: left"
+          nzSize="large"
+          type="text"
+          nz-input
+          formControlName="verificationCode"
+          placeholder="请输入右侧验证码" />
+        <img
+          title="点击重新获取"
+          alt="点击获取验证"
+          (click)="getImgCode()"
+          [src]="loginService.imgData"
+          style="width: 26%;cursor: pointer; height: 40px; margin-left: 4%; float: left" />
+        <ng-template #verificationCodeErrorTpl let-control>
+          <ng-container *ngIf="control.hasError('checkBlank')">
+            <p>邮箱验证码不能有空格</p>
+          </ng-container>
+          <ng-container
+            *ngIf="control.hasError('required')">请输入邮箱验证码</ng-container>
+        </ng-template>
+      </nz-form-control>
+    </nz-form-item>
+    <div class="form-line form-button">
+      <button
+        nz-button
+        nzType="primary"
+        [disabled]="!loginForm.valid"
+        nzBlock
+        (click)="loginSubmitForm()">
+        登录
+      </button>
+    </div>
+    <br />
+    <div class="form-line form-switch">
+      <label nz-checkbox formControlName="rememberMe">记住我</label>
+      <a> 忘记密码</a>
+    </div>
+    <hr />
+    没有账号？<a (click)="toLoginOrRegister()">立即注册</a>
+    <hr />
+    <div class="form-div-last">
+      第三方登录
+      <i nz-icon nzType="github" nzTheme="outline"></i>
+      <i nz-icon nzType="twitter" nzTheme="outline"></i>
+      <i nz-icon nzType="facebook" nzTheme="outline"></i>
+    </div>
+  </form>
+  <form
+    class="form-container animate__animated animate__bounceInDown"
+    nz-form
+    [formGroup]="registerForm"
+    *ngIf="!isLogin"
+    (ngSubmit)="registerSubmitForm()">
+    <nz-form-item style="width: 100%">
+      <span class="tilte">注册</span>
+    </nz-form-item>
+    <nz-spin
+      nzSimple
+      class="example"
+      *ngIf="registerService.isLoding"></nz-spin>
+    <nz-form-item>
+      <nz-form-control nzHasFeedback [nzErrorTip]="emailErrorTpl">
+        <input
+          nzSize="large"
+          nz-input
+          formControlName="email"
+          placeholder="邮箱"
+          type="email" />
+        <ng-template #emailErrorTpl let-control>
+          <ng-container *ngIf="control.hasError('email')">邮箱格式不对</ng-container>
+          <ng-container *ngIf="control.hasError('checkBlank')">
+            <p>邮箱不能有空格</p>
+          </ng-container>
+          <ng-container
+            *ngIf="control.hasError('required')">请输入邮箱</ng-container>
+        </ng-template>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-control [nzErrorTip]="verificationCodeErrorTpl">
+        <input
+          style="width: 70%; float: left"
+          nzSize="large"
+          type="text"
+          nz-input
+          formControlName="verificationCode"
+          placeholder="邮箱验证码" />
+        <button
+          nz-button
+          (click)="getEmailCode($event)"
+          style="width: 26%; height: 40px; margin-left: 4%; float: left">
+          获取
+        </button>
+        <ng-template #verificationCodeErrorTpl let-control>
+          <ng-container *ngIf="control.hasError('checkBlank')">
+            <p>邮箱验证码不能有空格</p>
+          </ng-container>
+          <ng-container
+            *ngIf="control.hasError('required')">请输入邮箱验证码</ng-container>
+        </ng-template>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-control nzHasFeedback [nzErrorTip]="passwordErrorTpl">
+        <input
+          nzSize="large"
+          nz-input
+          type="password"
+          placeholder="密码"
+          formControlName="password"
+          autocomplete="off" />
+      </nz-form-control>
+      <ng-template #passwordErrorTpl let-control>
+        <ng-container *ngIf="control.hasError('required')">
+          <p>请输入密码</p>
+        </ng-container>
+        <ng-container *ngIf="control.hasError('checkBlank')">
+          <p>密码不能有空格</p>
+        </ng-container>
+        <ng-container *ngIf="control.hasError('minlength')">
+          <p>密码太短</p>
+        </ng-container>
+        <ng-container *ngIf="control.hasError('maxlength')">
+          <p>密码太长</p>
+        </ng-container>
+        <ng-container *ngIf="control.hasError('checkPassword')">
+          <p>
+            必须包含大小写字母和数字的组合，可以使用特殊字符，长度在6-18之间
+          </p>
+        </ng-container>
+      </ng-template>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-control nzHasFeedback [nzErrorTip]="confirmPasswordErrorTpl">
+        <input
+          nzSize="large"
+          nz-input
+          type="password"
+          formControlName="confirmPassword"
+          placeholder="再次输入密码"
+          autocomplete="off" />
+        <ng-template #confirmPasswordErrorTpl let-control>
+          <ng-container
+            *ngIf="control.hasError('required')">请再次输入密码</ng-container>
+          <ng-container
+            *ngIf="control.hasError('confirm')">两次密码不一样</ng-container>
+        </ng-template>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-control>
+        <button nz-button nzType="primary" [disabled]="!registerForm.valid">
+          注册
+        </button>
+        <button style="margin-left: 12px" nz-button (click)="resetForm($event)">
+          重置
+        </button>
+      </nz-form-control>
+    </nz-form-item>
+    <div class="item-foot">
+      <hr />
+      <a (click)="toLoginOrRegister()">返回登录</a>
+    </div>
+  </form>
+  <div class="foot">©2022-2022 || 隐私政策 || 使用协议</div>
+</div>

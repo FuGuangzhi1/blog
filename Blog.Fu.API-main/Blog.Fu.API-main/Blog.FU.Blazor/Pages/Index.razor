@@ -1,0 +1,45 @@
+﻿@page "/"
+
+<PageTitle>Index</PageTitle>
+
+<h1>Hello, world!</h1>
+@tips
+成功信息：@ok
+<button class="btn btn-primary" @onclick="Send">发送请求</button>
+<button class="btn btn-primary" @onclick="Cancel">取消请求</button>
+
+
+@code {
+    string tips = "";
+    string ok = "";
+    CancellationTokenSource cts = new CancellationTokenSource();
+    public async void Send()
+    {
+        try
+        {
+            tips = "请求开始";
+            using var httpClient = new HttpClient();
+            using var message = new HttpRequestMessage(HttpMethod.Get, "https://www.baidu.com");
+            using var response = await httpClient.SendAsync(message, cts.Token);
+            ok = await response.Content.ReadAsStringAsync();
+            tips = "请求成功";
+            base.ShouldRender();
+        }
+        catch (TaskCanceledException exception)
+        {
+            tips = "取消请求:" + exception.Message;
+            ok = "";
+            base.ShouldRender();
+        }
+        catch (Exception exception)
+        {
+            tips = "报错:" + exception.Message;
+            base.ShouldRender();
+        }
+    }
+    void Cancel()
+    {
+        cts.Cancel();
+        cts = new CancellationTokenSource();
+    }
+}

@@ -1,0 +1,116 @@
+import { BASE_URL } from "../config/APIURL";
+import {
+  HttpClient,
+  HttpContext,
+  HttpContextToken,
+  HttpErrorResponse,
+  HttpEvent,
+  HttpEventType,
+} from "@ngify/http";
+import {
+  Observable,
+  debounceTime,
+  timeout,
+  catchError,
+  tap,
+  finalize,
+  ObservableInput,
+  TimeoutError,
+} from "rxjs";
+import { message } from "antd";
+
+export const http = new HttpClient([
+  {
+    intercept(request: any, next: any) {
+      request = request.clone({
+        url: BASE_URL + request.url,
+        Headers: { AccessToken: window.localStorage.getItem("token") ?? "" },
+      });
+      let requestResult: Observable<HttpEvent<any>> = next.handle(request).pipe(
+        debounceTime(1 * 1000), //节流
+        timeout(600 * 1000), //超时时间
+        catchError(error) //统一错误处理
+      );
+      if (request.context.get(IS_LOADING) === true) {
+        //是否加载中
+        requestResult = requestResult.pipe(
+          tap(loding),
+          finalize(finaliy) //最后肯定会走的一个函数
+        );
+      }
+      if (request.context.get(IS_MESSAGE) === true) {
+        //是否成功提示
+        requestResult = requestResult.pipe(tap(response)); //响应拦截
+      }
+      return requestResult;
+    },
+  },
+]);
+
+const loding = (): void => { };
+//响应处理
+const response = (result: HttpEvent<ResponseResult<any>>): void => {
+  if (result.type === HttpEventType.Response) {
+    if (result.body) {
+    }
+  }
+};
+//错误处理
+const error = (
+  errorInfo: HttpErrorResponse,
+  cauht: Observable<HttpEvent<any>>
+): ObservableInput<any> => {
+  console.error("错误响应", errorInfo);
+  let result: ResponseResult<any> | null = null;
+  // 处理下载文件错误
+  if (errorInfo?.error && errorInfo?.error instanceof Blob) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (errorInfo?.error.size > 0) {
+        result = JSON.parse(reader.result as string) as ResponseResult<any>;
+        if (result?.message) {
+          message.error(result?.message);
+        } else {
+          message.error(errorInfo?.message);
+        }
+      } else {
+        message.error(errorInfo?.message);
+      }
+    };
+    reader.readAsText(errorInfo?.error);
+  } else if (errorInfo instanceof TimeoutError) {
+    message.error("请求超时");
+  } else if (errorInfo.status === 0) {
+    message.error("网络故障，或者后台服务器崩溃");
+  } else if (errorInfo.status === 404) {
+    message.error("后端API地址迁移或者前端调用地址写错");
+  } else {
+    result = errorInfo.error;
+    if (result?.message) {
+      if (errorInfo.status === 401) {
+        // timer(2 * 1000).subscribe(() => this.router.navigate(['/login']));
+      }
+      message.error(result?.message);
+    } else {
+      message.error(errorInfo?.message);
+    }
+  }
+  throw result?.message ?? errorInfo.message;
+};
+//最后执行的函数
+const finaliy = (): void => { };
+
+const IS_LOADING = new HttpContextToken<boolean>(() => false);
+const IS_MESSAGE = new HttpContextToken<boolean>(() => false);
+export const isLoading = {
+  context: new HttpContext().set(IS_LOADING, true),
+};
+export const isMessage = {
+  context: new HttpContext().set(IS_MESSAGE, true),
+};
+export interface ResponseResult<Data> {
+  state: number;
+  message: string;
+  total: number;
+  data?: Data;
+}

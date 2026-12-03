@@ -1,0 +1,153 @@
+import { Injectable } from '@angular/core';
+import {
+  HttpInterceptor,
+  HttpHandler,
+  HttpRequest,
+  HttpEvent,
+  HttpErrorResponse,
+  HttpEventType,
+} from '@angular/common/http';
+import {
+  Observable,
+  timeout,
+  // debounceTime,
+  tap,
+  finalize,
+  ObservableInput,
+  TimeoutError,
+  timer,
+  catchError,
+} from 'rxjs';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { Router } from '@angular/router';
+import { ResponseResult } from './entities';
+import { IS_ERROR, IS_LOADING, IS_MESSAGE } from './httpContextToken';
+import { GlobalService } from '../services/global.service';
+import { environment } from 'src/environments/environment';
+
+@Injectable()
+export class Interceptor implements HttpInterceptor {
+  constructor(
+    private router: Router,
+    private message: NzMessageService,
+    private globalService: GlobalService
+  ) {}
+  intercept = (
+    request: HttpRequest<any>,
+    next: HttpHandler
+  ): Observable<HttpEvent<any>> => {
+    request = request.clone({
+      url: environment.baseURL + request.url,
+      // 修改人：fgz
+      // 修改时间：2026-12-03 20:37
+      // 修改内容：同时携带 RefreshToken，后端才能在 AccessToken 过期时自动续签并通过响应头下发新 token。
+      setHeaders: {
+        AccessToken: window.localStorage.getItem('token') ?? '',
+        RefreshToken: window.localStorage.getItem('refreshToken') ?? '',
+      },
+    });
+    let requestResult: Observable<HttpEvent<any>> = next.handle(request).pipe(
+      timeout(60 * 1000), //超时时间
+      // 修改人：fgz
+      // 修改时间：2026-12-03 20:20
+      // 修改内容：后端在刷新窗口期会通过响应头下发新的 AccessToken，原来完全不读取；
+      //           这里接收后写回本地，避免 access token 过期后直接掉线。
+      tap((event: HttpEvent<any>) => {
+        if (event.type === HttpEventType.Response) {
+          const refreshedToken = event.headers.get('AccessToken');
+          if (refreshedToken) {
+            window.localStorage.setItem('token', refreshedToken);
+          }
+        }
+      })
+    );
+    if (request.context.get(IS_ERROR) === true) {
+      //是否统一错误处理
+      requestResult = requestResult.pipe(
+        catchError(this.error) //统一错误处理
+      );
+    }
+    if (request.context.get(IS_LOADING) === true) {
+      //是否加载中
+      requestResult = requestResult.pipe(
+        tap(this.loading),
+        finalize(this.finaliy) //最后肯定会走的一个函数
+      );
+    }
+    if (request.context.get(IS_MESSAGE) === true) {
+      //是否成功提示
+      requestResult = requestResult.pipe(tap(this.response)); //响应拦截
+    }
+    return requestResult;
+  };
+  loading = (): void => {
+    this.globalService.isLoading = true;
+  };
+  //响应处理
+  response = (result: HttpEvent<ResponseResult<any>>): void => {
+    if (result.type == HttpEventType.Response) {
+      if (result.body) {
+        const message: string | null = result.body.message;
+        if (message) {
+          this.message.success(message);
+        }
+      }
+    }
+  };
+  //错误处理
+  error = (
+    errorInfo: HttpErrorResponse,
+    cauht: Observable<HttpEvent<any>>
+  ): ObservableInput<any> => {
+    console.error(errorInfo);
+    let result: ResponseResult<any> | null = null;
+    // 处理下载文件错误
+    if (errorInfo?.error && errorInfo?.error instanceof Blob) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (errorInfo?.error.size > 0) {
+          result = JSON.parse(reader.result as string) as ResponseResult<any>;
+          if (result?.message) {
+            this.message.error(result?.message);
+          } else {
+            this.message.error(errorInfo?.message);
+          }
+        } else {
+          this.message.error(errorInfo?.message);
+        }
+      };
+      reader.readAsText(errorInfo?.error);
+    } else if (errorInfo instanceof TimeoutError) {
+      this.message.error('请求超时');
+    } else if (errorInfo.status === 0) {
+      this.message.error('网络故障，或者后台服务器崩溃');
+    } else if (errorInfo.status === 404) {
+      this.message.error('后端API地址迁移或者前端调用地址写错');
+    } else {
+      // 修改人：fgz
+      // 修改时间：2026-12-03 20:22
+      // 修改内容：原来 401 只在“错误体带 message”时才跳登录，且不清 token，用户可以绕回后台；
+      //           改为无条件清理本地会话并跳转。
+      if (errorInfo.status === 401) {
+        ['token', 'refreshToken', 'userInfo'].forEach((key) =>
+          window.localStorage.removeItem(key)
+        );
+        this.message.error('登录已过期，请重新登录');
+        timer(0).subscribe(() => this.router.navigate(['/index']));
+        throw '登录已过期';
+      }
+
+      result = errorInfo.error;
+      if (result?.message) {
+        this.message.error(result?.message);
+      } else {
+        this.message.error(errorInfo?.message);
+      }
+    }
+    throw result?.message ?? errorInfo.message;
+  };
+  //最后执行的函数
+  finaliy = (): void => {
+    this.globalService.isLoading = false;
+  };
+}

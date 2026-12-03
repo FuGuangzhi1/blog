@@ -1,0 +1,10 @@
+import { NgModule } from '@angular/core';
+import { $Template$Component } from './$template$.component';
+import {  $Template$Routes } from './$template$.routing';
+@NgModule({
+  imports: [
+  $Template$Routes
+  ],
+    declarations: [$Template$Component]
+})
+export class $Template$Module { }

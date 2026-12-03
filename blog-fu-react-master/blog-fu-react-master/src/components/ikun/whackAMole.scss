@@ -1,0 +1,103 @@
+$container-width: 500px;
+$container-height: 300px;
+$container-border-radius: 20px;
+$container-background-color: gainsboro;
+$container-box-shadow: 0 0 50px #706565 inset;
+
+$mole-width: 100px;
+$mole-height: 50px;
+$mole-border-radius: 50%;
+$mole-background-color: white;
+$mole-box-shadow: 0 0 50px #706565 inset;
+
+$mole-head-width: 50px;
+$mole-head-height: 70px;
+$mole-head-border-radius: 50%/40%;
+$mole-head-z-index: -1;
+
+$mobile-container-width: 100%;
+$mobile-container-height: 200px;
+$mobile-mole-width: 50px;
+$mobile-mole-height: 30px;
+$mobile-mole-head-width: 30px;
+$mobile-mole-head-height: 50px;
+
+#whackAMole {
+    width: 100%;
+    height: 100%;
+}
+
+.whackAMole-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 50px auto;
+    text-align: center;
+
+    // 针对移动端的样式
+    @media screen and (max-width: 800px) {
+        padding: 1rem;
+        height: 300px;
+    }
+
+    // 容器的内容部分
+    &-content {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: $container-width;
+        height: $container-height;
+        border-radius: $container-border-radius;
+        background-color: $container-background-color;
+        box-shadow: $container-box-shadow;
+
+        // 针对移动端的样式
+        @media screen and (max-width: 800px) {
+            width: $mobile-container-width;
+            height: $mobile-container-height;
+        }
+
+        // 小土地列表
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 30px;
+        }
+
+        li {
+            width: $mole-width;
+            height: $mole-height;
+            border-radius: $mole-border-radius;
+            background-color: $mole-background-color;
+            box-shadow: $mole-box-shadow;
+
+            // 针对移动端的样式
+            @media screen and (max-width: 800px) {
+                width: $mobile-mole-width;
+                height: $mobile-mole-height;
+
+                div {
+                    margin-top: -10px;
+                    margin-left: 15px;
+                    width: $mobile-mole-head-width;
+                    height: $mobile-mole-head-height;
+                }
+            }
+        }
+
+        // 小土地的头部
+        div {
+            position: relative;
+            margin-top: -15px;
+            margin-left: 25px;
+            width: $mole-head-width;
+            height: $mole-head-height;
+            border-radius: $mole-head-border-radius;
+            z-index: $mole-head-z-index;
+            background-size: 100% 100%;
+        }
+    }
+}

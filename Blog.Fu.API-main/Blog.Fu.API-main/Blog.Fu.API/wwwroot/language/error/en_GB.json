@@ -1,0 +1,12 @@
+{
+  "401": "No identity, please login ",
+  "403": "Insufficient permission ",
+  "405": "Request method not supported ",
+  "406": "The ContentType format is incorrect ",
+  "408": "Request timeout ",
+  "413": "The request resource is too large for the small server ",
+  "415": "Request parameter missing ",
+  "429": "There are many users, try again later ",
+  "451": "Be shielded ",
+  "500": "System Error"
+}

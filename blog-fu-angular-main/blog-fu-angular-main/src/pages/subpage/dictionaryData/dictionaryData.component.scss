@@ -1,0 +1,30 @@
+﻿#dictionaryData {
+  width: 100%;
+  height: 100%;
+
+  .dictionaryData-left {
+    width: 40%;
+    height: 100%;
+    float: left;
+
+    .line {
+      display: inline-block;
+      width: 180px;
+      height: 30px;
+
+      .anticon {
+        height: 30px;
+        display: inline;
+        line-height: 30px;
+        float: right;
+        margin-right: 6px;
+      }
+    }
+  }
+
+  .dictionaryData-right {
+    width: 60%;
+    height: 100%;
+    float: left;
+  }
+}

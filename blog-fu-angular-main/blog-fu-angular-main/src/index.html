@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <title>Blog-Fu-Angular</title>
+    <base href="/" />
+    <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+
+  <body>
+    <app-root>
+      <style>
+        .loadEffect {
+          width: 200px;
+          height: 200px;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          position: absolute;
+        }
+
+        span {
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          position: absolute;
+          margin-top: 100px;
+          font-size: 20px;
+          font-weight: 600;
+        }
+
+        .loadEffect div {
+          width: 100%;
+          height: 100%;
+          position: absolute;
+          animation: load 2.08s linear infinite;
+        }
+
+        .loadEffect div span {
+          display: inline-block;
+          width: 20px;
+          height: 20px;
+          border-radius: 50%;
+          background: lightgreen;
+          position: absolute;
+          left: 50%;
+          margin-top: -10px;
+          margin-left: -40px;
+        }
+
+        @keyframes load {
+          0% {
+            transform: rotate(0deg);
+          }
+
+          10% {
+            transform: rotate(45deg);
+          }
+
+          50% {
+            opacity: 1;
+            transform: rotate(160deg);
+          }
+
+          62% {
+            opacity: 0;
+          }
+
+          65% {
+            opacity: 0;
+            transform: rotate(200deg);
+          }
+
+          90% {
+            transform: rotate(340deg);
+          }
+
+          100% {
+            transform: rotate(360deg);
+          }
+        }
+
+        .loadEffect div:nth-child(1) {
+          animation-delay: 0.2s;
+        }
+
+        .loadEffect div:nth-child(2) {
+          animation-delay: 0.4s;
+        }
+
+        .loadEffect div:nth-child(3) {
+          animation-delay: 0.6s;
+        }
+
+        .loadEffect div:nth-child(4) {
+          animation-delay: 0.8s;
+        }
+      </style>
+      <div class="loadEffect">
+        <div><span></span></div>
+        <div><span></span></div>
+        <div><span></span></div>
+        <div><span></span></div>
+      </div>
+      <span>加载中...</span>
+    </app-root>
+  </body>
+</html>

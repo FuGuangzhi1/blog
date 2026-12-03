@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <IsPackable>false</IsPackable>
+
+    <!-- 修改人：fgz -->
+    <!-- 修改时间：2026-12-03 19:30 -->
+    <!-- 修改内容：目标框架 net9.0，但机器上只装了 .NET 10 运行时，testhost 起不来；允许向前滚动到更高主版本。 -->
+    <RollForward>LatestMajor</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\.editorconfig" Link=".editorconfig" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.6.2" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.6.2" />
+    <PackageReference Include="coverlet.collector" Version="6.0.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- 修改人：fgz -->
+  <!-- 修改时间：2026-12-03 19:20 -->
+  <!-- 修改内容：原测试项目没有任何 ProjectReference，无法测试业务代码；补上对被测算法的项目引用。 -->
+  <ItemGroup>
+    <ProjectReference Include="..\Blog.Fu.Common\Blog.Fu.Common.csproj" />
+    <ProjectReference Include="..\Blog.Fu.EFCore\Blog.Fu.EFCore.csproj" />
+    <ProjectReference Include="..\Blog.Fu.Entities\Blog.Fu.Entities.csproj" />
+  </ItemGroup>
+
+</Project>

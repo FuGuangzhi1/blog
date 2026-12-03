@@ -1,0 +1,91 @@
+﻿
+<div class="container">
+
+  <div class="top">
+    <label style="width:60px;"> 条件字段 </label>
+    <ng-container
+      *let="logSecice.fieldAndDescribe as fieldAndDescribe">
+      <nz-select nzShowSearch
+        [(ngModel)]="keyWhere"
+        nzAllowClear
+        [nzLoading]="logSecice.fieldAndDescribe === null"
+        (ngModelChange)="whereChange($event, fieldAndDescribe)">
+        <nz-option *ngFor="let selectData of fieldAndDescribe"
+          [nzValue]="selectData.id"
+          [nzLabel]="selectData.value">
+        </nz-option>
+      </nz-select>
+    </ng-container>
+
+    <label style="width: 60px;"> 筛选类型 </label>
+    <nz-select
+      nzShowSearch
+      [(ngModel)]="keyWhereType"
+      [nzLoading]="jSONToLinqService.sQLWhereSelectData === null">
+      <nz-option
+        *ngFor="let selectData of jSONToLinqService.whereSelectData "
+        [nzValue]="selectData.id"
+        [nzLabel]="selectData.value">
+      </nz-option>
+    </nz-select>
+
+    <label style="width: 60px;"> 筛选内容 </label>
+
+    <input *ngIf="type === 'text'" nz-input
+      [(ngModel)]="value" />
+
+    <nz-date-picker *ngIf="type === 'date'"
+      nzFormat="yyyy-MM-dd HH:mm:ss"
+      nzShowTime
+      [(ngModel)]="value">
+    </nz-date-picker>
+
+    <nz-select nzShowSearch *ngIf="type === 'select'"
+      [nzLoading]="jSONToLinqService.whereSelectData === null">
+      <nz-option
+        [(ngModel)]="value"
+        *ngFor="let selectData of jSONToLinqService.whereSelectData "
+        [nzValue]="selectData.id"
+        [nzLabel]="selectData.value">
+      </nz-option>
+    </nz-select>
+    联合条件
+    <button nz-button (click)="addWhere('AND')">AND</button>
+    <button nz-button (click)="addWhere('OR')">OR</button>
+    <button nz-button (click)="lookWhere()">条件查看</button>
+    <button (click)="tableRefresh(table)" nz-button nzType="primary">
+      查询
+    </button>
+  </div>
+
+  <div class="content">
+    <nzx-table #table [nzBordered]="true" [nzShowPagination]="false"
+      [scrollX]="scrollValue.x"
+      [scrollY]="scrollValue.y"
+      [nzxColumns]="cols"
+      [nzLoading]="isLoading"
+      [nzData]="dataTable" [nzxRefreshVisible]="false"
+      [toolbarBefore]="toolbarBefore">
+    </nzx-table>
+
+    <ng-template #toolbarBefore> <i (click)="tableRefresh(table)" nz-icon
+        nzType="reload" nzTheme="outline" nz-tooltip
+        nzTooltipTitle="刷新" tabindex="-1"></i> </ng-template>
+  </div>
+
+  <div class="bottom">
+    <nz-pagination [(nzPageIndex)]="logSecice.where.currentPage"
+      [(nzPageSize)]="logSecice.where.pageSize"
+      [nzTotal]="total" nzShowSizeChanger nzShowQuickJumper
+      [nzShowTotal]="totalTemplate"
+      (nzPageIndexChange)="tableRefresh(table)"
+      (nzPageSizeChange)="tableRefresh(table)"></nz-pagination>
+    <ng-template #totalTemplate let-total>总数据 {{ total }} </ng-template>
+  </div>
+</div>
+<div class="example-box" [hidden]="isVisible" cdkDrag>
+  <div *ngFor="let entity of whereFormat; index as i">
+    {{ entity.keyText}} {{ entity.operator}} {{ entity.value}} {{
+    i+1==whereFormat.length ?'': entity.type}}
+  </div>
+</div>

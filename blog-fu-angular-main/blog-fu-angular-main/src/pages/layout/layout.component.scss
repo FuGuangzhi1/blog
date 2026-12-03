@@ -1,0 +1,84 @@
+nz-layout {
+  height: 100%;
+  overflow: hidden;
+}
+
+.nz-tab-body {
+  display: none;
+}
+
+nz-avatar {
+  margin-top: 16px;
+  margin-right: 16px;
+  float: right;
+}
+
+.logo {
+  height: 32px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 16px;
+  text-align: center;
+  font-size: 18px;
+  color: var(--ant-primary-color);
+  cursor: pointer;
+}
+
+.ok {
+  float: right;
+}
+
+nz-header {
+  display: flex;
+  background: #fff;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.imgLogo {
+  width: 32px;
+  height: 32px;
+}
+.nz-layout {
+  height: 100%;
+}
+.ant-layout-header {
+  padding: 0 12px;
+}
+.example {
+  text-align: center;
+}
+.ant-layout-content {
+  display: flex;
+  flex-direction: column;
+}
+.ant-breadcrumb {
+  padding: 6px 0;
+  padding-left: 12px;
+}
+.ant-tabs {
+  display: flex;
+  justify-content: center;
+  padding: 6px 0;
+  padding-left: 12px;
+}
+.inner-content {
+  margin: 6px 12px;
+  padding: 12px 6px;
+  background: #fff;
+  border-radius: 5px;
+  flex: 1;
+  overflow: scroll;
+}
+.inner-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* 隐藏 IE、Edge 和 Firefox 的滚动条 */
+.inner-content {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+.ant-layout-footer {
+  padding: 12px 0;
+  padding-left: 12px;
+}

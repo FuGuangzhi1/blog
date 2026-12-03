@@ -1,0 +1,10 @@
+{
+
+  "AddSuccess": "Add success ",
+  "RemoveSuccess": "Delete successfully ",
+  "RemoveFailed": "Deleted ",
+  "UpdateSuccess": "Modified successfully ",
+  "UpdateFailed": "Modification failed, data does not exist, try to refresh ",
+  "GetDataSuccess": "Data obtained successfully"
+
+}

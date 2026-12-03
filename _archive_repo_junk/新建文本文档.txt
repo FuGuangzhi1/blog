@@ -1,0 +1,44 @@
+    private static string EscapeString(string input)
+    {
+        StringBuilder resultBuilder = new StringBuilder();
+
+        foreach (char c in input)
+        {
+            switch (c)
+            {
+                case '\t':
+                    resultBuilder.Append("\\t");
+                    break;
+                case '\n':
+                    resultBuilder.Append("\\n");
+                    break;
+                case '\r':
+                    resultBuilder.Append("\\r");
+                    break;
+                case '\f':
+                    resultBuilder.Append("\\f");
+                    break;
+                case '\b':
+                    resultBuilder.Append("\\b");
+                    break;
+                case '\\':
+                    resultBuilder.Append("\\\\");
+                    break;
+                case '"':
+                    resultBuilder.Append("\\\"");
+                    break;
+                default:
+                    if (c < 32 || (c >= 127 && c <= 159))
+                    {
+                        resultBuilder.Append("\\u").Append(((int)c).ToString("x4"));
+                    }
+                    else
+                    {
+                        resultBuilder.Append(c);
+                    }
+                    break;
+            }
+        }
+
+        return resultBuilder.ToString();
+    }
