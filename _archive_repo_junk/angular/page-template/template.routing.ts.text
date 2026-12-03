@@ -1,7 +1,0 @@
-import { Routes, RouterModule } from '@angular/router';
-import { $Template$Component } from './$template$.component';
-const routes: Routes = [
-    { path: '', component: $Template$Component },
-];
-
-export const $Template$Routes = RouterModule.forChild(routes);

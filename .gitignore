@@ -1,0 +1,42 @@
+# 新增人：fgz
+# 新增时间：2026-12-03 22:05
+# 新增内容：根仓库统一忽略依赖、构建产物、本地数据库与备份目录，避免把 node_modules/backup 提交进去。
+
+# 依赖
+**/node_modules/
+
+# 构建产物
+**/dist/
+**/build/
+**/bin/
+**/obj/
+**/out/
+
+# Angular / 前端缓存
+**/.angular/
+**/.cache/
+**/coverage/
+
+# 本地数据库与日志
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/log/
+**/logs/
+
+# 本地覆盖配置与密钥
+**/appsettings.local.json
+**/appsettings.*.local.json
+**/.env
+**/.env.local
+**/.env.*.local
+
+# 本次整改产生的备份与归档（保留在本地，不进仓库）
+_backup_src_*/
+_archive_repo_junk/
+
+# IDE / 系统
+.vs/
+.idea/
+Thumbs.db
+Desktop.ini

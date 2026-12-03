@@ -11,7 +11,7 @@
 ### 1. 启动 API
 
 ```bash
-cd Blog.Fu.API-main/Blog.Fu.API-main
+cd Blog.Fu.API-main
 dotnet build Blog.Fu.sln
 dotnet run --project Blog.Fu.API
 ```
@@ -28,7 +28,7 @@ Swagger（仅开发环境）：<http://localhost:1000/swagger>
 ### 2. 启动后台管理
 
 ```bash
-cd blog-fu-angular-main/blog-fu-angular-main
+cd blog-fu-angular-main
 npm install
 npm start          # http://localhost:4200
 ```
@@ -36,7 +36,7 @@ npm start          # http://localhost:4200
 ### 3. 启动博客前台
 
 ```bash
-cd blog-fu-react-master/blog-fu-react-master
+cd blog-fu-react-master
 npm install
 cp .env.example .env.local   # 按需修改 REACT_APP_API_BASE_URL
 npm start                    # http://localhost:3000
@@ -54,7 +54,7 @@ npm start                    # http://localhost:3000
 - 用户、角色、字典、IP、考试、日记、ffmpeg 等管理接口补充「主角」角色校验。
 - Swagger 默认仅开发环境；CORS 改为白名单；限流按 IP 维度。
 
-> **部署前必须轮换密钥**，详见 [`Blog.Fu.API-main/Blog.Fu.API-main/SECURITY.md`](Blog.Fu.API-main/Blog.Fu.API-main/SECURITY.md)。
+> **部署前必须轮换密钥**，详见 [`Blog.Fu.API-main/SECURITY.md`](Blog.Fu.API-main/SECURITY.md)。
 
 ### 正确性
 
