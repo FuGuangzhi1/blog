@@ -1,0 +1,87 @@
+<nz-layout>
+
+  <nz-sider nzCollapsible [(nzCollapsed)]="homeService.isCollapsed" [nzTrigger]="null" nzTheme="light">
+    <div (click)="homeService.toWelcome()" class="logo">
+      {{ homeService.isCollapsed ? "" : homeService.logo }}
+      <img *ngIf="homeService.isCollapsed" class="imgLogo" src="assets/ezgif.com-optimize.gif" />
+    </div>
+    <nz-spin nzSimple class="example" *ngIf="homeService.menuData.length < 1"></nz-spin>
+    <ul *ngIf="homeService.menuData.length > 1" nz-menu nzTheme="light" nzMode="inline">
+      <ng-template ngFor let-stairMenu [ngForOf]="homeService.menuData" let-i="index">
+        <li [nzPaddingLeft]="stairMenu.level" nz-submenu [nzTitle]="stairMenu.menuName" [nzIcon]="stairMenu.icon">
+          <ul>
+            <ng-template ngFor let-foxbaseMenu [ngForOf]="stairMenu.children" let-i="index">
+              <li nzMatchRouter (click.Stop)="homeService.foxbase(foxbaseMenu)" nz-menu-item>
+                <a routerLink="{{ foxbaseMenu.path }}" routerLinkActive="active" ariaCurrentWhenActive="page">{{
+                  foxbaseMenu.menuName }}</a>
+              </li>
+            </ng-template>
+          </ul>
+        </li>
+      </ng-template>
+    </ul>
+  </nz-sider>
+
+  <nz-layout>
+
+    <nz-header>
+      <i nz-icon nzType="menu-fold" nzTheme="outline" (click)="homeService.isCollapsed = !homeService.isCollapsed"
+        [title]="homeService.isCollapsed?'点击展开':'点击缩进'" style="cursor: pointer;font-size: 16px;"></i>
+
+      <div class="cut">
+        <button nz-button nzType="link" (click)="homeService.open()">
+          主题切换
+        </button>
+        <!-- 新增人：fgz 新增时间：2026-12-03 20:44 新增内容：退出登录按钮 -->
+        <button nz-button nzType="link" nzDanger (click)="logout()">
+          退出登录
+        </button>
+        <nz-avatar nzSize="large" nzIcon="user"> </nz-avatar>
+      </div>
+
+    </nz-header>
+
+    <nz-content>
+      <nz-breadcrumb>
+        <nz-breadcrumb-item>{{ homeService.navigationStairName
+          }}</nz-breadcrumb-item>
+        <nz-breadcrumb-item>
+          <a>{{ homeService.navigationFoxbaseName }}</a>
+        </nz-breadcrumb-item>
+      </nz-breadcrumb>
+      <nz-tabset nzHideAdd nzLinkRouter [nzTabBarStyle]="{'height.px':'35','margin-bottom.px': '1' }"
+        nzType="editable-card" nzSize="small" (nzClose)="homeService.closeTab($event)">
+        <ng-template ngFor let-tab [ngForOf]="homeService.tabs" let-i="index">
+          <nz-tab nzClosable (nzClick)="homeService.navigationTip(tab)">
+            <a *nzTabLink nz-tab-link [routerLink]="[tab.path]">
+              {{ tab.menuName }}
+            </a>
+          </nz-tab>
+        </ng-template>
+      </nz-tabset>
+      <div *ngIf="this.cacheService.dictionaries&&this.cacheService.dictionaries.length>0" class="inner-content"
+        [@routeAnimations]="homeService.getRouteAnimationData()">
+        <router-outlet></router-outlet>
+      </div>
+    </nz-content>
+
+    <nz-footer>©2022 - 06 |<i nz-icon nzType="qq" nzTheme="outline"></i>:
+      31159950559 |
+      E-mail:FuGuangzhi1&#64;outlook.com |
+      <i nz-icon nzType="github" nzTheme="outline"></i>
+      <a href="https://github.com/FuGuangzhi1">小付同学</a> |<i nz-icon nzType="twitter"
+        nzTheme="outline"></i><strong>小付同学</strong> :&#64;Bec0meHero
+    </nz-footer>
+
+  </nz-layout>
+
+</nz-layout>
+
+<nz-drawer [nzClosable]="false" [nzVisible]="homeService.visible" nzPlacement="right" nzTitle="主题切换"
+  (nzOnClose)="homeService.close()">
+  <ng-container *nzDrawerContent>
+    <input nz-input placeholder="请输入想要的主题颜色（英文或者十六进制）" [formControl]="homeService.color" />
+    <button class="ok" (click)="homeService.cut()" nz-button>确定</button>
+  </ng-container>
+</nz-drawer>
+<app-loading [hidden]="!globalService.isLoading"></app-loading>

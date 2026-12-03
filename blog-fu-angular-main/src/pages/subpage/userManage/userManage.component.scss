@@ -1,0 +1,16 @@
+/* 新增人：fgz */
+/* 新增时间：2026-12-03 21:05 */
+/* 新增内容：用户管理页样式。 */
+.page {
+  padding: 16px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.toolbar nz-input-group {
+  max-width: 320px;
+}

@@ -1,0 +1,8 @@
+{
+  "AddSuccess": "添加成功",
+  "RemoveSuccess": "删除成功",
+  "RemoveFailed": "已删除",
+  "UpdateSuccess": "修改成功",
+  "UpdateFailed": "修改失败，数据不存在，亲刷新试试",
+  "GetDataSuccess": "数据获取成功"
+}

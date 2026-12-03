@@ -1,0 +1,93 @@
+﻿<div id="dictionaryData">
+  <div class="dictionaryData-left">
+    <nz-tree
+      style="margin-top: 12px"
+      [nzData]="dictionaryDataService.data"
+      [nzSearchValue]="dictionaryDataService.searchValue"
+      nzCheckable
+      (nzCheckBoxChange)="dictionaryDataService.checkedData($event)"
+      (nzClick)="dictionaryDataService.copyID($event)">
+      <ng-template #nzTreeTemplate let-node let-origin="origin">
+        <span [title]="'点击复制ID'" class="line">
+          <span class="folder-name">{{ node.title }}</span>
+          <span
+            [title]="'添加子节点'"
+            (click.Stop)="dictionaryDataService.addData(origin)"
+            nz-icon
+            nzType="plus"
+            nzTheme="outline"></span>
+          <span
+            [title]="'编辑'"
+            nz-icon
+            nzType="edit"
+            (click.Stop)="dictionaryDataService.editData(node)"
+            nzTheme="outline"></span>
+          <span
+            nz-popconfirm
+            nzPopconfirmTitle="亲真的要删除吗？"
+            nzPopconfirmPlacement="bottom"
+            (click.Stop)="($event)"
+            (nzOnConfirm)="dictionaryDataService.deleteData(origin.key)"
+            [title]="'删除'"
+            nz-icon
+            nzType="delete"
+            nzTheme="outline"></span>
+        </span>
+      </ng-template>
+    </nz-tree>
+  </div>
+  <div class="dictionaryData-right">
+    <form
+      nz-form
+      [nzAutoTips]="dictionaryDataService.autoTips"
+      [formGroup]="dictionaryDataService.form"
+      (ngSubmit)="dictionaryDataService.submitForm()">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="7">父级名字</nz-form-label>
+        <nz-form-control [nzSpan]="12">
+          <input formControlName="parentName" nz-input placeholder="父级名字" />
+        </nz-form-control>
+      </nz-form-item>
+      <input type="hidden" formControlName="id" />
+      <input type="hidden" formControlName="parentID" />
+      <nz-form-item>
+        <nz-form-label [nzSpan]="7" nzRequired>名字</nz-form-label>
+        <nz-form-control nzValidatingTip [nzSpan]="12">
+          <input nz-input formControlName="value" placeholder="名字" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label [nzSpan]="7" nzRequired>排序</nz-form-label>
+        <nz-form-control [nzSpan]="12">
+          <input nz-input formControlName="sort" placeholder="排序" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-control
+          style="text-align: center"
+          [nzOffset]="7"
+          [nzSpan]="12">
+          <button nz-button nzType="primary">确定</button>
+
+          <button
+            style="margin-left: 12px"
+            (click)="dictionaryDataService.resetForm($event)"
+            nz-button>
+            清空
+          </button>
+          <button
+            nz-button
+            nzDanger
+            style="margin-left: 12px"
+            nz-popconfirm
+            nzPopconfirmTitle="亲真的要删除吗？"
+            nzPopconfirmPlacement="bottom"
+            (nzOnConfirm)="dictionaryDataService.batchDeleteData()">
+            <span nz-icon nzType="delete" nzTheme="outline"></span>
+            批量删除
+          </button>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,79 @@
+@import "~animate.css/animate.min.css";
+
+#app {
+  width: 100%;
+  height: 100%;
+  background-color: #f4f8f8;
+  display: flex;
+
+  .textString {
+    position: absolute;
+    right: 10px;
+    top: 0;
+    font-size: 18px;
+    margin: 25px 50px;
+  }
+
+  align-items: center;
+  justify-content: center;
+
+  .tilte {
+    font-size: 30px;
+    font-weight: 600;
+  }
+
+  .example {
+    margin: -40px;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    text-align: center;
+    line-height: 414px;
+  }
+
+  .text {
+    position: absolute;
+    top: 30%;
+    left: 20%;
+    width: 500px;
+  }
+
+  .form-container {
+    background-color: white;
+    border-radius: 10px;
+    width: 60%;
+    min-width: 450px;
+    max-width: 500px;
+    padding: 40px;
+
+    .form-button {
+      width: 100%;
+      text-align: right;
+
+      .ant-btn {
+        margin-right: 6%;
+      }
+    }
+
+    .form-switch {
+      a {
+        float: right;
+      }
+    }
+  }
+
+  .form-div-last {
+    i {
+      float: right;
+      cursor: pointer;
+      margin-left: 2px;
+    }
+  }
+
+  .foot {
+    position: absolute;
+    bottom: 50px;
+    right: 50px;
+  }
+}

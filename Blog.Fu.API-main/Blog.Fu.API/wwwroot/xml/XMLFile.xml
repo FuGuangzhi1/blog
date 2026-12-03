@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<data>
+	<row>
+		<name>小明</name>
+		<sex>男</sex>
+	</row>
+	<row>
+		<name>小红</name>
+		<sex>女</sex>
+	</row>
+</data>

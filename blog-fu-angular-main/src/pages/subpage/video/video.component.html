@@ -1,0 +1,12 @@
+﻿<video id="video" width="100%" height="80%" controls preload="auto">
+  <ng-template ngFor let-url [ngForOf]="videoService.urlList" let-i="index">
+    <source [src]="url.guidName" type="video/mp4" />
+  </ng-template>
+</video>
+<audio></audio>
+<nz-upload nzAction="Video/AddBaerVideoList" [nzHeaders]="headers" (nzChange)="handleChange($event)">
+  <button nz-button>
+    <i nz-icon nzType="upload"></i>
+    Click to Upload
+  </button>
+</nz-upload>

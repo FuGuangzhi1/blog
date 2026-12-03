@@ -1,0 +1,24 @@
+// 底部样式
+#foot {
+  background-color: #e679c2a2;
+  color: #fff;
+  padding: 20px;
+  text-align: center;
+  font-size: 14px;
+
+  div {
+    margin-bottom: 10px;
+
+    .date {
+      margin-right: 10px;
+    }
+
+    .anticon {
+      margin-right: 5px;
+      font-size: 16px;
+    }
+
+
+  }
+
+}
