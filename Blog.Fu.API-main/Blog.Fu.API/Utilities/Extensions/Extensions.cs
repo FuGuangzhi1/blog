@@ -25,13 +25,13 @@ internal static partial class Extensions
         return services
                        .AddSingleton<IHttpContextAccessor, HttpContextAccessor>()
                        .AddScoped<ILogInterface, LogService>()
+                       .AddScoped<RefreshTokenService>()
                        .AddSingleton<Boss>()
                        .AddSingleton<MailboxService>()
                        .AddSingleton<ISearcher>(new Searcher(CachePolicy.File, "./wwwroot/ipData/ip2region.xdb"))
 #if DEBUG
                        .AddSingleton<DBLogCommandInterceptor>()
 #endif
-                       .AddSingleton<DbMasterSlaveCommandInterceptor>()
                        .AddScoped<SaveAddIdentityInterceptor>()
                        .AddScoped<EFCoreFactory>()
                        .AddScoped(sp => sp.GetRequiredService<EFCoreFactory>().CreateDbContext<BlogDBContext>());

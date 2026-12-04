@@ -6,4 +6,6 @@
 public class AccessControl : BaseModel
 {
     public string ActionName { get; set; } = null!;
+
+    [JsonIgnore] public ICollection<RoleAccessControl> RoleAccessControls { get; set; } = [];
 }

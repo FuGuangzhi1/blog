@@ -1,30 +1,58 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { Observable, finalize, map, tap } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { isError } from '../uilts/httpContextToken';
+import { ResponseResult } from '../uilts/entities';
+
+// 修改人：fgz
+// 修改时间：2026-12-04 17:00
+// 修改内容：视频服务补齐 id/创建时间/完整播放地址，供列表、下载、删除使用。
+export interface VideoRow {
+  id: string;
+  fileName?: string;
+  /** 后端存储文件名（用于拼接播放地址） */
+  guidName: string;
+  /** 完整播放地址 */
+  url: string;
+  createTime?: string;
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class VideoService {
-  urlList: Array<FileData> = [];
-  getBaerVideoStream() {
-    this.http
-      .get<AjaxResponse>('BaerVideo/GetBaerVideoUrl')
-      .subscribe(({ data }) => {
-        for (const key in data) {
-          data[key].guidName = environment.imgUrl + data[key].guidName;
-        }
-        this.urlList = data;
-        console.log(this.urlList);
-      });
+  private readonly http = inject(HttpClient);
+
+  public videos: VideoRow[] = [];
+  public loading = false;
+
+  /**
+   * 加载视频列表
+   */
+  public load(): Observable<VideoRow[]> {
+    this.loading = true;
+    return this.http
+      .get<VideoRow[] | ResponseResult<VideoRow[]>>('Video/getVideoUrl', { ...isError })
+      .pipe(
+        map((response) => {
+          const list = Array.isArray(response) ? response : response?.data ?? [];
+          return list.map((item) => ({
+            ...item,
+            url: /^https?:/i.test(item.guidName)
+              ? item.guidName
+              : `${environment.imgUrl}/video/${item.guidName}`,
+          }));
+        }),
+        tap((list) => (this.videos = list)),
+        finalize(() => (this.loading = false))
+      );
   }
 
-  constructor(private http: HttpClient) {}
-}
-interface AjaxResponse {
-  data: Array<FileData>;
-}
-interface FileData {
-  fileName: string;
-  guidName: string;
+  /**
+   * 兼容旧调用
+   */
+  public getBaerVideoStream(): void {
+    this.load().subscribe({ error: () => (this.videos = []) });
+  }
 }

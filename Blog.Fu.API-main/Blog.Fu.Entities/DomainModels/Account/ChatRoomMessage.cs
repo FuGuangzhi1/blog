@@ -19,5 +19,9 @@
         /// 消息类型：文字、语音、图片、文件等
         /// </summary>
         public int ContentType { get; set; }
+
+    [JsonIgnore] public ChatRoom? ChatRoom { get; set; }
+    [JsonIgnore, ForeignKey(nameof(SendUserID))] public User? SendUser { get; set; }
+    [JsonIgnore] public ICollection<ChatRoomMessageUser> MessageUsers { get; set; } = [];
     }
 }

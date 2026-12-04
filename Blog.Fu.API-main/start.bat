@@ -1,23 +1,23 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul
 setlocal EnableExtensions
 title Blog.Fu.API
 cd /d "%~dp0"
 
 echo ============================================================
-echo   Blog.Fu.API 开发启动
-echo   Swagger: http://localhost:1000/swagger
+echo   Blog.Fu.API ��������
+echo   Scalar : http://localhost:1000/scalar/v1
 echo ============================================================
 echo.
 
 if not exist "Blog.Fu.sln" (
-  echo [错误] 未找到 Blog.Fu.sln，请确认当前目录。
+  echo [����] δ�ҵ� Blog.Fu.sln����ȷ�ϵ�ǰĿ¼��
   pause
   exit /b 1
 )
 
 if not exist "Blog.Fu.API\blog.db" (
-  echo [提示] 尚未初始化数据库，API 启动后执行：
+  echo [��ʾ] ��δ��ʼ�����ݿ⣬API ������ִ�У�
   echo        ..\scripts\init-db.bat
   echo.
 )

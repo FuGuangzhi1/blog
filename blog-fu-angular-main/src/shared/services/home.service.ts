@@ -1,20 +1,19 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ChildrenOutletContexts, Router } from '@angular/router';
-import { ThemeService } from 'src/shared/services/theme.service';
-import { FormControl } from '@angular/forms';
 import { deleteByIndex } from '../uilts';
 import { STRING_EMPTY } from '../uilts/entities';
 import { set } from '../uilts/localStorage';
 import { isError } from '../uilts/httpContextToken';
 
+// 修改人：fgz
+// 修改时间：2026-12-04 15:40
+// 修改内容：主题设置已迁移到 GlobalConfigService，移除旧主题抽屉相关的 visible/color/cut。
 @Injectable({
   providedIn: 'root',
 })
 export class HomeService {
   public isCollapsed: boolean = false;
-  public visible: boolean = false;
-  public color: FormControl = new FormControl(STRING_EMPTY);
   public logo: string = ' 博客后台管理';
   public navigationStairName: string = '首页';
   public navigationFoxbaseName: string = STRING_EMPTY;
@@ -24,7 +23,6 @@ export class HomeService {
   ];
   public constructor(
     private http: HttpClient,
-    private themeService: ThemeService,
     public router: Router,
     private contexts: ChildrenOutletContexts
   ) {}
@@ -35,13 +33,6 @@ export class HomeService {
         this.menuData = value.data;
       },
     });
-  };
-  public open(): void {
-    this.visible = true;
-  }
-
-  public close = (): void => {
-    this.visible = false;
   };
   /**
    *
@@ -62,9 +53,6 @@ export class HomeService {
     this.navigationFoxbaseName = this.tabs[index].parentName ?? STRING_EMPTY;
     this.router.navigate([`/home/${this.tabs[index].path}`]);
   };
-  public cut(): void {
-    this.themeService.onChangeConfig(this.color.value ?? STRING_EMPTY);
-  }
   public toWelcome() {
     this.navigationFoxbaseName = STRING_EMPTY;
     this.router.navigate(['/home/welcome']);

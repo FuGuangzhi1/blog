@@ -1,0 +1,423 @@
+// 修改人：fgz
+// 修改时间：2026-12-04 16:55
+// 修改内容：图库页视觉升级：页头、拖拽上传区、卡片栅格与全屏预览灯箱。
+.picture-page {
+  .page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .page-title {
+    margin-bottom: 6px;
+  }
+
+  .page-subtitle {
+    margin: 0;
+    color: var(--app-text-secondary, #8b93a5);
+    font-size: 13px;
+  }
+
+  .count-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    color: var(--ant-primary-color);
+    background: var(--ant-primary-1);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .search-input {
+    max-width: 300px;
+    flex: 1;
+  }
+
+  .gallery-uploader {
+    display: block;
+    margin-bottom: 20px;
+
+    ::ng-deep .ant-upload-drag {
+      border: 1px dashed #d7e2f1;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fbfdff, #f6f9ff);
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        border-color: var(--ant-primary-color);
+        background: var(--ant-primary-1);
+        box-shadow: 0 8px 24px rgba(30, 136, 229, 0.08);
+      }
+    }
+  }
+
+  .upload-zone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 18px 20px;
+
+    .upload-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      color: var(--ant-primary-color);
+      background: var(--ant-primary-1);
+      font-size: 22px;
+    }
+
+    .upload-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+
+      strong {
+        color: var(--app-text, #1f2d3d);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      span {
+        color: var(--app-text-secondary, #94a3b8);
+        font-size: 12px;
+      }
+    }
+  }
+
+  .empty-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 70px 20px;
+    border: 1px dashed #e2e9f4;
+    border-radius: 16px;
+    background: #fbfcff;
+    color: #94a3b8;
+
+    span[nz-icon] {
+      font-size: 44px;
+      color: #c7d3e6;
+    }
+
+    p {
+      margin: 0;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .empty-tip {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+  }
+
+  .picture-card {
+    overflow: hidden;
+    border: 1px solid var(--app-border, #e9eef5);
+    border-radius: 16px;
+    background: var(--app-card-bg, #fff);
+    box-shadow: 0 4px 18px rgba(15, 35, 95, 0.04);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 34px rgba(15, 35, 95, 0.12);
+
+      .thumb-overlay {
+        opacity: 1;
+      }
+    }
+
+    .picture-thumb {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      cursor: zoom-in;
+      background: #f1f5fb;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.3s ease;
+      }
+
+      .thumb-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: #fff;
+        background: rgba(8, 15, 30, 0.42);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+        font-size: 12px;
+
+        span[nz-icon] {
+          font-size: 24px;
+        }
+      }
+    }
+
+    &:hover .picture-thumb img {
+      transform: scale(1.04);
+    }
+
+    .picture-meta {
+      padding: 12px 14px 4px;
+
+      .picture-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--app-text, #334155);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .picture-sub {
+        margin-top: 2px;
+        color: #94a3b8;
+        font-size: 12px;
+      }
+    }
+
+    .picture-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 2px;
+      padding: 2px 8px 8px;
+    }
+  }
+
+  .pager {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+}
+
+/* ============ 预览灯箱 ============ */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  background: rgba(6, 10, 18, 0.94);
+  backdrop-filter: blur(10px);
+  animation: lb-fade 0.18s ease;
+
+  .lb-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 24px;
+    color: #e2e8f0;
+
+    .lb-title {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      min-width: 0;
+
+      strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      span {
+        color: #94a3b8;
+        font-size: 12px;
+      }
+    }
+  }
+
+  .lb-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 50%;
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: scale(1.05);
+    }
+  }
+
+  .lb-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 72px;
+
+    img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+      transition: transform 0.22s ease;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  .lb-nav {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 50%;
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    z-index: 2;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    &.prev {
+      left: 20px;
+    }
+
+    &.next {
+      right: 20px;
+    }
+  }
+
+  .lb-bottom {
+    padding: 10px 24px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .lb-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    .lb-zoom {
+      min-width: 48px;
+      color: #cbd5e1;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .lb-split {
+      width: 1px;
+      height: 18px;
+      margin: 0 6px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+  }
+
+  .lb-thumbs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 0 4px;
+
+    .lb-thumb {
+      flex: 0 0 64px;
+      width: 64px;
+      height: 48px;
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 0.55;
+      background: #111827;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      &:hover {
+        opacity: 0.85;
+      }
+
+      &.active {
+        border-color: var(--ant-primary-color);
+        opacity: 1;
+      }
+    }
+  }
+}
+
+@keyframes lb-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .lightbox .lb-stage {
+    padding: 8px 16px;
+  }
+
+  .lightbox .lb-nav {
+    width: 38px;
+    height: 38px;
+
+    &.prev {
+      left: 8px;
+    }
+
+    &.next {
+      right: 8px;
+    }
+  }
+
+  .picture-page .gallery {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}

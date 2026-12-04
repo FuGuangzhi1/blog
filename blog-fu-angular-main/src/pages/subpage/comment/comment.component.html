@@ -1,0 +1,50 @@
+﻿<!-- 修改人：fgz 修改时间：2026-12-04 01:46 修改内容：评论管理页接入中英文国际化 -->
+<div class="page">
+  <h2 class="page-title">{{ 'comment.title' | t }}</h2>
+
+  <div class="toolbar">
+    <nz-input-group [nzPrefix]="prefixIcon">
+      <input nz-input [placeholder]="'comment.searchPlaceholder' | t" [(ngModel)]="keyword" />
+    </nz-input-group>
+    <ng-template #prefixIcon>
+      <span nz-icon nzType="search"></span>
+    </ng-template>
+    <button nz-button nzType="primary" [nzLoading]="loading" (click)="load()">
+      {{ 'common.refresh' | t }}
+    </button>
+  </div>
+
+  <nz-table #table [nzData]="filteredComments" [nzLoading]="loading" nzSize="middle" [nzPageSize]="globalConfig.config().pageSize">
+    <thead>
+      <tr>
+        <th>{{ 'comment.content' | t }}</th>
+        <th nzWidth="120px">{{ 'comment.author' | t }}</th>
+        <th nzWidth="200px">{{ 'comment.article' | t }}</th>
+        <th nzWidth="80px">{{ 'comment.level' | t }}</th>
+        <th nzWidth="150px">{{ 'comment.time' | t }}</th>
+        <th nzWidth="90px">{{ 'common.actions' | t }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of table.data">
+        <td>{{ row.commentContent }}</td>
+        <td>{{ authorLabel(row) }}</td>
+        <td>{{ row.articleTitle || '-' }}</td>
+        <td>{{ row.level }}</td>
+        <td>{{ row.createTime | date: 'yyyy-MM-dd HH:mm' }}</td>
+        <td>
+          <button
+            nz-button
+            nzType="link"
+            nzDanger
+            nz-popconfirm
+            [nzPopconfirmTitle]="'comment.deleteConfirm' | t"
+            (nzOnConfirm)="remove(row.id)"
+          >
+            {{ 'common.delete' | t }}
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>

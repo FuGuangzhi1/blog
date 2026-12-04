@@ -1,0 +1,201 @@
+// 新增人：fgz 新增时间：2026-12-04 11:25 新增内容：公开日记页样式。
+#diary {
+  width: 100%;
+  padding-bottom: 20px;
+
+  .diary-hero {
+    margin-bottom: 22px;
+    padding: 26px 28px;
+    border: 1px solid var(--theme-border);
+    border-radius: var(--radius-card, 16px);
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--theme-primary) 14%, transparent),
+      color-mix(in srgb, var(--theme-surface) 92%, transparent)
+    );
+    box-shadow: 0 16px 40px var(--theme-shadow);
+
+    .diary-kicker {
+      color: var(--theme-primary);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+    }
+
+    h1 {
+      margin: 8px 0 6px;
+      color: var(--theme-heading);
+      font-size: 30px;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0;
+      color: var(--theme-text-muted);
+    }
+  }
+
+  .diary-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 20px;
+  }
+
+  .diary-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border: 1px solid var(--theme-border);
+    border-radius: var(--radius-card, 14px);
+    background: color-mix(in srgb, var(--theme-surface) 84%, transparent);
+
+    .diary-search {
+      max-width: 300px;
+    }
+  }
+
+  .diary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .diary-card {
+    border: 1px solid var(--theme-border);
+    border-radius: var(--radius-card, 14px);
+    background: color-mix(in srgb, var(--theme-surface) 88%, transparent);
+    box-shadow: 0 10px 26px var(--theme-shadow);
+    transition: transform 0.22s ease, border-color 0.22s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--theme-primary) 34%, transparent);
+    }
+
+    .diary-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+
+      h3 {
+        margin: 0;
+        color: var(--theme-heading);
+        font-size: 18px;
+        font-weight: 650;
+      }
+    }
+
+    .diary-date {
+      color: var(--theme-text-muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .diary-meta {
+      margin: 10px 0 6px;
+    }
+
+    .diary-summary {
+      margin-bottom: 0 !important;
+      color: var(--theme-text-muted);
+      white-space: pre-wrap;
+    }
+  }
+
+  .diary-pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 22px;
+  }
+
+  .diary-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .diary-side-card {
+    border: 1px solid var(--theme-border);
+    border-radius: var(--radius-card, 14px);
+    background: color-mix(in srgb, var(--theme-surface) 88%, transparent);
+    box-shadow: 0 10px 26px var(--theme-shadow);
+  }
+
+  .diary-archive-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 320px;
+    overflow-y: auto;
+
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--theme-text-muted);
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+
+      &:hover,
+      &.active {
+        color: var(--theme-primary);
+        background: color-mix(in srgb, var(--theme-primary) 12%, transparent);
+      }
+
+      em {
+        color: inherit;
+        font-style: normal;
+        font-size: 12px;
+      }
+    }
+  }
+
+  .diary-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    .ant-tag {
+      cursor: pointer;
+    }
+  }
+
+  .diary-tag-empty {
+    color: var(--theme-text-muted);
+    font-size: 12px;
+  }
+
+  .diary-detail-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    color: var(--theme-text-muted);
+    font-size: 12px;
+  }
+
+  .diary-detail-content {
+    color: var(--theme-text);
+    line-height: 1.85;
+    white-space: pre-wrap;
+  }
+
+  @media (max-width: 960px) {
+    .diary-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .diary-side {
+      order: -1;
+    }
+  }
+}

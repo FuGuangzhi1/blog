@@ -12,26 +12,26 @@
           <span class="folder-name">{{ node.title }}</span>
           <span
             [title]="'添加子节点'"
-            (click.Stop)="dictionaryDataService.addData(origin)"
+            (click)="$event.stopPropagation(); dictionaryDataService.addData(origin)"
             nz-icon
             nzType="plus"
-            nzTheme="outline"></span>
+            nzTheme="outline" tabindex="0" (keydown.enter)="$event.stopPropagation(); dictionaryDataService.addData(origin)"></span>
           <span
             [title]="'编辑'"
             nz-icon
             nzType="edit"
-            (click.Stop)="dictionaryDataService.editData(node)"
-            nzTheme="outline"></span>
+            (click)="$event.stopPropagation(); dictionaryDataService.editData(node)"
+            nzTheme="outline" tabindex="0" (keydown.enter)="$event.stopPropagation(); dictionaryDataService.editData(node)"></span>
           <span
             nz-popconfirm
             nzPopconfirmTitle="亲真的要删除吗？"
             nzPopconfirmPlacement="bottom"
-            (click.Stop)="($event)"
+            (click)="$event.stopPropagation(); ($event)"
             (nzOnConfirm)="dictionaryDataService.deleteData(origin.key)"
             [title]="'删除'"
             nz-icon
             nzType="delete"
-            nzTheme="outline"></span>
+            nzTheme="outline" tabindex="0" (keydown.enter)="$event.stopPropagation(); ($event)"></span>
         </span>
       </ng-template>
     </nz-tree>

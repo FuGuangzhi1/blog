@@ -4,6 +4,8 @@ using Blog.Fu.EFCore.Data.Test;
 using Blog.Fu.EFCore.Extension;
 using Blog.Fu.Entities.DomainModels;
 using Blog.Fu.Entities.DomainModels.Account;
+using Blog.Fu.Entities.DomainModels.CommentsSection;
+using Blog.Fu.Entities.DomainModels.Examinations;
 using Blog.Fu.Entities.DomainModels.Jurisdiction;
 
 namespace Blog.Fu.EFCore;
@@ -24,6 +26,130 @@ public partial class BlogDBContext
         _ = modelBuilder.Entity<ChatRoomMessageUser>().HasKey(x => new { x.ChatRoomMessageID, x.UserID });
         _ = modelBuilder.Entity<ChatRoomUser>().HasKey(x => new { x.ChatRoomId, x.UserId });
         _ = modelBuilder.Entity<UserRelationship>().HasKey(x => new { x.UserID, x.ObjectID });
+        #endregion
+
+
+        #region 关系与索引（新增：fgz 2026-12-04）
+        // 一对一：用户 - 密码
+        _ = modelBuilder.Entity<User>()
+            .HasOne(x => x.PassWord)
+            .WithOne(x => x.User)
+            .HasForeignKey<PassWord>(x => x.UserID)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // 用户 - 文章 / 评论
+        _ = modelBuilder.Entity<Article>()
+            .HasOne(x => x.User)
+            .WithMany(x => x.Articles)
+            .HasForeignKey(x => x.UserID)
+            .OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<Article>()
+            .HasOne(x => x.ArticleType)
+            .WithMany()
+            .HasForeignKey(x => x.ArticleTypeID)
+            .OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<Comment>()
+            .HasOne(x => x.User)
+            .WithMany(x => x.Comments)
+            .HasForeignKey(x => x.UserID)
+            .OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<Comment>()
+            .HasOne(x => x.ArticleInfo)
+            .WithMany(x => x.Comments)
+            .HasForeignKey(x => x.Article)
+            .OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<Comment>()
+            .HasOne(x => x.ParentComment)
+            .WithMany(x => x.Replies)
+            .HasForeignKey(x => x.ParentCommentID)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // 角色 / 资源 / 权限
+        _ = modelBuilder.Entity<UserRole>()
+            .HasOne(x => x.User).WithMany(x => x.UserRoles)
+            .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<UserRole>()
+            .HasOne(x => x.Role).WithMany(x => x.UserRoles)
+            .HasForeignKey(x => x.RoleId).OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<RoleResource>()
+            .HasOne(x => x.Role).WithMany(x => x.RoleResources)
+            .HasForeignKey(x => x.RoleID).OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<RoleResource>()
+            .HasOne(x => x.Resource).WithMany(x => x.RoleResources)
+            .HasForeignKey(x => x.ResourceID).OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<RoleAccessControl>()
+            .HasOne(x => x.Role).WithMany()
+            .HasForeignKey(x => x.RoleID).OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<RoleAccessControl>()
+            .HasOne(x => x.AccessControl).WithMany(x => x.RoleAccessControls)
+            .HasForeignKey(x => x.AccessControlID).OnDelete(DeleteBehavior.Restrict);
+
+        // 资源树 / 字典树
+        _ = modelBuilder.Entity<Resource>()
+            .HasOne(x => x.Parent).WithMany(x => x.Children)
+            .HasForeignKey(x => x.ParentID).OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<DataDictionary>()
+            .HasOne(x => x.Parent).WithMany(x => x.Children)
+            .HasForeignKey(x => x.ParentID).OnDelete(DeleteBehavior.Restrict);
+
+        // 私聊：两个外键都指向 User
+        _ = modelBuilder.Entity<Chat>()
+            .HasOne(x => x.Sender).WithMany(x => x.SentChats)
+            .HasForeignKey(x => x.UserID).OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<Chat>()
+            .HasOne(x => x.Receiver).WithMany(x => x.ReceivedChats)
+            .HasForeignKey(x => x.ObjectID).OnDelete(DeleteBehavior.Restrict);
+
+        // 聊天室
+        _ = modelBuilder.Entity<ChatRoomMessage>()
+            .HasOne(x => x.ChatRoom).WithMany(x => x.Messages)
+            .HasForeignKey(x => x.ChatRoomID).OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<ChatRoomMessage>()
+            .HasOne(x => x.SendUser).WithMany()
+            .HasForeignKey(x => x.SendUserID).OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<ChatRoomUser>()
+            .HasOne(x => x.ChatRoom).WithMany(x => x.Users)
+            .HasForeignKey(x => x.ChatRoomId).OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<ChatRoomUser>()
+            .HasOne(x => x.User).WithMany()
+            .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<ChatRoomMessageUser>()
+            .HasOne(x => x.Message).WithMany(x => x.MessageUsers)
+            .HasForeignKey(x => x.ChatRoomMessageID).OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<ChatRoomMessageUser>()
+            .HasOne(x => x.User).WithMany()
+            .HasForeignKey(x => x.UserID).OnDelete(DeleteBehavior.Restrict);
+
+        // 题库
+        _ = modelBuilder.Entity<ExamQuestion>()
+            .HasOne(x => x.QuestionLibrary).WithMany(x => x.Questions)
+            .HasForeignKey(x => x.QuestionLibraryID).OnDelete(DeleteBehavior.Restrict);
+        _ = modelBuilder.Entity<Answer>()
+            .HasOne(x => x.ExamQuestion).WithMany(x => x.Answers)
+            .HasForeignKey(x => x.ExamQuestionID).OnDelete(DeleteBehavior.Restrict);
+
+        // 常用查询索引
+        _ = modelBuilder.Entity<RefreshToken>().HasIndex(x => x.TokenHash).IsUnique();
+        _ = modelBuilder.Entity<RefreshToken>().HasIndex(x => x.UserID);
+        _ = modelBuilder.Entity<RefreshToken>()
+            .HasOne<User>().WithMany()
+            .HasForeignKey(x => x.UserID).OnDelete(DeleteBehavior.Cascade);
+        _ = modelBuilder.Entity<User>().HasIndex(x => x.Account);
+        _ = modelBuilder.Entity<User>().HasIndex(x => x.Email);
+        _ = modelBuilder.Entity<Article>().HasIndex(x => new { x.IsDeleted, x.CreateTime });
+        _ = modelBuilder.Entity<Article>().HasIndex(x => x.ArticleTypeID);
+        _ = modelBuilder.Entity<Comment>().HasIndex(x => new { x.Article, x.CreateTime });
+        _ = modelBuilder.Entity<Comment>().HasIndex(x => x.UserID);
+        _ = modelBuilder.Entity<Diary>().HasIndex(x => new { x.IsDeleted, x.CreateTime });
+        _ = modelBuilder.Entity<DataDictionary>().HasIndex(x => x.ParentID);
+        _ = modelBuilder.Entity<DataDictionary>().HasIndex(x => x.Value);
+        _ = modelBuilder.Entity<Resource>().HasIndex(x => new { x.ParentID, x.Sort });
+        _ = modelBuilder.Entity<UserRole>().HasIndex(x => x.UserId);
+        _ = modelBuilder.Entity<UserRole>().HasIndex(x => x.RoleId);
+        _ = modelBuilder.Entity<RoleResource>().HasIndex(x => x.RoleID);
+        _ = modelBuilder.Entity<RoleResource>().HasIndex(x => x.ResourceID);
+        _ = modelBuilder.Entity<Chat>().HasIndex(x => new { x.UserID, x.ObjectID, x.CreateTime });
+        _ = modelBuilder.Entity<ChatRoomMessage>().HasIndex(x => new { x.ChatRoomID, x.CreateTime });
         #endregion
 
         #region 全局过滤器

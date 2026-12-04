@@ -1,7 +1,7 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul
 setlocal EnableExtensions
-title Blog.Fu - åˆå§‹åŒ–æ•°æ®åº“
+title Blog.Fu - Init Database
 cd /d "%~dp0.."
 
 set "ENV=dev"
@@ -12,17 +12,17 @@ if /i "%~1"=="test" (
 )
 
 echo ============================================================
-echo   åˆå§‹åŒ–æ•°æ®åº“ï¼ˆ%ENV% ç¯å¢ƒï¼‰
-echo   åœ°å€: %URL%
+echo   ³õÊ¼»¯Êı¾İ¿â£¨%ENV% »·¾³£©
+echo   µØÖ·: %URL%
 echo ============================================================
 echo.
 
-powershell -NoProfile -Command "try { $r = Invoke-RestMethod -Method Post -Uri '%URL%' -TimeoutSec 60; Write-Host ('  ç»“æœ: ' + ($r | ConvertTo-Json -Compress)) } catch { Write-Host ('  [å¤±è´¥] ' + $_.Exception.Message); exit 1 }"
+powershell -NoProfile -Command "try { $r = Invoke-RestMethod -Method Post -Uri '%URL%' -TimeoutSec 60; Write-Host ('  ½á¹û: ' + ($r | ConvertTo-Json -Compress)) } catch { Write-Host ('  [Ê§°Ü] ' + $_.Exception.Message); exit 1 }"
 if errorlevel 1 (
   echo.
-  echo   è¯·ç¡®è®¤ API å·²å¯åŠ¨ï¼Œç«¯å£æ˜¯å¦æ­£ç¡®ï¼š
-  echo     å¼€å‘ç¯å¢ƒ 1000 / æµ‹è¯•ç¯å¢ƒ 5100
-  echo   å¦‚æœæ•°æ®åº“å·²å­˜åœ¨ï¼Œè¯¥æ¥å£ä¼šè¿”å› created=falseï¼Œå±äºæ­£å¸¸æƒ…å†µã€‚
+  echo   ÇëÈ·ÈÏ API ÒÑÆô¶¯£¬¶Ë¿ÚÊÇ·ñÕıÈ·£º
+  echo     ¿ª·¢»·¾³ 1000 / ²âÊÔ»·¾³ 5100
+  echo   Èç¹ûÊı¾İ¿âÒÑ´æÔÚ£¬¸Ã½Ó¿Ú»á·µ»Ø created=false£¬ÊôÓÚÕı³£Çé¿ö¡£
 )
 
 echo.

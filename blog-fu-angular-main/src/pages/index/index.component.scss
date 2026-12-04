@@ -1,4 +1,6 @@
-@import "~animate.css/animate.min.css";
+// 修改人：fgz 修改时间：2026-12-04 13:58
+// 修改内容：Angular 21 的样式解析不再支持 "~" 前缀，改为相对 node_modules 路径。
+@import "../../../node_modules/animate.css/animate.min.css";
 
 #app {
   width: 100%;

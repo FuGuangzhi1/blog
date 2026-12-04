@@ -1,0 +1,30 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { I18nService } from '../i18n/i18n.service';
+
+// 新增人：fgz 新增时间：2026-12-04 20:48
+// 新增内容：国际化服务单测，覆盖中英文切换、回退与语言持久化。
+describe('I18nService', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('默认使用中文', () => {
+    const i18n = new I18nService();
+    expect(i18n.lang()).toBe('zh');
+    expect(i18n.t('layout.logout')).toBe('退出登录');
+  });
+
+  it('切换到英文后返回英文文案并持久化', () => {
+    const i18n = new I18nService();
+    i18n.setLang('en');
+    expect(i18n.t('layout.logout')).toBe('Sign out');
+    expect(window.localStorage.getItem('lang')).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+  });
+
+  it('未知 key 回退到 fallback 或 key 本身', () => {
+    const i18n = new I18nService();
+    expect(i18n.t('not.exists', 'fallback')).toBe('fallback');
+    expect(i18n.t('not.exists')).toBe('not.exists');
+  });
+});

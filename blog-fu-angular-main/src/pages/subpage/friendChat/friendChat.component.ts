@@ -1,0 +1,267 @@
+﻿import { HttpClient } from '@angular/common/http';
+import { Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { finalize } from 'rxjs';
+import { ResponseResult } from 'src/shared/uilts/entities';
+import { isError } from 'src/shared/uilts/httpContextToken';
+import { SignalrService } from 'src/shared/services/signalr.service';
+import { SignalROptions } from 'src/shared/uilts/entities';
+import { environment } from 'src/environments/environment';
+import { getAuthToken, getCurrentUser } from 'src/shared/uilts/auth';
+
+// 新增人：fgz
+// 新增时间：2026-12-04 12:06
+// 新增内容：好友聊天页。对应菜单“实时技术 - 好友聊天”，左侧用户列表、右侧会话，
+//           历史消息走 chat/getPrivateMessages，发送走 chat/sendPrivateMessage，
+//           新消息通过 SignalR 用户分组 user-{guidN} 实时推送。
+interface ChatUser {
+  id: string;
+  account?: string;
+  name?: string;
+  nickName?: string;
+  avatarUrl?: string;
+  online?: boolean;
+}
+
+interface PrivateMessage {
+  id: string;
+  fromUserID: string;
+  toUserID: string;
+  fromUserName?: string;
+  toUserName?: string;
+  content?: string;
+  isRead?: boolean;
+  createTime?: string;
+}
+
+@Component({
+  standalone: false,
+  selector: 'app-friendChat',
+  templateUrl: './friendChat.component.html',
+  styleUrls: ['./friendChat.component.scss'],
+})
+export class FriendChatComponent implements OnInit, OnDestroy {
+  @ViewChild('messageList') private messageList?: ElementRef<HTMLElement>;
+
+  private readonly http = inject(HttpClient);
+  private readonly signalr = inject(SignalrService);
+  private readonly zone = inject(NgZone);
+
+  public readonly currentUser = getCurrentUser();
+  public users: ChatUser[] = [];
+  public unreadMap: Record<string, number> = {};
+  public selectedUserId = '';
+  public messages: PrivateMessage[] = [];
+  public keyword = '';
+  public content = '';
+  public loading = false;
+  public sending = false;
+
+  public ngOnInit(): void {
+    this.initSignalr();
+    this.loadUsers();
+    this.loadUnread();
+  }
+
+  public ngOnDestroy(): void {
+    this.signalr.stop();
+  }
+
+  public get selectedUser(): ChatUser | undefined {
+    return this.users.find((user) => user.id === this.selectedUserId);
+  }
+
+  public get filteredUsers(): ChatUser[] {
+    const keyword = this.keyword.trim().toLowerCase();
+    if (!keyword) {
+      return this.users;
+    }
+    return this.users.filter((user) =>
+      [user.account, user.name, user.nickName]
+        .filter(Boolean)
+        .some((value) => value!.toLowerCase().includes(keyword))
+    );
+  }
+
+  public loadUsers(): void {
+    this.loading = true;
+    this.http
+      .get<ResponseResult<ChatUser[]>>('chat/getUsers', { ...isError })
+      .pipe(finalize(() => (this.loading = false)))
+      .subscribe({
+        next: ({ data }) => {
+          this.users = data ?? [];
+          if (!this.selectedUserId && this.users.length > 0) {
+            this.selectUser(this.users[0]);
+          }
+        },
+        error: () => (this.users = []),
+      });
+  }
+
+  public loadUnread(): void {
+    this.http
+      .get<ResponseResult<Array<{ userID: string; count: number }>>>('chat/getUnreadCounts', { ...isError })
+      .subscribe({
+        next: ({ data }) => {
+          const map: Record<string, number> = {};
+          (data ?? []).forEach((item) => (map[item.userID] = item.count));
+          this.unreadMap = map;
+        },
+        error: () => (this.unreadMap = {}),
+      });
+  }
+
+  public selectUser(user: ChatUser): void {
+    if (!user) {
+      return;
+    }
+    this.selectedUserId = user.id;
+    this.messages = [];
+    this.loadMessages();
+    this.markRead(user.id);
+  }
+
+  public loadMessages(): void {
+    if (!this.selectedUserId) {
+      return;
+    }
+    this.loading = true;
+    this.http
+      .get<ResponseResult<PrivateMessage[]>>('chat/getPrivateMessages', {
+        params: { userID: this.selectedUserId, page: 1, size: 100 },
+        ...isError,
+      })
+      .pipe(finalize(() => (this.loading = false)))
+      .subscribe({
+        next: ({ data }) => {
+          this.messages = data ?? [];
+          this.scrollToBottom();
+        },
+        error: () => (this.messages = []),
+      });
+  }
+
+  public markRead(userId: string): void {
+    this.http
+      .post<ResponseResult<{ count: number }>>('chat/markPrivateMessagesRead', null, {
+        params: { userID: userId },
+        ...isError,
+      })
+      .subscribe({
+        next: () => {
+          this.unreadMap = { ...this.unreadMap, [userId]: 0 };
+        },
+      });
+  }
+
+  public send(): void {
+    const text = this.content.trim();
+    if (!text || !this.selectedUserId) {
+      return;
+    }
+
+    this.sending = true;
+    this.http
+      .post<ResponseResult<PrivateMessage>>(
+        'chat/sendPrivateMessage',
+        { toUserID: this.selectedUserId, content: text, contentType: true },
+        { ...isError }
+      )
+      .pipe(finalize(() => (this.sending = false)))
+      .subscribe({
+        next: ({ data }) => {
+          this.content = '';
+          if (data) {
+            this.appendMessage(data);
+          }
+        },
+      });
+  }
+
+  public onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      this.send();
+    }
+  }
+
+  public isMine(message: PrivateMessage): boolean {
+    return message.fromUserID === this.currentUser?.id;
+  }
+
+  public userLabel(user: ChatUser): string {
+    return user.nickName || user.name || user.account || '-';
+  }
+
+  private initSignalr(): void {
+    const options: SignalROptions = {
+      url: environment.baseURL + 'hub',
+      httpConnectionOptions: {
+        headers: { AccessToken: getAuthToken() },
+        // 浏览器 WebSocket 握手只能通过 access_token 查询参数传令牌，后端已做兼容。
+        accessTokenFactory: () => getAuthToken(),
+      },
+    };
+    this.signalr.init(options);
+    // SignalR 回调在 Angular zone 之外执行，必须回到 zone 内才能触发视图更新。
+    this.signalr.on('ReceivePrivateMessageJSON', (payload: string) =>
+      this.zone.run(() => this.handleIncoming(payload))
+    );
+    this.signalr.on('ReceiveMessage', () => this.zone.run(() => undefined));
+
+    if (this.currentUser?.id) {
+      this.signalr
+        .invoke('JoinUserGroup', this.currentUser.id)
+        .catch(() => undefined);
+    }
+  }
+
+  private handleIncoming(payload: string): void {
+    try {
+      const message = JSON.parse(payload) as PrivateMessage;
+      const currentUserId = this.currentUser?.id;
+      if (!currentUserId) {
+        return;
+      }
+
+      const related =
+        message.fromUserID === currentUserId || message.toUserID === currentUserId;
+      if (!related) {
+        return;
+      }
+
+      const belongsToConversation =
+        message.fromUserID === this.selectedUserId || message.toUserID === this.selectedUserId;
+      if (belongsToConversation) {
+        this.appendMessage(message);
+        if (message.fromUserID === this.selectedUserId) {
+          this.markRead(this.selectedUserId);
+        }
+      } else if (message.fromUserID !== currentUserId) {
+        this.unreadMap = {
+          ...this.unreadMap,
+          [message.fromUserID]: (this.unreadMap[message.fromUserID] ?? 0) + 1,
+        };
+      }
+    } catch {
+      // 非本页面的广播消息直接忽略
+    }
+  }
+
+  private appendMessage(message: PrivateMessage): void {
+    if (this.messages.some((item) => item.id === message.id)) {
+      return;
+    }
+    this.messages = [...this.messages, message];
+    this.scrollToBottom();
+  }
+
+  private scrollToBottom(): void {
+    setTimeout(() => {
+      const element = this.messageList?.nativeElement;
+      if (element) {
+        element.scrollTop = element.scrollHeight;
+      }
+    });
+  }
+}

@@ -21,6 +21,7 @@ namespace Blog.Fu.API.Services.API;
 /// <param name="dBContext"></param>
 /// <param name="jwtTokenHelper"></param>
 /// <param name="jWTTokenOptions"></param>
+/// <param name="refreshTokenService"></param>
 /// <param name="memoryCache"></param>
 /// <param name="httpContextAccessor"></param>
 /// <param name="logInterface"></param>
@@ -31,6 +32,7 @@ namespace Blog.Fu.API.Services.API;
 public sealed partial class AccountService(BlogDBContext dBContext,
     JWTTokenHelper jwtTokenHelper,
     JWTTokenOptions jWTTokenOptions,
+    RefreshTokenService refreshTokenService,
     IMemoryCache memoryCache,
     IHttpContextAccessor httpContextAccessor,
     ILogInterface logInterface,
@@ -153,17 +155,104 @@ public sealed partial class AccountService(BlogDBContext dBContext,
 
         User userInfo = account.a;
         IEnumerable<Claim> claims = Enumerable.Empty<Claim>().Append(new Claim("User", userInfo.ToJSONNoHtml()));
+
+        // 修改人：fgz 修改时间：2026-12-04 19:30
+        // 修改内容：刷新令牌改为数据库持久化 + HttpOnly Cookie，不再把长期 JWT 返回给前端。
+        (string refreshToken, DateTime refreshExpiresAt) = await refreshTokenService.CreateAsync(
+            userInfo.ID!.Value,
+            HttpContext.Connection.RemoteIpAddress?.ToString());
+        this.SetRefreshCookie(refreshToken, refreshExpiresAt);
+
         return Succee(
               message: "登录成功",
           data: new TokenResult
           {
               AccessToken = jwtTokenHelper.GetJWTString(claims, jWTTokenOptions.Expire),
-              RefreshToken = jwtTokenHelper.GetJWTString(claims, jWTTokenOptions.LongExpire),
+              RefreshToken = string.Empty,
               ExpiresIn = jWTTokenOptions.Expire,
               LongExpiresIn = jWTTokenOptions.LongExpire
           }
          );
     }
+    /// <summary>
+    /// 刷新访问令牌（读取 HttpOnly Cookie，轮换刷新令牌）
+    /// </summary>
+    /// <returns></returns>
+    [Anonymity]
+    public async Task<IActionResult> RefreshTokenAsync()
+    {
+        string? rawToken = HttpContext.Request.Cookies["refresh_token"];
+        if (string.IsNullOrWhiteSpace(rawToken))
+        {
+            return Error(message: "登录已过期，请重新登录", state: 401);
+        }
+
+        RefreshRotationResult? result = await refreshTokenService.RotateAsync(
+            rawToken,
+            HttpContext.Connection.RemoteIpAddress?.ToString());
+        if (result is null)
+        {
+            this.DeleteRefreshCookie();
+            return Error(message: "登录已过期，请重新登录", state: 401);
+        }
+
+        User? user = await dBContext.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.ID == result.UserId && !x.IsDeleted);
+        if (user is null)
+        {
+            this.DeleteRefreshCookie();
+            return Error(message: "用户不存在", state: 401);
+        }
+
+        this.SetRefreshCookie(result.RefreshToken, result.ExpiresAt);
+        IEnumerable<Claim> claims = Enumerable.Empty<Claim>().Append(new Claim("User", user.ToJSONNoHtml()));
+        return Succee(data: new
+        {
+            accessToken = jwtTokenHelper.GetJWTString(claims, jWTTokenOptions.Expire),
+            expiresIn = jWTTokenOptions.Expire
+        });
+    }
+
+    /// <summary>
+    /// 退出登录（撤销刷新令牌并清除 Cookie）
+    /// </summary>
+    /// <returns></returns>
+    [Anonymity]
+    public async Task<IActionResult> LogoutAsync()
+    {
+        string? rawToken = HttpContext.Request.Cookies["refresh_token"];
+        if (!string.IsNullOrWhiteSpace(rawToken))
+        {
+            _ = await refreshTokenService.RevokeAsync(rawToken);
+        }
+
+        this.DeleteRefreshCookie();
+        return Succee(message: "已退出登录");
+    }
+
+    private void SetRefreshCookie(string token, DateTime expiresAt)
+    {
+        HttpContext.Response.Cookies.Append("refresh_token", token, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = HttpContext.Request.IsHttps,
+            SameSite = SameSiteMode.Lax,
+            Path = "/api/account",
+            Expires = expiresAt
+        });
+    }
+
+    private void DeleteRefreshCookie()
+    {
+        HttpContext.Response.Cookies.Delete("refresh_token", new CookieOptions
+        {
+            Path = "/api/account",
+            Secure = HttpContext.Request.IsHttps,
+            SameSite = SameSiteMode.Lax
+        });
+    }
+
     /// <summary>
     /// Gets the captcha picture and response header
     /// 获取图片验证码 键在响应头里面

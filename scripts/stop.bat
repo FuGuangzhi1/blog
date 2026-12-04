@@ -1,25 +1,25 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul
 setlocal EnableExtensions
-title Blog.Fu - åœæ­¢æœåŠ¡
+title Blog.Fu - Stop
 cd /d "%~dp0.."
 
 echo ============================================================
-echo   Blog.Fu åœæ­¢æœåŠ¡
+echo   Blog.Fu Í£Ö¹·şÎñ
 echo ============================================================
 echo.
 
-echo [1/2] ç»“æŸ Blog.Fu.API è¿›ç¨‹...
+echo [1/2] ½áÊø Blog.Fu.API ½ø³Ì...
 taskkill /F /IM Blog.Fu.API.exe >nul 2>nul
 if errorlevel 1 (
-  echo   æ²¡æœ‰æ‰¾åˆ° Blog.Fu.API.exe
+  echo   Ã»ÓĞÕÒµ½ Blog.Fu.API.exe
 ) else (
-  echo   å·²ç»“æŸ Blog.Fu.API.exe
+  echo   ÒÑ½áÊø Blog.Fu.API.exe
 )
 
-echo [2/2] æŒ‰ç«¯å£æ¸…ç† node / dotnet è¿›ç¨‹ï¼ˆ1000 4200 4201 3000 3001 5100ï¼‰...
-powershell -NoProfile -Command "$ports = 1000,4200,4201,3000,3001,5100; $pids = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $ports -contains $_.LocalPort } | Select-Object -ExpandProperty OwningProcess -Unique; if ($pids) { $pids | ForEach-Object { try { Stop-Process -Id $_ -Force -ErrorAction Stop; Write-Host ('  å·²ç»“æŸ PID ' + $_) } catch { } } } else { Write-Host '  æ²¡æœ‰å ç”¨è¿™äº›ç«¯å£çš„è¿›ç¨‹' }"
+echo [2/2] °´¶Ë¿ÚÇåÀí node / dotnet ½ø³Ì£¨1000 4200 4201 3000 3001 5100£©...
+powershell -NoProfile -Command "$ports = 1000,4200,4201,3000,3001,5100; $pids = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $ports -contains $_.LocalPort } | Select-Object -ExpandProperty OwningProcess -Unique; if ($pids) { $pids | ForEach-Object { try { Stop-Process -Id $_ -Force -ErrorAction Stop; Write-Host ('  ÒÑ½áÊø PID ' + $_) } catch { } } } else { Write-Host '  Ã»ÓĞÕ¼ÓÃÕâĞ©¶Ë¿ÚµÄ½ø³Ì' }"
 
 echo.
-echo å®Œæˆã€‚
+echo Íê³É¡£
 pause

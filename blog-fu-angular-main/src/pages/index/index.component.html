@@ -1,4 +1,4 @@
-<div id="app">
+﻿<div id="app">
   <div class="textString">{{ loginService.text }}</div>
   <form
     nz-form
@@ -64,6 +64,8 @@
             [nzType]="loginService.passwordVisible ? 'eye' : 'eye-invisible'"
             (click)="
               loginService.passwordVisible = !loginService.passwordVisible
+            " tabindex="0" (keydown.enter)="
+              loginService.passwordVisible = !loginService.passwordVisible
             "></i>
         </ng-template>
         <ng-template #passwordErrorTpl let-control>
@@ -94,8 +96,8 @@
           title="点击重新获取"
           alt="点击获取验证"
           (click)="getImgCode()"
-          [src]="loginService.imgData"
-          style="width: 26%;cursor: pointer; height: 40px; margin-left: 4%; float: left" />
+          [src]="loginService.imgData()"
+          style="width: 26%;cursor: pointer; height: 40px; margin-left: 4%; float: left" tabindex="0" (keydown.enter)="getImgCode()" />
         <ng-template #verificationCodeErrorTpl let-control>
           <ng-container *ngIf="control.hasError('checkBlank')">
             <p>邮箱验证码不能有空格</p>
@@ -117,11 +119,11 @@
     </div>
     <br />
     <div class="form-line form-switch">
-      <label nz-checkbox formControlName="rememberMe">记住我</label>
+      <nz-checkbox formControlName="rememberMe">记住我</nz-checkbox>
       <a> 忘记密码</a>
     </div>
     <hr />
-    没有账号？<a (click)="toLoginOrRegister()">立即注册</a>
+    没有账号？<a (click)="toLoginOrRegister()" tabindex="0" (keydown.enter)="toLoginOrRegister()">立即注册</a>
     <hr />
     <div class="form-div-last">
       第三方登录
@@ -244,7 +246,7 @@
     </nz-form-item>
     <div class="item-foot">
       <hr />
-      <a (click)="toLoginOrRegister()">返回登录</a>
+      <a (click)="toLoginOrRegister()" tabindex="0" (keydown.enter)="toLoginOrRegister()">返回登录</a>
     </div>
   </form>
   <div class="foot">©2022-2022 || 隐私政策 || 使用协议</div>

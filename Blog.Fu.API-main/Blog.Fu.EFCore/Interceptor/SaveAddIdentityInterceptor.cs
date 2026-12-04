@@ -15,13 +15,16 @@ namespace Blog.Fu.EFCore.Interceptor;
 public class SaveAddIdentityInterceptor(
     IHttpContextAccessor httpContextAccessor) : SaveChangesInterceptor
 {
-    private HttpContext HttpContext { get; } = httpContextAccessor?.HttpContext
-              ?? throw new ArgumentNullException(nameof(httpContextAccessor));
+    // 修改人：fgz
+    // 修改时间：2026-12-04 11:38
+    // 修改内容：启动阶段/后台任务没有 HttpContext，原实现构造时直接抛 ArgumentNullException，
+    //           导致启动期种子数据无法落库；改为允许为空，按匿名用户记录。
+    private HttpContext? HttpContext => httpContextAccessor?.HttpContext;
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
                                                                           InterceptionResult<int> result,
                                                                           CancellationToken cancellationToken = default)
     {
-        IEnumerable<System.Security.Claims.Claim> claims = HttpContext.User.Claims;
+        IEnumerable<System.Security.Claims.Claim> claims = HttpContext?.User.Claims ?? [];
         User? user = claims.FirstOrDefault(x => x.Type == "User")?.Value.ToObject<User>();
         eventData.Context!.ChangeTracker.Entries()
              .MyForEach(delegate (EntityEntry e)
@@ -56,7 +59,7 @@ public class SaveAddIdentityInterceptor(
     }
     public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
     {
-        IEnumerable<System.Security.Claims.Claim> claims = HttpContext.User.Claims;
+        IEnumerable<System.Security.Claims.Claim> claims = HttpContext?.User.Claims ?? [];
         User? user = claims.FirstOrDefault(x => x.Type == "User")?.Value.ToObject<User>();
         eventData.Context!.ChangeTracker.Entries()
              .MyForEach(delegate (EntityEntry e)

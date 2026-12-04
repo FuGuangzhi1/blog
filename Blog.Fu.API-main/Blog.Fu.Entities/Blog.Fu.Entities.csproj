@@ -1,7 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <!-- 修改人：fgz -->
+    <!-- 修改时间：2026-12-04 10:40 -->
+    <!-- 修改内容：目标框架由 net9.0 升级到 net10.0。 -->
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -15,8 +18,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Abstractions" Version="2.2.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Core" Version="2.2.5" />
+    <!-- 修改人：fgz 修改时间：2026-12-04 10:40 -->
+    <!-- 修改内容：删除 ASP.NET Core 2.2 的 MVC 包，IActionResult/ObjectResult 改由 .NET 10 共享框架提供。 -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <ItemGroup>

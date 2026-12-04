@@ -1,3 +1,132 @@
-﻿<p>
-	Permissions works!
-</p>
+﻿<!-- 新增人：fgz 新增时间：2026-12-04 11:48 新增内容：权限管理页（菜单资源维护 + 角色授权） -->
+<div class="page permissions-page">
+  <h2 class="page-title">{{ 'permissions.title' | t }}</h2>
+
+  <nz-tabs>
+    <nz-tab [nzTitle]="'permissions.resourcesTab' | t">
+      <div class="toolbar">
+        <button nz-button nzType="primary" (click)="openAdd(null)">
+          <span nz-icon nzType="plus"></span>
+          {{ 'permissions.addRoot' | t }}
+        </button>
+        <button nz-button [nzLoading]="loading" (click)="loadResources()">
+          {{ 'common.refresh' | t }}
+        </button>
+        <span class="toolbar-tip">{{ 'permissions.treeTip' | t }}</span>
+      </div>
+
+      <nz-spin [nzSpinning]="loading">
+        <nz-tree
+          style="margin-top: 12px"
+          [nzData]="resourceNodes"
+          nzBlockNode
+          (nzClick)="onNodeClick($event)"
+        >
+          <ng-template #nzTreeTemplate let-node>
+            <span class="resource-node">
+              <span class="node-title">{{ node.title }}</span>
+              <span class="node-path" *ngIf="dataOf(node).path">/{{ dataOf(node).path }}</span>
+              <span class="node-level">L{{ dataOf(node).level }}</span>
+              <span class="node-actions">
+                <span
+                  nz-icon
+                  nzType="plus"
+                  nzTheme="outline"
+                  [title]="'permissions.addChild' | t"
+                  (click)="$event.stopPropagation(); openAdd(dataOf(node))" tabindex="0" (keydown.enter)="$event.stopPropagation(); openAdd(dataOf(node))"></span>
+                <span
+                  nz-icon
+                  nzType="edit"
+                  nzTheme="outline"
+                  [title]="'common.edit' | t"
+                  (click)="$event.stopPropagation(); openEdit(dataOf(node))" tabindex="0" (keydown.enter)="$event.stopPropagation(); openEdit(dataOf(node))"></span>
+                <span
+                  nz-icon
+                  nzType="delete"
+                  nzTheme="outline"
+                  [title]="'common.delete' | t"
+                  nz-popconfirm
+                  [nzPopconfirmTitle]="'permissions.deleteConfirm' | t"
+                  (click)="$event.stopPropagation(); $event"
+                  (nzOnConfirm)="remove(dataOf(node))" tabindex="0" (keydown.enter)="$event.stopPropagation(); $event"></span>
+              </span>
+            </span>
+          </ng-template>
+        </nz-tree>
+        <nz-empty *ngIf="resourceNodes.length === 0" [nzNotFoundContent]="'common.empty' | t"></nz-empty>
+      </nz-spin>
+    </nz-tab>
+
+    <nz-tab [nzTitle]="'permissions.grantTab' | t">
+      <div class="toolbar">
+        <nz-select
+          style="min-width: 220px"
+          [(ngModel)]="selectedRoleId"
+          (ngModelChange)="loadRoleResources()"
+          [nzPlaceHolder]="'permissions.selectRole' | t"
+        >
+          <nz-option *ngFor="let role of roles" [nzValue]="role.id" [nzLabel]="role.roleName || '-'"></nz-option>
+        </nz-select>
+        <button nz-button nzType="primary" [nzLoading]="saving" (click)="saveRoleResources()">
+          {{ 'permissions.saveGrant' | t }}
+        </button>
+        <button nz-button [nzLoading]="loading" (click)="loadRoleResources()">
+          {{ 'common.refresh' | t }}
+        </button>
+        <span class="toolbar-tip">{{ 'permissions.grantTip' | t }}</span>
+      </div>
+
+      <nz-spin [nzSpinning]="loading">
+        <nz-tree
+          #roleTree
+          style="margin-top: 12px"
+          [nzData]="roleNodes"
+          nzCheckable
+          nzCheckStrictly
+          nzBlockNode
+        ></nz-tree>
+        <nz-empty *ngIf="roleNodes.length === 0" [nzNotFoundContent]="'common.empty' | t"></nz-empty>
+      </nz-spin>
+    </nz-tab>
+  </nz-tabs>
+
+  <nz-modal
+    [(nzVisible)]="modalVisible"
+    [nzTitle]="editingId ? ('permissions.editResource' | t) : ('permissions.addResource' | t)"
+    [nzOkLoading]="saving"
+    (nzOnOk)="save()"
+    (nzOnCancel)="modalVisible = false"
+  >
+    <ng-container *nzModalContent>
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'permissions.resourceName' | t }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input [(ngModel)]="form.resourceName" [placeholder]="'permissions.resourceNamePlaceholder' | t" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{ 'permissions.path' | t }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input [(ngModel)]="form.path" [placeholder]="'permissions.pathPlaceholder' | t" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{ 'permissions.icon' | t }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input [(ngModel)]="form.icon" placeholder="bars / user / tool" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{ 'permissions.sort' | t }}</nz-form-label>
+        <nz-form-control>
+          <nz-input-number [(ngModel)]="form.sort" [nzMin]="0" style="width: 100%"></nz-input-number>
+        </nz-form-control>
+      </nz-form-item>
+      <p class="modal-tip">
+        {{ 'permissions.level' | t }}: {{ form.level }} ·
+        {{ 'permissions.parent' | t }}:
+        {{ editingId ? (form.parentID || ('permissions.root' | t)) : (form.parentID ? form.parentID : ('permissions.root' | t)) }}
+      </p>
+    </ng-container>
+  </nz-modal>
+</div>

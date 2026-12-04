@@ -17,12 +17,16 @@ import {
   TimeoutError,
   timer,
   catchError,
+  throwError,
+  switchMap,
 } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { Router } from '@angular/router';
 import { ResponseResult } from './entities';
-import { IS_ERROR, IS_LOADING, IS_MESSAGE } from './httpContextToken';
+import { IS_ERROR, IS_LOADING, IS_MESSAGE, IS_RETRY } from './httpContextToken';
 import { GlobalService } from '../services/global.service';
+import { GlobalConfigService } from '../services/global-config.service';
+import { AuthService } from '../services/auth.service';
 import { environment } from 'src/environments/environment';
 
 @Injectable()
@@ -30,7 +34,9 @@ export class Interceptor implements HttpInterceptor {
   constructor(
     private router: Router,
     private message: NzMessageService,
-    private globalService: GlobalService
+    private globalService: GlobalService,
+    private globalConfig: GlobalConfigService,
+    private auth: AuthService
   ) {}
   intercept = (
     request: HttpRequest<any>,
@@ -38,29 +44,38 @@ export class Interceptor implements HttpInterceptor {
   ): Observable<HttpEvent<any>> => {
     request = request.clone({
       url: environment.baseURL + request.url,
-      // 修改人：fgz
-      // 修改时间：2026-12-03 20:37
-      // 修改内容：同时携带 RefreshToken，后端才能在 AccessToken 过期时自动续签并通过响应头下发新 token。
+      // 修改人：fgz 修改时间：2026-12-04 20:00
+      // 修改内容：访问令牌只从内存读取，刷新令牌由 HttpOnly Cookie 自动携带，不再写 localStorage。
+      withCredentials: true,
       setHeaders: {
-        AccessToken: window.localStorage.getItem('token') ?? '',
-        RefreshToken: window.localStorage.getItem('refreshToken') ?? '',
+        AccessToken: this.auth.getToken(),
       },
     });
     let requestResult: Observable<HttpEvent<any>> = next.handle(request).pipe(
-      timeout(60 * 1000), //超时时间
-      // 修改人：fgz
-      // 修改时间：2026-12-03 20:20
-      // 修改内容：后端在刷新窗口期会通过响应头下发新的 AccessToken，原来完全不读取；
-      //           这里接收后写回本地，避免 access token 过期后直接掉线。
-      tap((event: HttpEvent<any>) => {
-        if (event.type === HttpEventType.Response) {
-          const refreshedToken = event.headers.get('AccessToken');
-          if (refreshedToken) {
-            window.localStorage.setItem('token', refreshedToken);
-          }
-        }
-      })
+      // 修改人：fgz 修改时间：2026-12-04 14:38 修改内容：请求超时时间改为全局配置项，默认仍为 60 秒。
+      timeout((this.globalConfig.config().requestTimeout || 60) * 1000), //超时时间
     );
+
+    const isAuthEndpoint = request.url.includes('account/login')
+      || request.url.includes('account/refreshToken')
+      || request.url.includes('account/logout');
+    if (!isAuthEndpoint) {
+      // 修改人：fgz 修改时间：2026-12-04 20:02
+      // 修改内容：访问令牌过期时先调用刷新接口续期并重试一次，失败再交给统一错误处理。
+      requestResult = requestResult.pipe(
+        catchError((error: HttpErrorResponse) => {
+          if (error.status === 401 && !request.context.get(IS_RETRY)) {
+            return this.auth.refresh().pipe(
+              switchMap((token) => next.handle(request.clone({
+                setHeaders: { AccessToken: token },
+                context: request.context.set(IS_RETRY, true),
+              })))
+            );
+          }
+          return throwError(() => error);
+        })
+      );
+    }
     if (request.context.get(IS_ERROR) === true) {
       //是否统一错误处理
       requestResult = requestResult.pipe(
@@ -97,7 +112,7 @@ export class Interceptor implements HttpInterceptor {
   //错误处理
   error = (
     errorInfo: HttpErrorResponse,
-    cauht: Observable<HttpEvent<any>>
+    _cauht: Observable<HttpEvent<any>>
   ): ObservableInput<any> => {
     console.error(errorInfo);
     let result: ResponseResult<any> | null = null;
@@ -129,6 +144,7 @@ export class Interceptor implements HttpInterceptor {
       // 修改内容：原来 401 只在“错误体带 message”时才跳登录，且不清 token，用户可以绕回后台；
       //           改为无条件清理本地会话并跳转。
       if (errorInfo.status === 401) {
+        this.auth.clear();
         ['token', 'refreshToken', 'userInfo'].forEach((key) =>
           window.localStorage.removeItem(key)
         );

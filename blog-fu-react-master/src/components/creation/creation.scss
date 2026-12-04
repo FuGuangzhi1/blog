@@ -1,4 +1,236 @@
+// 修改人：fgz 修改时间：2026-12-04 12:20
+// 修改内容：创作中心与写文章页样式重构，统一玻璃卡片、页面头部与主题变量。
 #creation {
-    width: 100%;
-    height: 100%;
+  width: 100%;
+  padding-bottom: 12px;
+
+  .creation-create.ant-btn {
+    height: 46px;
+    padding-inline: 22px;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    box-shadow: 0 14px 30px color-mix(in srgb, var(--theme-primary) 32%, transparent);
+  }
+
+  .creation-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border: 1px solid var(--theme-border);
+    border-radius: var(--radius-card);
+    background: color-mix(in srgb, var(--theme-surface) 82%, transparent);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 12px 30px var(--theme-shadow);
+
+    .creation-search {
+      max-width: 360px;
+    }
+
+    .creation-total {
+      color: var(--theme-text-muted);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+  }
+
+  .creation-table-card {
+    padding: 8px;
+    border: 1px solid var(--theme-border);
+    border-radius: var(--radius-card);
+    background: color-mix(in srgb, var(--theme-surface) 86%, transparent);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 16px 40px var(--theme-shadow);
+    overflow: hidden;
+
+    .ant-table {
+      background: transparent;
+    }
+
+    .ant-table-thead > tr > th {
+      background: color-mix(in srgb, var(--theme-surface-alt) 76%, transparent);
+      color: var(--theme-text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--theme-border);
+    }
+
+    .ant-table-tbody > tr > td {
+      border-bottom: 1px solid var(--theme-border);
+    }
+
+    .ant-table-tbody > tr:hover > td {
+      background: color-mix(in srgb, var(--theme-primary) 5%, transparent) !important;
+    }
+
+    .ant-pagination {
+      padding-right: 10px;
+    }
+  }
+
+  .creation-title-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .creation-cover {
+    width: 52px;
+    height: 38px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex: 0 0 52px;
+    background: var(--theme-surface-alt);
+  }
+
+  .creation-cover-empty {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--theme-primary);
+    font-size: 17px;
+  }
+}
+
+// ---------- 写文章 / 编辑 ----------
+
+#article-editor {
+  width: 100%;
+  padding-bottom: 24px;
+
+  .editor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+
+    .editor-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .ant-btn {
+        border-radius: var(--radius-pill);
+      }
+
+      h2 {
+        font-size: clamp(24px, 2.6vw, 32px);
+        font-weight: 750;
+        letter-spacing: -0.02em;
+        color: var(--theme-heading);
+      }
+    }
+
+    > .ant-btn {
+      height: 44px;
+      padding-inline: 20px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+    }
+  }
+
+  .editor-card {
+    padding: 26px;
+    border: 1px solid var(--theme-border);
+    border-radius: var(--radius-card);
+    background: color-mix(in srgb, var(--theme-surface) 88%, transparent);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 16px 40px var(--theme-shadow);
+  }
+
+  .editor-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .editor-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+
+    > label {
+      color: var(--theme-text);
+      font-weight: 600;
+      font-size: 13px;
+    }
+  }
+
+  .editor-field-grow {
+    flex: 1 1 420px;
+  }
+
+  .editor-field-type {
+    flex: 0 0 240px;
+  }
+
+  .editor-cover-preview {
+    margin-bottom: 18px;
+
+    .ant-tag {
+      margin-bottom: 6px;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: var(--radius-control);
+      object-fit: cover;
+      border: 1px solid var(--theme-border);
+    }
+  }
+
+  .editor-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+
+    .ant-btn {
+      border-radius: var(--radius-pill);
+      padding-inline: 18px;
+    }
+  }
+
+  .md-editor {
+    border-radius: var(--radius-control);
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 767px) {
+  #creation {
+    .creation-toolbar {
+      flex-direction: column;
+      align-items: flex-start;
+
+      .creation-search {
+        max-width: none;
+        width: 100%;
+      }
+    }
+  }
+
+  #article-editor {
+    .editor-header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .editor-card {
+      padding: 16px;
+    }
+
+    .editor-field-type {
+      flex: 1 1 100%;
+    }
+  }
 }

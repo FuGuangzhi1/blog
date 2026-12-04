@@ -35,4 +35,7 @@ public class Chat : BaseModel
     // 是否已读取
     public bool IsRead { get; set; }
 
+
+    [JsonIgnore, ForeignKey(nameof(UserID))] public User? Sender { get; set; }
+    [JsonIgnore, ForeignKey(nameof(ObjectID))] public User? Receiver { get; set; }
 }

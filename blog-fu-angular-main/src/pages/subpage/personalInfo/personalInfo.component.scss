@@ -1,1 +1,112 @@
-﻿
+// 新增人：fgz
+// 新增时间：2026-12-04 11:38
+// 新增内容：个人信息页样式。
+.personal-page {
+  .profile-card {
+    border-radius: 10px;
+
+    .avatar-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0;
+      text-align: center;
+    }
+
+    .profile-name {
+      margin: 12px 0 4px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #1f2d3d;
+    }
+
+    .profile-account {
+      margin: 0 0 8px;
+      color: #8c98a8;
+      font-size: 13px;
+    }
+
+    .profile-roles {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .profile-meta {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        font-size: 13px;
+        color: #64748b;
+
+        strong {
+          color: #334155;
+          font-weight: 500;
+          text-align: right;
+          word-break: break-all;
+        }
+      }
+    }
+  }
+
+  .password-card {
+    margin-top: 20px;
+    border-radius: 10px;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 12px;
+  }
+}
+
+// 新增人：fgz
+// 新增时间：2026-12-04 16:38
+// 新增内容：头像直接上传、悬浮相机按钮与提示文案。
+.avatar-wrap {
+  position: relative;
+  display: inline-flex;
+
+  nz-avatar {
+    border: 3px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 8px 20px rgba(15, 35, 95, 0.12);
+  }
+
+  .avatar-uploader {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+  }
+
+  .avatar-edit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--ant-primary-color);
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(30, 136, 229, 0.32);
+    transition: transform 0.2s ease;
+
+    &:hover {
+      transform: scale(1.06);
+    }
+  }
+}
+
+.avatar-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #94a3b8;
+}

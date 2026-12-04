@@ -1,0 +1,122 @@
+<div class="page">
+  <h2 class="page-title">{{ 'recycle.title' | t }}</h2>
+
+  <nz-tabs [(nzSelectedIndex)]="activeTab">
+    <nz-tab [nzTitle]="('recycle.articles' | t) + ' (' + articles.length + ')'">
+      <nz-table
+        #articleTable
+        [nzData]="articles"
+        [nzLoading]="loadingArticles"
+        nzSize="middle"
+        [nzPageSize]="globalConfig.config().pageSize"
+      >
+        <thead>
+          <tr>
+            <th>{{ 'recycle.titleCol' | t }}</th>
+            <th nzWidth="140px">{{ 'recycle.type' | t }}</th>
+            <th nzWidth="140px">{{ 'recycle.author' | t }}</th>
+            <th nzWidth="170px">{{ 'recycle.time' | t }}</th>
+            <th nzWidth="100px">{{ 'common.actions' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of articleTable.data">
+            <td>{{ row.title || '-' }}</td>
+            <td>{{ row.articleTypeName || '-' }}</td>
+            <td>{{ row.author || '-' }}</td>
+            <td>{{ row.createTime | date: 'yyyy-MM-dd HH:mm' }}</td>
+            <td>
+              <button
+                nz-button
+                nzType="link"
+                nz-popconfirm
+                [nzPopconfirmTitle]="'recycle.restoreConfirm' | t"
+                (nzOnConfirm)="restoreArticle(row.id)"
+              >
+                {{ 'recycle.restore' | t }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </nz-table>
+    </nz-tab>
+
+    <nz-tab [nzTitle]="('recycle.comments' | t) + ' (' + comments.length + ')'">
+      <nz-table
+        #commentTable
+        [nzData]="comments"
+        [nzLoading]="loadingComments"
+        nzSize="middle"
+        [nzPageSize]="globalConfig.config().pageSize"
+      >
+        <thead>
+          <tr>
+            <th>{{ 'recycle.content' | t }}</th>
+            <th nzWidth="140px">{{ 'recycle.author' | t }}</th>
+            <th nzWidth="200px">{{ 'comment.article' | t }}</th>
+            <th nzWidth="170px">{{ 'recycle.time' | t }}</th>
+            <th nzWidth="100px">{{ 'common.actions' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of commentTable.data">
+            <td>{{ row.commentContent || '-' }}</td>
+            <td>{{ row.isAnonymity ? ('comment.anonymous' | t) : (row.authorName || '-') }}</td>
+            <td>{{ row.articleTitle || '-' }}</td>
+            <td>{{ row.createTime | date: 'yyyy-MM-dd HH:mm' }}</td>
+            <td>
+              <button
+                nz-button
+                nzType="link"
+                nz-popconfirm
+                [nzPopconfirmTitle]="'recycle.restoreConfirm' | t"
+                (nzOnConfirm)="restoreComment(row.id)"
+              >
+                {{ 'recycle.restore' | t }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </nz-table>
+    </nz-tab>
+
+    <nz-tab [nzTitle]="('recycle.diaries' | t) + ' (' + diaries.length + ')'">
+      <nz-table
+        #diaryTable
+        [nzData]="diaries"
+        [nzLoading]="loadingDiaries"
+        nzSize="middle"
+        [nzPageSize]="globalConfig.config().pageSize"
+      >
+        <thead>
+          <tr>
+            <th>{{ 'recycle.titleCol' | t }}</th>
+            <th nzWidth="120px">{{ 'diary.mood' | t }}</th>
+            <th>{{ 'recycle.content' | t }}</th>
+            <th nzWidth="170px">{{ 'recycle.time' | t }}</th>
+            <th nzWidth="100px">{{ 'common.actions' | t }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of diaryTable.data">
+            <td>{{ row.title || '-' }}</td>
+            <td>{{ row.mood || '-' }}</td>
+            <td>{{ row.content || '-' }}</td>
+            <td>{{ row.createTime | date: 'yyyy-MM-dd HH:mm' }}</td>
+            <td>
+              <button
+                nz-button
+                nzType="link"
+                nz-popconfirm
+                [nzPopconfirmTitle]="'recycle.restoreConfirm' | t"
+                (nzOnConfirm)="restoreDiary(row.id)"
+              >
+                {{ 'recycle.restore' | t }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </nz-table>
+    </nz-tab>
+  </nz-tabs>
+</div>

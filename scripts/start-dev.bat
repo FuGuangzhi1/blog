@@ -1,12 +1,12 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul
 setlocal EnableExtensions
-title Blog.Fu - å¼€å‘çŽ¯å¢ƒ
+title Blog.Fu - Dev
 cd /d "%~dp0.."
 set "ROOT=%CD%"
 
 echo ============================================================
-echo   Blog.Fu å¼€å‘çŽ¯å¢ƒ
+echo   Blog.Fu ¿ª·¢»·¾³
 echo   API      http://localhost:1000
 echo   Angular  http://localhost:4200
 echo   React    http://localhost:3000
@@ -14,33 +14,69 @@ echo ============================================================
 echo.
 
 if not exist "%ROOT%\Blog.Fu.API-main\Blog.Fu.sln" (
-  echo [é”™è¯¯] æœªæ‰¾åˆ° Blog.Fu.API-main\Blog.Fu.sln
-  echo        è¯·ç¡®è®¤ç›®å½•ç»“æž„ï¼Œæˆ–å…ˆè¿è¡Œ scripts\install.bat
+  echo [´íÎó] Î´ÕÒµ½ Blog.Fu.API-main\Blog.Fu.sln
+  echo        ÇëÈ·ÈÏÄ¿Â¼½á¹¹£¬»òÏÈÔËÐÐ scripts\install.bat
   pause
   exit /b 1
 )
 if not exist "%ROOT%\blog-fu-angular-main\node_modules" (
-  echo [æç¤º] Angular ä¾èµ–æœªå®‰è£…ï¼Œå…ˆæ‰§è¡Œ scripts\install.bat
+  echo [ÌáÊ¾] Angular ÒÀÀµÎ´°²×°£¬ÏÈÖ´ÐÐ scripts\install.bat
   pause
   exit /b 1
 )
 if not exist "%ROOT%\blog-fu-react-master\node_modules" (
-  echo [æç¤º] React ä¾èµ–æœªå®‰è£…ï¼Œå…ˆæ‰§è¡Œ scripts\install.bat
+  echo [ÌáÊ¾] React ÒÀÀµÎ´°²×°£¬ÏÈÖ´ÐÐ scripts\install.bat
   pause
   exit /b 1
 )
 
-echo [1/3] å¯åŠ¨ APIï¼ˆDevelopmentï¼‰...
-start "Blog.Fu.API [dev]" /D "%ROOT%\Blog.Fu.API-main" cmd /k "set ASPNETCORE_ENVIRONMENT=Development && dotnet run --project Blog.Fu.API --no-launch-profile --urls http://localhost:1000"
+echo [0/3] ÊÍ·ÅÒÑÕ¼ÓÃ¶Ë¿Ú£¨1000 / 4200 / 3000£©...
+powershell -NoProfile -Command "$ports=1000,4200,3000; Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $ports -contains $_.LocalPort } | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }" >nul 2>nul
+echo   Íê³É
 
-echo [2/3] å¯åŠ¨ Angular åŽå°...
-start "Angular Admin [dev]" /D "%ROOT%\blog-fu-angular-main" cmd /k "npm start"
+echo [1/3] Æô¶¯ API£¨Development£©...
+start "Blog.Fu.API [dev]" /D "%ROOT%\Blog.Fu.API-main" cmd /k "set "ASPNETCORE_ENVIRONMENT=Development" && dotnet run --project Blog.Fu.API --no-launch-profile --urls http://localhost:1000"
 
-echo [3/3] å¯åŠ¨ React å‰å°...
-start "React Blog [dev]" /D "%ROOT%\blog-fu-react-master" cmd /k "set BROWSER=none && npm start"
+echo [2/3] Æô¶¯ Angular ºóÌ¨...
+start "Angular Admin [dev]" /D "%ROOT%\blog-fu-angular-main" cmd /k "set "BROWSERSLIST_IGNORE_OLD_DATA=true" && npm start"
+
+echo [3/3] Æô¶¯ React Ç°Ì¨...
+start "React Blog [dev]" /D "%ROOT%\blog-fu-react-master" cmd /k "set "BROWSER=none" && set "PORT=3000" && set "BROWSERSLIST_IGNORE_OLD_DATA=true" && npm start"
 
 echo.
-echo å·²åœ¨æ–°çª—å£å¯åŠ¨ä¸‰ä¸ªæœåŠ¡ï¼Œé¦–æ¬¡å¯åŠ¨éœ€è¦ç­‰å¾…ç¼–è¯‘å®Œæˆã€‚
-echo é¦–æ¬¡ä½¿ç”¨è¯·åˆå§‹åŒ–æ•°æ®åº“ï¼šscripts\init-db.bat
-echo åœæ­¢æ‰€æœ‰æœåŠ¡ï¼šscripts\stop.bat
+echo µÈ´ý·þÎñ±àÒëÆô¶¯£¨Ê×´ÎÔ¼ 30-60 Ãë£¬ÇëÎð¹Ø±ÕÐÂ´°¿Ú£©...
+call :wait_port 1000 "API"
+call :wait_port 4200 "Angular"
+call :wait_port 3000 "React"
+
+echo.
+echo ============================================================
+echo   Æô¶¯Íê³É£¬·ÃÎÊµØÖ·£º
+echo   React Ç°Ì¨     http://localhost:3000
+echo   Angular ºóÌ¨   http://localhost:4200
+echo   API Scalar     http://localhost:1000/scalar/v1
+echo   Ä¬ÈÏÕËºÅ       1314520 / Fgz123456
+echo ============================================================
+echo Ê×´ÎÊ¹ÓÃÈçÎ´³õÊ¼»¯Êý¾Ý¿â£ºscripts\init-db.bat
+echo Í£Ö¹ËùÓÐ·þÎñ£ºscripts\stop.bat
 pause
+exit /b 0
+
+:wait_port
+setlocal
+set "P=%~1"
+set "N=%~2"
+set /a C=0
+:wait_loop
+powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort %P% -State Listen -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }" >nul 2>nul
+if errorlevel 1 goto :wait_again
+echo   [¾ÍÐ÷] %N% ¶Ë¿Ú %P%
+endlocal & exit /b 0
+:wait_again
+set /a C+=1
+if %C% GEQ 60 (
+  echo   [³¬Ê±] %N% ¶Ë¿Ú %P% Î´¾ÍÐ÷£¬Çë²é¿´¶ÔÓ¦´°¿ÚµÄ±àÒëÈÕÖ¾
+  endlocal & exit /b 1
+)
+ping -n 3 127.0.0.1 >nul 2>nul
+goto :wait_loop

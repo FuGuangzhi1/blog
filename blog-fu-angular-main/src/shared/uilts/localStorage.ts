@@ -15,7 +15,7 @@ export function set(key: string, val: string): void {
   try {
     if (!key) return
     return localStorage.setItem(key, val)
-  } catch (err) { }
+  } catch { }
 }
 
 /**
@@ -27,7 +27,7 @@ export function get(key: string): string {
   try {
     if (!key) return ''
     return localStorage.getItem(key) ?? ''
-  } catch (err) {
+  } catch {
     return ''
   }
 }
@@ -41,7 +41,7 @@ export function remove(key: string): boolean | void {
   try {
     if (typeof key === 'undefined') return localStorage.clear()
     return localStorage.removeItem(key)
-  } catch (err) {
+  } catch {
     return false
   }
 }
@@ -59,7 +59,7 @@ export function support(): boolean {
     } else {
       return false
     }
-  } catch (err) {
+  } catch {
     return false
   }
 }

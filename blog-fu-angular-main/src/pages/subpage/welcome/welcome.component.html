@@ -1,3 +1,76 @@
-<p>
-  welcome works!
-</p>
+<!-- 新增人：fgz 新增时间：2026-12-04 11:27 新增内容：首页仪表盘布局 -->
+<nz-spin [nzSpinning]="loading">
+  <div class="page dashboard">
+    <div class="hero">
+      <div>
+        <h2 class="hero-title">{{ 'welcome.greeting' | t }}{{ displayName ? '，' + displayName : '' }}</h2>
+        <p class="hero-sub">{{ 'welcome.subTitle' | t }}</p>
+      </div>
+      <div class="hero-date">
+        <span class="date-day">{{ today | date: 'dd' }}</span>
+        <span class="date-rest">{{ today | date: 'yyyy-MM' }}</span>
+      </div>
+    </div>
+
+    <!-- 修改人：fgz 修改时间：2026-12-04 12:45
+         修改原因：nz-col 叠加 *ngFor 与 nz-card 会导致变更检测死循环（页面卡死），
+         统计卡片改用普通 grid 布局。 -->
+    <div class="stat-grid">
+      <div class="stat-card" *ngFor="let stat of stats">
+        <span class="stat-icon" [style.background]="stat.color + '1a'" [style.color]="stat.color">
+          <i nz-icon [nzType]="stat.icon" nzTheme="outline"></i>
+        </span>
+        <div>
+          <div class="stat-value">{{ stat.value }}</div>
+          <div class="stat-label">{{ stat.key | t }}</div>
+        </div>
+      </div>
+    </div>
+
+    <nz-row [nzGutter]="16">
+      <nz-col [nzXs]="24" [nzLg]="12">
+        <nz-card [nzTitle]="'welcome.recentArticles' | t" class="panel">
+          <nz-empty *ngIf="!summary?.recentArticles?.length" [nzNotFoundContent]="'welcome.noArticles' | t"></nz-empty>
+          <ul class="recent-list" *ngIf="summary?.recentArticles?.length">
+            <li *ngFor="let item of summary?.recentArticles">
+              <span class="dot"></span>
+              <span class="recent-title" [title]="item.title || ''">{{ item.title || '-' }}</span>
+              <nz-tag nzColor="blue">{{ item.heat }} {{ 'welcome.heat' | t }}</nz-tag>
+              <span class="recent-time">{{ item.createTime | date: 'MM-dd HH:mm' }}</span>
+            </li>
+          </ul>
+        </nz-card>
+      </nz-col>
+
+      <nz-col [nzXs]="24" [nzLg]="12">
+        <nz-card [nzTitle]="'welcome.recentComments' | t" class="panel">
+          <nz-empty *ngIf="!summary?.recentComments?.length" [nzNotFoundContent]="'welcome.noComments' | t"></nz-empty>
+          <ul class="recent-list" *ngIf="summary?.recentComments?.length">
+            <li *ngFor="let item of summary?.recentComments">
+              <nz-avatar nzSize="small" nzIcon="user"></nz-avatar>
+              <span class="recent-title" [title]="item.content || ''">{{ item.content || '-' }}</span>
+              <span class="recent-author">{{ item.authorName || ('comment.anonymous' | t) }}</span>
+              <span class="recent-time">{{ item.createTime | date: 'MM-dd HH:mm' }}</span>
+            </li>
+          </ul>
+        </nz-card>
+      </nz-col>
+    </nz-row>
+
+    <nz-row [nzGutter]="16">
+      <nz-col [nzSpan]="24">
+        <nz-card [nzTitle]="'welcome.recentDiaries' | t" class="panel">
+          <nz-empty *ngIf="!summary?.recentDiaries?.length" [nzNotFoundContent]="'welcome.noDiaries' | t"></nz-empty>
+          <ul class="recent-list" *ngIf="summary?.recentDiaries?.length">
+            <li *ngFor="let item of summary?.recentDiaries">
+              <span class="dot orange"></span>
+              <span class="recent-title">{{ item.title || '-' }}</span>
+              <nz-tag *ngIf="item.mood" nzColor="orange">{{ item.mood }}</nz-tag>
+              <span class="recent-time">{{ item.createTime | date: 'yyyy-MM-dd' }}</span>
+            </li>
+          </ul>
+        </nz-card>
+      </nz-col>
+    </nz-row>
+  </div>
+</nz-spin>

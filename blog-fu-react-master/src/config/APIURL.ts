@@ -11,3 +11,27 @@ export const BASE_URL = normalize(
 export const IMG_URL = normalize(
   process.env.REACT_APP_IMG_BASE_URL ?? "http://123.207.251.112:1111/"
 );
+
+// 新增人：fgz
+// 新增时间：2026-12-04 11:25
+// 新增内容：图库/头像等静态资源由 API 的 wwwroot 提供，这里统一补全 API 源地址。
+export const API_ORIGIN = (() => {
+  try {
+    return new URL(BASE_URL).origin;
+  } catch {
+    return "";
+  }
+})();
+
+export function assetUrl(path?: string): string {
+  if (!path) {
+    return "";
+  }
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+  return `${API_ORIGIN}${path.startsWith("/") ? "" : "/"}${path}`;
+}
+
+export const RSS_URL = `${BASE_URL}site/getRss`;
+export const SITEMAP_URL = `${BASE_URL}site/getSitemap`;

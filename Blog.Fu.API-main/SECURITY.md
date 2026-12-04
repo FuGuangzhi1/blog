@@ -45,13 +45,13 @@ export Cors__AllowedOrigins__0="https://your-frontend.example.com"
 - 密码从无盐 MD5 改为 PBKDF2-SHA256（210,000 次迭代），历史 MD5 登录成功后自动升级。
 - 验证码答案不再通过 `codeText` 响应头和日志下发。
 - 用户、角色、资源、字典、IP 管理、考试、日记、测试、ffmpeg 等接口补充「主角」角色校验。
-- Swagger 默认仅开发环境开启（`Swagger__Enabled` 可覆盖）；CORS 从 `AllowAnyOrigin` 改为白名单。
+- 接口文档（Scalar + OpenAPI）默认仅开发环境开启（`Swagger__Enabled` 可覆盖）；CORS 从 `AllowAnyOrigin` 改为白名单。
 - 限流 key 从“全局方法名”改为“IP + 方法”，避免单点刷爆导致全站 429。
 
 ## 四、仍未处理（建议后续跟进）
 
-- 数据库没有任何 EF 迁移文件，仍依赖 `EnsureCreated/EnsureDeleted`；生产环境应补迁移。
+- ~~数据库没有任何 EF 迁移文件~~ 已引入 EF Core 迁移（`Blog.Fu.EFCore/Migrations`），开发/测试启动自动迁移，生产可执行 `scripts\db-migrate.bat`。
 - 实体没有导航属性与显式索引，关联查询需要手写 Join。
-- 读写分离拦截器通过关闭/重开连接实现，事务与一致性风险未改。
+- 读写分离的危险实现已移除；如需读写分离，建议使用独立只读 DbContext，而不是在命令拦截器里切换连接。
 - SignalR 使用 Header 鉴权，浏览器 WebSocket 无法携带，实际不可用。
-- 前端仍未使用 HTTPS，Angular 仍把 token 放在 localStorage。
+- 前端访问令牌已改为内存存储、刷新令牌使用 HttpOnly Cookie 并支持撤销/轮换；生产仍需 HTTPS。

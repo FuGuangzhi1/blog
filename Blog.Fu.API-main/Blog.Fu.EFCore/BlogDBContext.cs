@@ -27,6 +27,11 @@ public partial class BlogDBContext : DbContext
     /// 用户密码表
     /// </summary>
     public virtual DbSet<PassWord> PassWords => base.Set<PassWord>();
+
+    /// <summary>
+    /// 刷新令牌表
+    /// </summary>
+    public virtual DbSet<RefreshToken> RefreshTokens => base.Set<RefreshToken>();
     /// <summary>
     /// 资源表
     /// </summary>

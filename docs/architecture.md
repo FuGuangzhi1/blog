@@ -1,0 +1,118 @@
+# 架构说明
+
+## 1. 系统上下文
+
+```mermaid
+flowchart LR
+    U[浏览器用户] --> R[React 博客前台 :3000]
+    A[管理员] --> G[Angular 后台 :4200]
+
+    R -->|HTTP / JSON| API[.NET 10 Web API :1000]
+    G -->|HTTP / JSON| API
+
+    API --> DB[(SQL Server / SQLite)]
+    API --> CACHE[(MemoryCache / Redis 可选)]
+    API --> FS[wwwroot 文件与视频]
+    API --> EXT[SMTP / 微信 / 钉钉 等外部服务]
+```
+
+## 2. 后端分层
+
+```mermaid
+flowchart TB
+    subgraph API[Blog.Fu.API]
+        C[动态 API 控制器<br/>Service + IAutoApi]
+        F[过滤器<br/>鉴权 / 角色 / 限流 / 黑名单]
+        M[中间件<br/>异常 / 结果 / 认证 / 日志]
+        S[业务服务<br/>Article / Comment / Chat / Exam ...]
+        T[工具服务<br/>JWT / 刷新令牌 / 邮件 / PDF]
+    end
+
+    subgraph CORE[Blog.Fu.EFCore]
+        CTX[BlogDBContext]
+        REPO[EFCoreRepository]
+        INT[拦截器<br/>审计 / SQL 日志]
+        MIG[EF Core 迁移]
+    end
+
+    subgraph ENT[Blog.Fu.Entities]
+        E[实体 / DTO / 视图模型]
+    end
+
+    subgraph COM[Blog.Fu.Common]
+        H[Helper<br/>安全 / 文件 / 图像 / 邮件 / Redis]
+    end
+
+    C --> S
+    F --> S
+    S --> REPO
+    REPO --> CTX
+    CTX --> ENT
+    S --> H
+    API --> COM
+```
+
+## 3. 认证流程
+
+```mermaid
+sequenceDiagram
+    participant B as 浏览器
+    participant A as API
+    participant D as 数据库
+
+    B->>A: POST /api/account/loginNeedVerificationCode
+    A->>D: 校验用户 + PBKDF2 密码
+    A->>D: 写入 RefreshToken(SHA256 哈希)
+    A-->>B: AccessToken(JSON) + refresh_token(HttpOnly Cookie)
+    Note over B: AccessToken 只存内存
+
+    B->>A: 业务请求 + AccessToken
+    alt AccessToken 过期
+        A-->>B: 401 + ExpireIn
+        B->>A: POST /api/account/refreshToken (Cookie)
+        A->>D: 校验旧令牌并轮换
+        A-->>B: 新 AccessToken + 新 Cookie
+        B->>A: 重试原请求
+    end
+
+    B->>A: POST /api/account/logout
+    A->>D: 撤销 RefreshToken
+    A-->>B: 清除 Cookie
+```
+
+## 4. 核心数据模型
+
+```mermaid
+erDiagram
+    User ||--o| PassWord : has
+    User ||--o{ UserRole : has
+    Role ||--o{ UserRole : grants
+    Role ||--o{ RoleResource : owns
+    Resource ||--o{ RoleResource : assigned
+    User ||--o{ Article : writes
+    DataDictionary ||--o{ Article : type
+    Article ||--o{ Comment : contains
+    User ||--o{ Comment : writes
+    Comment ||--o{ Comment : replies
+    User ||--o{ RefreshToken : owns
+    ChatRoom ||--o{ ChatRoomMessage : contains
+    User ||--o{ ChatRoomMessage : sends
+    QuestionLibrary ||--o{ ExamQuestion : contains
+    ExamQuestion ||--o{ Answer : contains
+```
+
+## 5. 部署拓扑
+
+```mermaid
+flowchart LR
+    N[Nginx / IIS] -->|静态文件| WEB[Angular dist / React build]
+    N -->|/api 反向代理| API[Blog.Fu.API]
+    API --> DB[(SQL Server)]
+    API --> FILE[上传目录 / wwwroot]
+```
+
+生产环境要求：
+
+- HTTPS 终止在 Nginx/IIS
+- 环境变量注入 `JWTToken__Secret`、`ConnectionStrings__Default`、`Mailbox__*` 等
+- 启动前执行 `scripts\db-migrate.bat` 或由发布流程执行迁移

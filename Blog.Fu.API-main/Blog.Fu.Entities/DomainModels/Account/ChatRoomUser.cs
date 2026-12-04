@@ -27,5 +27,8 @@
         public string? Creator { get; set; }
         public Guid? LastModifiedID { get; set; }
         public string? LastModified { get; set; }
+
+    [JsonIgnore] public ChatRoom? ChatRoom { get; set; }
+    [JsonIgnore] public User? User { get; set; }
     }
 }

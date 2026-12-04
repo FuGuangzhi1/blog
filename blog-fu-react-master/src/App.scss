@@ -11,14 +11,25 @@ html {
   height: 100%;
 }
 
+// 修改人：fgz 修改时间：2026-12-04 10:57
+// 修改内容：页面背景与文字颜色改用主题 CSS 变量，深色模式下由 theme.scss 统一切换。
+// 修改人：fgz 修改时间：2026-12-04 12:34
+// 修改内容：补充中文字体栈并弱化整页位移动画，适配新布局的视觉基调。
 body {
   width: 100%;
   height: 100%;
-  font-family: 'Montserrat', sans-serif;
+  font-family: 'Inter', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   font-size: 1rem;
   line-height: 1.6;
-  background-color: rgba(0, 0, 0, 0.06);
-  animation: fadeIn 0.3s ease-in-out;
+  background: var(--theme-page-gradient);
+  color: var(--theme-text);
+  animation: fadeIn 0.4s ease-out;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--theme-primary) 26%, transparent);
+  color: var(--theme-text);
 }
 
 body::-webkit-scrollbar {
@@ -29,8 +40,8 @@ body::-webkit-scrollbar {
 
 @keyframes fadeIn {
   0% {
-    opacity: 0.5;
-    transform: translateY(20px);
+    opacity: 0.6;
+    transform: translateY(8px);
   }
 
   100% {
@@ -46,4 +57,27 @@ a {
 
 ul {
   list-style: none;
+}
+
+/* 新增人：fgz 新增时间：2026-12-04 02:26 新增内容：Ant Design 卡片与按钮的统一圆角/阴影 */
+// 修改人：fgz 修改时间：2026-12-04 10:57
+// 修改内容：卡片边框与阴影改用主题变量，深色模式下不再使用浅色阴影。
+.ant-card {
+  border-radius: var(--radius-card, 14px);
+  border: 1px solid var(--theme-border);
+  box-shadow: 0 8px 24px var(--theme-shadow);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ant-card-hoverable:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px var(--theme-shadow);
+}
+
+.ant-btn {
+  border-radius: var(--radius-control, 8px);
+}
+
+.ant-pagination {
+  margin-top: 16px;
 }

@@ -1,6 +1,9 @@
-﻿using Blog.Fu.API.Utilities.Hubs;
+﻿using Blog.Fu.API.Utilities.Data;
+using Blog.Fu.API.Utilities.Hubs;
 using Blog.Fu.API.Utilities.Middleware;
 using Blog.Fu.API.Utilities.Tus;
+
+using Scalar.AspNetCore;
 
 using tusdotnet;
 using tusdotnet.Interfaces;
@@ -14,6 +17,33 @@ namespace Blog.Fu.API.Utilities.Extensions;
 
 internal static class WebApplicationExtensions
 {
+    // 新增人：fgz
+    // 新增时间：2026-12-04 11:32
+    // 修改时间：2026-12-04 11:35
+    // 新增内容：启动阶段幂等补齐菜单（含回收站），避免新增页面有路由但左侧菜单看不到。
+    // 修改内容：不再依赖 Database:AutoCreate 开关，启动即尝试；失败只记警告，不影响应用启动。
+    internal static async Task<WebApplication> SeedMenusAsync(this WebApplication app, IConfiguration configuration)
+    {
+        try
+        {
+            using IServiceScope scope = app.Services.CreateScope();
+            BlogDBContext dbContext = scope.ServiceProvider.GetRequiredService<BlogDBContext>();
+            // 修改人：fgz 修改时间：2026-12-04 11:15
+            // 修改内容：开发/测试环境启动时先执行 EF 迁移，再补菜单；否则空库上种子会报“表不存在”。
+            if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Test"))
+            {
+                await dbContext.Database.MigrateAsync();
+            }
+            await ContentMenuSeeder.SeedAsync(dbContext);
+        }
+        catch (Exception ex)
+        {
+            app.Logger.LogWarning(ex, "菜单种子初始化失败，可稍后调用 /dev/database/init 重试");
+        }
+
+        return app;
+    }
+
     internal static WebApplication AddWebApplication
         (this WebApplication app,
         IConfiguration configuration)
@@ -30,18 +60,51 @@ internal static class WebApplicationExtensions
 
         _ = app.UseStaticFiles();
 
+        // 修改人：fgz
+        // 修改时间：2026-12-04 10:22
+        // 修改内容：Swagger UI 替换为 Scalar 接口管理界面。OpenAPI 文档仍由 Swashbuckle 生成，
+        //           继续保留 XML 注释、JWT 鉴权定义；旧 /swagger 地址重定向到新界面。
         bool swaggerEnabled = configuration.GetSection("Swagger:Enabled").Value.ToBool()
             || app.Environment.IsDevelopment();
         if (swaggerEnabled)
         {
             _ = app.UseSwagger();
-            _ = app.UseSwaggerUI();
+            _ = app.MapScalarApiReference(options =>
+                {
+                    _ = options.WithTitle("Blog Fu API")
+                        .WithOpenApiRoutePattern("/swagger/{documentName}/swagger.json")
+                        .WithTheme(ScalarTheme.Purple);
+                })
+                .WithMetadata(new AnonymityAttribute());
+            _ = app.MapGet("/swagger", () => Results.Redirect("/scalar/v1"))
+                .WithMetadata(new AnonymityAttribute());
         }
         //app.UseRateLimiter(); // 限流
 
         _ = app.UseResponseCompression();//响应压缩
         // _ = app.UseTus(httpContext => Task.FromResult(httpContext.RequestServices.GetService<DefaultTusConfiguration>()));
         _ = app.MapHub<ChatHub>("api/hub"); //websocket
+
+        // 新增人：fgz
+        // 新增时间：2026-12-04 11:20
+        // 新增内容：公开健康检查端点，供容器/负载均衡探活；只返回状态，不暴露异常细节。
+        _ = app.MapGet("/health", async (BlogDBContext dbContext) =>
+            {
+                try
+                {
+                    bool canConnect = await dbContext.Database.CanConnectAsync();
+                    return canConnect
+                        ? Results.Ok(new { status = "healthy", time = DateTime.Now })
+                        : Results.Json(new { status = "unhealthy", time = DateTime.Now },
+                            statusCode: StatusCodes.Status503ServiceUnavailable);
+                }
+                catch
+                {
+                    return Results.Json(new { status = "unhealthy", time = DateTime.Now },
+                        statusCode: StatusCodes.Status503ServiceUnavailable);
+                }
+            })
+            .WithMetadata(new AnonymityAttribute());
 
         // Handle downloads (must be set before MapTus)
         app.MapGet(pattern: "/files/{fileId}", DownloadFileEndpoint.HandleRoute);
@@ -57,8 +120,21 @@ internal static class WebApplicationExtensions
         {
             app.MapPost("/dev/database/init", async (BlogDBContext dbContext) =>
             {
-                bool created = await dbContext.Database.EnsureCreatedAsync();
-                return Results.Ok(new { created, message = created ? "数据库已就绪" : "数据库已存在或创建失败" });
+                // 修改人：fgz 修改时间：2026-12-04 10:40
+                // 修改内容：改用 EF 迁移创建/升级数据库，替代 EnsureCreated，保证生产可平滑升级。
+                await dbContext.Database.MigrateAsync();
+                await Blog.Fu.API.Utilities.Data.ContentMenuSeeder.SeedAsync(dbContext);
+                await Blog.Fu.API.Utilities.Data.ContentDataSeeder.SeedAsync(dbContext);
+                return Results.Ok(new { migrated = true, message = "数据库迁移完成" });
+            })
+            .WithMetadata(new AnonymityAttribute());
+
+            // 新增人：fgz 新增时间：2026-12-04 01:06
+            // 新增内容：单独提供演示数据补种端点，便于已有库手动补充测试数据。
+            app.MapPost("/dev/database/seed-data", async (BlogDBContext dbContext) =>
+            {
+                await Blog.Fu.API.Utilities.Data.ContentDataSeeder.SeedAsync(dbContext);
+                return Results.Ok(new { message = "演示数据已就绪" });
             })
             .WithMetadata(new AnonymityAttribute());
         }

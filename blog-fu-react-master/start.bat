@@ -1,20 +1,20 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul
 setlocal EnableExtensions
 title React Blog
 cd /d "%~dp0"
 
 echo ============================================================
-echo   React åšå®¢å‰å°
+echo   React ²©¿ÍÇ°Ì¨
 echo   http://localhost:3000
 echo ============================================================
 echo.
 
 if not exist "node_modules" (
-  echo [æç¤º] ä¾èµ–æœªå®‰è£…ï¼Œæ­£åœ¨æ‰§è¡Œ npm install ...
+  echo [ÌáÊ¾] ÒÀÀµÎ´°²×°£¬ÕýÔÚÖ´ÐÐ npm install ...
   call npm install --no-audit --no-fund --legacy-peer-deps
   if errorlevel 1 (
-    echo [å¤±è´¥] ä¾èµ–å®‰è£…å¤±è´¥ã€‚
+    echo [Ê§°Ü] ÒÀÀµ°²×°Ê§°Ü¡£
     pause
     exit /b 1
   )
@@ -22,11 +22,13 @@ if not exist "node_modules" (
 
 if not exist ".env.local" (
   if exist ".env.example" (
-    echo [æç¤º] æœªæ‰¾åˆ° .env.localï¼Œå·²ä»Ž .env.example å¤åˆ¶ä¸€ä»½ã€‚
+    echo [ÌáÊ¾] Î´ÕÒµ½ .env.local£¬ÒÑ´Ó .env.example ¸´ÖÆÒ»·Ý¡£
     copy /y ".env.example" ".env.local" >nul
   )
 )
 
-set BROWSER=none
+powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }" >nul 2>nul
+set "BROWSERSLIST_IGNORE_OLD_DATA=true"
+set "BROWSER=none"
 call npm start
 pause

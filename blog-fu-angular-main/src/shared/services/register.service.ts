@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { ResponseResult } from 'src/shared/uilts/entities';
-import { debounceTime, finalize, map } from 'rxjs';
+import { debounceTime, finalize } from 'rxjs';
 import { isError } from '../uilts/httpContextToken';
 @Injectable({
   providedIn: 'root',
@@ -30,7 +30,7 @@ export class RegisterService {
   };
   public getCode = (email: string) => {
     const emailCheck =
-      /^([A-Za-z0-9_\-\.])+\@([A-Za-z0-9_\-\.])+\.([A-Za-z]{2,4})$/;
+      /^([A-Za-z0-9_.-])+@([A-Za-z0-9_.-])+\.([A-Za-z]{2,4})$/;
     if (email && emailCheck.test(email)) {
       this.http
         .post<ResponseResult<any>>(

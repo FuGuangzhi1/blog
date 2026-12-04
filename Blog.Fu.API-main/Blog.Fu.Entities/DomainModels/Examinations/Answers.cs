@@ -19,4 +19,6 @@ public class Answer : BaseModel
     /// 题目ID
     /// </summary>
     public  Guid ExamQuestionID { get; set; }
+
+    [JsonIgnore] public ExamQuestion? ExamQuestion { get; set; }
 }

@@ -1,0 +1,176 @@
+// 新增人：fgz 新增时间：2026-12-04 11:25 新增内容：关于页样式。
+#about {
+  width: 100%;
+  padding-bottom: 20px;
+
+  .about-hero {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 20px;
+    padding: 26px 28px;
+    border: 1px solid var(--theme-border);
+    border-radius: var(--radius-card, 16px);
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--theme-primary) 14%, transparent),
+      color-mix(in srgb, var(--theme-surface) 92%, transparent)
+    );
+    box-shadow: 0 16px 40px var(--theme-shadow);
+  }
+
+  .about-hero-text {
+    .about-kicker {
+      color: var(--theme-primary);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+    }
+
+    h1 {
+      margin: 6px 0 6px;
+      color: var(--theme-heading);
+      font-size: 30px;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: var(--theme-text-muted);
+      max-width: 680px;
+      line-height: 1.7;
+    }
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+
+    .ant-card {
+      border: 1px solid var(--theme-border);
+      border-radius: var(--radius-card, 14px);
+      background: color-mix(in srgb, var(--theme-surface) 88%, transparent);
+      box-shadow: 0 10px 26px var(--theme-shadow);
+    }
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .about-card {
+    border: 1px solid var(--theme-border);
+    border-radius: var(--radius-card, 14px);
+    background: color-mix(in srgb, var(--theme-surface) 88%, transparent);
+    box-shadow: 0 10px 26px var(--theme-shadow);
+  }
+
+  .about-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .about-comments {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .about-comment {
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--theme-border);
+
+    &:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .about-comment-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--theme-text-muted);
+      font-size: 12px;
+
+      strong {
+        color: var(--theme-heading);
+      }
+    }
+
+    .about-comment-text {
+      margin: 6px 0 2px !important;
+      color: var(--theme-text);
+    }
+
+    .about-comment-article {
+      color: var(--theme-text-muted);
+      font-size: 12px;
+    }
+  }
+
+  .about-diary {
+    h3 {
+      margin: 0 0 8px;
+      color: var(--theme-heading);
+      font-size: 17px;
+    }
+
+    .about-diary-text {
+      margin-top: 10px !important;
+      margin-bottom: 0 !important;
+      color: var(--theme-text-muted);
+      white-space: pre-wrap;
+    }
+  }
+
+  .about-authors {
+    margin-bottom: 18px;
+  }
+
+  .about-author-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .about-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    strong {
+      display: block;
+      color: var(--theme-heading);
+    }
+
+    span {
+      color: var(--theme-text-muted);
+      font-size: 12px;
+    }
+  }
+
+  .about-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    .about-icp {
+      color: var(--theme-text-muted);
+      font-size: 12px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .about-hero {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+}

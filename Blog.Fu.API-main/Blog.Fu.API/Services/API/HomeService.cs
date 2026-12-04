@@ -51,14 +51,32 @@ public sealed class HomeService(
         return Succee(await dBContext.Resources.ToListAsync());
     }
 
+    // 修改人：fgz
+    // 修改时间：2026-12-04 10:30
+    // 修改内容：原方法名是“用户角色”却返回 Resources（复制粘贴错误），且允许匿名读取；
+    //           改为返回用户-角色关系并限制为“主角”角色。
     /// <summary>
-    /// 
+    /// 获取全部用户-角色关系（管理员）
     /// </summary>
     /// <returns></returns>
-    [Anonymity]
+    [Role("主角")]
     public async Task<IActionResult> GetUserRoleAll()
     {
-        return Succee(await dBContext.Resources.ToListAsync());
+        var items = await (
+            from userRole in dBContext.UserRoles
+            join user in dBContext.Users on userRole.UserId equals user.ID
+            join role in dBContext.Roles on userRole.RoleId equals role.ID
+            select new
+            {
+                userId = user.ID,
+                account = user.Account,
+                name = user.Name,
+                nickName = user.NickName,
+                roleId = role.ID,
+                roleName = role.RoleName
+            }).ToListAsync();
+
+        return Succee(data: items, total: items.Count);
     }
 
     // 新增人：fgz

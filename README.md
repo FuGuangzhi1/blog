@@ -1,86 +1,246 @@
 # Blog.Fu 全栈博客
 
-| 目录 | 说明 | 技术栈 |
+个人博客全栈项目：.NET 10 API + Angular 17 后台 + React 19 前台。
+
+架构图与模块说明见 [docs/architecture.md](docs/architecture.md)。
+
+## 目录结构
+
+```
+blog/
+├─ Blog.Fu.API-main/        API（Blog.Fu.sln、Blog.Fu.API、Blog.Fu.Test 等）
+├─ blog-fu-angular-main/    后台管理（Angular 17 + ng-zorro）
+├─ blog-fu-react-master/    博客前台（React 19 + Ant Design 6）
+├─ scripts/                 一键安装 / 启动 / 测试 / 清理脚本
+├─ README.md
+└─ .gitignore
+```
+
+## 环境要求
+
+| 依赖 | 版本 | 说明 |
 |---|---|---|
-| `Blog.Fu.API-main/` | 博客 API | .NET 9、EF Core、SQLite / SQL Server、Swagger |
-| `blog-fu-angular-main/` | 后台管理 | Angular 17、ng-zorro-antd |
-| `blog-fu-react-master/` | 博客前台 | React 18、Ant Design 5 |
+| .NET SDK | 10.0+ | 项目目标 `net10.0`，已开启 `RollForward`，更高版本运行时也能启动 |
+| Node.js | 24.14+ | Angular 21 要求 Node ≥ 24；若要升 Angular 22 需 Node ≥ 24.15 |
+| npm | 9+ | 随 Node 安装 |
+| 数据库 | SQLite（默认） | 开发/测试无需额外安装；生产可切 SQL Server / MySQL 等 |
 
-## 快速开始
+## 一键脚本（Windows）
 
-### 1. 启动 API
+双击或命令行执行：
 
-```bash
+| 脚本 | 作用 |
+|---|---|
+| `scripts\install.bat` | 检查 .NET/Node 环境，还原 NuGet、安装 Angular/React 依赖 |
+| `scripts\start-dev.bat` | 开发环境：API `1000` + Angular `4200` + React `3000`；自动释放端口，就绪后打印访问地址 |
+| `scripts\start-test.bat` | 测试环境：API `5100` + Angular `4201` + React `3001`，自动建测试库并打印访问地址 |
+| `scripts\start-prod.bat` | 正式环境：Release 发布 API、构建前端生产包并启动 API |
+| `scripts\test.bat` | 自检：`dotnet test` + Angular 编译 + React 生产编译 |
+| `scripts\init-db.bat` | 初始化开发数据库；`init-db.bat test` 初始化测试数据库 |
+| `scripts\switch-db.bat` | 交互式切换数据库：开发库 / 测试库 / 正式 SQL Server |
+| `scripts\seed-data.bat` | 写入演示数据（文章 / 评论 / 日记）；`seed-data.bat test` 写测试库 |
+| `scripts\db-migrate.bat` | 执行 EF Core 迁移（首次会自动安装 dotnet-ef 到 `.tools`） |
+| `scripts\pack.bat` | 一键打包：`pack.bat` 全量、`pack.bat api` 只打 API、`pack.bat web` 只打前端 |
+| `scripts\stop.bat` | 按端口停止 API / 前端进程 |
+| `scripts\clean.bat` | 清理 `bin/obj/dist/build/.angular`；`clean.bat all` 连 `node_modules` 一起删 |
+
+也可以单独启动某个项目：
+
+- `Blog.Fu.API-main\start.bat`
+- `blog-fu-angular-main\start.bat`
+- `blog-fu-react-master\start.bat`
+
+## 数据库切换
+
+运行 `scripts\switch-db.bat`，按菜单选择：
+
+1. 开发库：SQLite `blog.db`
+2. 测试库：SQLite `blog-test.db`
+3. 正式库：SQL Server（输入服务器、库名、账号、密码）
+4. 清除本地覆盖
+
+切换结果写入 `Blog.Fu.APIppsettings.local.json`（已 gitignore），优先级最高，重启 API 生效。
+生产部署建议仍用环境变量 `ConnectionStrings__Default` + `UseSQL`，不要把正式库密码长期留在本地文件里。
+
+## 测试数据
+
+初始化数据库时会自动写入演示数据（文章 6 篇、评论 5 条、日记 5 篇，以及“技术/生活/随笔”文章类型）：
+
+```bat
+scripts\init-db.bat
+:: 已有库单独补种：
+scripts\seed-data.bat
+```
+
+演示数据只在对应表少于 3 条时插入，重复执行不会产生重复数据。
+
+## 国际化
+
+- 后台（Angular）：顶栏 `中文 / EN` 切换，语言保存在 `localStorage.lang`
+- 前台（React）：顶栏 `中文 / EN` 切换，语言保存在 `localStorage.lang`
+- 已覆盖：后台主框架、菜单、文章/评论/日记/用户/角色页面；前台导航、首页、文章列表/详情/评论、登录、创作中心、404
+- Angular 后台的登录页与旧管理页（字典、日志、聊天、权限等）仍是中文，后续可按同样方式补充词典
+
+## React 前台功能
+
+- 登录：账号/邮箱 + 密码 + 图形验证码，支持“记住账号”（不保存密码），token 过期自动清理登录态
+- 创作中心：文章列表、标题搜索、分页、编辑与删除，进入需登录
+- 写文章：Markdown 编辑器、分类选择、封面地址、未保存离开提醒；编辑器代码按路由懒加载
+- 文章页：关键词搜索、分类筛选、分页、详情弹窗，支持登录用户评论与未登录匿名评论
+- 首页：展示最新文章与文章分类入口，点击直达文章详情或按分类筛选
+- 主题：浅色 / 深色 / 跟随系统、主题色切换，配置保存在 `localStorage`
+- 布局：顶部 / 侧边 / 混合三种导航，内容宽度、导航风格、圆角、密度可实时配置并持久化
+
+## 打包
+
+`scripts\pack.bat` 会输出到 `packages\<时间戳>\`，并生成：
+
+- `Blog.Fu.API_<时间戳>.zip`
+- `Blog.Fu.Angular_<时间戳>.zip`
+- `Blog.Fu.React_<时间戳>.zip`
+
+## 端口与账号
+
+| 环境 | API | Angular | React | 数据库 |
+|---|---|---|---|---|
+| 开发 | http://localhost:1000 | http://localhost:4200 | http://localhost:3000 | `Blog.Fu.API\blog.db` |
+| 测试 | http://localhost:5100 | http://localhost:4201 | http://localhost:3001 | `Blog.Fu.API\blog-test.db` |
+| 正式 | http://localhost:1000 | 由 Nginx/IIS 托管 | 由 Nginx/IIS 托管 | 环境变量指定 |
+
+默认管理员：**`1314520` / `Fgz123456`**（首次登录后请立即修改）。
+
+- 开发接口文档（Scalar）：<http://localhost:1000/scalar/v1>
+- 测试接口文档（Scalar）：<http://localhost:5100/scalar/v1>
+- 旧 `/swagger` 地址会 302 跳转到 Scalar，书签无需修改。
+
+## 认证与会话
+
+- 访问令牌（JWT）只保存在前端内存，不写 localStorage
+- 刷新令牌落库（只存 SHA256 哈希），通过 HttpOnly Cookie 传输，支持过期、撤销与轮换
+- 访问令牌过期后前端自动调用 `account/refreshToken` 续期并重试一次
+- 退出登录调用 `account/logout`，服务端撤销刷新令牌
+
+## 生产部署
+
+`scripts\start-prod.bat` 会先生成：
+
+- API：`Blog.Fu.API-main\publish`
+- Angular：`blog-fu-angular-main\dist\blog-fu-angular\browser`
+- React：`blog-fu-react-master\build`
+
+前端静态文件交给 Nginx / IIS；API 通过环境变量注入配置（参考 [SECURITY.md](Blog.Fu.API-main/SECURITY.md)）：
+
+```bat
+set JWTToken__Secret=请替换为至少32位的随机密钥
+set ConnectionStrings__Default=Data Source=...
+set Mailbox__SendAddress=you@example.com
+set Mailbox__Password=邮箱授权码
+set HondsomeMiniProgram__appid=...
+set HondsomeMiniProgram__secret=...
+set Cors__AllowedOrigins__0=https://your-frontend.example.com
+:: 关闭 Scalar / OpenAPI 文档（沿用原 Swagger 配置键）
+set Swagger__Enabled=false
+```
+
+> 生产环境必须使用 HTTPS。仓库里不含任何真实密钥，JWT 密钥为空或不足 32 字节时 API 会直接启动失败。
+
+## 手动启动
+
+```bat
+:: API（开发环境）
 cd Blog.Fu.API-main
-dotnet build Blog.Fu.sln
-dotnet run --project Blog.Fu.API
-```
+set ASPNETCORE_ENVIRONMENT=Development
+dotnet run --project Blog.Fu.API --no-launch-profile --urls http://localhost:1000
 
-首次启动后初始化数据库（开发环境专用端点）：
-
-```bash
-curl -X POST http://localhost:1000/dev/database/init
-```
-
-默认管理员：`1314520` / `Fgz123456`（登录后请立即修改）。
-Swagger（仅开发环境）：<http://localhost:1000/swagger>
-
-### 2. 启动后台管理
-
-```bash
+:: Angular
 cd blog-fu-angular-main
 npm install
-npm start          # http://localhost:4200
-```
+npm start
 
-### 3. 启动博客前台
-
-```bash
+:: React
 cd blog-fu-react-master
 npm install
-cp .env.example .env.local   # 按需修改 REACT_APP_API_BASE_URL
-npm start                    # http://localhost:3000
+copy .env.example .env.local
+npm start
 ```
 
-## 本次整改（2026-12-03）
+## 前端检查与测试
 
-### 安全
+```bash
+# Angular
+cd blog-fu-angular-main
+npm run lint        # ESLint（0 error）
+npm run test:unit   # Vitest 单测
 
-- 移除 `AccessToken: fgz` 万能后门；应急密钥改为环境变量 `Security__BossKey`（≥32 位）。
-- 仓库内所有真实凭据（JWT Secret、数据库密码、SMTP 授权码、微信 AppSecret、企微机器人 key）已移除。
-- 修复匿名 SSRF、任意文件覆盖、命令注入、代码生成器路径穿越。
-- 密码由无盐 MD5 改为 PBKDF2-SHA256；历史 MD5 登录后自动升级。
-- 验证码答案不再通过响应头/日志下发。
-- 用户、角色、字典、IP、考试、日记、ffmpeg 等管理接口补充「主角」角色校验。
-- Swagger 默认仅开发环境；CORS 改为白名单；限流按 IP 维度。
+# React
+cd blog-fu-react-master
+npm run lint        # ESLint
+npm run test:unit   # Vitest + Testing Library
+npm run test:e2e    # Playwright（需先启动 API/React/Angular）
+```
 
-> **部署前必须轮换密钥**，详见 [`Blog.Fu.API-main/SECURITY.md`](Blog.Fu.API-main/SECURITY.md)。
+E2E 默认使用系统 Edge（`channel: 'msedge'`），无需额外下载浏览器。
 
-### 正确性
+## 常见问题
 
-- 修复批量编辑不落库、字典/菜单递归条件写反、`hostingEnvironment + path` 路径拼接、
-  Tus 元数据空引用、语言包缺 key 导致 500、SMTP 端口/用户名未生效等问题。
-- 修复 Angular 把 refreshToken 当 accessToken、401 不清理会话、密码明文存 localStorage、
-  HTTP Context 配置失效、`Global.service` 大小写导致 Linux 构建失败。
-- 修复 React `iKUN` 大小写导入、删除空组件、移除假的登录逻辑。
+- **双击 bat 闪退**：在命令行里执行，能看到具体错误；或检查是否已运行 `scripts\install.bat`。
+- **端口被占用**：执行 `scripts\stop.bat`，或在任务管理器结束占用端口的进程。
+- **数据库没表 / 登录报错**：先启动 API，再执行 `scripts\init-db.bat`。
+- **Angular 报 `Global.service` 找不到**：已统一为小写 `global.service.ts`，请确认拉取的是最新代码。
+- **React 构建 `EBUSY`**：先执行 `scripts\clean.bat`，关闭正在运行的 `npm start` 后重试。
 
-### 功能
+## 已完成的整改（2026-12-03）
 
-- 后台「用户管理」：列表、搜索、删除。
-- 后台「角色管理」：列表、新增、编辑、删除。
-- 后台顶栏新增退出登录。
-- React 前台接口地址改为环境变量配置。
+- 移除 `AccessToken: fgz` 万能后门，所有凭据移出仓库，密码改为 PBKDF2。
+- 修复 SSRF、命令注入、路径穿越、匿名接口与越权。
+- 修复批量编辑不落库、递归条件写反、401 不清理会话、密码明文存 localStorage 等问题。
+- 补齐用户管理、角色管理页面，新增 39 个测试（30 个单元测试 + 9 个 API 集成测试），CI 改为 .NET 10。
+- 基于已有数据库设计补齐文章、评论、日记三套接口与后台页面，React 前台文章页接入真实数据。
+- 新增数据库一键切换（`switch-db.bat`）与打包脚本（`pack.bat`），测试环境使用独立的 `blog-test.db`。
+- 增加演示数据种子，统一后台内容页卡片式视觉，前端支持中文/英文切换。
 
-### 工程
+## 已完成的升级（2026-12-04）
 
-- 测试项目补上项目引用，新增 30 个单元测试（密码哈希、SSRF 校验、JWT 签发/验签）。
-- CI 从 .NET 6 改为 .NET 9，并在 CI 中执行测试。
-- 清理 300MB+ `bin/obj`、`nagios/win-ffmpeg.rar`、`夜生活.dio`、`Template.exe`、
-  67 张未使用的状态码图片等；垃圾文件已移到 `_archive_repo_junk/`（可恢复）。
-- 修改前的源码备份在 `_backup_src_*/`。
+- 全部项目目标框架从 `net9.0` 升级到 `net10.0`，SDK 固定为 10.0.x。
+- EF Core、SQLite、SQL Server、PostgreSQL、Oracle 提供程序升级到 10.x。
+- 接口文档 UI 由 Swagger UI 换成 Scalar，旧 `/swagger` 地址自动跳转。
+- 补齐文章归档/热榜/上下篇、评论树、日记筛选、用户与权限管理、聊天、仪表盘、全局搜索等接口。
+- React 前台新增日记、相册、关于页，文章页新增归档筛选、相关文章与评论区。
+- 新增站点信息/统计、公告、RSS、Sitemap、作者主页、公开图库、随机日记与 `/health` 健康检查。
+- Angular 后台新增“系统管理 - 回收站”，支持文章/评论/日记软删除后的查看与恢复。
+- 清理构建产物与无用资源，统一 bat 脚本与测试环境配置。
 
-## 已知限制
+## 后台体验升级（2026-12-04）
 
-- 后台的日记、权限、收藏、学习、聊天、个人信息等页面仍是占位页。
-- 数据库没有 EF 迁移文件，生产环境应补充迁移而不是 `EnsureCreated`。
-- Angular 生产环境仍使用 HTTP + 固定 IP，正式部署请改为 HTTPS 域名。
+### Angular 与组件库
+
+- Angular 从 17 升级到 **21.2**，ng-zorro-antd 升级到 **21.3**，TypeScript 升级到 **5.9**。
+- 构建迁移到 `@angular/build:application`，移除已失效的 SSR 与旧 Karma 测试配置。
+- 移除仅支持 Angular 17 的 `@xmagic/nzx-antd`，系统日志页改用原生 `nz-table`。
+- 移除 `@tinkoff/ng-event-plugins`，事件修饰符改为标准的 `$event.stopPropagation()`。
+
+### 全局配置
+
+- 顶栏新增“全局配置”抽屉，配置持久化到 `localStorage.globalConfig`。
+- 主题：亮色 / 暗色 / 跟随系统、6 个主题色预设 + 自定义取色、紧凑模式。
+- 布局：固定顶栏、侧栏默认折叠、显示/隐藏面包屑与页签栏。
+- 偏好：界面语言、表格每页条数、接口请求超时时间。
+- 配置管理：一键恢复默认、导出 JSON、导入 JSON。
+- 暗色模式覆盖项目自定义页面、表格、图片/视频/聊天气泡等业务样式。
+
+### 图片与视频
+
+- 文章封面、个人头像改为**直接上传**，不再需要手填图片地址；上传后即时预览，可移除。
+- 图库支持拖拽/批量上传、单图下载、删除，以及全屏预览灯箱：
+  - 缩放、旋转、重置、上一张/下一张、缩略图导航。
+  - 支持 `Esc` 关闭、`←/→` 切换、`+/-` 缩放、`0` 重置。
+- 视频支持拖拽/批量上传、搜索、播放信息栏、下载与删除。
+- 视频列表会过滤图片/头像记录，避免图库文件混进视频列表。
+
+### 视觉与交互
+
+- 统一设计令牌：页面背景、卡片、边框、文字层级、圆角与阴影。
+- 侧栏改为圆角菜单项 + 主色高亮，顶栏语言切换改为胶囊样式，页签改为卡片式。
+- 页面统一为卡片容器，表格表头、行高、悬停、操作列与分页样式统一。
+- 工具栏、表单、按钮、标签、弹窗、抽屉统一圆角与间距。
+- 系统日志页移除遗留的“条件查看”灰色浮层，改为筛选卡片 + 可关闭的条件标签 + 表格卡片。

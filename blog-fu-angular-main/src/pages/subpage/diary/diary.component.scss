@@ -1,1 +1,17 @@
-﻿
+/* 新增人：fgz 新增时间：2026-12-04 00:19 新增内容：日记页样式 */
+.page {
+  padding: 16px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.content-cell {
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

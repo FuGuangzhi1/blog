@@ -1,24 +1,49 @@
-// 在 React 组件中
-import { FireOutlined, BulbOutlined, CopyOutlined, HomeOutlined } from '@ant-design/icons';
+// 修改人：fgz 修改时间：2026-12-04 02:06
+// 修改内容：菜单名称改为 i18n key，Header 中通过 useI18n 翻译。
+import {
+  BulbOutlined,
+  CopyOutlined,
+  FireOutlined,
+  HomeOutlined,
+  InfoCircleOutlined,
+  PictureOutlined,
+  ReadOutlined,
+} from '@ant-design/icons';
+
 export const menuData = [
   {
-    name: "首页",
+    key: 'nav.main',
     icon: HomeOutlined,
-    url: "main",
+    url: 'main',
   },
   {
-    name: "文章",
+    key: 'nav.blog',
     icon: CopyOutlined,
-    url: "blog",
+    url: 'blog',
   },
   {
-    name: "创作",
+    key: 'nav.diary',
+    icon: ReadOutlined,
+    url: 'diary',
+  },
+  {
+    key: 'nav.gallery',
+    icon: PictureOutlined,
+    url: 'gallery',
+  },
+  {
+    key: 'nav.about',
+    icon: InfoCircleOutlined,
+    url: 'about',
+  },
+  {
+    key: 'nav.creation',
     icon: BulbOutlined,
-    url: "creation",
+    url: 'creation',
   },
   {
-    name: "彩蛋",
+    key: 'nav.eggs',
     icon: FireOutlined,
-    url: "eggs",
+    url: 'eggs',
   },
 ];

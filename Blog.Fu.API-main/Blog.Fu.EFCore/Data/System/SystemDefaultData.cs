@@ -16,7 +16,7 @@ internal static class SystemDefaultData
 {
     public static ModelBuilder AddSystemDefaultData(this ModelBuilder builder)
     {
-        Guid id = GuidHelper.GetNewSqlGuid();
+        Guid id = SeedDataHelper.Id(100);
         User user = new()
         {
             Age = 18,
@@ -28,10 +28,22 @@ internal static class SystemDefaultData
             NickName = "付少",
             GitHub = "https://github.com/FuGuangzhi1"
         };
-        user.InitDomainEntity();
+        user.InitSeed();
+
+        // 新增人：fgz 新增时间：2026-12-04 11:08
+        // 新增内容：匿名评论使用的访客账号，保证 Comment.UserID 外键有效。
+        User guestUser = new()
+        {
+            ID = Blog.Fu.Entities.SystemUsers.GuestId,
+            Account = "guest",
+            Name = "匿名访客",
+            NickName = "匿名访客",
+            IsVerified = true
+        };
+        guestUser.InitSeed();
         PassWord passWord = new()
         {
-            ID = GuidHelper.GetNewSqlGuid(),
+            ID = SeedDataHelper.Id(101),
             // 修改人：fgz
             // 修改时间：2026-12-03 18:38
             // 修改内容：种子管理员密码由无盐 MD5 改为 PBKDF2-SHA256（固定盐以保证 HasData 幂等）。
@@ -39,10 +51,10 @@ internal static class SystemDefaultData
             NewPassWord = "PBKDF2-SHA256$210000$YmxvZy1mdS1kZWZhdWx0LXNhbHQ=$gontZcxSyGPlTvVwmkVHrRSF5lvB9Z0dxd9yS8tdayQ=",
             UserID = id,
         };
-        passWord.InitDomainEntity();
-        Guid godId = GuidHelper.GetNewSqlGuid();
-        Guid generalId = GuidHelper.GetNewSqlGuid();
-        Guid poorId = GuidHelper.GetNewSqlGuid();
+        passWord.InitSeed();
+        Guid godId = SeedDataHelper.Id(102);
+        Guid generalId = SeedDataHelper.Id(103);
+        Guid poorId = SeedDataHelper.Id(104);
         IEnumerable<Role> roleList = Enumerable.Empty<Role>()
             .Append(new Role
             {
@@ -64,28 +76,28 @@ internal static class SystemDefaultData
                 RoleName = "主角",
 
             });
-        roleList.MyForEach(role => role.InitDomainEntity());
-        Guid personalGuid = GuidHelper.GetNewSqlGuid();
-        Guid systemGuid = GuidHelper.GetNewSqlGuid();
-        Guid personalInfomGuid = GuidHelper.GetNewSqlGuid();
-        Guid diaryGuid = GuidHelper.GetNewSqlGuid();
-        Guid userManageGuid = GuidHelper.GetNewSqlGuid();
-        Guid roleGuid = GuidHelper.GetNewSqlGuid();
-        Guid permissionsGuid = GuidHelper.GetNewSqlGuid();
-        Guid videoGuid = GuidHelper.GetNewSqlGuid();
-        Guid baerGuid = GuidHelper.GetNewSqlGuid();
-        Guid dictionaryGuid = GuidHelper.GetNewSqlGuid();
-        Guid logGuid = GuidHelper.GetNewSqlGuid();
-        Guid testGuid = GuidHelper.GetNewSqlGuid();
-        Guid logModuleID = GuidHelper.GetNewSqlGuid();
-        Guid iPModuleID = GuidHelper.GetNewSqlGuid();
-        Guid iPwhiteID = GuidHelper.GetNewSqlGuid();
-        Guid chatRoomModuleID = GuidHelper.GetNewSqlGuid();
-        Guid articleModuleID = GuidHelper.GetNewSqlGuid();
-        Guid pictureGuid = GuidHelper.GetNewSqlGuid();
-        Guid onLineTechniqueGuid = GuidHelper.GetNewSqlGuid();
-        Guid chatRoomGuid = GuidHelper.GetNewSqlGuid();
-        Guid friendChatGuid = GuidHelper.GetNewSqlGuid();
+        roleList.MyForEach(role => role.InitSeed());
+        Guid personalGuid = SeedDataHelper.Id(105);
+        Guid systemGuid = SeedDataHelper.Id(106);
+        Guid personalInfomGuid = SeedDataHelper.Id(107);
+        Guid diaryGuid = SeedDataHelper.Id(108);
+        Guid userManageGuid = SeedDataHelper.Id(109);
+        Guid roleGuid = SeedDataHelper.Id(110);
+        Guid permissionsGuid = SeedDataHelper.Id(111);
+        Guid videoGuid = SeedDataHelper.Id(112);
+        Guid baerGuid = SeedDataHelper.Id(113);
+        Guid dictionaryGuid = SeedDataHelper.Id(114);
+        Guid logGuid = SeedDataHelper.Id(115);
+        Guid testGuid = SeedDataHelper.Id(116);
+        Guid logModuleID = SeedDataHelper.Id(117);
+        Guid iPModuleID = SeedDataHelper.Id(118);
+        Guid iPwhiteID = SeedDataHelper.Id(119);
+        Guid chatRoomModuleID = SeedDataHelper.Id(120);
+        Guid articleModuleID = SeedDataHelper.Id(121);
+        Guid pictureGuid = SeedDataHelper.Id(122);
+        Guid onLineTechniqueGuid = SeedDataHelper.Id(123);
+        Guid chatRoomGuid = SeedDataHelper.Id(124);
+        Guid friendChatGuid = SeedDataHelper.Id(125);
         IEnumerable<Resource> resourceList = Enumerable.Empty<Resource>()
             .Append(new Resource
             {
@@ -244,7 +256,7 @@ internal static class SystemDefaultData
                 ResourceName = "好友聊天",
                 Sort = 0,
             });
-        resourceList.MyForEach(resource => resource.InitDomainEntity());
+        resourceList.MyForEach(resource => resource.InitSeed());
 
         IEnumerable<UserRole> userRoleList = Enumerable.Empty<UserRole>()
             .Append(new UserRole
@@ -392,23 +404,25 @@ internal static class SystemDefaultData
                 RoleID = poorId,
             });
         roleResourceList
-            .MyForEach(roleResource => roleResource.InitDomainEntity());
+            .MyForEach(roleResource => roleResource.InitSeed());
 
         IEnumerable<ManagementIP> iPManagementList = Enumerable.Empty<ManagementIP>()
             .Append(new ManagementIP
             {
+                ID = SeedDataHelper.Id(400),
                 ManagementIPTypeID = iPwhiteID,
                 IPAddress = "127.0.0.1",
                 Remark = "本机测试"
             })
             .Append(new ManagementIP
             {
+                ID = SeedDataHelper.Id(401),
                 ManagementIPTypeID = iPwhiteID,
                 IPAddress = "::1",
                 Remark = "本机测试"
             });
 
-        iPManagementList.MyForEach(m => m.InitDomainEntity(true));
+        iPManagementList.MyForEach(m => m.InitSeed());
 
 
         IEnumerable<DataDictionary> dataDictionarys = Enumerable.Empty<DataDictionary>()
@@ -419,25 +433,25 @@ internal static class SystemDefaultData
             }) //Log type
             .Append(new DataDictionary
             {
-                ID = GuidHelper.GetNewSqlGuid(),
+                ID = SeedDataHelper.Id(126),
                 ParentID = logModuleID,
                 Value = "成功"
             })
             .Append(new DataDictionary
             {
-                ID = GuidHelper.GetNewSqlGuid(),
+                ID = SeedDataHelper.Id(127),
                 ParentID = logModuleID,
                 Value = "错误"
             })
             .Append(new DataDictionary
             {
-                ID = GuidHelper.GetNewSqlGuid(),
+                ID = SeedDataHelper.Id(128),
                 ParentID = logModuleID,
                 Value = "警告"
             })
             .Append(new DataDictionary
             {
-                ID = GuidHelper.GetNewSqlGuid(),
+                ID = SeedDataHelper.Id(129),
                 ParentID = logModuleID,
                 Value = "提示"
             })
@@ -454,7 +468,7 @@ internal static class SystemDefaultData
             })
             .Append(new DataDictionary
             {
-                ID = GuidHelper.GetNewSqlGuid(),
+                ID = SeedDataHelper.Id(130),
                 ParentID = iPModuleID,
                 Value = "黑名单"
             })
@@ -468,9 +482,10 @@ internal static class SystemDefaultData
                 ID = articleModuleID,
                 Value = "文章类型"
             });//Article type
-        dataDictionarys.MyForEach(m => m.InitDomainEntity());
+        dataDictionarys.MyForEach(m => m.InitSeed());
         _ = builder.Entity<DataDictionary>().HasData(dataDictionarys);
         _ = builder.Entity<User>().HasData(user);
+        _ = builder.Entity<User>().HasData(guestUser);
         _ = builder.Entity<ManagementIP>().HasData(iPManagementList);
         _ = builder.Entity<PassWord>().HasData(passWord);
         _ = builder.Entity<Resource>().HasData(resourceList);

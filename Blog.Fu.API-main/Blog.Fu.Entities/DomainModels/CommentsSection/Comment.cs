@@ -1,4 +1,5 @@
-﻿namespace Blog.Fu.Entities.DomainModels.CommentsSection;
+﻿using Blog.Fu.Entities.DomainModels.Account;
+namespace Blog.Fu.Entities.DomainModels.CommentsSection;
 
 /// <summary>
 /// 评论表
@@ -35,18 +36,11 @@ public class Comment : BaseModel
     /// 匿名标识
     /// </summary>
     public bool IsAnonymity { get; set; }
-    public int MyProperty { get; set; }
-}
 
-/// <summary>
-/// 评论表
-/// </summary>
-[Table("Comment")]
-public record CommentRecord(
-    string? CommentContent,
-    Guid UserID,
-    int Level,
-    Guid? Article,
-    Guid? ParentCommentID,
-    bool IsAnonymity
-) : BaseModelRecord { }
+    #region 导航属性
+    [JsonIgnore] public User? User { get; set; }
+    [JsonIgnore, ForeignKey(nameof(Article))] public Article? ArticleInfo { get; set; }
+    [JsonIgnore] public Comment? ParentComment { get; set; }
+    [JsonIgnore] public ICollection<Comment> Replies { get; set; } = [];
+    #endregion
+}

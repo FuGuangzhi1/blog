@@ -42,6 +42,15 @@ internal static class ServiceExtensions
                    string xmlPath = Path.Combine(basePath!, commentsFileName);
                    options.IncludeXmlComments(xmlPath);
                    options.DocInclusionPredicate((docName, description) => true);
+                   // 新增人：fgz
+                   // 新增时间：2026-12-04 10:22
+                   // 新增内容：补充接口文档基础信息，Scalar 界面会直接展示标题与描述。
+                   options.SwaggerDoc("v1", new OpenApiInfo
+                   {
+                       Title = "Blog Fu API",
+                       Version = "v1",
+                       Description = "博客系统后端接口，包含文章、评论、日记、聊天、用户与权限管理。"
+                   });
                })
                .Configure<KestrelServerOptions>(options =>
                {
@@ -80,9 +89,19 @@ internal static class ServiceExtensions
             options.AddPolicy("Frontend",
                               policy =>
                               {
+                                  // 新增人：fgz
+                                  // 新增时间：2026-12-04 10:23
+                                  // 新增内容：显式暴露验证码 key 与 token 续期响应头，React 前台才能读取 codeKey / AccessToken。
+                                  // 修改人：fgz
+                                  // 修改时间：2026-12-04 13:02
+                                  // 修改内容：SignalR 浏览器客户端默认以 credentials=include 发起协商请求，
+                                  //           缺少 AllowCredentials 会让预检通过但响应被浏览器丢弃，导致聊天室无法连接；
+                                  //           这里对白名单来源开启凭据（不使用 AllowAnyOrigin，安全上仍然可控）。
                                   _ = policy.WithOrigins(allowedOrigins)
                .AllowAnyMethod()
-               .AllowAnyHeader();
+               .AllowAnyHeader()
+               .AllowCredentials()
+               .WithExposedHeaders("codeKey", "AccessToken", "RefreshToken", "ExpireIn");
                               });
         });
 

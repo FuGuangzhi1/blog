@@ -1,6 +1,7 @@
 ﻿import { Component, OnInit } from '@angular/core';
 import { DictionaryDataService } from 'src/shared/services/dictionaryData.service';
 @Component({
+  standalone: false,
   selector: 'app-dictionaryData',
   templateUrl: './dictionaryData.component.html',
   styleUrls: ['./dictionaryData.component.scss'],

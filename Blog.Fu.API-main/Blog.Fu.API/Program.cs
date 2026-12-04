@@ -11,6 +11,15 @@ IServiceCollection services = builder.Services;
 // 修改内容：原来的路径拼接在非开发环境会得到 appsettings..json（永远不存在），导致 Production/Test
 //           的配置文件从未被加载；CreateBuilder 已默认加载 appsettings.{Environment}.json，这里直接删除重复逻辑。
 
+// 新增人：fgz
+// 新增时间：2026-12-03 23:55
+// 新增内容：加载本地数据库切换配置 appsettings.local.json（由 scripts\switch-db.bat 生成，已 gitignore）。
+//           放在最后加载，优先级高于 appsettings.json 与环境配置，便于在不改代码的情况下切换开发/测试/正式库。
+builder.Configuration.AddJsonFile(
+    Path.Combine(builder.Environment.ContentRootPath, "appsettings.local.json"),
+    optional: true,
+    reloadOnChange: true);
+
 #region ILoggingBuilder
 builder.Logging.AddLog4Net(Path.Combine(Directory.GetCurrentDirectory(), "Config/log4net.config"));
 #endregion
@@ -86,5 +95,16 @@ else
 
 #region App
 WebApplication app = builder.Build();
+// 新增人：fgz 新增时间：2026-12-04 11:32 新增内容：启动时幂等补齐菜单（开发/测试库启用 AutoCreate 时）。
+await app.SeedMenusAsync(configuration);
 await app.AddWebApplication(configuration).RunAsync();
 #endregion
+
+
+// 新增人：fgz
+// 新增时间：2026-12-04 11:30
+// 新增内容：暴露 Program 类型给 WebApplicationFactory 集成测试使用。
+/// <summary>
+/// 应用程序入口标记类型，供集成测试 WebApplicationFactory 使用
+/// </summary>
+public partial class Program { }

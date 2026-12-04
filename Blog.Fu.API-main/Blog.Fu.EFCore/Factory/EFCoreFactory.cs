@@ -10,7 +10,6 @@ public class EFCoreFactory(IConfiguration configuration,
 #if DEBUG
                      DBLogCommandInterceptor dBLogCommandInterceptor,
 #endif
-                     DbMasterSlaveCommandInterceptor dbMasterSlaveCommandInterceptor,
                      SaveAddIdentityInterceptor saveAddIdentityInterceptor)
 {
     /// <summary>
@@ -38,11 +37,6 @@ public class EFCoreFactory(IConfiguration configuration,
 #if DEBUG
         dbContextOptionsBuilder.AddInterceptors(dBLogCommandInterceptor);
 #endif
-        if (configuration.GetSection("IsReadWriteSeparation").Value.ToBool())
-        {
-            dbContextOptionsBuilder
-                .AddInterceptors(dbMasterSlaveCommandInterceptor);
-        }
         dbContextOptionsBuilder.AddInterceptors(saveAddIdentityInterceptor);
         dbContextOptionsBuilder = useSql switch
         {

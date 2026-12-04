@@ -414,9 +414,12 @@ public static partial class Extensions
     {
         return @object is null;
     }
+    // 修改人：fgz
+    // 修改时间：2026-12-04 10:43
+    // 修改内容：.NET 10 编译器提示 “is not null or false” 模式冗余；按方法语义改为“非 null 且非 false”。
     public static bool IsNotNullOrFalse(this object? @object)
     {
-        return @object is not null or false;
+        return @object is not null and not false;
     }
     public static bool IsTrue(this object? @object)
     {

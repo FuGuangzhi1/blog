@@ -1,0 +1,188 @@
+﻿import { getAuthToken } from 'src/shared/uilts/auth';
+import { HttpClient } from '@angular/common/http';
+import { Component, OnInit, inject } from '@angular/core';
+import { finalize } from 'rxjs';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzUploadChangeParam } from 'ng-zorro-antd/upload';
+import { ResponseResult } from 'src/shared/uilts/entities';
+import { isError } from 'src/shared/uilts/httpContextToken';
+import { I18nService } from 'src/shared/i18n/i18n.service';
+import { GlobalConfigService } from 'src/shared/services/global-config.service';
+import { resolveFileUrl } from 'src/shared/uilts/url';
+
+// 新增人：fgz
+// 新增时间：2026-12-04 00:05
+// 新增内容：文章管理页。数据库已有 Article 表，后端补充 ArticleService 后，这里实现列表、搜索、
+//           新增、编辑、删除，供后台管理博客文章。
+interface ArticleRow {
+  id: string;
+  title?: string;
+  coverImg?: string;
+  heat: number;
+  articleTypeID: string;
+  articleTypeName?: string;
+  createTime?: string;
+}
+
+interface ArticleType {
+  id: string;
+  name: string;
+}
+
+@Component({
+  standalone: false,
+  selector: 'app-article',
+  templateUrl: './article.component.html',
+  styleUrls: ['./article.component.scss'],
+})
+export class ArticleComponent implements OnInit {
+  private readonly http = inject(HttpClient);
+  private readonly message = inject(NzMessageService);
+  private readonly i18n = inject(I18nService);
+  protected readonly globalConfig = inject(GlobalConfigService);
+
+  public loading = false;
+  public saving = false;
+  public coverUploading = false;
+  public keyword = '';
+  public articles: ArticleRow[] = [];
+  public types: ArticleType[] = [];
+  public modalVisible = false;
+  public editingId = '';
+  public readonly coverHeaders = { AccessToken: getAuthToken() };
+  public readonly coverAccept = 'image/png,image/jpeg,image/jpg,image/gif,image/webp';
+  public form = {
+    title: '',
+    coverImg: '',
+    content: '',
+    articleTypeID: '00000000-0000-0000-0000-000000000000',
+  };
+
+  public ngOnInit(): void {
+    this.loadTypes();
+    this.load();
+  }
+
+  public load(): void {
+    this.loading = true;
+    this.http
+      .get<ResponseResult<{ total: number; items: ArticleRow[] }>>(
+        'article/getArticleList',
+        { params: { page: 1, size: 50, keyword: this.keyword }, ...isError }
+      )
+      .pipe(finalize(() => (this.loading = false)))
+      .subscribe({
+        next: ({ data }) => (this.articles = data?.items ?? []),
+        error: () => (this.articles = []),
+      });
+  }
+
+  public loadTypes(): void {
+    this.http
+      .get<ResponseResult<ArticleType[]>>('article/getArticleTypes', { ...isError })
+      .subscribe({
+        next: ({ data }) => (this.types = data ?? []),
+        error: () => (this.types = []),
+      });
+  }
+
+  public get coverPreview(): string {
+    return resolveFileUrl(this.form.coverImg);
+  }
+
+  public handleCoverUpload(info: NzUploadChangeParam): void {
+    if (info.file.status === 'uploading') {
+      this.coverUploading = true;
+      return;
+    }
+
+    this.coverUploading = false;
+    if (info.file.status === 'done') {
+      const response = info.file.response as ResponseResult<{ url: string }>;
+      const url = response?.data?.url;
+      if (url) {
+        this.form.coverImg = resolveFileUrl(url);
+      }
+      this.message.success(this.i18n.t('article.coverUploadSuccess'));
+    } else if (info.file.status === 'error') {
+      this.message.error(this.i18n.t('article.coverUploadFailed'));
+    }
+  }
+
+  public clearCover(): void {
+    this.form.coverImg = '';
+  }
+
+  public openCreate(): void {
+    this.editingId = '';
+    this.form = {
+      title: '',
+      coverImg: '',
+      content: '',
+      articleTypeID: this.types[0]?.id ?? '00000000-0000-0000-0000-000000000000',
+    };
+    this.modalVisible = true;
+  }
+
+  public openEdit(row: ArticleRow): void {
+    this.editingId = row.id;
+    this.http
+      .get<ResponseResult<any>>(`article/getArticleDetail?id=${row.id}`, { ...isError })
+      .subscribe({
+        next: ({ data }) => {
+          this.form = {
+            title: data?.title ?? '',
+            coverImg: data?.coverImg ?? '',
+            content: data?.content ?? '',
+            articleTypeID: row.articleTypeID,
+          };
+          this.modalVisible = true;
+        },
+      });
+  }
+
+  public save(): void {
+    if (!this.form.title.trim()) {
+      this.message.warning(this.i18n.t('article.titleRequired'));
+      return;
+    }
+
+    this.saving = true;
+    const body = {
+      title: this.form.title,
+      coverImg: this.form.coverImg,
+      content: this.form.content,
+      articleTypeID: this.form.articleTypeID,
+    };
+    const request$ = this.editingId
+      ? this.http.put<ResponseResult<boolean>>(
+          'article/editArticle',
+          { id: this.editingId, ...body },
+          { ...isError }
+        )
+      : this.http.post<ResponseResult<boolean>>('article/addArticle', body, {
+          ...isError,
+        });
+
+    request$.pipe(finalize(() => (this.saving = false))).subscribe({
+      next: () => {
+        this.message.success(this.i18n.t('common.saveSuccess'));
+        this.modalVisible = false;
+        this.load();
+      },
+    });
+  }
+
+  public remove(id: string): void {
+    this.http
+      .delete<ResponseResult<boolean>>(`article/removeArticle?id=${id}`, {
+        ...isError,
+      })
+      .subscribe({
+        next: () => {
+          this.message.success(this.i18n.t('common.deleteSuccess'));
+          this.load();
+        },
+      });
+  }
+}
