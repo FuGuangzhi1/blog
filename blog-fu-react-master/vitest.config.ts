@@ -12,6 +12,10 @@ export default defineConfig({
     // 修改时间：2026-12-04 17:45
     // 修改内容：同时匹配 .test.ts 与 .test.tsx，服务层纯逻辑测试不再被漏跑。
     include: ['src/**/*.test.{ts,tsx}'],
+    // 修改人：fgz
+    // 修改时间：2026-12-04 17:55
+    // 修改内容：统一挂载 jsdom polyfill（matchMedia/ResizeObserver），antd 组件测试可正常渲染。
+    setupFiles: ['./src/test/setup.ts'],
     globals: false,
   },
 });
