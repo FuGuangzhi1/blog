@@ -4,6 +4,7 @@ using System.Text.Json;
 
 using Blog.Fu.API.Services.Tool;
 using Blog.Fu.EFCore;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -171,6 +172,139 @@ public sealed class ApiIntegrationTests
         reuse.Headers.Add("Cookie", $"refresh_token={rawToken}");
         using HttpResponseMessage reuseResponse = await client.SendAsync(reuse);
         Assert.AreEqual(HttpStatusCode.Unauthorized, reuseResponse.StatusCode);
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-04 17:45
+    // 新增内容：覆盖新增的文章权限模型——普通登录用户可发文并管理自己的文章，管理员可管理全部文章。
+    [TestMethod]
+    public async Task Article_AddByRegularUser_AdminCanEditAndRemove()
+    {
+        Guid id;
+        // 使用真实存在的匿名访客账号，避免测试日志表外键失败（生产令牌一定对应真实用户）。
+        using (HttpClient userClient = _factory.CreateClientWithToken(ApiFactory.GuestId))
+        {
+            (HttpStatusCode addStatus, JsonElement addRoot) = await SendAsync(userClient, HttpMethod.Post,
+                "/api/article/addArticle", new
+                {
+                    title = "普通用户文章",
+                    coverImg = "",
+                    content = "由普通登录用户创建。",
+                    articleTypeID = Guid.Empty
+                });
+            Assert.AreEqual(HttpStatusCode.OK, addStatus, addRoot.ToString());
+            id = addRoot.GetProperty("data").GetProperty("id").GetGuid();
+        }
+
+        using HttpClient adminClient = _factory.CreateClientWithToken(_factory.GetAdminId());
+        (HttpStatusCode editStatus, _) = await SendAsync(adminClient, HttpMethod.Put,
+            "/api/article/editArticle", new
+            {
+                id,
+                title = "管理员修改后的标题",
+                coverImg = "",
+                content = "管理员可管理全部文章。",
+                articleTypeID = Guid.Empty
+            });
+        Assert.AreEqual(HttpStatusCode.OK, editStatus);
+
+        (HttpStatusCode removeStatus, _) = await SendAsync(adminClient, HttpMethod.Delete,
+            $"/api/article/removeArticle?id={id}");
+        Assert.AreEqual(HttpStatusCode.OK, removeStatus);
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-04 17:45
+    // 新增内容：普通用户不能通过文章 ID 修改他人的文章。
+    [TestMethod]
+    public async Task Article_EditByNonOwner_ReturnsForbidden()
+    {
+        using HttpClient adminClient = _factory.CreateClientWithToken(_factory.GetAdminId());
+        (HttpStatusCode addStatus, JsonElement addRoot) = await SendAsync(adminClient, HttpMethod.Post,
+            "/api/article/addArticle", new
+            {
+                title = "管理员文章",
+                coverImg = "",
+                content = "仅管理员可编辑。",
+                articleTypeID = Guid.Empty
+            });
+        Assert.AreEqual(HttpStatusCode.OK, addStatus, addRoot.ToString());
+        Guid id = addRoot.GetProperty("data").GetProperty("id").GetGuid();
+
+        try
+        {
+            using HttpClient otherClient = _factory.CreateClientWithToken(Guid.NewGuid());
+            (HttpStatusCode editStatus, _) = await SendAsync(otherClient, HttpMethod.Put,
+                "/api/article/editArticle", new
+                {
+                    id,
+                    title = "越权修改",
+                    coverImg = "",
+                    content = "越权修改",
+                    articleTypeID = Guid.Empty
+                });
+            Assert.AreEqual(HttpStatusCode.Forbidden, editStatus);
+        }
+        finally
+        {
+            _ = await SendAsync(adminClient, HttpMethod.Delete, $"/api/article/removeArticle?id={id}");
+        }
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-04 17:45
+    // 新增内容：删除上传目录属于管理员操作，普通访客令牌应返回 403。
+    [TestMethod]
+    public async Task File_DeleteByGuest_ReturnsForbidden()
+    {
+        using HttpClient guestClient = _factory.CreateClientWithToken(ApiFactory.GuestId);
+        (HttpStatusCode status, _) = await SendAsync(guestClient, HttpMethod.Delete, "/api/file/deleteFile");
+        Assert.AreEqual(HttpStatusCode.Forbidden, status);
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-04 17:45
+    // 新增内容：头像上传接口此前不存在，这里验证上传成功并把相对地址写回个人资料。
+    [TestMethod]
+    public async Task Avatar_Upload_UpdatesProfile()
+    {
+        using HttpClient client = _factory.CreateClientWithToken(_factory.GetAdminId());
+        byte[] png = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=");
+        string? uploadedUrl = null;
+        try
+        {
+            using MultipartFormDataContent content = new();
+            using ByteArrayContent fileContent = new(png);
+            fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/png");
+            content.Add(fileContent, "file", "avatar.png");
+
+            using HttpResponseMessage response = await client.PostAsync("/api/personal/uploadAvatar", content);
+            string body = await response.Content.ReadAsStringAsync();
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, body);
+            using JsonDocument document = JsonDocument.Parse(body);
+            uploadedUrl = document.RootElement.GetProperty("data").GetProperty("url").GetString();
+            Assert.IsTrue(uploadedUrl?.StartsWith("/avatar/", StringComparison.Ordinal), uploadedUrl);
+
+            (HttpStatusCode profileStatus, JsonElement profileRoot) = await SendAsync(client, HttpMethod.Get,
+                "/api/personal/getProfile");
+            Assert.AreEqual(HttpStatusCode.OK, profileStatus);
+            Assert.AreEqual(uploadedUrl, profileRoot.GetProperty("data").GetProperty("avatarUrl").GetString());
+        }
+        finally
+        {
+            if (!string.IsNullOrEmpty(uploadedUrl))
+            {
+                using IServiceScope scope = _factory.Services.CreateScope();
+                IWebHostEnvironment environment = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
+                string physicalPath = Path.Combine(environment.WebRootPath,
+                    uploadedUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+                if (File.Exists(physicalPath))
+                {
+                    File.Delete(physicalPath);
+                }
+            }
+        }
     }
 
     private static async Task<(HttpStatusCode Status, JsonElement Root)> SendAsync(

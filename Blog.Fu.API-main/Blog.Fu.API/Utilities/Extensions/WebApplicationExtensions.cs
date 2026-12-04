@@ -2,6 +2,8 @@
 using Blog.Fu.API.Utilities.Hubs;
 using Blog.Fu.API.Utilities.Middleware;
 using Blog.Fu.API.Utilities.Tus;
+using Blog.Fu.Common.Helper.Security;
+using Blog.Fu.Entities.DomainModels.Account;
 
 using Scalar.AspNetCore;
 
@@ -35,6 +37,11 @@ internal static class WebApplicationExtensions
                 await dbContext.Database.MigrateAsync();
             }
             await ContentMenuSeeder.SeedAsync(dbContext);
+            // 新增人：fgz
+            // 新增时间：2026-12-04 17:45
+            // 新增内容：允许通过 Security__InitialAdminPassword 在首次启动时替换默认管理员密码；
+            //           若仍使用默认密码则记录警告，减少“默认口令上线”的风险。
+            await EnsureInitialAdminPasswordAsync(dbContext, configuration, app.Logger);
         }
         catch (Exception ex)
         {
@@ -42,6 +49,48 @@ internal static class WebApplicationExtensions
         }
 
         return app;
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-04 17:45
+    // 新增内容：默认管理员密码加固。仅当数据库中的密码仍可通过默认值 Fgz123456 校验时才替换，
+    //           已修改过密码的账号不会被覆盖。
+    private static async Task EnsureInitialAdminPasswordAsync(
+        BlogDBContext dbContext, IConfiguration configuration, ILogger logger)
+    {
+        User? admin = await dbContext.Users
+            .AsTracking()
+            .FirstOrDefaultAsync(x => x.Account == "1314520" && !x.IsDeleted);
+        if (admin?.ID is null)
+        {
+            return;
+        }
+
+        PassWord? password = await dbContext.PassWords
+            .AsTracking()
+            .FirstOrDefaultAsync(x => x.UserID == admin.ID && !x.IsDeleted);
+        if (password is null
+            || !PasswordHasher.Verify("Fgz123456", password.NewPassWord, out _))
+        {
+            return;
+        }
+
+        string initialPassword = configuration.GetSection("Security:InitialAdminPassword").Value ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(initialPassword))
+        {
+            logger.LogWarning("默认管理员仍在使用默认密码，请设置 Security__InitialAdminPassword 或登录后立即修改");
+            return;
+        }
+        if (initialPassword.Length < 8)
+        {
+            logger.LogWarning("Security:InitialAdminPassword 长度不足 8 位，已忽略");
+            return;
+        }
+
+        password.NewPassWord = PasswordHasher.Hash(initialPassword);
+        password.UpdateTime = DateTime.Now;
+        _ = await dbContext.SaveChangesAsync();
+        logger.LogInformation("已根据 Security:InitialAdminPassword 更新默认管理员密码");
     }
 
     internal static WebApplication AddWebApplication

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   Button,
@@ -68,6 +68,12 @@ function stripMarkdown(text?: string): string {
 
 export function Blog() {
   const { t } = useI18n();
+  // 修改人：fgz
+  // 修改时间：2026-12-04 17:45
+  // 修改内容：详情请求不依赖 t。原来切换语言会重新请求详情，而后端详情接口默认增加热度，
+  //           导致只切语言也会把文章热度 +1。错误文案通过 ref 取最新翻译。
+  const tRef = useRef(t);
+  tRef.current = t;
   const { isAuthenticated } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const typeId = searchParams.get("typeId") ?? "";
@@ -152,7 +158,7 @@ export function Blog() {
       })
       .catch((error) => {
         if (!disposed) {
-          message.error(error instanceof Error ? error.message : t("blog.detailError"));
+          message.error(error instanceof Error ? error.message : tRef.current("blog.detailError"));
           setDetail(null);
         }
       })
@@ -195,7 +201,7 @@ export function Blog() {
     return () => {
       disposed = true;
     };
-  }, [articleId, t]);
+  }, [articleId]);
 
   const updateSearch = (updates: Record<string, string | null>): void => {
     const next = new URLSearchParams(searchParams);

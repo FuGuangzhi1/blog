@@ -150,7 +150,10 @@ export class Interceptor implements HttpInterceptor {
         );
         this.message.error('登录已过期，请重新登录');
         timer(0).subscribe(() => this.router.navigate(['/index']));
-        throw '登录已过期';
+        // 修改人：fgz
+        // 修改时间：2026-12-04 17:45
+        // 修改内容：抛 Error 而不是字符串，订阅方的错误回调可以统一按 Error 处理。
+        throw new Error('登录已过期');
       }
 
       result = errorInfo.error;

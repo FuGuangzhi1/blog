@@ -8,7 +8,10 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.tsx'],
+    // 修改人：fgz
+    // 修改时间：2026-12-04 17:45
+    // 修改内容：同时匹配 .test.ts 与 .test.tsx，服务层纯逻辑测试不再被漏跑。
+    include: ['src/**/*.test.{ts,tsx}'],
     globals: false,
   },
 });

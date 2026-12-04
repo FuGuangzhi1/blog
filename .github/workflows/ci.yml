@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  api:
+    name: API (.NET 10)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Blog.Fu.API-main
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore Blog.Fu.sln
+      - name: Build
+        run: dotnet build Blog.Fu.sln --no-restore --configuration Release
+      - name: Test
+        run: dotnet test Blog.Fu.Test/Blog.Fu.Test.csproj --no-build --configuration Release --verbosity normal
+
+  angular:
+    name: Angular Admin
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: blog-fu-angular-main
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: blog-fu-angular-main/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Build
+        run: npm run build
+
+  react:
+    name: React Blog
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: blog-fu-react-master
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: blog-fu-react-master/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+        env:
+          # CRA 会把 warning 当成 error（CI=true），这里保留构建产物，告警由 lint 单独统计。
+          CI: ""

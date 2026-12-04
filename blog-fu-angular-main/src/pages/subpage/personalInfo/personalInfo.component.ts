@@ -49,7 +49,12 @@ export class PersonalInfoComponent implements OnInit {
   public saving = false;
   public passwordSaving = false;
   public avatarUploading = false;
-  public readonly avatarHeaders = { AccessToken: getAuthToken() };
+  // 修改人：fgz
+  // 修改时间：2026-12-04 17:45
+  // 修改内容：改为 getter，头像上传时读取最新令牌，避免 token 刷新后沿用旧值。
+  public get avatarHeaders(): { AccessToken: string } {
+    return { AccessToken: getAuthToken() };
+  }
   public readonly avatarAccept = 'image/png,image/jpeg,image/jpg,image/gif,image/webp';
   public profile: UserProfile | null = null;
   public form = {

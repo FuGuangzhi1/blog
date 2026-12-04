@@ -19,6 +19,7 @@ import {
   PlusOutlined,
 } from "@ant-design/icons";
 import { useI18n } from "../../i18n/I18nContext";
+import { useAuth } from "../../auth/AuthContext";
 import { getArticleList, removeArticle } from "../../services/blog";
 import { ArticleItem } from "../../types/blog";
 import "./creation.scss";
@@ -28,6 +29,7 @@ import "./creation.scss";
 // 修改内容：原“创作”页只有占位文案，现改为创作中心：文章列表、搜索、分页、编辑与删除入口。
 export default function Creation() {
   const { t } = useI18n();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [articles, setArticles] = useState<ArticleItem[]>([]);
@@ -40,10 +42,15 @@ export default function Creation() {
     async (nextPage = page, nextSize = pageSize, nextKeyword = keyword): Promise<void> => {
       setLoading(true);
       try {
+        // 修改人：fgz
+        // 修改时间：2026-12-04 17:45
+        // 修改内容：按当前登录用户过滤，创作中心只展示“我的文章”。
+        //           原实现不传 authorId，任何登录用户都会看到全站文章并出现编辑/删除入口。
         const result = await getArticleList({
           page: nextPage,
           size: nextSize,
           keyword: nextKeyword,
+          authorId: user?.id,
         });
         setArticles(result.items);
         setTotal(result.total);
@@ -55,7 +62,7 @@ export default function Creation() {
         setLoading(false);
       }
     },
-    [page, pageSize, keyword, t]
+    [page, pageSize, keyword, t, user?.id]
   );
 
   useEffect(() => {

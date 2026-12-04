@@ -19,8 +19,12 @@ module.exports = defineConfig([
     ],
     processor: angular.processInlineTemplates,
     rules: {
-      // 历史代码中 any 较多，后续逐步收敛
-      "@typescript-eslint/no-explicit-any": "off",
+      // 修改人：fgz
+      // 修改时间：2026-12-04 17:45
+      // 修改内容：any 与 console 从“关闭”改为 warn，作为技术债清单显示但不阻塞构建；
+      //           后续新增代码不应继续增加告警数量。
+      "@typescript-eslint/no-explicit-any": "warn",
+      "no-console": ["warn", { allow: ["warn", "error"] }],
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" }],
       "@typescript-eslint/no-empty-function": "off",
       "@typescript-eslint/no-inferrable-types": "off",
@@ -31,8 +35,8 @@ module.exports = defineConfig([
       "@angular-eslint/prefer-standalone": "off",
       "@angular-eslint/prefer-inject": "off",
       "@angular-eslint/no-empty-lifecycle-method": "off",
-      "@angular-eslint/component-selector": "off",
-      "@angular-eslint/directive-selector": "off",
+      "@angular-eslint/component-selector": "warn",
+      "@angular-eslint/directive-selector": "warn",
       // 代码风格类
       "no-useless-escape": "warn",
       "no-var": "warn",

@@ -1,6 +1,6 @@
 # Blog.Fu 全栈博客
 
-个人博客全栈项目：.NET 10 API + Angular 17 后台 + React 19 前台。
+个人博客全栈项目：.NET 10 API + Angular 21 后台 + React 19 前台。
 
 架构图与模块说明见 [docs/architecture.md](docs/architecture.md)。
 
@@ -9,7 +9,7 @@
 ```
 blog/
 ├─ Blog.Fu.API-main/        API（Blog.Fu.sln、Blog.Fu.API、Blog.Fu.Test 等）
-├─ blog-fu-angular-main/    后台管理（Angular 17 + ng-zorro）
+├─ blog-fu-angular-main/    后台管理（Angular 21 + ng-zorro）
 ├─ blog-fu-react-master/    博客前台（React 19 + Ant Design 6）
 ├─ scripts/                 一键安装 / 启动 / 测试 / 清理脚本
 ├─ README.md
@@ -109,6 +109,8 @@ scripts\seed-data.bat
 
 默认管理员：**`1314520` / `Fgz123456`**（首次登录后请立即修改）。
 
+生产环境建议首次启动前设置 `Security__InitialAdminPassword`：只要数据库里仍是默认密码，API 启动时会自动替换为环境变量中的新密码；若未设置且仍在使用默认密码，启动日志会给出警告。修改过密码的账号不会被覆盖。
+
 - 开发接口文档（Scalar）：<http://localhost:1000/scalar/v1>
 - 测试接口文档（Scalar）：<http://localhost:5100/scalar/v1>
 - 旧 `/swagger` 地址会 302 跳转到 Scalar，书签无需修改。
@@ -138,9 +140,16 @@ set Mailbox__Password=邮箱授权码
 set HondsomeMiniProgram__appid=...
 set HondsomeMiniProgram__secret=...
 set Cors__AllowedOrigins__0=https://your-frontend.example.com
+set Security__InitialAdminPassword=请替换为至少8位的初始管理员密码
 :: 关闭 Scalar / OpenAPI 文档（沿用原 Swagger 配置键）
 set Swagger__Enabled=false
 ```
+
+前端默认使用**同源相对地址**：
+
+- Angular 生产包请求 `/api/`，图片走同源，由 Nginx/IIS 把 `/api` 反向代理到 API。
+- React 生产包默认也请求 `/api/`；如需独立域名，在构建前设置 `REACT_APP_API_BASE_URL` / `REACT_APP_IMG_BASE_URL`。
+- 仓库中不再包含任何公网 IP 或明文 HTTP 接口地址，避免 AccessToken / 刷新 Cookie 在链路上泄露。
 
 > 生产环境必须使用 HTTPS。仓库里不含任何真实密钥，JWT 密钥为空或不足 32 字节时 API 会直接启动失败。
 
@@ -244,3 +253,22 @@ E2E 默认使用系统 Edge（`channel: 'msedge'`），无需额外下载浏览�
 - 页面统一为卡片容器，表格表头、行高、悬停、操作列与分页样式统一。
 - 工具栏、表单、按钮、标签、弹窗、抽屉统一圆角与间距。
 - 系统日志页移除遗留的“条件查看”灰色浮层，改为筛选卡片 + 可关闭的条件标签 + 表格卡片。
+
+## 质量与权限补强（2026-12-04）
+
+- **修复会话同步**：Angular 刷新令牌成功后同步内存令牌，F5/401 续期后聊天、上传不再丢失当前用户；React 刷新失败会清理登录态并通知页面。
+- **移除硬编码地址**：Angular 生产环境改为同源 `/api/`；React 默认同源，支持环境变量覆盖；开发代理指向 `localhost:1000`，不再包含公网 IP 与 Basic Auth。
+- **收紧文章权限**：登录用户可发文，创作中心只展示自己的文章；编辑/删除仅作者本人或“主角”管理员可操作。
+- **收紧文件接口**：`file/initWwwrootFile`、`file/deleteFile` 限制为管理员。
+- **补齐头像上传**：新增 `personal/uploadAvatar`，保存到 `wwwroot/avatar` 并回写用户资料，限制格式与 5MB 大小。
+- **修复功能问题**：后台编辑文章不再增加热度；字典接口失败不再导致后台内容区空白；文件地址统一存相对路径。
+- **测试与 CI**：后端测试增至 43 个；Angular 单测 10 个、React 单测 5 个；根目录新增 `.github/workflows/ci.yml`，三个项目分别执行 lint、测试与构建。
+- **Lint 门禁**：Angular 的 `any`/`console`/组件选择器规则由关闭改为 warning，React 增加 `no-console` 警告，`npm test` 统一走 Vitest。
+
+### 验证结果
+
+```bash
+cd Blog.Fu.API-main && dotnet test            # 43 passed
+cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build
+cd blog-fu-react-master && npm run lint && npm test && npm run build
+```

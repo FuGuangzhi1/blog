@@ -49,7 +49,12 @@ export class ArticleComponent implements OnInit {
   public types: ArticleType[] = [];
   public modalVisible = false;
   public editingId = '';
-  public readonly coverHeaders = { AccessToken: getAuthToken() };
+  // 修改人：fgz
+  // 修改时间：2026-12-04 17:45
+  // 修改内容：改为 getter，nz-upload 上传时读取最新的内存令牌，避免组件创建后 token 刷新导致上传 401。
+  public get coverHeaders(): { AccessToken: string } {
+    return { AccessToken: getAuthToken() };
+  }
   public readonly coverAccept = 'image/png,image/jpeg,image/jpg,image/gif,image/webp';
   public form = {
     title: '',
@@ -101,7 +106,11 @@ export class ArticleComponent implements OnInit {
       const response = info.file.response as ResponseResult<{ url: string }>;
       const url = response?.data?.url;
       if (url) {
-        this.form.coverImg = resolveFileUrl(url);
+        // 修改人：fgz
+        // 修改时间：2026-12-04 17:45
+        // 修改内容：数据库只存相对地址，展示时再由 resolveFileUrl 补全；原来存绝对地址，
+        //           切换域名/端口后封面会指向旧主机。
+        this.form.coverImg = url;
       }
       this.message.success(this.i18n.t('article.coverUploadSuccess'));
     } else if (info.file.status === 'error') {
@@ -127,7 +136,10 @@ export class ArticleComponent implements OnInit {
   public openEdit(row: ArticleRow): void {
     this.editingId = row.id;
     this.http
-      .get<ResponseResult<any>>(`article/getArticleDetail?id=${row.id}`, { ...isError })
+      // 修改人：fgz
+      // 修改时间：2026-12-04 17:45
+      // 修改内容：后台编辑只是加载详情，传 increaseHeat=false，避免每打开一次编辑框热度 +1。
+      .get<ResponseResult<any>>(`article/getArticleDetail?id=${row.id}&increaseHeat=false`, { ...isError })
       .subscribe({
         next: ({ data }) => {
           this.form = {
