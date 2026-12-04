@@ -51,6 +51,12 @@ export class ArticleComponent implements OnInit {
   public editingId = '';
   // 修改人：fgz
   // 修改时间：2026-12-04 17:45
+  // 修改内容：文章列表改为真正的服务端分页。原来固定请求 page=1&size=50 再交给表格前端分页，
+  //           超过 50 篇的文章不可见，搜索也只覆盖前 50 条。
+  public page = 1;
+  public total = 0;
+  // 修改人：fgz
+  // 修改时间：2026-12-04 17:45
   // 修改内容：改为 getter，nz-upload 上传时读取最新的内存令牌，避免组件创建后 token 刷新导致上传 401。
   public get coverHeaders(): { AccessToken: string } {
     return { AccessToken: getAuthToken() };
@@ -65,20 +71,34 @@ export class ArticleComponent implements OnInit {
 
   public ngOnInit(): void {
     this.loadTypes();
-    this.load();
+    this.load(1);
   }
 
-  public load(): void {
+  public load(page = this.page): void {
+    this.page = page;
     this.loading = true;
     this.http
       .get<ResponseResult<{ total: number; items: ArticleRow[] }>>(
         'article/getArticleList',
-        { params: { page: 1, size: 50, keyword: this.keyword }, ...isError }
+        {
+          params: {
+            page: this.page,
+            size: this.globalConfig.config().pageSize || 10,
+            keyword: this.keyword,
+          },
+          ...isError,
+        }
       )
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
-        next: ({ data }) => (this.articles = data?.items ?? []),
-        error: () => (this.articles = []),
+        next: ({ data }) => {
+          this.articles = data?.items ?? [];
+          this.total = data?.total ?? 0;
+        },
+        error: () => {
+          this.articles = [];
+          this.total = 0;
+        },
       });
   }
 

@@ -48,7 +48,6 @@ internal static partial class Extensions
         {
             _ = options.Filters.Add(typeof(BlacklistAttribute));
             //options.Filters.Add(typeof(CustomActionFilterAttribute));
-            //options.Filters.Add(typeof(CustomAuthonizationFilterAttribute));
             //options.Filters.Add(typeof(CustomExceptionFilterAttribute));
             //options.Filters.Add(typeof(CustomResultFilterAttribute));
             // options.Filters.Add(typeof(CustomResourceFilterAttribute));
