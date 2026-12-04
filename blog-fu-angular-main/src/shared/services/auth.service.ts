@@ -57,7 +57,11 @@ export class AuthService {
       )
       .pipe(
         map((result) => result.data?.accessToken ?? ''),
-        tap((token) => this.accessToken.set(token)),
+        // 修改人：fgz
+        // 修改时间：2026-12-04 17:45
+        // 修改内容：刷新成功后同步模块级令牌（setAuthToken）。原来只更新 signal，
+        //           F5 或 401 自动续期后 getAuthToken() 仍为空，聊天/上传会丢失当前用户。
+        tap((token) => this.setAccessToken(token)),
         catchError((error) => {
           this.clear();
           return throwError(() => error);
@@ -93,8 +97,12 @@ export class AuthService {
       .post(this.apiUrl('account/logout'), {}, { withCredentials: true })
       .subscribe({ error: () => undefined });
     this.clear();
-    window.localStorage.removeItem('token');
-    window.localStorage.removeItem('refreshToken');
+    // 修改人：fgz
+    // 修改时间：2026-12-04 17:45
+    // 修改内容：退出时一并清掉 userInfo，避免登录页/布局继续显示上一个账号的缓存信息。
+    ['token', 'refreshToken', 'userInfo'].forEach((key) =>
+      window.localStorage.removeItem(key)
+    );
     void this.router.navigate(['/index']);
   }
 

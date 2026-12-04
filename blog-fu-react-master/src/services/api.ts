@@ -94,9 +94,19 @@ export async function apiRequest<T>(
     if (response.status === 401 && !path.includes("account/refreshToken")) {
       // 修改人：fgz 修改时间：2026-12-04 22:28
       // 修改内容：访问令牌过期时用 Cookie 刷新一次并重试，失败再由统一 401 逻辑清理登录态。
-      const renewed = await refreshAccessToken();
-      headers.set("AccessToken", renewed);
-      response = await doFetch();
+      try {
+        const renewed = await refreshAccessToken();
+        headers.set("AccessToken", renewed);
+        response = await doFetch();
+      } catch (refreshError) {
+        // 修改人：fgz
+        // 修改时间：2026-12-04 17:45
+        // 修改内容：刷新失败时在抛错前清理本地登录态并通知页面。原来直接跳出，
+        //           跳过了下面的 401 清理逻辑，界面会继续显示已登录。
+        clearAuth();
+        unauthorizedHandler?.();
+        throw refreshError;
+      }
     }
   } catch (error) {
     if (error instanceof ApiError) {

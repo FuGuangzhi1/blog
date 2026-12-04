@@ -1,4 +1,5 @@
 import { BASE_URL } from "../config/APIURL";
+import { getAccessToken } from "./authStorage";
 import {
   HttpClient,
   HttpContext,
@@ -22,9 +23,13 @@ import { message } from "antd";
 export const http = new HttpClient([
   {
     intercept(request: any, next: any) {
+      // 修改人：fgz
+      // 修改时间：2026-12-04 17:45
+      // 修改内容：令牌改为读取内存中的访问令牌。新登录流程已不写 localStorage.token，
+      //           原写法会让遗留页面（彩蛋页上传）请求不带鉴权。
       request = request.clone({
         url: BASE_URL + request.url,
-        Headers: { AccessToken: window.localStorage.getItem("token") ?? "" },
+        Headers: { AccessToken: getAccessToken() },
       });
       let requestResult: Observable<HttpEvent<any>> = next.handle(request).pipe(
         debounceTime(1 * 1000), //节流

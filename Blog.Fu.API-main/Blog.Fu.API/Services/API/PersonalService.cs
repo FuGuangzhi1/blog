@@ -13,9 +13,19 @@ namespace Blog.Fu.API.Services.API;
 /// </summary>
 /// <param name="dBContext"></param>
 /// <param name="httpContextAccessor"></param>
+/// <param name="hostingEnvironment"></param>
 public sealed class PersonalService(BlogDBContext dBContext,
-    IHttpContextAccessor httpContextAccessor) : IAutoApi
+    IHttpContextAccessor httpContextAccessor,
+    IWebHostEnvironment hostingEnvironment) : IAutoApi
 {
+    /// <summary>
+    /// 头像存储目录（相对 wwwroot）
+    /// </summary>
+    private const string AvatarFolder = "avatar";
+
+    private static readonly HashSet<string> AllowedAvatarExtensions =
+        new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".gif", ".webp" };
+
     private HttpContext HttpContext { get; } = httpContextAccessor.HttpContext ?? new DefaultHttpContext();
 
     /// <summary>
@@ -66,6 +76,62 @@ public sealed class PersonalService(BlogDBContext dBContext,
             CreateTime = user.CreateTime,
             LastLoginDate = user.LastLoginDate
         });
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-04 17:45
+    // 新增内容：补齐头像上传接口。前端 personal/uploadAvatar 此前没有对应后端实现，上传必然 404。
+    //           文件保存到 wwwroot/avatar，并把相对地址写回当前用户。
+    /// <summary>
+    /// 上传当前用户头像
+    /// </summary>
+    /// <param name="file">头像文件</param>
+    /// <returns></returns>
+    public async Task<IActionResult> UploadAvatarAsync(IFormFile file)
+    {
+        Guid userId = this.GetCurrentUserID();
+        if (userId == Guid.Empty)
+        {
+            return Error(message: "请先登录", state: 401);
+        }
+        if (file is null || file.Length <= 0)
+        {
+            return Error(message: "请选择头像文件", state: 400);
+        }
+        if (file.Length > 5 * 1024 * 1024)
+        {
+            return Error(message: "头像大小需在 5MB 以内", state: 400);
+        }
+
+        string extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (!AllowedAvatarExtensions.Contains(extension))
+        {
+            return Error(message: "头像仅支持 png/jpg/jpeg/gif/webp", state: 400);
+        }
+
+        User? user = await dBContext.Users
+            .AsTracking()
+            .FirstOrDefaultAsync(x => x.ID == userId && !x.IsDeleted);
+        if (user is null)
+        {
+            return Error(message: "用户不存在", state: 404);
+        }
+
+        string relativePath = $"{AvatarFolder}/{userId:N}-{Guid.NewGuid():N}{extension}";
+        string physicalRoot = Path.Combine(hostingEnvironment.WebRootPath, AvatarFolder);
+        _ = Directory.CreateDirectory(physicalRoot);
+        string physicalPath = Path.Combine(hostingEnvironment.WebRootPath,
+            relativePath.Replace('/', Path.DirectorySeparatorChar));
+        await using (FileStream stream = new(physicalPath, FileMode.Create))
+        {
+            await file.CopyToAsync(stream);
+        }
+
+        user.AvatarUrl = "/" + relativePath;
+        user.UpdateTime = DateTime.Now;
+        _ = await dBContext.SaveChangesAsync();
+
+        return Succee(message: "头像上传成功", data: new { url = user.AvatarUrl });
     }
 
     /// <summary>

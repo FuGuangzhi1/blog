@@ -19,6 +19,10 @@ public sealed class FileController(IWebHostEnvironment hostingEnvironment) : IAu
     /// Create wwwroot need files
     /// </summary>
     /// <returns></returns>
+    // 修改人：fgz
+    // 修改时间：2026-12-04 17:45
+    // 修改内容：目录初始化属于运维操作，限制为管理员（主角），避免任意登录用户修改服务器目录。
+    [Role("主角")]
     public IActionResult InitWwwrootFile()
     {
         string[] filesPath = ["/video", "/file", "/file/newFile", "/file/temp", "/file/useless"];
@@ -29,6 +33,10 @@ public sealed class FileController(IWebHostEnvironment hostingEnvironment) : IAu
     ///  Delete wwwroot no need files
     /// </summary>
     /// <returns></returns>
+    // 修改人：fgz
+    // 修改时间：2026-12-04 17:45
+    // 修改内容：删除上传目录是破坏性操作，限制为管理员（主角），避免普通登录用户清空文件。
+    [Role("主角")]
     public IActionResult DeleteFile()
     {
         string[] filesPath = ["file/newFile", "file/useless"];

@@ -61,8 +61,18 @@ export function getCurrentUser(): CurrentUser | null {
     return null;
   }
 
-  const user = typeof raw === 'string' ? JSON.parse(raw) : raw;
-  const id = user.id ?? user.ID;
+  let user: any = raw;
+  if (typeof raw === 'string') {
+    try {
+      user = JSON.parse(raw);
+    } catch {
+      // 修改人：fgz
+      // 修改时间：2026-12-04 17:45
+      // 修改内容：JWT 中的 User 声明损坏时返回 null，避免个人中心/聊天页因 JSON.parse 抛异常白屏。
+      return null;
+    }
+  }
+  const id = user?.id ?? user?.ID;
   if (!id) {
     return null;
   }

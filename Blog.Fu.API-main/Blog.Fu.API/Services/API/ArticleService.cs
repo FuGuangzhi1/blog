@@ -334,11 +334,19 @@ public sealed class ArticleService(BlogDBContext dBContext,
     }
 
     /// <summary>
-    /// 新增文章（管理员）
+    /// 新增文章（登录用户，作者为当前用户）
     /// </summary>
-    [Role("主角")]
+    // 修改人：fgz
+    // 修改时间：2026-12-04 17:45
+    // 修改内容：原来只有“主角”能发文，普通登录用户在创作中心会被 403。改为登录即可发文，
+    //           作者取当前用户；编辑/删除再按作者或管理员校验。
     public async Task<IActionResult> AddArticleAsync(ArticleSaveDto dto)
     {
+        Guid userId = GetCurrentUserID();
+        if (userId == Guid.Empty)
+        {
+            return Error(message: "请先登录", state: 401);
+        }
         if (string.IsNullOrWhiteSpace(dto.Title))
         {
             return Error(message: "文章标题不能为空", state: 400);
@@ -357,7 +365,7 @@ public sealed class ArticleService(BlogDBContext dBContext,
             CoverImg = dto.CoverImg,
             Content = dto.Content,
             ArticleTypeID = typeId,
-            UserID = GetCurrentUserID(),
+            UserID = userId,
             Heat = 0
         };
         article.InitDomainEntity();
@@ -368,9 +376,11 @@ public sealed class ArticleService(BlogDBContext dBContext,
     }
 
     /// <summary>
-    /// 编辑文章（管理员）
+    /// 编辑文章（作者本人或管理员）
     /// </summary>
-    [Role("主角")]
+    // 修改人：fgz
+    // 修改时间：2026-12-04 17:45
+    // 修改内容：增加作者校验，普通用户只能改自己的文章，避免任何登录用户凭 ID 越权修改。
     public async Task<IActionResult> EditArticleAsync(ArticleSaveDto dto)
     {
         if (dto.ID is null || dto.ID == Guid.Empty)
@@ -389,6 +399,10 @@ public sealed class ArticleService(BlogDBContext dBContext,
         {
             return Warning(message: "修改失败，数据不存在", data: new { id = dto.ID.Value });
         }
+        if (!await this.CanManageArticleAsync(article))
+        {
+            return Error(message: "只能修改自己的文章", state: 403);
+        }
 
         article.Title = dto.Title.Trim();
         article.CoverImg = dto.CoverImg;
@@ -406,9 +420,11 @@ public sealed class ArticleService(BlogDBContext dBContext,
     }
 
     /// <summary>
-    /// 删除文章（管理员，软删除）
+    /// 删除文章（作者本人或管理员，软删除）
     /// </summary>
-    [Role("主角")]
+    // 修改人：fgz
+    // 修改时间：2026-12-04 17:45
+    // 修改内容：与编辑一致，增加作者校验；管理员（主角）仍可管理全部文章。
     public async Task<IActionResult> RemoveArticleAsync(Guid id)
     {
         Article? article = await dBContext.Articles
@@ -417,6 +433,10 @@ public sealed class ArticleService(BlogDBContext dBContext,
         if (article is null)
         {
             return Warning(message: "数据不存在或已删除", data: new { id = id });
+        }
+        if (!await this.CanManageArticleAsync(article))
+        {
+            return Error(message: "只能删除自己的文章", state: 403);
         }
 
         article.IsDeleted = true;
@@ -559,6 +579,31 @@ public sealed class ArticleService(BlogDBContext dBContext,
             .OrderBy(x => x.Sort)
             .Select(x => x.ID!.Value)
             .FirstOrDefaultAsync();
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-04 17:45
+    // 新增内容：文章管理权限判断。作者本人可管理自己的文章；“主角”角色作为管理员可管理全部文章。
+    private async Task<bool> CanManageArticleAsync(Article article)
+    {
+        Guid userId = GetCurrentUserID();
+        if (userId == Guid.Empty)
+        {
+            return false;
+        }
+        if (article.UserID == userId)
+        {
+            return true;
+        }
+
+        return await dBContext.UserRoles
+            .AsNoTracking()
+            .Where(x => x.UserId == userId && !x.IsDeleted)
+            .Join(dBContext.Roles.AsNoTracking(),
+                userRole => userRole.RoleId,
+                role => role.ID,
+                (_, role) => role.RoleName)
+            .AnyAsync(roleName => roleName == "主角");
     }
 
     private Guid GetCurrentUserID() => HttpContext.GetUserId();
