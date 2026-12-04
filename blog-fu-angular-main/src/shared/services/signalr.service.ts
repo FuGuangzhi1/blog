@@ -14,6 +14,13 @@ import { SignalROptions } from '../uilts/entities';
 export class SignalrService {
   private connection?: HubConnection;
 
+  // 新增人：fgz
+  // 新增时间：2026-12-04 12:58
+  // 新增内容：暴露真实连接状态，聊天页面据此显示“实时连接”，避免连接失败时仍然显示已连接。
+  public get isConnected(): boolean {
+    return this.connection?.state === HubConnectionState.Connected;
+  }
+
   /**
    * 初始化
    */
@@ -25,6 +32,12 @@ export class SignalrService {
       .withAutomaticReconnect(options.retryDelays ?? [0, 100, 10000])
       .build();
   }
+  // 新增人：fgz
+  // 新增时间：2026-12-04 13:05
+  // 新增内容：缓存启动中的 Promise。on() 与 invoke() 会并发调用 start()，原来第二个调用看到
+  //           Connecting 状态就直接返回，随后 invoke 在未连接时发送消息会抛错。
+  private startPromise?: Promise<void>;
+
   /**
    * 启动连接
    */
@@ -34,14 +47,21 @@ export class SignalrService {
         console.error('请先实例化SignalR');
         return;
       }
+      if (this.connection.state === HubConnectionState.Connected) {
+        return;
+      }
+      if (this.startPromise) {
+        return await this.startPromise;
+      }
       if (this.connection.state === HubConnectionState.Disconnected) {
         console.log('SignalR连接正在启动...');
-        await this.connection.start();
-      } else {
-        console.log('SignalR已连接');
+        this.startPromise = this.connection.start().finally(() => {
+          this.startPromise = undefined;
+        });
+        await this.startPromise;
       }
     } catch (e) {
-      console.log(e)
+      console.log(e);
     }
   }
 
@@ -78,7 +98,9 @@ export class SignalrService {
       await this.connection.on(methodName, callback);
     } catch (error: any) {
       console.log(error);
-      retryFilter && retryFilter(error);
+      if (retryFilter) {
+        retryFilter(error);
+      }
     }
   }
 

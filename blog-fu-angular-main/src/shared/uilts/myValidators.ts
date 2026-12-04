@@ -6,7 +6,7 @@ import { AbstractControl, ValidationErrors } from "@angular/forms";
 export class MyValidators {
   //Check the email or account format
   static checkEmailOrAccount(control: AbstractControl): ValidationErrors {
-    const emailCheck = /^([A-Za-z0-9_\-\.])+\@([A-Za-z0-9_\-\.])+\.([A-Za-z]{2,4})$/;
+    const emailCheck = /^([A-Za-z0-9_.-])+@([A-Za-z0-9_.-])+\.([A-Za-z]{2,4})$/;
     const accountCheck = /^[0-9]+$/;
     if (emailCheck.test(control.value) || accountCheck.test(control.value)) {
       return {

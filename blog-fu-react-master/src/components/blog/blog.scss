@@ -1,4 +1,434 @@
+// 修改人：fgz 修改时间：2026-12-04 12:14
+// 修改内容：文章页视觉重构：页面头部、玻璃工具栏、卡片网格与详情弹窗统一到新布局体系。
 #blog {
   width: 100%;
-  height: 100%;
+  padding-bottom: 12px;
+
+  .blog-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+    padding: 12px 14px;
+    border: 1px solid var(--theme-border);
+    border-radius: var(--radius-card);
+    background: color-mix(in srgb, var(--theme-surface) 82%, transparent);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 12px 30px var(--theme-shadow);
+
+    .blog-search {
+      max-width: 340px;
+    }
+
+    .blog-type-select {
+      min-width: 150px;
+    }
+
+    .blog-total {
+      margin-left: auto;
+      color: var(--theme-text-muted);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+  }
+
+  .blog-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+  }
+
+  .blog-card {
+    overflow: hidden;
+    border: 1px solid var(--theme-border);
+    border-radius: var(--radius-card);
+    background: color-mix(in srgb, var(--theme-surface) 86%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 30px var(--theme-shadow);
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+
+    &:hover {
+      transform: translateY(-4px);
+      border-color: color-mix(in srgb, var(--theme-primary) 34%, transparent);
+      box-shadow: 0 22px 46px var(--theme-shadow);
+    }
+
+    .ant-card-cover img {
+      height: 172px;
+      object-fit: cover;
+    }
+
+    .ant-card-body {
+      padding: 18px 20px 16px;
+    }
+
+    .ant-card-meta-title {
+      color: var(--theme-heading);
+      font-size: 16px;
+      font-weight: 650;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+
+  .blog-cover-placeholder {
+    position: relative;
+    height: 172px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    color: color-mix(in srgb, var(--theme-primary) 42%, transparent);
+    background:
+      radial-gradient(circle at 80% 15%, color-mix(in srgb, var(--theme-primary) 24%, transparent), transparent 55%),
+      linear-gradient(135deg, color-mix(in srgb, var(--theme-primary) 12%, var(--theme-surface-alt)), var(--theme-surface-alt));
+    overflow: hidden;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 25%, rgba(255, 255, 255, 0.16) 48%, transparent 64%);
+      transform: translateX(-100%);
+      transition: transform 0.7s ease;
+    }
+  }
+
+  .blog-card:hover .blog-cover-placeholder::after {
+    transform: translateX(100%);
+  }
+
+  .blog-summary.ant-typography {
+    margin-top: 10px;
+    margin-bottom: 0;
+    color: var(--theme-text-muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+
+  .blog-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    color: var(--theme-text-muted);
+    font-size: 11px;
+  }
+
+  .blog-pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+  }
+}
+
+// ---------- 详情弹窗 ----------
+
+.article-modal {
+  .ant-modal-container {
+    display: flex;
+    flex-direction: column;
+    max-height: 88vh;
+    overflow: hidden;
+    padding: 0;
+    border-radius: var(--radius-card);
+    background: var(--theme-surface);
+  }
+
+  .ant-modal-header {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 22px 28px 10px;
+    background: var(--theme-surface);
+  }
+
+  .ant-modal-title {
+    color: var(--theme-heading);
+    font-size: 20px;
+    font-weight: 700;
+    padding-right: 28px;
+  }
+
+  .ant-modal-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 8px 28px 26px;
+  }
+
+  .ant-modal-close {
+    top: 16px;
+    right: 16px;
+  }
+
+  .detail-cover {
+    width: calc(100% + 56px);
+    max-height: 340px;
+    object-fit: cover;
+    margin: 0 -28px 18px;
+  }
+
+  .detail-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    color: var(--theme-text-muted);
+    font-size: 12px;
+
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border: 1px solid var(--theme-border);
+      border-radius: var(--radius-pill);
+      background: color-mix(in srgb, var(--theme-surface-alt) 70%, transparent);
+    }
+  }
+
+  .detail-content {
+    max-height: none;
+    padding-right: 6px;
+    color: var(--theme-text);
+    font-size: 14.5px;
+    line-height: 1.85;
+
+    h1,
+    h2,
+    h3 {
+      color: var(--theme-heading);
+      line-height: 1.35;
+    }
+
+    h1 {
+      font-size: 26px;
+      margin: 18px 0 10px;
+    }
+
+    h2 {
+      font-size: 21px;
+      margin: 18px 0 8px;
+    }
+
+    h3 {
+      font-size: 17px;
+      margin: 16px 0 6px;
+    }
+
+    p {
+      margin: 10px 0;
+    }
+
+    img {
+      max-width: 100%;
+      border-radius: 12px;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    code {
+      font-family: Consolas, Monaco, "Courier New", monospace;
+    }
+
+    blockquote {
+      margin: 14px 0;
+      padding: 10px 16px;
+      border-left: 3px solid var(--theme-primary);
+      border-radius: 0 10px 10px 0;
+      background: var(--theme-blockquote-bg);
+      color: var(--theme-text-muted);
+    }
+  }
+
+  .comment-list {
+    max-height: 260px;
+    overflow-y: auto;
+  }
+
+  .comment-item {
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--theme-border);
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    .comment-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+
+      strong {
+        color: var(--theme-primary);
+      }
+
+      span {
+        color: var(--theme-text-muted);
+        white-space: nowrap;
+      }
+    }
+
+    p {
+      margin-top: 6px;
+      color: var(--theme-text);
+      font-size: 13.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  }
+
+  .comment-form {
+    margin-top: 16px;
+
+    .comment-anonymous-hint {
+      margin-bottom: 8px;
+      color: var(--theme-text-muted);
+      font-size: 12px;
+
+      a {
+        color: var(--theme-primary);
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+
+    .comment-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  #blog {
+    .blog-toolbar {
+      .blog-total {
+        margin-left: 0;
+      }
+
+      .blog-search {
+        max-width: none;
+        flex: 1 1 100%;
+      }
+    }
+
+    .blog-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .article-modal {
+    .ant-modal-header {
+      padding: 18px 20px 8px;
+    }
+
+    .ant-modal-body {
+      padding: 6px 20px 20px;
+    }
+
+    .detail-cover {
+      width: calc(100% + 40px);
+      margin: 0 -20px 14px;
+    }
+  }
+}
+
+// 新增人：fgz 新增时间：2026-12-04 11:25 新增内容：相关文章与归档抽屉样式。
+// 修改人：fgz 修改时间：2026-12-04 12:40
+// 修改内容：相关文章在 Modal 内、归档在 Drawer 内，二者都通过 Portal 渲染到 body，
+//           原来的 #blog 作用域匹配不到；补充 .article-modal 与 .ant-drawer 根节点。
+#blog,
+.article-modal,
+.ant-drawer {
+  .related-articles {
+    margin-top: 4px;
+
+    .related-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--theme-border);
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--theme-surface) 86%, transparent);
+      color: var(--theme-text);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, color 0.18s ease;
+
+      &:hover {
+        border-color: color-mix(in srgb, var(--theme-primary) 40%, transparent);
+        color: var(--theme-primary);
+      }
+
+      span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      em {
+        color: var(--theme-text-muted);
+        font-style: normal;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  .archive-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--theme-text-muted);
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+
+      &:hover,
+      &.active {
+        color: var(--theme-primary);
+        background: color-mix(in srgb, var(--theme-primary) 12%, transparent);
+      }
+
+      em {
+        font-style: normal;
+        font-size: 12px;
+      }
+    }
+  }
 }

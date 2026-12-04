@@ -1,31 +1,31 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul
 setlocal EnableExtensions
-title Blog.Fu - å®‰è£…ç¯å¢ƒ
+title Blog.Fu - Install
 cd /d "%~dp0.."
 
 echo ============================================================
-echo   Blog.Fu ç¯å¢ƒå®‰è£…
-echo   ç›®å½•: %CD%
+echo   Blog.Fu »·¾³°²×°
+echo   Ä¿Â¼: %CD%
 echo ============================================================
 echo.
 
-echo [æ£€æŸ¥] è¿è¡Œç¯å¢ƒ
+echo [¼ì²é] ÔËĞĞ»·¾³
 where dotnet >nul 2>nul
 if errorlevel 1 (
-  echo   [é”™è¯¯] æœªæ‰¾åˆ° dotnetï¼Œè¯·å…ˆå®‰è£… .NET 9 SDKï¼š
+  echo   [´íÎó] Î´ÕÒµ½ dotnet£¬ÇëÏÈ°²×° .NET 9 SDK£º
   echo          https://dotnet.microsoft.com/download/dotnet/9.0
   goto :fail
 )
 where node >nul 2>nul
 if errorlevel 1 (
-  echo   [é”™è¯¯] æœªæ‰¾åˆ° nodeï¼Œè¯·å…ˆå®‰è£… Node.js 18/20ï¼š
+  echo   [´íÎó] Î´ÕÒµ½ node£¬ÇëÏÈ°²×° Node.js 18/20£º
   echo          https://nodejs.org/
   goto :fail
 )
 where npm >nul 2>nul
 if errorlevel 1 (
-  echo   [é”™è¯¯] æœªæ‰¾åˆ° npmï¼Œè¯·ä¿®å¤ Node.js å®‰è£…ã€‚
+  echo   [´íÎó] Î´ÕÒµ½ npm£¬ÇëĞŞ¸´ Node.js °²×°¡£
   goto :fail
 )
 echo   dotnet : 
@@ -33,15 +33,15 @@ dotnet --version
 echo   node   : 
 node --version
 echo   npm    : 
-npm --version
+call npm --version
 echo.
 
-echo [1/3] è¿˜åŸ .NET ä¾èµ–...
+echo [1/3] »¹Ô­ .NET ÒÀÀµ...
 dotnet restore "Blog.Fu.API-main\Blog.Fu.sln"
 if errorlevel 1 goto :fail
 
 echo.
-echo [2/3] å®‰è£… Angular åå°ä¾èµ–ï¼ˆé¦–æ¬¡çº¦ 2-3 åˆ†é’Ÿï¼‰...
+echo [2/3] °²×° Angular ºóÌ¨ÒÀÀµ£¨Ê×´ÎÔ¼ 2-3 ·ÖÖÓ£©...
 pushd "blog-fu-angular-main"
 call npm install --no-audit --no-fund
 if errorlevel 1 (
@@ -51,7 +51,7 @@ if errorlevel 1 (
 popd
 
 echo.
-echo [3/3] å®‰è£… React å‰å°ä¾èµ–ï¼ˆé¦–æ¬¡çº¦ 2-3 åˆ†é’Ÿï¼‰...
+echo [3/3] °²×° React Ç°Ì¨ÒÀÀµ£¨Ê×´ÎÔ¼ 2-3 ·ÖÖÓ£©...
 pushd "blog-fu-react-master"
 call npm install --no-audit --no-fund --legacy-peer-deps
 if errorlevel 1 (
@@ -62,16 +62,16 @@ popd
 
 echo.
 echo ============================================================
-echo   å®‰è£…å®Œæˆ
-echo   å¯åŠ¨å¼€å‘ç¯å¢ƒ: scripts\start-dev.bat
-echo   å¯åŠ¨æµ‹è¯•ç¯å¢ƒ: scripts\start-test.bat
-echo   å¯åŠ¨æ­£å¼ç¯å¢ƒ: scripts\start-prod.bat
+echo   °²×°Íê³É
+echo   Æô¶¯¿ª·¢»·¾³: scripts\start-dev.bat
+echo   Æô¶¯²âÊÔ»·¾³: scripts\start-test.bat
+echo   Æô¶¯ÕıÊ½»·¾³: scripts\start-prod.bat
 echo ============================================================
 pause
 exit /b 0
 
 :fail
 echo.
-echo [å¤±è´¥] å®‰è£…æœªå®Œæˆï¼Œè¯·æ£€æŸ¥ä¸Šé¢çš„é”™è¯¯ä¿¡æ¯ã€‚
+echo [Ê§°Ü] °²×°Î´Íê³É£¬Çë¼ì²éÉÏÃæµÄ´íÎóĞÅÏ¢¡£
 pause
 exit /b 1

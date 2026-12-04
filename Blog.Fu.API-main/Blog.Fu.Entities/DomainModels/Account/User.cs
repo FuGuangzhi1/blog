@@ -1,4 +1,6 @@
-﻿namespace Blog.Fu.Entities.DomainModels.Account;
+﻿using Blog.Fu.Entities.DomainModels.CommentsSection;
+using Blog.Fu.Entities.DomainModels.Jurisdiction;
+namespace Blog.Fu.Entities.DomainModels.Account;
 /// <summary>
 /// 用户表
 /// </summary>
@@ -44,5 +46,14 @@ public class User : BaseModel
 
     // 用户头像链接
     public string? AvatarUrl { get; set; }
+
+    #region 导航属性
+    [JsonIgnore] public PassWord? PassWord { get; set; }
+    [JsonIgnore] public ICollection<UserRole> UserRoles { get; set; } = [];
+    [JsonIgnore] public ICollection<Article> Articles { get; set; } = [];
+    [JsonIgnore] public ICollection<Comment> Comments { get; set; } = [];
+    [JsonIgnore] public ICollection<Chat> SentChats { get; set; } = [];
+    [JsonIgnore] public ICollection<Chat> ReceivedChats { get; set; } = [];
+    #endregion
 }
 

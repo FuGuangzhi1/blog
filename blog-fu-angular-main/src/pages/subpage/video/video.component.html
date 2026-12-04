@@ -1,12 +1,148 @@
-﻿<video id="video" width="100%" height="80%" controls preload="auto">
-  <ng-template ngFor let-url [ngForOf]="videoService.urlList" let-i="index">
-    <source [src]="url.guidName" type="video/mp4" />
-  </ng-template>
-</video>
-<audio></audio>
-<nz-upload nzAction="Video/AddBaerVideoList" [nzHeaders]="headers" (nzChange)="handleChange($event)">
-  <button nz-button>
-    <i nz-icon nzType="upload"></i>
-    Click to Upload
-  </button>
-</nz-upload>
+﻿<!-- 修改人：fgz 修改时间：2026-12-04 17:08 修改内容：视频页升级为播放器信息栏 + 可搜索列表 + 下载删除 + 拖拽上传 -->
+<div class="page video-page">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">{{ 'video.title' | t }}</h2>
+      <p class="page-subtitle">{{ 'video.subtitle' | t }}</p>
+    </div>
+    <span class="count-pill">
+      <span nz-icon nzType="video-camera" nzTheme="outline"></span>
+      {{ videoService.videos.length }} {{ 'video.unit' | t }}
+    </span>
+  </div>
+
+  <div class="toolbar">
+    <nz-input-group [nzPrefix]="prefixIcon" class="search-input">
+      <input nz-input [placeholder]="'video.searchPlaceholder' | t" [(ngModel)]="keyword" />
+    </nz-input-group>
+    <ng-template #prefixIcon>
+      <span nz-icon nzType="search"></span>
+    </ng-template>
+    <button nz-button nzType="primary" [nzLoading]="videoService.loading" (click)="reload()">
+      <span nz-icon nzType="reload"></span>
+      {{ 'common.refresh' | t }}
+    </button>
+  </div>
+
+  <nz-upload
+    class="video-uploader"
+    nzType="drag"
+    nzAction="Video/addVideoList"
+    nzName="files"
+    [nzHeaders]="headers"
+    [nzMultiple]="true"
+    [nzShowUploadList]="false"
+    [nzAccept]="'video/mp4,video/webm,video/ogg,video/quicktime'"
+    [nzDisabled]="uploading"
+    (nzChange)="handleChange($event)"
+  >
+    <div class="upload-zone">
+      <span class="upload-icon" nz-icon nzType="cloud-upload" nzTheme="outline"></span>
+      <div class="upload-text">
+        <strong>{{ (uploading ? 'video.uploading' : 'video.dropHint') | t }}</strong>
+        <span>{{ 'video.uploadHint' | t }}</span>
+      </div>
+    </div>
+  </nz-upload>
+
+  <nz-spin [nzSpinning]="videoService.loading">
+    <div class="video-layout">
+      <section class="player-card">
+        <div class="player-frame" *ngIf="selected; else playerEmpty">
+          <video [src]="selected.url" controls preload="metadata"></video>
+        </div>
+        <ng-template #playerEmpty>
+          <div class="player-empty">
+            <span nz-icon nzType="play-circle" nzTheme="outline"></span>
+            <p>{{ 'video.chooseTip' | t }}</p>
+          </div>
+        </ng-template>
+
+        <div class="player-info" *ngIf="selected">
+          <div class="player-meta">
+            <span class="now-playing">{{ 'video.nowPlaying' | t }}</span>
+            <strong [title]="selected.fileName || ''">{{ selected.fileName || selected.guidName }}</strong>
+            <span class="player-date" *ngIf="selected.createTime">
+              {{ selected.createTime | date: 'yyyy-MM-dd HH:mm' }}
+            </span>
+          </div>
+          <div class="player-actions">
+            <button
+              nz-button
+              nzType="text"
+              [nzLoading]="downloadingId === selected.id"
+              (click)="download(selected)"
+              [title]="'video.download' | t"
+            >
+              <span nz-icon nzType="download" nzTheme="outline"></span>
+              {{ 'video.download' | t }}
+            </button>
+            <button
+              nz-button
+              nzType="text"
+              nzDanger
+              nz-popconfirm
+              [nzPopconfirmTitle]="'video.deleteConfirm' | t"
+              (nzOnConfirm)="remove(selected)"
+            >
+              <span nz-icon nzType="delete" nzTheme="outline"></span>
+              {{ 'common.delete' | t }}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="video-list">
+        <div class="list-header">
+          <span>{{ 'video.list' | t }}</span>
+          <span class="list-count">{{ filteredVideos.length }}</span>
+        </div>
+        <div class="list-body">
+          <nz-empty
+            *ngIf="filteredVideos.length === 0"
+            [nzNotFoundContent]="(keyword ? 'video.noMatch' : 'video.empty') | t"
+          ></nz-empty>
+
+          <div
+            class="video-item"
+            *ngFor="let item of filteredVideos; let i = index"
+            [class.active]="selected?.id === item.id"
+            (click)="play(item)" tabindex="0" (keydown.enter)="play(item)">
+            <div class="video-index">{{ i + 1 }}</div>
+            <div class="video-info">
+              <div class="video-name" [title]="item.fileName || ''">{{ item.fileName || item.guidName }}</div>
+              <div class="video-sub">
+                <span class="video-badge">VIDEO</span>
+                <span *ngIf="item.createTime">{{ item.createTime | date: 'MM-dd HH:mm' }}</span>
+              </div>
+            </div>
+            <div class="video-actions" (click)="$event.stopPropagation()" tabindex="0" (keydown.enter)="$event.stopPropagation()">
+              <button
+                nz-button
+                nzType="text"
+                nzSize="small"
+                [nzLoading]="downloadingId === item.id"
+                (click)="download(item, $event)"
+                [title]="'video.download' | t"
+              >
+                <span nz-icon nzType="download" nzTheme="outline"></span>
+              </button>
+              <button
+                nz-button
+                nzType="text"
+                nzSize="small"
+                nzDanger
+                nz-popconfirm
+                [nzPopconfirmTitle]="'video.deleteConfirm' | t"
+                (nzOnConfirm)="remove(item)"
+                [title]="'common.delete' | t"
+              >
+                <span nz-icon nzType="delete" nzTheme="outline"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </nz-spin>
+</div>

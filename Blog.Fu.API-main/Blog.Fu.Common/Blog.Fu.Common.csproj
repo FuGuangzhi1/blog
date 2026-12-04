@@ -1,6 +1,9 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <!-- 修改人：fgz -->
+    <!-- 修改时间：2026-12-04 10:40 -->
+    <!-- 修改内容：目标框架由 net9.0 升级到 net10.0。 -->
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -15,11 +18,13 @@
     <PackageReference Include="hyjiacan.pinyin4net" Version="4.1.1" />
     <PackageReference Include="JWT" Version="11.0.0-beta3" />
     <PackageReference Include="Magick.NET-Q16-AnyCPU" Version="14.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Http.Features" Version="6.0.0-preview.4.21253.5" />
-    <PackageReference Include="Microsoft.CodeAnalysis" Version="4.12.0-3.final" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0-3.final" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.0-rc.2.24473.5" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.0-rc.2.24473.5" />
+    <!-- 修改人：fgz -->
+    <!-- 修改时间：2026-12-04 10:40 -->
+    <!-- 修改内容：删除 ASP.NET Core 6 的 Http.Features 包，改用 .NET 10 共享框架，避免类型重复。 -->
+    <PackageReference Include="Microsoft.CodeAnalysis" Version="5.0.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <!-- 修改人：fgz 修改时间：2026-12-04 10:42 -->
+    <!-- 修改内容：Configuration.Json 与 DI.Abstractions 已由 Microsoft.AspNetCore.App 共享框架提供，删除显式包引用（NU1510）。 -->
     <PackageReference Include="NPOI" Version="2.7.1" />
     <PackageReference Include="PDFiumCore" Version="130.0.6693" />
     <PackageReference Include="PDFsharp" Version="6.2.0-preview-1" />
@@ -40,5 +45,10 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.2.0" />
     <PackageReference Include="Tesseract" Version="5.2.0" />
     <PackageReference Include="ZXing.Net" Version="0.16.9" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 修改人：fgz 修改时间：2026-12-04 10:40 -->
+    <!-- 修改内容：IFormFile 等 ASP.NET Core 类型改由共享框架提供。 -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 </Project>

@@ -32,13 +32,34 @@ const routes: Routes = [
           ),
         data: { animation: 'welcome' },
       },
+      // 修改人：fgz
+      // 修改时间：2026-12-04 12:18
+      // 修改内容：数据库菜单的 path 是 chatRoom / friendChat / picture / video，
+      //           这里补齐对应路由；旧的 chat、baerVideo 保留重定向，避免已保存的 tab 失效。
+      { path: 'chat', redirectTo: 'chatRoom', pathMatch: 'full' },
       {
-        path: 'chat',
+        path: 'chatRoom',
         loadChildren: () =>
-          import('../pages/subpage/chat/chat.module').then(
-            (chat) => chat.ChatModule
+          import('../pages/subpage/chatRoom/chatRoom.module').then(
+            (chatRoom) => chatRoom.ChatRoomModule
           ),
-        data: { animation: 'chat' },
+        data: { animation: 'chatRoom' },
+      },
+      {
+        path: 'friendChat',
+        loadChildren: () =>
+          import('../pages/subpage/friendChat/friendChat.module').then(
+            (friendChat) => friendChat.FriendChatModule
+          ),
+        data: { animation: 'friendChat' },
+      },
+      {
+        path: 'picture',
+        loadChildren: () =>
+          import('../pages/subpage/picture/picture.module').then(
+            (picture) => picture.PictureModule
+          ),
+        data: { animation: 'picture' },
       },
       {
         path: 'diary',
@@ -64,13 +85,32 @@ const routes: Routes = [
           ),
         data: { animation: 'log' },
       },
+      // 新增人：fgz 新增时间：2026-12-04 00:24
+      // 新增内容：文章管理、评论管理路由（对应数据库已有 Article/Comment 表）。
       {
-        path: 'diary',
+        path: 'article',
         loadChildren: () =>
-          import('../pages/subpage/diary/diary.module').then(
-            (diary) => diary.DiaryModule
+          import('../pages/subpage/article/article.module').then(
+            (article) => article.ArticleModule
           ),
-        data: { animation: 'diary' },
+        data: { animation: 'article' },
+      },
+      {
+        path: 'comment',
+        loadChildren: () =>
+          import('../pages/subpage/comment/comment.module').then(
+            (comment) => comment.CommentModule
+          ),
+        data: { animation: 'comment' },
+      },
+      // 新增人：fgz 新增时间：2026-12-04 11:30 新增内容：回收站路由
+      {
+        path: 'recycle',
+        loadChildren: () =>
+          import('../pages/subpage/recycle/recycle.module').then(
+            (recycle) => recycle.RecycleModule
+          ),
+        data: { animation: 'recycle' },
       },
       {
         path: 'permissions',
@@ -112,13 +152,14 @@ const routes: Routes = [
           ),
         data: { animation: 'userManage' },
       },
+      { path: 'baerVideo', redirectTo: 'video', pathMatch: 'full' },
       {
-        path: 'baerVideo',
+        path: 'video',
         loadChildren: () =>
           import('../pages/subpage/video/video.module').then(
-            (baerVideo) => baerVideo.VideoModule
+            (video) => video.VideoModule
           ),
-        data: { animation: 'baerVideo' },
+        data: { animation: 'video' },
       },
       {
         path: 'test',

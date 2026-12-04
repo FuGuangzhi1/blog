@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <!-- 修改人：fgz 修改时间：2026-12-04 10:40 修改内容：目标框架升级到 net10.0。 -->
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 
@@ -9,7 +10,7 @@
 
     <!-- 修改人：fgz -->
     <!-- 修改时间：2026-12-03 19:30 -->
-    <!-- 修改内容：目标框架 net9.0，但机器上只装了 .NET 10 运行时，testhost 起不来；允许向前滚动到更高主版本。 -->
+    <!-- 修改内容：允许 testhost 向前滚动到更高主版本，便于 CI/本机运行时版本不完全一致时运行。 -->
     <RollForward>LatestMajor</RollForward>
   </PropertyGroup>
 
@@ -18,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="MSTest.TestAdapter" Version="3.6.2" />
     <PackageReference Include="MSTest.TestFramework" Version="3.6.2" />
@@ -34,6 +36,7 @@
     <ProjectReference Include="..\Blog.Fu.Common\Blog.Fu.Common.csproj" />
     <ProjectReference Include="..\Blog.Fu.EFCore\Blog.Fu.EFCore.csproj" />
     <ProjectReference Include="..\Blog.Fu.Entities\Blog.Fu.Entities.csproj" />
+    <ProjectReference Include="..\Blog.Fu.API\Blog.Fu.API.csproj" />
   </ItemGroup>
 
 </Project>

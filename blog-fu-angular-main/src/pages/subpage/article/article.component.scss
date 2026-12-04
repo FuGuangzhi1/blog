@@ -1,0 +1,101 @@
+/* 新增人：fgz 新增时间：2026-12-04 00:08 新增内容：文章管理页样式 */
+.page {
+  padding: 16px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.toolbar nz-input-group {
+  max-width: 320px;
+}
+
+// 新增人：fgz
+// 新增时间：2026-12-04 16:32
+// 新增内容：文章封面直接上传与预览样式。
+.cover-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cover-preview {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid #e8edf5;
+  border-radius: 12px;
+  background: #f5f7fb;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .cover-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(15, 23, 42, 0.62);
+    cursor: pointer;
+    transition: background 0.2s ease;
+
+    &:hover {
+      background: #d54941;
+    }
+  }
+}
+
+::ng-deep .cover-field .ant-upload-drag {
+  max-width: 420px;
+  border-radius: 12px;
+  border-color: #dbe4f0;
+  background: #fafcff;
+  transition: border-color 0.2s ease, background 0.2s ease;
+
+  &:hover {
+    border-color: var(--ant-primary-color);
+    background: var(--ant-primary-1);
+  }
+}
+
+.cover-drop-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 12px;
+  color: #64748b;
+
+  span[nz-icon] {
+    font-size: 28px;
+    color: var(--ant-primary-color);
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: #334155;
+  }
+
+  .cover-hint {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+}

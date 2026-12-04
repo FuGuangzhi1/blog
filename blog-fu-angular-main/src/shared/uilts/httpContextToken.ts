@@ -3,6 +3,7 @@ import { HttpContext, HttpContextToken } from '@angular/common/http';
 export const IS_LOADING = new HttpContextToken<boolean>(() => false);
 export const IS_MESSAGE = new HttpContextToken<boolean>(() => false);
 export const IS_ERROR = new HttpContextToken<boolean>(() => false);
+export const IS_RETRY = new HttpContextToken<boolean>(() => false);
 /**
  * HTTP request to add loading animation
  */

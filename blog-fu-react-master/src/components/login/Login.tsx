@@ -1,0 +1,252 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Button, Checkbox, Form, Input, Spin, message } from "antd";
+import {
+  CheckCircleFilled,
+  LockOutlined,
+  MoonOutlined,
+  SafetyOutlined,
+  SunOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
+import { Brand } from "../../layout/Brand";
+import { useAuth } from "../../auth/AuthContext";
+import { useI18n } from "../../i18n/I18nContext";
+import { useTheme } from "../../theme/ThemeContext";
+import { getCaptchaImage } from "../../services/api";
+import { getRememberedAccount, setRememberedAccount } from "../../utils/authStorage";
+import "./login.scss";
+
+// 新增人：fgz
+// 新增时间：2026-12-04 10:21
+// 新增内容：登录页。账号密码 + 图形验证码，验证码每次从后端实时获取；
+//           只支持“记住账号”，密码不落盘。登录成功回到来源页面或首页。
+// 修改人：fgz
+// 修改时间：2026-12-04 12:26
+// 修改内容：登录页改为左右分栏：左侧品牌与特性介绍，右侧登录表单；
+//           右上角补充主题与语言快捷切换。
+
+interface LoginFormValues {
+  account: string;
+  password: string;
+  captcha: string;
+  remember: boolean;
+}
+
+export default function Login() {
+  const { t, lang, setLang } = useI18n();
+  const { login } = useAuth();
+  const { resolvedMode, setMode } = useTheme();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const rememberedAccount = getRememberedAccount();
+  const [form] = Form.useForm<LoginFormValues>();
+  const [submitting, setSubmitting] = useState(false);
+  const [captchaUrl, setCaptchaUrl] = useState("");
+  const [captchaKey, setCaptchaKey] = useState("");
+  const [captchaLoading, setCaptchaLoading] = useState(false);
+  const captchaUrlRef = useRef("");
+
+  const refreshCaptcha = useCallback(async (): Promise<void> => {
+    setCaptchaLoading(true);
+    try {
+      const result = await getCaptchaImage();
+      if (captchaUrlRef.current) {
+        URL.revokeObjectURL(captchaUrlRef.current);
+      }
+      captchaUrlRef.current = result.imageUrl;
+      setCaptchaUrl(result.imageUrl);
+      setCaptchaKey(result.codeKey);
+    } catch {
+      setCaptchaUrl("");
+      setCaptchaKey("");
+      message.error(t("auth.captchaError"));
+    } finally {
+      setCaptchaLoading(false);
+    }
+  }, [t]);
+
+  useEffect(() => {
+    void refreshCaptcha();
+    return () => {
+      if (captchaUrlRef.current) {
+        URL.revokeObjectURL(captchaUrlRef.current);
+      }
+    };
+  }, [refreshCaptcha]);
+
+  const redirectPath = (() => {
+    const redirect = searchParams.get("redirect") ?? "";
+    return redirect.startsWith("/") && !redirect.startsWith("/login") ? redirect : "/main";
+  })();
+
+  const onFinish = async (values: LoginFormValues): Promise<void> => {
+    if (!captchaKey) {
+      message.warning(t("auth.captchaError"));
+      void refreshCaptcha();
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const user = await login({
+        emailOrAccount: values.account.trim(),
+        password: values.password,
+        verificationCode: values.captcha.trim(),
+        verificationCodeKey: captchaKey,
+      });
+      if (values.remember) {
+        setRememberedAccount(values.account.trim());
+      } else {
+        setRememberedAccount("");
+      }
+      message.success(`${t("auth.success")}${user?.nickName ? `，${user.nickName}` : ""}`);
+      navigate(redirectPath, { replace: true });
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : t("blog.loadError"));
+      form.setFieldValue("captcha", "");
+      void refreshCaptcha();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const features = [t("login.feature1"), t("login.feature2"), t("login.feature3")];
+
+  return (
+    <div className="login-page">
+      <div className="login-top-actions">
+        <Button
+          type="text"
+          icon={resolvedMode === "dark" ? <MoonOutlined /> : <SunOutlined />}
+          onClick={() => setMode(resolvedMode === "dark" ? "light" : "dark")}
+          aria-label={t("theme.button")}
+        />
+        <Button type="text" onClick={() => setLang(lang === "zh" ? "en" : "zh")}>
+          {lang === "zh" ? "EN" : "中文"}
+        </Button>
+      </div>
+
+      <div className="login-shell">
+        <aside className="login-brand-panel">
+          <div className="login-brand-top">
+            <Brand />
+          </div>
+
+          <div className="login-brand-copy">
+            <span className="login-kicker">WELCOME BACK</span>
+            <h1>{t("login.brandTitle")}</h1>
+            <p>{t("login.brandSubtitle")}</p>
+            <ul className="login-features">
+              {features.map((feature) => (
+                <li key={feature}>
+                  <CheckCircleFilled />
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="login-brand-art" aria-hidden="true">
+            <span className="login-orbit login-orbit-a" />
+            <span className="login-orbit login-orbit-b" />
+            <div className="login-art-card">
+              <span className="login-art-dot" />
+              <div>
+                <strong>Blog.Fu v2.0</strong>
+                <small>React 19 · Ant Design 6</small>
+              </div>
+            </div>
+          </div>
+
+          <div className="login-brand-foot">© {new Date().getFullYear()} Blog.Fu · Fu GuangZhi</div>
+        </aside>
+
+        <section className="login-form-panel">
+          <div className="login-card">
+            <div className="login-mobile-brand">
+              <Brand />
+            </div>
+            <div className="login-head">
+              <h2>{t("auth.loginTitle")}</h2>
+              <p>{t("auth.loginSubtitle")}</p>
+            </div>
+
+            <Form<LoginFormValues>
+              form={form}
+              layout="vertical"
+              size="large"
+              initialValues={{ account: rememberedAccount, remember: Boolean(rememberedAccount) }}
+              onFinish={(values) => void onFinish(values)}
+            >
+              <Form.Item
+                name="account"
+                label={t("auth.account")}
+                rules={[{ required: true, message: t("auth.accountRequired") }]}
+              >
+                <Input
+                  prefix={<UserOutlined />}
+                  placeholder={t("auth.accountPlaceholder")}
+                  autoComplete="username"
+                />
+              </Form.Item>
+
+              <Form.Item
+                name="password"
+                label={t("auth.password")}
+                rules={[{ required: true, message: t("auth.passwordRequired") }]}
+              >
+                <Input.Password
+                  prefix={<LockOutlined />}
+                  placeholder={t("auth.passwordPlaceholder")}
+                  autoComplete="current-password"
+                />
+              </Form.Item>
+
+              <Form.Item label={t("auth.captcha")} required>
+                <div className="login-captcha-row">
+                  <Form.Item
+                    name="captcha"
+                    noStyle
+                    rules={[{ required: true, message: t("auth.captchaRequired") }]}
+                  >
+                    <Input
+                      prefix={<SafetyOutlined />}
+                      placeholder={t("auth.captchaPlaceholder")}
+                      autoComplete="off"
+                    />
+                  </Form.Item>
+                  <button
+                    type="button"
+                    className="login-captcha-img"
+                    title={t("auth.captchaRefresh")}
+                    onClick={() => void refreshCaptcha()}
+                  >
+                    {captchaLoading ? (
+                      <Spin size="small" />
+                    ) : captchaUrl ? (
+                      <img src={captchaUrl} alt={t("auth.captcha")} />
+                    ) : (
+                      <span>{t("auth.captchaError")}</span>
+                    )}
+                  </button>
+                </div>
+              </Form.Item>
+
+              <Form.Item name="remember" valuePropName="checked" className="login-remember">
+                <Checkbox>{t("auth.remember")}</Checkbox>
+              </Form.Item>
+
+              <Button type="primary" htmlType="submit" block loading={submitting} className="login-submit">
+                {t("auth.submit")}
+              </Button>
+            </Form>
+
+            <div className="login-foot">
+              <Link to="/main">{t("auth.backHome")}</Link>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

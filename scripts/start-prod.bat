@@ -1,34 +1,34 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul
 setlocal EnableExtensions
-title Blog.Fu - æ­£å¼çŽ¯å¢ƒ
+title Blog.Fu - Production
 cd /d "%~dp0.."
 set "ROOT=%CD%"
 
 echo ============================================================
-echo   Blog.Fu æ­£å¼çŽ¯å¢ƒï¼ˆRelease å‘å¸ƒ + å‰ç«¯ç”Ÿäº§æž„å»ºï¼‰
+echo   Blog.Fu ÕýÊ½»·¾³£¨Release ·¢²¼ + Ç°¶ËÉú²ú¹¹½¨£©
 echo   API      http://localhost:1000
 echo ============================================================
 echo.
 
 if "%JWTToken__Secret%"=="" (
-  echo [é”™è¯¯] æœªè®¾ç½® JWTToken__Secretã€‚
-  echo        æ­£å¼çŽ¯å¢ƒä¸ä¼šä½¿ç”¨ä»“åº“é‡Œçš„é»˜è®¤å¯†é’¥ï¼Œè¯·å…ˆæŒ‰ SECURITY.md é…ç½®çŽ¯å¢ƒå˜é‡ï¼š
+  echo [´íÎó] Î´ÉèÖÃ JWTToken__Secret¡£
+  echo        ÕýÊ½»·¾³²»»áÊ¹ÓÃ²Ö¿âÀïµÄÄ¬ÈÏÃÜÔ¿£¬ÇëÏÈ°´ SECURITY.md ÅäÖÃ»·¾³±äÁ¿£º
   echo.
-  echo        set JWTToken__Secret=ä½ çš„éšæœºé•¿å¯†é’¥
+  echo        set JWTToken__Secret=ÄãµÄËæ»ú³¤ÃÜÔ¿
   echo        set ConnectionStrings__Default=Data Source=...
   echo.
-  echo        é…ç½®å®ŒæˆåŽé‡æ–°è¿è¡Œæœ¬è„šæœ¬ã€‚
+  echo        ÅäÖÃÍê³ÉºóÖØÐÂÔËÐÐ±¾½Å±¾¡£
   pause
   exit /b 1
 )
 
-echo [1/4] å‘å¸ƒ APIï¼ˆReleaseï¼‰...
+echo [1/4] ·¢²¼ API£¨Release£©...
 dotnet publish "Blog.Fu.API-main\Blog.Fu.API\Blog.Fu.API.csproj" -c Release -o "Blog.Fu.API-main\publish" --nologo
 if errorlevel 1 goto :fail
 
 echo.
-echo [2/4] æž„å»º Angular åŽå°ï¼ˆproductionï¼‰...
+echo [2/4] ¹¹½¨ Angular ºóÌ¨£¨production£©...
 if exist "blog-fu-angular-main\dist" rd /s /q "blog-fu-angular-main\dist" 2>nul
 pushd "blog-fu-angular-main"
 call npm run build -- --configuration production
@@ -39,7 +39,7 @@ if errorlevel 1 (
 popd
 
 echo.
-echo [3/4] æž„å»º React å‰å°ï¼ˆproductionï¼‰...
+echo [3/4] ¹¹½¨ React Ç°Ì¨£¨production£©...
 if exist "blog-fu-react-master\build" rd /s /q "blog-fu-react-master\build" 2>nul
 pushd "blog-fu-react-master"
 set "CI=false"
@@ -50,26 +50,59 @@ if errorlevel 1 (
 )
 popd
 
+if exist "Blog.Fu.API-main\Blog.Fu.API\appsettings.local.json" (
+  copy /y "Blog.Fu.API-main\Blog.Fu.API\appsettings.local.json" "Blog.Fu.API-main\publish\appsettings.local.json" >nul
+  echo [ÌáÊ¾] ÒÑ¸´ÖÆ±¾µØÊý¾Ý¿âÇÐ»»ÅäÖÃµ½·¢²¼Ä¿Â¼¡£
+)
+
 echo.
-echo [4/4] å¯åŠ¨å·²å‘å¸ƒçš„ API...
-start "Blog.Fu.API [prod]" /D "%ROOT%\Blog.Fu.API-main\publish" cmd /k "set ASPNETCORE_ENVIRONMENT=Production && Blog.Fu.API.exe --urls http://localhost:1000"
+echo [4/4] Æô¶¯ÒÑ·¢²¼µÄ API...
+start "Blog.Fu.API [prod]" /D "%ROOT%\Blog.Fu.API-main\publish" cmd /k "set "ASPNETCORE_ENVIRONMENT=Production" && Blog.Fu.API.exe --urls http://localhost:1000"
+
+echo µÈ´ý API Æô¶¯...
+call :wait_port 1000 "API"
+if errorlevel 1 (
+  echo [ÌáÊ¾] API Î´ÔÚÔ¤ÆÚÊ±¼äÄÚ¾ÍÐ÷£¬Çë²é¿´·¢²¼Ä¿Â¼´°¿ÚµÄÈÕÖ¾¡£
+)
 
 echo.
 echo ============================================================
-echo   æž„å»ºäº§ç‰©
+echo   ·þÎñµØÖ·
+echo   API      : http://localhost:1000
+echo   Scalar   : http://localhost:1000/scalar/v1
+echo.
+echo   ¹¹½¨²úÎï
 echo   API      : Blog.Fu.API-main\publish
 echo   Angular  : blog-fu-angular-main\dist\blog-fu-angular\browser
 echo   React    : blog-fu-react-master\build
 echo.
-echo   å‰ç«¯äº§ç‰©è¯·äº¤ç»™ Nginx / IIS æ‰˜ç®¡ï¼Œå¹¶æŠŠåŽç«¯ CORS ç™½åå•
-echo   é…ç½®ä¸ºå®žé™…å‰ç«¯åŸŸåï¼ˆCors__AllowedOrigins__0ï¼‰ã€‚
-echo   ç”Ÿäº§çŽ¯å¢ƒè¯·ä½¿ç”¨ HTTPSã€‚
+echo   Ç°¶Ë²úÎïÇë½»¸ø Nginx / IIS ÍÐ¹Ü£¬²¢°Ñºó¶Ë CORS °×Ãûµ¥
+echo   ÅäÖÃÎªÊµ¼ÊÇ°¶ËÓòÃû£¨Cors__AllowedOrigins__0£©¡£
+echo   Éú²ú»·¾³ÇëÊ¹ÓÃ HTTPS¡£
 echo ============================================================
 pause
 exit /b 0
 
 :fail
 echo.
-echo [å¤±è´¥] æž„å»ºæœªå®Œæˆï¼Œè¯·æ£€æŸ¥ä¸Šé¢çš„é”™è¯¯ä¿¡æ¯ã€‚
+echo [Ê§°Ü] ¹¹½¨Î´Íê³É£¬Çë¼ì²éÉÏÃæµÄ´íÎóÐÅÏ¢¡£
 pause
 exit /b 1
+
+:wait_port
+setlocal
+set "P=%~1"
+set "N=%~2"
+set /a C=0
+:wait_loop_prod
+powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort %P% -State Listen -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }" >nul 2>nul
+if errorlevel 1 goto :wait_again_prod
+echo   [¾ÍÐ÷] %N% ¶Ë¿Ú %P%
+endlocal & exit /b 0
+:wait_again_prod
+set /a C+=1
+if %C% GEQ 45 (
+  endlocal & exit /b 1
+)
+ping -n 3 127.0.0.1 >nul 2>nul
+goto :wait_loop_prod

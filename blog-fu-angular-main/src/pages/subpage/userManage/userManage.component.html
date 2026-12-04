@@ -1,30 +1,30 @@
-<!-- 新增人：fgz -->
-<!-- 新增时间：2026-12-03 21:04 -->
-<!-- 新增内容：用户管理页模板，替换原来的空文件。 -->
+﻿<!-- 修改人：fgz 修改时间：2026-12-04 01:40 修改内容：用户管理页接入中英文国际化并增加页面标题 -->
 <div class="page">
+  <h2 class="page-title">{{ 'user.title' | t }}</h2>
+
   <div class="toolbar">
-    <nz-input-group nzPlaceHolder="搜索账号 / 姓名 / 昵称 / 邮箱" [nzPrefix]="prefixIcon">
-      <input nz-input [(ngModel)]="keyword" />
+    <nz-input-group [nzPrefix]="prefixIcon">
+      <input nz-input [placeholder]="'user.searchPlaceholder' | t" [(ngModel)]="keyword" />
     </nz-input-group>
     <ng-template #prefixIcon>
       <span nz-icon nzType="search"></span>
     </ng-template>
     <button nz-button nzType="primary" [nzLoading]="loading" (click)="load()">
-      刷新
+      {{ 'common.refresh' | t }}
     </button>
   </div>
 
-  <nz-table #table [nzData]="filteredUsers" [nzLoading]="loading" nzSize="middle" [nzPageSize]="10">
+  <nz-table #table [nzData]="filteredUsers" [nzLoading]="loading" nzSize="middle" [nzPageSize]="globalConfig.config().pageSize">
     <thead>
       <tr>
-        <th>账号</th>
-        <th>姓名</th>
-        <th>昵称</th>
-        <th>邮箱</th>
-        <th>性别</th>
-        <th>年龄</th>
-        <th>创建时间</th>
-        <th nzWidth="90px">操作</th>
+        <th>{{ 'user.account' | t }}</th>
+        <th>{{ 'user.name' | t }}</th>
+        <th>{{ 'user.nickname' | t }}</th>
+        <th>{{ 'user.email' | t }}</th>
+        <th>{{ 'user.sex' | t }}</th>
+        <th>{{ 'user.age' | t }}</th>
+        <th>{{ 'common.createdAt' | t }}</th>
+        <th nzWidth="90px">{{ 'common.actions' | t }}</th>
       </tr>
     </thead>
     <tbody>
@@ -42,10 +42,10 @@
             nzType="link"
             nzDanger
             nz-popconfirm
-            nzPopconfirmTitle="确定删除该用户？"
+            [nzPopconfirmTitle]="'user.deleteConfirm' | t"
             (nzOnConfirm)="remove(user.id)"
           >
-            删除
+            {{ 'common.delete' | t }}
           </button>
         </td>
       </tr>

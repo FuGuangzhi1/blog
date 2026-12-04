@@ -1,4 +1,5 @@
 ﻿import { HttpClient, HttpResponse } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { debounceTime, finalize, interval, map, Subscription } from 'rxjs';
@@ -6,6 +7,7 @@ import { remove, set } from 'src/shared/uilts/localStorage';
 import { ResponseResult } from 'src/shared/uilts/entities';
 import { isError, isMessageAndError } from 'src/shared/uilts/httpContextToken';
 import { blobToDataURI } from '../uilts';
+import { AuthService } from './auth.service';
 @Injectable({
   providedIn: 'root',
 })
@@ -27,8 +29,10 @@ export class LoginService {
   public passwordVisible: boolean = false; //密码|文本
   public isLoginOK: boolean = false; //加载效果
   public intervalSubscription?: Subscription;
-  public imgData?: string = '';
-  public constructor(private http: HttpClient, private router: Router) {}
+  // 修改人：fgz 修改时间：2026-12-04 17:55
+  // 修改内容：改为 signal，避免 FileReader 回调后不触发变更检测导致验证码一直不显示。
+  public readonly imgData = signal('');
+  public constructor(private http: HttpClient, private router: Router, private auth: AuthService) {}
 
   public submitForm = (loginData: any): void => {
     this.isLoginOK = true;
@@ -46,8 +50,9 @@ export class LoginService {
         // 修改内容：1) 原来把长期 refreshToken 当 accessToken 用，短令牌过期机制失效，改为分别保存；
         //           2) “记住我”原来把整个登录表单（含密码）escape 后写进 localStorage，等于明文存密码，
         //              改为只记住账号，密码永远不落盘。
-        set('token', data.accessToken);
-        set('refreshToken', data.refreshToken);
+        this.auth.setAccessToken(data.accessToken);
+        window.localStorage.removeItem('token');
+        window.localStorage.removeItem('refreshToken');
         set(
           'userInfo',
           loginData.rememberMe
@@ -73,17 +78,15 @@ export class LoginService {
         })
       )
       .subscribe((r) => {
-        blobToDataURI(r, (s) => (this.imgData = s as string));
+        blobToDataURI(r, (s) => this.imgData.set(s as string));
       });
   };
   // 新增人：fgz
   // 新增时间：2026-12-03 20:40
   // 新增内容：补上退出登录：清理本地 token/用户信息并回到登录页（原来删了 token 也无法主动退出）。
   public logout = (): void => {
-    remove('token');
-    remove('refreshToken');
     remove('userInfo');
-    this.router.navigate(['/index']);
+    this.auth.logout();
   };
   public testShow = (): void => {
     const interval$ = interval(3 * 1000);

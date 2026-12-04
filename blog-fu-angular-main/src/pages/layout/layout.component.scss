@@ -82,3 +82,30 @@ nz-header {
   padding: 12px 0;
   padding-left: 12px;
 }
+
+/* 新增人：fgz 新增时间：2026-12-04 01:36 新增内容：顶栏语言切换样式 */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+
+  a {
+    color: rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+
+    &.active {
+      color: #1e88e5;
+      font-weight: 600;
+    }
+  }
+
+  .sep {
+    color: rgba(0, 0, 0, 0.25);
+  }
+}
+
+/* 新增人：fgz 新增时间：2026-12-04 02:50 新增内容：顶栏按钮间距 */
+.ant-layout-header .ant-btn-link {
+  margin-right: 4px;
+}

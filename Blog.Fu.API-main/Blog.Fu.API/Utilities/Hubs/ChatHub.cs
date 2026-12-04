@@ -1,4 +1,7 @@
-﻿using Microsoft.AspNetCore.SignalR;
+﻿using Blog.Fu.Common.Extensions;
+using Blog.Fu.Entities.DomainModels.Account;
+
+using Microsoft.AspNetCore.SignalR;
 
 using System.Threading.Channels;
 
@@ -40,6 +43,15 @@ public interface IChatClient
     /// <returns></returns>
     public Task ReceiveMessage(string chatInfo);
     /// <summary>
+    /// 接收私聊消息
+    /// </summary>
+    /// <param name="chatInfo"></param>
+    /// <returns></returns>
+    // 新增人：fgz
+    // 新增时间：2026-12-04 10:58
+    // 新增内容：私聊消息推送通道，与聊天室广播分开，前端按来源用户过滤。
+    public Task ReceivePrivateMessageJSON(string chatInfo);
+    /// <summary>
     /// 
     /// </summary>
     /// <returns></returns>
@@ -54,10 +66,37 @@ public class ChatHub : Hub<IChatClient>
     /// 
     /// </summary>
     /// <returns></returns>
-    public override Task OnConnectedAsync()
+    public override async Task OnConnectedAsync()
     {
         Console.WriteLine("连接成功");
-        return base.OnConnectedAsync();
+
+        // 新增人：fgz
+        // 新增时间：2026-12-04 10:58
+        // 新增内容：连接建立时把当前连接加入“用户组”，ChatService 才能把私聊消息只推送给收发双方。
+        Guid? userID = Context.User?.Claims
+            .FirstOrDefault(x => x.Type == "User")?.Value
+            ?.ToObject<User>()?.ID;
+        if (userID is not null)
+        {
+            await Groups.AddToGroupAsync(Context.ConnectionId, HubGroups.User(userID.Value));
+        }
+
+        await base.OnConnectedAsync();
+    }
+    /// <summary>
+    /// 前端补登用户分组（WebSocket 握手无法携带自定义请求头时使用）
+    /// </summary>
+    /// <param name="userID"></param>
+    /// <returns></returns>
+    // 新增人：fgz
+    // 新增时间：2026-12-04 11:00
+    // 新增内容：浏览器 WebSocket 握手无法携带自定义请求头，这里允许前端用登录用户 ID 补登分组；
+    //           只影响消息推送的接收范围，发送接口仍由后端 JWT 校验来源。
+    public Task JoinUserGroup(string userID)
+    {
+        return Guid.TryParse(userID, out Guid id)
+            ? Groups.AddToGroupAsync(Context.ConnectionId, HubGroups.User(id))
+            : Task.CompletedTask;
     }
     /// <summary>
     /// 给全部人发送信息
@@ -191,4 +230,26 @@ public class ChatHub : Hub<IChatClient>
             writer.Complete(localException);
         }
     }
+}
+// 新增人：fgz
+// 新增时间：2026-12-04 10:58
+// 新增内容：SignalR 分组名统一生成，聊天室与私聊共用，避免前后端字符串拼接不一致。
+/// <summary>
+/// SignalR 分组名
+/// </summary>
+public static class HubGroups
+{
+    /// <summary>
+    /// 用户私有分组
+    /// </summary>
+    /// <param name="userID"></param>
+    /// <returns></returns>
+    public static string User(Guid userID) => $"user-{userID:N}";
+
+    /// <summary>
+    /// 聊天室分组
+    /// </summary>
+    /// <param name="roomID"></param>
+    /// <returns></returns>
+    public static string Room(Guid roomID) => $"room-{roomID:N}";
 }

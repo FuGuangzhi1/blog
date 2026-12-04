@@ -1,0 +1,131 @@
+﻿<!-- 修改人：fgz 修改时间：2026-12-04 01:44 修改内容：文章管理页接入中英文国际化 -->
+<div class="page">
+  <h2 class="page-title">{{ 'article.title' | t }}</h2>
+
+  <div class="toolbar">
+    <nz-input-group [nzPrefix]="prefixIcon">
+      <input nz-input [placeholder]="'article.searchPlaceholder' | t" [(ngModel)]="keyword" (keyup.enter)="load()" />
+    </nz-input-group>
+    <ng-template #prefixIcon>
+      <span nz-icon nzType="search"></span>
+    </ng-template>
+    <button nz-button nzType="primary" (click)="load()" [nzLoading]="loading">
+      {{ 'common.search' | t }}
+    </button>
+    <button nz-button nzType="primary" (click)="openCreate()">{{ 'article.add' | t }}</button>
+  </div>
+
+  <nz-table #table [nzData]="articles" [nzLoading]="loading" nzSize="middle" [nzPageSize]="globalConfig.config().pageSize">
+    <thead>
+      <tr>
+        <th>{{ 'article.articleTitle' | t }}</th>
+        <th>{{ 'article.type' | t }}</th>
+        <th>{{ 'article.heat' | t }}</th>
+        <th>{{ 'common.createdAt' | t }}</th>
+        <th nzWidth="180px">{{ 'common.actions' | t }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of table.data">
+        <td>{{ row.title || '-' }}</td>
+        <td>{{ row.articleTypeName || '-' }}</td>
+        <td>{{ row.heat }}</td>
+        <td>{{ row.createTime | date: 'yyyy-MM-dd HH:mm' }}</td>
+        <td>
+          <button nz-button nzType="link" (click)="openEdit(row)">{{ 'common.edit' | t }}</button>
+          <button
+            nz-button
+            nzType="link"
+            nzDanger
+            nz-popconfirm
+            [nzPopconfirmTitle]="'article.deleteConfirm' | t"
+            (nzOnConfirm)="remove(row.id)"
+          >
+            {{ 'common.delete' | t }}
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+
+  <nz-modal
+    [(nzVisible)]="modalVisible"
+    [nzTitle]="editingId ? ('common.edit' | t) : ('article.add' | t)"
+    [nzWidth]="760"
+    [nzOkLoading]="saving"
+    (nzOnOk)="save()"
+    (nzOnCancel)="modalVisible = false"
+  >
+    <ng-container *nzModalContent>
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'article.articleTitle' | t }}</nz-form-label>
+        <nz-form-control>
+          <input
+            nz-input
+            [(ngModel)]="form.title"
+            maxlength="100"
+            [placeholder]="'article.titlePlaceholder' | t"
+          />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{ 'article.type' | t }}</nz-form-label>
+        <nz-form-control>
+          <nz-select [(ngModel)]="form.articleTypeID" style="width: 100%">
+            <nz-option
+              *ngFor="let type of types"
+              [nzValue]="type.id"
+              [nzLabel]="type.name"
+            ></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{ 'article.cover' | t }}</nz-form-label>
+        <nz-form-control>
+          <!-- 修改人：fgz 修改时间：2026-12-04 16:30 修改内容：封面改为直接上传并带预览，不再手填图片地址 -->
+          <div class="cover-field">
+            <div class="cover-preview" *ngIf="form.coverImg">
+              <img [src]="coverPreview" [alt]="'article.cover' | t" />
+              <button
+                type="button"
+                class="cover-remove"
+                [title]="'article.coverRemove' | t"
+                (click)="clearCover()"
+              >
+                <span nz-icon nzType="close" nzTheme="outline"></span>
+              </button>
+            </div>
+            <nz-upload
+              nzType="drag"
+              nzAction="picture/uploadPicture"
+              nzName="file"
+              [nzHeaders]="coverHeaders"
+              [nzAccept]="coverAccept"
+              [nzShowUploadList]="false"
+              [nzDisabled]="coverUploading"
+              (nzChange)="handleCoverUpload($event)"
+            >
+              <div class="cover-drop-inner">
+                <span nz-icon nzType="picture" nzTheme="outline"></span>
+                <p>{{ (coverUploading ? 'article.coverUploading' : 'article.coverUpload') | t }}</p>
+                <span class="cover-hint">{{ 'article.coverHint' | t }}</span>
+              </div>
+            </nz-upload>
+          </div>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{ 'article.content' | t }}</nz-form-label>
+        <nz-form-control>
+          <textarea
+            nz-input
+            [(ngModel)]="form.content"
+            [nzAutosize]="{ minRows: 6, maxRows: 16 }"
+            [placeholder]="'article.contentPlaceholder' | t"
+          ></textarea>
+        </nz-form-control>
+      </nz-form-item>
+    </ng-container>
+  </nz-modal>
+</div>

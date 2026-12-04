@@ -21,4 +21,7 @@ public class ExamQuestion : BaseModel
     /// </summary>
     public Guid QuestionLibraryID { get; set; }
 
+
+    [JsonIgnore] public QuestionLibrary? QuestionLibrary { get; set; }
+    [JsonIgnore] public ICollection<Answer> Answers { get; set; } = [];
 }

@@ -1,0 +1,162 @@
+// 新增人：fgz
+// 新增时间：2026-12-04 11:27
+// 新增内容：首页仪表盘样式。
+.dashboard {
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+    color: #fff;
+    background: linear-gradient(
+      120deg,
+      var(--ant-primary-color) 0%,
+      var(--ant-primary-4) 55%,
+      var(--ant-primary-5) 100%
+    );
+    box-shadow: 0 10px 26px rgba(30, 136, 229, 0.28);
+
+    .hero-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .hero-sub {
+      margin: 0;
+      opacity: 0.88;
+      font-size: 13px;
+    }
+
+    .hero-date {
+      text-align: right;
+      line-height: 1.1;
+
+      .date-day {
+        display: block;
+        font-size: 34px;
+        font-weight: 700;
+      }
+
+      .date-rest {
+        font-size: 13px;
+        opacity: 0.85;
+      }
+    }
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .stat-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid #eef1f6;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(15, 35, 95, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(15, 35, 95, 0.1);
+    }
+
+    .stat-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 46px;
+      height: 46px;
+      border-radius: 12px;
+      font-size: 22px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1f2d3d;
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      color: #8c98a8;
+      font-size: 13px;
+    }
+  }
+
+  @media (max-width: 1200px) {
+    .stat-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .stat-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .panel {
+    margin-bottom: 16px;
+    border-radius: 10px;
+  }
+
+  .recent-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px dashed #eef1f6;
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+
+    .dot {
+      flex: 0 0 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ant-primary-color);
+
+      &.orange {
+        background: #ed7b2f;
+      }
+    }
+
+    .recent-title {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #334155;
+    }
+
+    .recent-author {
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    .recent-time {
+      color: #9aa5b5;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+  }
+}

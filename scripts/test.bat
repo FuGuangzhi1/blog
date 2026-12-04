@@ -1,62 +1,69 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul
 setlocal EnableExtensions
-title Blog.Fu - æµ‹è¯•ä¸è‡ªæ£€
+title Blog.Fu - Self Check
 cd /d "%~dp0.."
 set "ROOT=%CD%"
 set "FAILED=0"
 
 echo ============================================================
-echo   Blog.Fu æµ‹è¯•ä¸è‡ªæ£€
-echo   1. .NET å•å…ƒæµ‹è¯•
-echo   2. Angular æµ‹è¯•é…ç½®ç¼–è¯‘
-echo   3. React ç”Ÿäº§ç¼–è¯‘
+echo   Blog.Fu ²âÊÔÓë×Ô¼ì
+echo   1. .NET µ¥Ôª + ¼¯³É²âÊÔ
+echo   2. Angular ESLint
+echo   3. Angular Vitest µ¥²â
+echo   4. Angular ±àÒë
+echo   5. React ESLint + Vitest
+echo   6. React Éú²ú±àÒë
 echo ============================================================
 echo.
 
-echo [1/3] dotnet test ...
+echo [1/6] dotnet test ...
 dotnet test "Blog.Fu.API-main\Blog.Fu.Test\Blog.Fu.Test.csproj" --nologo -v q
-if errorlevel 1 (
-  echo [å¤±è´¥] .NET æµ‹è¯•æœªé€šè¿‡
-  set "FAILED=1"
-) else (
-  echo [é€šè¿‡] .NET æµ‹è¯•
-)
+if errorlevel 1 ( echo [Ê§°Ü] .NET ²âÊÔÎ´Í¨¹ı & set "FAILED=1" ) else ( echo [Í¨¹ı] .NET ²âÊÔ )
 
 echo.
-echo [2/3] Angular ç¼–è¯‘ï¼ˆtest é…ç½®ï¼‰...
-if exist "blog-fu-angular-main\dist" rd /s /q "blog-fu-angular-main\dist" 2>nul
+echo [2/6] Angular ESLint ...
 pushd "blog-fu-angular-main"
-call npm run build:test
-if errorlevel 1 (
-  echo [å¤±è´¥] Angular ç¼–è¯‘å¤±è´¥
-  set "FAILED=1"
-) else (
-  echo [é€šè¿‡] Angular ç¼–è¯‘
-)
+call npm run lint
+if errorlevel 1 ( echo [Ê§°Ü] Angular lint Î´Í¨¹ı & set "FAILED=1" ) else ( echo [Í¨¹ı] Angular lint )
 popd
 
 echo.
-echo [3/3] React ç¼–è¯‘ï¼ˆproductionï¼‰...
+echo [3/6] Angular µ¥Ôª²âÊÔ ...
+pushd "blog-fu-angular-main"
+call npm run test:unit
+if errorlevel 1 ( echo [Ê§°Ü] Angular µ¥²âÎ´Í¨¹ı & set "FAILED=1" ) else ( echo [Í¨¹ı] Angular µ¥²â )
+popd
+
+echo.
+echo [4/6] Angular ±àÒë£¨test ÅäÖÃ£©...
+if exist "blog-fu-angular-main\dist" rd /s /q "blog-fu-angular-main\dist" 2>nul
+pushd "blog-fu-angular-main"
+call npm run build:test
+if errorlevel 1 ( echo [Ê§°Ü] Angular ±àÒëÊ§°Ü & set "FAILED=1" ) else ( echo [Í¨¹ı] Angular ±àÒë )
+popd
+
+echo.
+echo [5/6] React ESLint + Vitest ...
+pushd "blog-fu-react-master"
+call npm run lint
+if errorlevel 1 ( echo [Ê§°Ü] React lint Î´Í¨¹ı & set "FAILED=1" )
+call npm run test:unit
+if errorlevel 1 ( echo [Ê§°Ü] React µ¥²âÎ´Í¨¹ı & set "FAILED=1" )
+popd
+
+echo.
+echo [6/6] React ±àÒë£¨production£©...
 if exist "blog-fu-react-master\build" rd /s /q "blog-fu-react-master\build" 2>nul
 pushd "blog-fu-react-master"
 set "CI=false"
 call npm run build
-if errorlevel 1 (
-  echo [å¤±è´¥] React ç¼–è¯‘å¤±è´¥
-  set "FAILED=1"
-) else (
-  echo [é€šè¿‡] React ç¼–è¯‘
-)
+if errorlevel 1 ( echo [Ê§°Ü] React ±àÒëÊ§°Ü & set "FAILED=1" ) else ( echo [Í¨¹ı] React ±àÒë )
 popd
 
 echo.
 echo ============================================================
-if "%FAILED%"=="0" (
-  echo   å…¨éƒ¨é€šè¿‡
-) else (
-  echo   å­˜åœ¨å¤±è´¥é¡¹ï¼Œè¯·æŸ¥çœ‹ä¸Šé¢çš„è¾“å‡º
-)
+if "%FAILED%"=="0" ( echo   È«²¿Í¨¹ı ) else ( echo   ´æÔÚÊ§°ÜÏî£¬Çë²é¿´ÉÏÃæµÄÊä³ö )
 echo ============================================================
 pause
 exit /b %FAILED%

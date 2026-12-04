@@ -35,3 +35,1162 @@ body {
   display: flex;
   justify-content: flex-end;
 }
+// 新增人：fgz 新增时间：2026-12-04 01:55
+// 新增内容：统一内容页视觉：卡片式容器、页面标题、工具栏、表格与滚动条。
+.page {
+  padding: 20px 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(15, 35, 95, 0.06);
+  min-height: calc(100vh - 190px);
+  box-sizing: border-box;
+}
+
+.page-title {
+  margin: 0 0 18px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2d3d;
+  position: relative;
+  padding-left: 12px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 4px;
+    width: 4px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--ant-primary-color), var(--ant-primary-3));
+  }
+}
+
+.ant-table-wrapper {
+  .ant-table-thead > tr > th {
+    background: #f7f9fc;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .ant-table-tbody > tr:hover > td {
+    background: #f2f7ff;
+  }
+}
+
+.ant-layout-header {
+  background: #fff !important;
+  box-shadow: 0 1px 8px rgba(15, 35, 95, 0.08);
+  z-index: 10;
+}
+
+.ant-layout-footer {
+  color: #8c8c8c;
+  text-align: center;
+  background: transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+// 新增人：fgz 新增时间：2026-12-04 02:56
+// 新增内容：操作列按钮不换行，避免英文下 Edit/Delete 竖排。
+.ant-table-tbody > tr > td:last-child {
+  white-space: nowrap;
+}
+
+// 新增人：fgz
+// 新增时间：2026-12-04 14:45
+// 新增内容：全局配置 - 紧凑模式。减小常用控件的留白，不影响暗色模式配色。
+html.compact {
+  .page {
+    padding: 14px 16px;
+    min-height: calc(100vh - 170px);
+  }
+
+  .page-title {
+    margin-bottom: 12px;
+    font-size: 18px;
+  }
+
+  .inner-content {
+    margin: 4px 8px;
+    padding: 8px 4px;
+  }
+
+  .ant-table-thead > tr > th,
+  .ant-table-tbody > tr > td {
+    padding: 7px 8px !important;
+  }
+
+  .ant-card-body {
+    padding: 12px !important;
+  }
+
+  .ant-form-item {
+    margin-bottom: 10px;
+  }
+
+  .ant-btn:not(.ant-btn-sm) {
+    height: 30px;
+    padding: 0 12px;
+  }
+
+  .ant-menu-item,
+  .ant-menu-submenu-title {
+    height: 34px !important;
+    line-height: 34px !important;
+  }
+}
+
+// 新增人：fgz
+// 新增时间：2026-12-04 14:45
+// 新增内容：全局配置 - 固定顶栏。
+html.fixed-header {
+  .ant-layout-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+}
+
+// 新增人：fgz
+// 新增时间：2026-12-04 14:45
+// 新增内容：全局配置 - 暗色模式。Ng-Zorro 暗色样式由 GlobalConfigService 动态加载，
+//           这里覆盖项目自定义的页面、卡片、表格与业务组件颜色。
+html[data-theme='dark'] {
+  body {
+    color: rgba(255, 255, 255, 0.85) !important;
+    background: #141414 !important;
+  }
+
+  .ant-layout,
+  .ant-layout-content,
+  .ant-layout-footer {
+    background: #141414 !important;
+    color: rgba(255, 255, 255, 0.85) !important;
+  }
+
+  .ant-layout-sider,
+  .ant-layout-sider-light,
+  .ant-layout-header {
+    background: #1f1f1f !important;
+  }
+
+  .inner-content {
+    background: #141414 !important;
+  }
+
+  .page {
+    background: #1f1f1f !important;
+    box-shadow: none;
+    color: rgba(255, 255, 255, 0.85) !important;
+  }
+
+  .page-title {
+    color: #e6e6e6 !important;
+  }
+
+  .logo {
+    background: rgba(255, 255, 255, 0.06) !important;
+  }
+
+  .ant-table {
+    background: transparent !important;
+    color: rgba(255, 255, 255, 0.85) !important;
+  }
+
+  .ant-table-thead > tr > th {
+    background: #262626 !important;
+    color: #e6e6e6 !important;
+    border-color: #303030 !important;
+  }
+
+  .ant-table-tbody > tr > td {
+    border-color: #303030 !important;
+  }
+
+  .ant-table-tbody > tr:hover > td {
+    background: #262626 !important;
+  }
+
+  .ant-table-placeholder {
+    background: transparent !important;
+  }
+
+  .ant-empty-description {
+    color: #8c8c8c !important;
+  }
+
+  .ant-card {
+    background: #1f1f1f !important;
+    border-color: #303030 !important;
+  }
+
+  .ant-card-head {
+    color: #e6e6e6 !important;
+    border-color: #303030 !important;
+  }
+
+  .ant-divider {
+    border-color: #303030 !important;
+  }
+
+  .ant-breadcrumb,
+  .ant-breadcrumb a {
+    color: #8c8c8c !important;
+  }
+
+  .ant-tabs-tab {
+    color: #bfbfbf !important;
+  }
+
+  .ant-tabs-nav::before {
+    border-color: #303030 !important;
+  }
+
+  .ant-menu-light,
+  .ant-menu-light .ant-menu-submenu-title {
+    background: transparent !important;
+    color: #d9d9d9 !important;
+  }
+
+  .ant-drawer-content {
+    background: #1f1f1f !important;
+  }
+
+  .ant-drawer-header {
+    border-color: #303030 !important;
+  }
+
+  // 全局配置面板
+  .setting-section .section-title,
+  .setting-label {
+    color: #e6e6e6 !important;
+  }
+
+  .setting-desc {
+    color: #8c8c8c !important;
+  }
+
+  .setting-row {
+    border-color: #303030 !important;
+  }
+
+  // 首页仪表盘
+  .dashboard .stat-card {
+    background: #1f1f1f !important;
+    border-color: #303030 !important;
+    box-shadow: none;
+  }
+
+  .dashboard .stat-value {
+    color: #e6e6e6 !important;
+  }
+
+  .dashboard .stat-label,
+  .dashboard .recent-time,
+  .dashboard .recent-author {
+    color: #8c8c8c !important;
+  }
+
+  .dashboard .recent-list li {
+    border-color: #303030 !important;
+  }
+
+  .dashboard .recent-title {
+    color: #d9d9d9 !important;
+  }
+
+  // 个人中心
+  .personal-page .profile-card .profile-name {
+    color: #e6e6e6 !important;
+  }
+
+  .personal-page .profile-card .profile-meta li {
+    color: #a6adb4 !important;
+
+    strong {
+      color: #d9d9d9 !important;
+    }
+  }
+
+  // 权限管理
+  .permissions-page .resource-node .node-title {
+    color: #d9d9d9 !important;
+  }
+
+  .permissions-page .resource-node .node-level {
+    background: #262626 !important;
+    color: #8c8c8c !important;
+  }
+
+  // 图库
+  .picture-page .picture-card {
+    background: #1f1f1f !important;
+    border-color: #303030 !important;
+  }
+
+  .picture-page .picture-meta {
+    color: #a6adb4 !important;
+  }
+
+  // 视频
+  .video-page .video-list {
+    background: #1f1f1f !important;
+    border-color: #303030 !important;
+  }
+
+  .video-page .video-list .list-header {
+    background: #1f1f1f !important;
+    border-color: #303030 !important;
+    color: #e6e6e6 !important;
+  }
+
+  .video-page .video-list .video-item {
+    border-color: #303030 !important;
+    color: #bfbfbf !important;
+  }
+
+  .video-page .video-list .video-item:hover {
+    background: #262626 !important;
+  }
+
+  .video-page .video-list .video-item.active {
+    background: #1a2b3c !important;
+  }
+
+  // 聊天室 / 好友聊天
+  .chat-room-page .room-panel,
+  .friend-chat-page .user-panel {
+    background: #1f1f1f !important;
+    border-color: #303030 !important;
+  }
+
+  .chat-room-page .room-panel-header,
+  .friend-chat-page .panel-header {
+    background: #1f1f1f !important;
+    border-color: #303030 !important;
+    color: #e6e6e6 !important;
+  }
+
+  .chat-room-page .room-item,
+  .friend-chat-page .user-item {
+    border-color: #303030 !important;
+  }
+
+  .chat-room-page .room-item:hover,
+  .friend-chat-page .user-item:hover {
+    background: #262626 !important;
+  }
+
+  .chat-room-page .room-item.active,
+  .friend-chat-page .user-item.active {
+    background: #1a2b3c !important;
+  }
+
+  .chat-room-page .message-panel,
+  .friend-chat-page .message-panel {
+    background: #1f1f1f !important;
+    border-color: #303030 !important;
+  }
+
+  .chat-room-page .message-header,
+  .friend-chat-page .message-header {
+    background: #1f1f1f !important;
+    border-color: #303030 !important;
+  }
+
+  .chat-room-page .message-list,
+  .friend-chat-page .message-list {
+    background: #141414 !important;
+  }
+
+  .chat-room-page .message-bubble,
+  .friend-chat-page .message-bubble {
+    background: #262626 !important;
+    color: #d9d9d9 !important;
+    box-shadow: none;
+  }
+
+  .chat-room-page .message-item.mine .message-bubble,
+  .friend-chat-page .message-item.mine .message-bubble {
+    background: var(--ant-primary-color) !important;
+    color: #fff !important;
+  }
+
+  .chat-room-page .message-input,
+  .friend-chat-page .message-input {
+    border-color: #303030 !important;
+  }
+}
+
+
+// 新增人：fgz
+// 新增时间：2026-12-04 15:15
+// 新增内容：暗色模式下 Ng-Zorro 预编译暗色 CSS 把主色写死为默认蓝，
+//           这里用运行时主题色变量覆盖常用主色组件，保证自定义主题色在暗色模式同样生效。
+html[data-theme='dark'] {
+  .ant-btn-primary:not(:disabled) {
+    background: var(--ant-primary-color) !important;
+    border-color: var(--ant-primary-color) !important;
+  }
+
+  .ant-btn-primary:not(:disabled):hover {
+    background: var(--ant-primary-color-hover) !important;
+    border-color: var(--ant-primary-color-hover) !important;
+  }
+
+  .ant-btn-primary:not(:disabled):active {
+    background: var(--ant-primary-color-active) !important;
+    border-color: var(--ant-primary-color-active) !important;
+  }
+
+  .ant-btn-link,
+  .ant-btn-link:hover {
+    color: var(--ant-primary-color) !important;
+  }
+
+  .ant-switch-checked {
+    background: var(--ant-primary-color) !important;
+  }
+
+  .ant-checkbox-checked .ant-checkbox-inner,
+  .ant-tree-checkbox-checked .ant-tree-checkbox-inner {
+    background: var(--ant-primary-color) !important;
+    border-color: var(--ant-primary-color) !important;
+  }
+
+  .ant-radio-checked .ant-radio-inner {
+    border-color: var(--ant-primary-color) !important;
+
+    &::after {
+      background: var(--ant-primary-color) !important;
+    }
+  }
+
+  .ant-menu-light .ant-menu-item-selected {
+    background: var(--ant-primary-color) !important;
+    color: #fff !important;
+  }
+
+  .ant-tabs-tab-active .ant-tabs-tab-btn {
+    color: var(--ant-primary-color) !important;
+  }
+
+  .ant-pagination-item-active {
+    border-color: var(--ant-primary-color) !important;
+
+    a {
+      color: var(--ant-primary-color) !important;
+    }
+  }
+
+  .ant-select-focused .ant-select-selector,
+  .ant-input:focus,
+  .ant-input-focused {
+    border-color: var(--ant-primary-color) !important;
+    box-shadow: 0 0 0 2px var(--ant-primary-color-outline) !important;
+  }
+
+  .ant-picker-focused {
+    border-color: var(--ant-primary-color) !important;
+  }
+
+  .ant-progress-bg {
+    background: var(--ant-primary-color) !important;
+  }
+}
+
+// ============================================================================
+// 新增人：fgz
+// 新增时间：2026-12-04 17:35
+// 新增内容：后台整体视觉升级。统一设计令牌、侧栏/顶栏、卡片、工具栏、表格、
+//           表单、按钮与弹窗样式，追求简洁大气且不影响暗色模式。
+// ============================================================================
+:root {
+  --app-bg: #f4f6fb;
+  --app-card-bg: #ffffff;
+  --app-border: #e9eef5;
+  --app-text: #0f172a;
+  --app-text-secondary: #7c8798;
+  --app-radius: 16px;
+  --app-shadow: 0 10px 30px rgba(15, 35, 95, 0.05);
+}
+
+html[data-theme='dark'] {
+  --app-bg: #0f1115;
+  --app-card-bg: #171a21;
+  --app-border: #262b36;
+  --app-text: #e6e9ef;
+  --app-text-secondary: #aab4c8;
+  --app-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+body {
+  color: var(--app-text);
+  background: var(--app-bg);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.ant-layout {
+  background: var(--app-bg) !important;
+}
+
+/* ---------------- 侧栏 ---------------- */
+.ant-layout-sider,
+.ant-layout-sider-light {
+  background: var(--app-card-bg) !important;
+  border-right: 1px solid var(--app-border);
+  box-shadow: 2px 0 18px rgba(15, 35, 95, 0.03);
+}
+
+.logo {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  height: 64px !important;
+  margin: 0 !important;
+  padding: 0 18px;
+  color: var(--app-text) !important;
+  background: transparent !important;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-align: left !important;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--ant-primary-color), var(--ant-primary-3));
+    box-shadow: 0 6px 16px rgba(30, 136, 229, 0.28);
+  }
+}
+
+.ant-layout-sider-collapsed .logo {
+  justify-content: center;
+  padding: 0;
+
+  &::before {
+    display: none;
+  }
+}
+
+.logo .imgLogo {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.ant-layout-sider .ant-menu {
+  padding: 10px 0 18px;
+  background: transparent !important;
+  border-inline-end: none !important;
+}
+
+.ant-menu-inline .ant-menu-item,
+.ant-menu-inline .ant-menu-submenu-title {
+  width: calc(100% - 20px);
+  height: 42px;
+  line-height: 42px;
+  margin: 4px 10px !important;
+  padding-left: 14px !important;
+  border-radius: 10px;
+  color: var(--app-text-secondary) !important;
+  font-size: 13.5px;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+
+  .anticon {
+    font-size: 16px;
+    transition: color 0.18s ease;
+  }
+
+  &:hover {
+    color: var(--ant-primary-color) !important;
+    background: var(--ant-primary-1) !important;
+  }
+}
+
+.ant-menu-light .ant-menu-item-selected {
+  color: #fff !important;
+  background: var(--ant-primary-color) !important;
+  box-shadow: 0 8px 18px rgba(30, 136, 229, 0.24);
+
+  .anticon {
+    color: #fff !important;
+  }
+}
+/* 新增人：fgz 新增时间：2026-12-04 18:25
+   新增内容：菜单文字在 <a> 上，选中时 li 变白但 a 仍是主色，导致蓝底蓝字看不清；统一继承颜色。 */
+.ant-menu-inline .ant-menu-item a,
+.ant-menu-inline .ant-menu-item .anticon {
+  color: inherit !important;
+}
+
+.ant-menu-light .ant-menu-item-selected a,
+.ant-menu-light .ant-menu-item-selected .anticon,
+.ant-menu-dark .ant-menu-item-selected a,
+.ant-menu-dark .ant-menu-item-selected .anticon {
+  color: #fff !important;
+}
+
+
+.ant-menu-light .ant-menu-submenu-selected > .ant-menu-submenu-title {
+  color: var(--ant-primary-color) !important;
+}
+
+.ant-menu-submenu-arrow {
+  color: inherit !important;
+}
+
+/* ---------------- 顶栏 ---------------- */
+.ant-layout-header {
+  height: 64px !important;
+  padding: 0 20px !important;
+  background: var(--app-card-bg) !important;
+  border-bottom: 1px solid var(--app-border);
+  box-shadow: none !important;
+}
+
+nz-header .cut {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+nz-header nz-avatar {
+  float: none !important;
+  margin: 0 0 0 6px !important;
+  border: 2px solid var(--ant-primary-1);
+  box-shadow: 0 4px 12px rgba(15, 35, 95, 0.1);
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  margin-right: 4px !important;
+  padding: 3px;
+  border-radius: 999px;
+  background: #f3f6fb;
+  line-height: 1;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    color: var(--app-text-secondary) !important;
+    font-size: 12px;
+    line-height: 1;
+    transition: all 0.18s ease;
+
+    &.active {
+      color: var(--ant-primary-color) !important;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(15, 35, 95, 0.08);
+      font-weight: 600;
+    }
+  }
+
+  .sep {
+    display: none;
+  }
+}
+
+.header-icon-btn.ant-btn-link {
+  display: inline-flex;
+  line-height: 1;
+
+  .anticon {
+    font-size: 17px;
+  }
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  color: var(--app-text-secondary);
+
+  &:hover {
+    color: var(--ant-primary-color);
+    background: var(--ant-primary-1);
+  }
+}
+
+.ant-layout-header > i[nz-icon] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--app-text-secondary);
+  transition: all 0.18s ease;
+
+  &:hover {
+    color: var(--ant-primary-color);
+    background: var(--ant-primary-1);
+  }
+}
+
+/* ---------------- 面包屑 / 页签 ---------------- */
+.ant-breadcrumb {
+  padding: 12px 4px 2px !important;
+  color: var(--app-text-secondary);
+  font-size: 12px;
+}
+
+.ant-tabs {
+  padding: 8px 4px 0 !important;
+}
+
+.ant-tabs-card > .ant-tabs-nav .ant-tabs-tab {
+  border: 1px solid var(--app-border) !important;
+  border-bottom: none !important;
+  border-radius: 10px 10px 0 0 !important;
+  background: #f8fafc !important;
+  color: var(--app-text-secondary);
+  transition: all 0.18s ease;
+}
+
+.ant-tabs-card > .ant-tabs-nav .ant-tabs-tab-active {
+  background: var(--app-card-bg) !important;
+  color: var(--ant-primary-color) !important;
+  box-shadow: 0 -2px 10px rgba(15, 35, 95, 0.04);
+}
+
+.ant-tabs-nav::before {
+  border-bottom-color: var(--app-border) !important;
+}
+
+.inner-content {
+  margin: 0 !important;
+  padding: 20px 24px !important;
+  background: transparent !important;
+  overflow: auto;
+}
+
+/* ---------------- 页面卡片 ---------------- */
+.page {
+  padding: 24px 26px !important;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background: var(--app-card-bg);
+  box-shadow: var(--app-shadow);
+  min-height: calc(100vh - 232px);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.page-title {
+  margin: 0 0 16px !important;
+  color: var(--app-text) !important;
+  font-size: 22px !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.01em;
+
+  &::before {
+    top: 3px !important;
+    bottom: 3px !important;
+    width: 4px !important;
+    border-radius: 3px !important;
+  }
+}
+
+.page-subtitle {
+  margin: -8px 0 16px;
+  color: var(--app-text-secondary);
+  font-size: 13px;
+}
+
+/* ---------------- 工具栏 ---------------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.toolbar nz-input-group,
+.toolbar .ant-input-group-wrapper {
+  max-width: 320px;
+}
+
+.toolbar-tip {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--app-text-secondary);
+  background: #f4f7fc;
+  font-size: 12px;
+}
+
+/* ---------------- 表格 ---------------- */
+.ant-table-wrapper .ant-table {
+  background: transparent;
+  color: var(--app-text);
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th {
+  padding: 13px 16px;
+  background: #f8fafc !important;
+  color: var(--app-text-secondary) !important;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--app-border) !important;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr > td {
+  padding: 14px 16px;
+  color: var(--app-text);
+  border-bottom: 1px solid var(--app-border) !important;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr:last-child > td {
+  border-bottom: none !important;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr:hover > td {
+  background: var(--ant-primary-1) !important;
+}
+
+.ant-table-wrapper .ant-table-placeholder {
+  background: transparent;
+}
+
+.ant-pagination {
+  margin: 18px 0 2px !important;
+}
+
+/* ---------------- 卡片 / 弹窗 / 抽屉 ---------------- */
+.ant-card {
+  border-color: var(--app-border);
+  border-radius: var(--app-radius);
+  background: var(--app-card-bg);
+  box-shadow: none;
+}
+
+.ant-card-head {
+  min-height: 52px;
+  border-bottom-color: var(--app-border);
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+.ant-card-body {
+  padding: 20px;
+}
+
+.ant-modal-content {
+  padding: 0 !important;
+  border-radius: 18px !important;
+  overflow: hidden;
+}
+
+.ant-modal-header {
+  margin-bottom: 0 !important;
+  padding: 20px 24px 12px !important;
+  border-bottom: none !important;
+}
+
+.ant-modal-title {
+  color: var(--app-text);
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.ant-modal-body {
+  padding: 8px 24px 18px !important;
+}
+
+.ant-modal-footer {
+  padding: 0 24px 20px !important;
+  border-top: none !important;
+}
+
+.ant-drawer-header {
+  border-bottom: 1px solid var(--app-border);
+}
+
+.ant-drawer-title {
+  color: var(--app-text);
+  font-weight: 650;
+}
+
+/* ---------------- 表单 / 按钮 ---------------- */
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select-selector,
+.ant-picker,
+.ant-input-number,
+.ant-input-number-input {
+  border-radius: 10px !important;
+}
+
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select-selector,
+.ant-picker,
+.ant-input-number {
+  min-height: 38px;
+}
+
+.ant-form-item-label > label {
+  color: var(--app-text) !important;
+  font-weight: 500;
+}
+
+.ant-btn {
+  border-radius: 10px;
+  font-weight: 500;
+  transition: all 0.18s ease;
+}
+
+.ant-btn-primary:not(:disabled) {
+  box-shadow: 0 6px 16px rgba(30, 136, 229, 0.22);
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(30, 136, 229, 0.3);
+  }
+}
+
+.ant-btn-link {
+  padding-inline: 6px;
+}
+
+.ant-tag {
+  padding-inline: 9px;
+  border-radius: 999px;
+  line-height: 20px;
+}
+
+.ant-empty {
+  padding: 28px 0;
+}
+
+.ant-layout-footer {
+  padding: 10px 20px !important;
+  color: var(--app-text-secondary) !important;
+  background: transparent !important;
+  font-size: 11px;
+}
+
+/* ---------------- 暗色补充 ---------------- */
+html[data-theme='dark'] {
+  .ant-layout-sider,
+  .ant-layout-sider-light,
+  .ant-layout-header {
+    background: var(--app-card-bg) !important;
+  }
+
+  .inner-content {
+    background: transparent !important;
+  }
+
+  .page {
+    background: var(--app-card-bg) !important;
+    border-color: var(--app-border) !important;
+    box-shadow: none !important;
+  }
+
+  .lang-switch {
+    background: #202531;
+
+    a.active {
+      color: var(--ant-primary-color) !important;
+      background: #2a3040;
+      box-shadow: none;
+    }
+  }
+
+  .ant-tabs-card > .ant-tabs-nav .ant-tabs-tab {
+    background: #1b202a !important;
+  }
+
+  .ant-tabs-card > .ant-tabs-nav .ant-tabs-tab-active {
+    background: var(--app-card-bg) !important;
+  }
+
+  .toolbar-tip {
+    background: #202531;
+  }
+
+  .ant-table-wrapper .ant-table-thead > tr > th {
+    background: #1c212b !important;
+    color: var(--app-text-secondary) !important;
+  }
+
+  .ant-table-wrapper .ant-table-tbody > tr:hover > td {
+    background: #1c212b !important;
+  }
+
+  .ant-card,
+  .filter-card,
+  .table-card {
+    background: var(--app-card-bg) !important;
+    border-color: var(--app-border) !important;
+  }
+
+  .gallery-uploader .ant-upload-drag,
+  .video-uploader .ant-upload-drag,
+  .cover-field .ant-upload-drag {
+    background: #141821 !important;
+    border-color: #2a3140 !important;
+  }
+
+  .cover-drop-inner p {
+    color: var(--app-text) !important;
+  }
+
+  .cover-drop-inner .cover-hint {
+    color: var(--app-text-secondary) !important;
+  }
+
+  .upload-zone .upload-text strong {
+    color: var(--app-text) !important;
+  }
+
+  .upload-zone .upload-text span {
+    color: var(--app-text-secondary) !important;
+  }
+
+  .empty-panel {
+    background: #141821 !important;
+    border-color: #2a3140 !important;
+
+    p {
+      color: var(--app-text) !important;
+    }
+  }
+
+  .video-list .video-item:hover {
+    background: #1c212b !important;
+  }
+
+  .video-list .video-item.active {
+    background: #1a2b3c !important;
+  }
+}
+
+/* ---------------- 紧凑模式补充 ---------------- */
+html.compact {
+  .page {
+    padding: 16px 18px !important;
+    min-height: calc(100vh - 210px);
+  }
+
+  .page-title {
+    font-size: 19px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .inner-content {
+    padding: 14px 16px !important;
+  }
+
+  .ant-table-wrapper .ant-table-thead > tr > th,
+  .ant-table-wrapper .ant-table-tbody > tr > td {
+    padding: 8px 10px !important;
+  }
+}
+
+/* 新增人：fgz 新增时间：2026-12-04 17:45
+   新增内容：暗色模式可读性修复：次级文字提亮、面包屑/顶栏图标/页脚统一，
+             登录页改为深色卡片，避免白底白字。 */
+html[data-theme='dark'] {
+  .ant-breadcrumb,
+  .ant-breadcrumb a,
+  .ant-breadcrumb-separator {
+    color: var(--app-text-secondary) !important;
+  }
+
+  nz-header .anticon,
+  nz-header .ant-btn-link,
+  nz-header .ant-btn-text {
+    color: #c3ccdb !important;
+  }
+
+  .stat-label,
+  .ant-layout-footer {
+    color: var(--app-text-secondary) !important;
+  }
+
+  #app {
+    background: var(--app-bg) !important;
+  }
+
+  #app .form-container {
+    background: var(--app-card-bg) !important;
+    box-shadow: var(--app-shadow);
+  }
+
+  #app .tilte,
+  #app .textString,
+  #app .foot,
+  #app .ant-checkbox-wrapper {
+    color: var(--app-text) !important;
+  }
+
+  #app .ant-input {
+    color: var(--app-text) !important;
+    background: transparent !important;
+  }
+
+  #app .ant-input::placeholder {
+    color: var(--app-text-secondary) !important;
+  }
+
+  #app a {
+    color: var(--ant-primary-5, #4096ff) !important;
+  }
+}
+
+/* 新增人：fgz 新增时间：2026-12-04 18:05
+   新增内容：暗色下输入框占位符、空状态与禁用按钮对比度不足，统一提亮。 */
+html[data-theme='dark'] {
+  .ant-input::placeholder,
+  textarea.ant-input::placeholder,
+  .ant-select-selection-placeholder,
+  .ant-picker-input > input::placeholder {
+    color: #8f9bb3 !important;
+  }
+
+  .ant-empty-description,
+  .ant-empty-normal .ant-empty-description {
+    color: #8f9bb3 !important;
+  }
+
+  #app .ant-btn-primary:disabled,
+  #app .ant-btn-primary.ant-btn-disabled {
+    color: rgba(255, 255, 255, 0.55) !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-color: transparent !important;
+  }
+}

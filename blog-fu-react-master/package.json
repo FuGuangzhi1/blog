@@ -3,22 +3,22 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "@ant-design/icons": "^5.0.1",
+    "@ant-design/icons": "^6.3.4",
     "@ngify/http": "^1.5.1",
     "@testing-library/jest-dom": "^5.16.5",
-    "@testing-library/react": "^14.0.0",
+    "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.4.3",
     "@types/jest": "^29.5.1",
     "@types/node": "^18.16.0",
-    "@types/react": "^18.0.38",
-    "@types/react-dom": "^18.0.11",
-    "antd": "^5.4.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "antd": "^6.7.2",
     "highlight.js": "^11.6.0",
-    "marked-react": "^1.3.2",
-    "md-editor-rt": "^2.11.2",
-    "qrcode.react": "^3.1.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
+    "marked-react": "^4.0.1",
+    "md-editor-rt": "^7.1.2",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-lowlight": "^3.0.0",
     "react-router-dom": "^6.10.0",
     "react-scripts": "^5.0.1",
@@ -34,7 +34,11 @@
     "build": "react-scripts build",
     "buildNoMap": "cross-env GENERATE_SOURCEMAP=false react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "lint": "eslint src --ext .ts,.tsx",
+    "lint:fix": "eslint src --ext .ts,.tsx --fix",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test"
   },
   "eslintConfig": {
     "extends": [
@@ -56,7 +60,14 @@
   },
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
+    "@playwright/test": "^1.65.2",
+    "@rc-component/pagination": "^1.7.0",
+    "@testing-library/dom": "^10.4.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "ajv": "^8.16.0",
     "cross-env": "^7.0.3",
-    "ajv": "^8.16.0"
+    "jsdom": "^29.1.1",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }

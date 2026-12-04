@@ -1,7 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <!-- 修改人：fgz 修改时间：2026-12-04 10:40 修改内容：目标框架升级到 net10.0。 -->
+    <TargetFramework>net10.0</TargetFramework>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
@@ -11,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Update="FSharp.Core" Version="9.0.100-beta.24466.6" />
+    <PackageReference Update="FSharp.Core" Version="10.1.404" />
   </ItemGroup>
 
 </Project>

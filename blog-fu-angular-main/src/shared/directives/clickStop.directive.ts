@@ -1,5 +1,7 @@
-import {
+﻿import {
   Directive,
+  OnDestroy,
+  OnInit,
   ElementRef,
   Renderer2,
   Output,
@@ -10,9 +12,10 @@ import {
  * To prevent a bubble
  */
 @Directive({
+  standalone: false,
   selector: '[click.Stop]',
 })
-export class ClickStopDirective {
+export class ClickStopDirective implements OnInit, OnDestroy {
   constructor(private element: ElementRef, private renderer: Renderer2) {}
   @Output('click.Stop')
   stopPropEvent = new EventEmitter();

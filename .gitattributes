@@ -1,2 +1,21 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# 新增人：fgz
+# 新增时间：2026-12-03 22:35
+# 新增内容：Windows 批处理必须使用 CRLF，否则 cmd 会解析错乱；明确指定避免跨平台 checkout 后失效。
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 二进制文件不做换行转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.rar binary
+*.xdb binary
+*.ttf binary
+*.traineddata binary

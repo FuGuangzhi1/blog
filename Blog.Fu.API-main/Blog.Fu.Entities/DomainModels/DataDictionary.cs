@@ -18,5 +18,8 @@ public class DataDictionary : BaseModel
     /// 排序
     /// </summary>
     public int Sort { get; set; } = 0;
+
+    [JsonIgnore] public DataDictionary? Parent { get; set; }
+    [JsonIgnore] public ICollection<DataDictionary> Children { get; set; } = [];
 }
 

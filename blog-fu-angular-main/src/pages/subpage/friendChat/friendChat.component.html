@@ -1,0 +1,77 @@
+﻿<!-- 新增人：fgz 新增时间：2026-12-04 12:08 新增内容：好友聊天页面 -->
+<div class="page friend-chat-page">
+  <h2 class="page-title">{{ 'friendChat.title' | t }}</h2>
+
+  <div class="chat-layout">
+    <aside class="user-panel">
+      <div class="panel-header">{{ 'friendChat.contacts' | t }}</div>
+      <div class="user-search">
+        <nz-input-group [nzPrefix]="prefixIcon">
+          <input nz-input [placeholder]="'friendChat.searchPlaceholder' | t" [(ngModel)]="keyword" />
+        </nz-input-group>
+        <ng-template #prefixIcon>
+          <span nz-icon nzType="search"></span>
+        </ng-template>
+      </div>
+      <nz-spin [nzSpinning]="loading && users.length === 0">
+        <div
+          class="user-item"
+          *ngFor="let user of filteredUsers"
+          [class.active]="user.id === selectedUserId"
+          (click)="selectUser(user)" tabindex="0" (keydown.enter)="selectUser(user)">
+          <nz-avatar [nzSize]="36" [nzSrc]="user.avatarUrl || ''" nzIcon="user"></nz-avatar>
+          <div class="user-info">
+            <div class="user-name">{{ userLabel(user) }}</div>
+            <div class="user-account">&#64;{{ user.account || '-' }}</div>
+          </div>
+          <nz-badge
+            *ngIf="unreadMap[user.id]"
+            [nzCount]="unreadMap[user.id]"
+            [nzOverflowCount]="99"
+          ></nz-badge>
+        </div>
+        <nz-empty *ngIf="filteredUsers.length === 0" [nzNotFoundContent]="'friendChat.noUsers' | t"></nz-empty>
+      </nz-spin>
+    </aside>
+
+    <section class="message-panel">
+      <header class="message-header">
+        <strong>{{ selectedUser ? userLabel(selectedUser) : ('friendChat.selectUser' | t) }}</strong>
+        <span class="header-account" *ngIf="selectedUser">&#64;{{ selectedUser.account }}</span>
+      </header>
+
+      <div #messageList class="message-list">
+        <nz-empty *ngIf="messages.length === 0" [nzNotFoundContent]="'friendChat.noHistory' | t"></nz-empty>
+        <div class="message-item" *ngFor="let item of messages" [class.mine]="isMine(item)">
+          <nz-avatar nzSize="small" nzIcon="user" class="message-avatar"></nz-avatar>
+          <div class="message-body">
+            <div class="message-meta">
+              <span class="message-name">{{ isMine(item) ? (currentUser?.nickName || currentUser?.name || currentUser?.account) : (item.fromUserName || selectedUser?.nickName || selectedUser?.name) }}</span>
+              <span class="message-time">{{ item.createTime | date: 'MM-dd HH:mm' }}</span>
+            </div>
+            <div class="message-bubble">{{ item.content }}</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="message-input">
+        <textarea
+          nz-input
+          rows="2"
+          maxlength="300"
+          [(ngModel)]="content"
+          [placeholder]="selectedUserId ? ('friendChat.inputPlaceholder' | t) : ('friendChat.selectUser' | t)"
+          [disabled]="!selectedUserId"
+          (keydown)="onKeydown($event)"
+        ></textarea>
+        <div class="input-actions">
+          <span class="input-tip">{{ 'chatRoom.enterTip' | t }}</span>
+          <button nz-button nzType="primary" [nzLoading]="sending" [disabled]="!selectedUserId || !content.trim()" (click)="send()">
+            <span nz-icon nzType="send"></span>
+            {{ 'chatRoom.send' | t }}
+          </button>
+        </div>
+      </footer>
+    </section>
+  </div>
+</div>

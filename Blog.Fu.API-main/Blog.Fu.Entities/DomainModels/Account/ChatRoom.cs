@@ -12,4 +12,7 @@ public class ChatRoom : BaseModel
 
     // 聊天室描述
     public string? Description { get; set; }
+
+    [JsonIgnore] public ICollection<ChatRoomMessage> Messages { get; set; } = [];
+    [JsonIgnore] public ICollection<ChatRoomUser> Users { get; set; } = [];
 }

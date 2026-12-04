@@ -11,7 +11,6 @@ import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzAvatarModule } from 'ng-zorro-antd/avatar';
 import { NzDrawerModule } from 'ng-zorro-antd/drawer';
-import { NzMessageModule } from 'ng-zorro-antd/message';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzSwitchModule } from 'ng-zorro-antd/switch';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
@@ -26,11 +25,31 @@ import { NzTimePickerModule } from 'ng-zorro-antd/time-picker';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzResizableModule } from 'ng-zorro-antd/resizable';
 import { NzPopoverModule } from 'ng-zorro-antd/popover';
-import { NzxTableModule } from '@xmagic/nzx-antd/table';
-import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
+// 修改人：fgz 修改时间：2026-12-04 13:44
+// 修改内容：@xmagic/nzx-antd 不支持 Angular 21，日志页已改用原生 nz-table，移除 NzxTableModule。
+import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
+// 新增人：fgz
+// 新增时间：2026-12-04 11:22
+// 新增内容：仪表盘、图库、权限与聊天页面用到的卡片/栅格/统计/列表/标签等组件。
+import { NzCardModule } from 'ng-zorro-antd/card';
+import { NzStatisticModule } from 'ng-zorro-antd/statistic';
+import { NzListModule } from 'ng-zorro-antd/list';
+import { NzTagModule } from 'ng-zorro-antd/tag';
+import { NzGridModule } from 'ng-zorro-antd/grid';
+import { NzEmptyModule } from 'ng-zorro-antd/empty';
+import { NzBadgeModule } from 'ng-zorro-antd/badge';
+import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
 @NgModule({
   exports: [
-    NzToolTipModule,
+    NzInputNumberModule,
+    NzCardModule,
+    NzStatisticModule,
+    NzListModule,
+    NzTagModule,
+    NzGridModule,
+    NzEmptyModule,
+    NzBadgeModule,
+    NzTooltipModule,
     NzPopoverModule,
     NzResizableModule,
     NzDatePickerModule,
@@ -52,13 +71,11 @@ import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
     NzDropDownModule,
     NzModalModule,
     NzAvatarModule,
-    NzMessageModule,
     NzFormModule,
     NzDrawerModule,
     NzSwitchModule,
     NzSpinModule,
     NzTreeModule,
-    NzxTableModule,
   ],
   declarations: [],
   providers: [],

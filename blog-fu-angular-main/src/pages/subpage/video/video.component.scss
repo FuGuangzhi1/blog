@@ -1,1 +1,335 @@
-﻿
+// 修改人：fgz
+// 修改时间：2026-12-04 17:10
+// 修改内容：视频页视觉升级：页头、拖拽上传、播放器信息栏与可搜索列表。
+.video-page {
+  .page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .page-title {
+    margin-bottom: 6px;
+  }
+
+  .page-subtitle {
+    margin: 0;
+    color: var(--app-text-secondary, #8b93a5);
+    font-size: 13px;
+  }
+
+  .count-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    color: var(--ant-primary-color);
+    background: var(--ant-primary-1);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .search-input {
+    max-width: 320px;
+    flex: 1;
+  }
+
+  .video-uploader {
+    display: block;
+    margin-bottom: 20px;
+
+    ::ng-deep .ant-upload-drag {
+      border: 1px dashed #d7e2f1;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fbfdff, #f6f9ff);
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        border-color: var(--ant-primary-color);
+        background: var(--ant-primary-1);
+        box-shadow: 0 8px 24px rgba(30, 136, 229, 0.08);
+      }
+    }
+  }
+
+  .upload-zone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 16px 20px;
+
+    .upload-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      color: var(--ant-primary-color);
+      background: var(--ant-primary-1);
+      font-size: 21px;
+    }
+
+    .upload-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+
+      strong {
+        color: var(--app-text, #1f2d3d);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      span {
+        color: var(--app-text-secondary, #94a3b8);
+        font-size: 12px;
+      }
+    }
+  }
+
+  .video-layout {
+    display: flex;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .player-card {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--app-border, #e9eef5);
+    border-radius: 16px;
+    background: #0b0f17;
+    box-shadow: 0 12px 34px rgba(8, 15, 30, 0.18);
+
+    .player-frame {
+      flex: 1;
+      min-height: 360px;
+      background: #000;
+
+      video {
+        width: 100%;
+        height: 100%;
+        min-height: 360px;
+        display: block;
+        background: #000;
+        object-fit: contain;
+      }
+    }
+
+    .player-empty {
+      flex: 1;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: #64748b;
+
+      span[nz-icon] {
+        font-size: 54px;
+        color: #334155;
+      }
+
+      p {
+        margin: 0;
+        font-size: 13px;
+      }
+    }
+
+    .player-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+
+      .player-meta {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        .now-playing {
+          color: #64748b;
+          font-size: 11px;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+        }
+
+        strong {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          color: #f1f5f9;
+          font-size: 14px;
+          font-weight: 600;
+        }
+
+        .player-date {
+          color: #7c8798;
+          font-size: 12px;
+        }
+      }
+
+      .player-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex: 0 0 auto;
+
+        ::ng-deep .ant-btn {
+          color: #cbd5e1;
+
+          &:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+          }
+        }
+      }
+    }
+  }
+
+  .video-list {
+    flex: 0 0 330px;
+    display: flex;
+    flex-direction: column;
+    max-height: 560px;
+    overflow: hidden;
+    border: 1px solid var(--app-border, #e9eef5);
+    border-radius: 16px;
+    background: var(--app-card-bg, #fff);
+
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--app-border, #eef1f6);
+      color: var(--app-text, #334155);
+      font-weight: 600;
+      font-size: 14px;
+
+      .list-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 7px;
+        border-radius: 999px;
+        color: var(--ant-primary-color);
+        background: var(--ant-primary-1);
+        font-size: 12px;
+      }
+    }
+
+    .list-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .video-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+
+      &:hover {
+        background: #f5f8ff;
+
+        .video-actions {
+          opacity: 1;
+        }
+      }
+
+      &.active {
+        background: var(--ant-primary-1);
+
+        .video-index {
+          color: #fff;
+          background: var(--ant-primary-color);
+        }
+      }
+
+      .video-index {
+        flex: 0 0 28px;
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        color: #64748b;
+        background: #f1f5fb;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .video-info {
+        flex: 1;
+        min-width: 0;
+
+        .video-name {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          color: var(--app-text, #334155);
+          font-size: 13px;
+          font-weight: 500;
+        }
+
+        .video-sub {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-top: 3px;
+          color: #94a3b8;
+          font-size: 11px;
+
+          .video-badge {
+            padding: 0 6px;
+            border-radius: 4px;
+            color: var(--ant-primary-color);
+            background: var(--ant-primary-1);
+            font-size: 10px;
+            letter-spacing: 0.04em;
+          }
+        }
+      }
+
+      .video-actions {
+        display: flex;
+        gap: 2px;
+        opacity: 0;
+        transition: opacity 0.18s ease;
+      }
+    }
+  }
+}
+
+@media (max-width: 992px) {
+  .video-page .video-layout {
+    flex-direction: column;
+  }
+
+  .video-page .video-list {
+    flex: 0 0 auto;
+    max-height: 320px;
+  }
+}

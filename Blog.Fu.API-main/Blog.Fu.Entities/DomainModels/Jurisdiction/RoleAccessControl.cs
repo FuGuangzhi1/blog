@@ -17,4 +17,7 @@ public class RoleAccessControl : ISoftDelete, IEntityCommon
     public string? Creator { get; set; }
     public Guid? LastModifiedID { get; set; }
     public string? LastModified { get; set; }
+
+    [JsonIgnore] public Role? Role { get; set; }
+    [JsonIgnore] public AccessControl? AccessControl { get; set; }
 }

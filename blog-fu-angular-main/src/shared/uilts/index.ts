@@ -41,12 +41,12 @@ export function deleteByIndex(array: Array<any>, index: number) {
  * base64  to blob二进制
  */
 export function dataURItoBlob(dataURI: string) {
-  var mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0]; // mime类型
-  var byteString = atob(dataURI.split(',')[1]); //base64 解码
-  var arrayBuffer = new ArrayBuffer(byteString.length); //创建缓冲数组
-  var intArray = new Uint8Array(arrayBuffer); //创建视图
+  const mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0]; // mime类型
+  const byteString = atob(dataURI.split(',')[1]); //base64 解码
+  const arrayBuffer = new ArrayBuffer(byteString.length); //创建缓冲数组
+  const intArray = new Uint8Array(arrayBuffer); //创建视图
 
-  for (var i = 0; i < byteString.length; i++) {
+  for (let i = 0; i < byteString.length; i++) {
     intArray[i] = byteString.charCodeAt(i);
   }
   return new Blob([intArray], { type: mimeString });
@@ -60,7 +60,7 @@ export function blobToDataURI(
   blob: Blob,
   callback: (arg0: string | ArrayBuffer | null) => void
 ) {
-  var reader = new FileReader();
+  const reader = new FileReader();
   reader.onload = function (e) {
     callback(e.target?.result ?? '');
   };
@@ -85,7 +85,7 @@ export const accurateAddition = (operand1: any, operand2: any) => {
   const getDecimalPlaces = (number: { toString: () => string; }) => {
     try {
       return number.toString().split(".")[1].length;
-    } catch (error) {
+    } catch {
       return 0;
     }
   };
@@ -125,7 +125,7 @@ export const accurateSubtraction = (operand1: any, operand2: any) => {
   const getDecimalPlaces = (number: { toString: () => string; }) => {
     try {
       return number.toString().split(".")[1].length;
-    } catch (error) {
+    } catch {
       return 0;
     }
   };
@@ -161,7 +161,7 @@ export const accurateMultiplication = (operand1: any, operand2: any) => {
   const getDecimalPlaces = (number: { toString: () => string; }) => {
     try {
       return number.toString().split(".")[1].length;
-    } catch (error) {
+    } catch {
       return 0;
     }
   };
@@ -189,7 +189,7 @@ export const accurateDivision = (dividend: any, divisor: any) => {
   const getDecimalPlaces = (number: { toString: () => string; }) => {
     try {
       return number.toString().split(".")[1].length;
-    } catch (error) {
+    } catch {
       return 0;
     }
   };

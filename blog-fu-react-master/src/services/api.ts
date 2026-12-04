@@ -1,0 +1,151 @@
+import { BASE_URL } from "../config/APIURL";
+import { ResponseResult } from "../types/blog";
+import { clearAuth, getAccessToken, setAccessToken } from "../utils/authStorage";
+
+// 新增人：fgz
+// 新增时间：2026-12-04 10:20
+// 新增内容：统一的 fetch 请求层。自动携带 AccessToken / RefreshToken，后端续期时回写新的 token，
+//           401 统一清理登录态并通知外层跳转登录页。
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+let unauthorizedHandler: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler;
+}
+
+export function buildQuery(params: Record<string, string | number | boolean | undefined | null>): string {
+  const search = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      search.append(key, String(value));
+    }
+  });
+  const query = search.toString();
+  return query ? `?${query}` : "";
+}
+
+let refreshTask: Promise<string> | null = null;
+
+// 新增人：fgz 新增时间：2026-12-04 22:25
+// 新增内容：使用 HttpOnly Cookie 刷新访问令牌，并发请求共享同一个刷新任务。
+export async function refreshAccessToken(): Promise<string> {
+  if (!refreshTask) {
+    refreshTask = fetch(`${BASE_URL}account/refreshToken`, {
+      method: "POST",
+      credentials: "include",
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new ApiError("登录已过期，请重新登录", 401);
+        }
+        const body = (await response.json()) as ResponseResult<{ accessToken: string }>;
+        const token = body.data?.accessToken ?? "";
+        if (!token) {
+          throw new ApiError("登录已过期，请重新登录", 401);
+        }
+        setAccessToken(token);
+        return token;
+      })
+      .finally(() => {
+        refreshTask = null;
+      });
+  }
+  return refreshTask;
+}
+
+export async function refreshSession(): Promise<boolean> {
+  try {
+    await refreshAccessToken();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function apiRequest<T>(
+  path: string,
+  options: RequestInit = {}
+): Promise<ResponseResult<T>> {
+  const headers = new Headers(options.headers);
+  const accessToken = getAccessToken();
+  if (accessToken) {
+    headers.set("AccessToken", accessToken);
+  }
+  if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const requestUrl = `${BASE_URL}${path.replace(/^\//, "")}`;
+  const doFetch = () => fetch(requestUrl, { ...options, headers });
+
+  let response: Response;
+  try {
+    response = await doFetch();
+    if (response.status === 401 && !path.includes("account/refreshToken")) {
+      // 修改人：fgz 修改时间：2026-12-04 22:28
+      // 修改内容：访问令牌过期时用 Cookie 刷新一次并重试，失败再由统一 401 逻辑清理登录态。
+      const renewed = await refreshAccessToken();
+      headers.set("AccessToken", renewed);
+      response = await doFetch();
+    }
+  } catch (error) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
+    throw new ApiError("网络异常，请确认 API 是否已启动", 0);
+  }
+
+  // 后端用 RefreshToken 续期时会把新的 AccessToken 放在响应头里
+  const renewedToken = response.headers.get("AccessToken");
+  if (renewedToken) {
+    setAccessToken(renewedToken);
+  }
+
+  if (response.status === 401) {
+    clearAuth();
+    unauthorizedHandler?.();
+    throw new ApiError("登录已过期，请重新登录", 401);
+  }
+
+  const contentType = response.headers.get("Content-Type") ?? "";
+  let body: ResponseResult<T> | null = null;
+  if (contentType.includes("application/json")) {
+    body = (await response.json().catch(() => null)) as ResponseResult<T> | null;
+  }
+
+  if (!response.ok) {
+    throw new ApiError(body?.message ?? `请求失败（${response.status}）`, response.status);
+  }
+
+  return body ?? {};
+}
+
+/**
+ * 获取图形验证码，codeKey 由后端放在响应头里
+ */
+export async function getCaptchaImage(): Promise<{ imageUrl: string; codeKey: string }> {
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}account/getVerificationCodeV2?type=1`, {
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError("验证码加载失败，请确认 API 是否已启动", 0);
+  }
+  if (!response.ok) {
+    throw new ApiError("验证码加载失败", response.status);
+  }
+  const codeKey = response.headers.get("codeKey") ?? "";
+  const blob = await response.blob();
+  return { imageUrl: URL.createObjectURL(blob), codeKey };
+}

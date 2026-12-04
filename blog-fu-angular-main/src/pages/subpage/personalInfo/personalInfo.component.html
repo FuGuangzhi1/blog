@@ -1,3 +1,194 @@
-﻿<p>
-	PersonalInfo works!
-</p>
+<!-- 新增人：fgz 新增时间：2026-12-04 11:38 新增内容：个人资料与修改密码页面 -->
+<nz-spin [nzSpinning]="loading">
+  <div class="page personal-page">
+    <h2 class="page-title">{{ 'personal.title' | t }}</h2>
+
+    <nz-row [nzGutter]="20">
+      <nz-col [nzXs]="24" [nzLg]="7">
+        <nz-card class="profile-card">
+          <div class="avatar-block">
+            <!-- 修改人：fgz 修改时间：2026-12-04 16:36 修改内容：头像改为直接上传，不再手填地址 -->
+            <div class="avatar-wrap">
+              <nz-avatar
+                [nzSize]="96"
+                [nzSrc]="avatarPreview"
+                nzIcon="user"
+              ></nz-avatar>
+              <nz-upload
+                class="avatar-uploader"
+                nzAction="personal/uploadAvatar"
+                nzName="file"
+                [nzHeaders]="avatarHeaders"
+                [nzAccept]="avatarAccept"
+                [nzShowUploadList]="false"
+                [nzDisabled]="avatarUploading"
+                (nzChange)="handleAvatarUpload($event)"
+              >
+                <button type="button" class="avatar-edit" [title]="'personal.avatarUpload' | t">
+                  <span nz-icon nzType="camera" nzTheme="outline"></span>
+                </button>
+              </nz-upload>
+            </div>
+            <p class="avatar-hint">{{ 'personal.avatarHint' | t }}</p>
+            <button
+              nz-button
+              nzType="link"
+              nzSize="small"
+              *ngIf="form.avatarUrl"
+              (click)="removeAvatar()"
+            >
+              {{ 'personal.avatarRemove' | t }}
+            </button>
+            <h3 class="profile-name">{{ form.nickName || form.name || profile?.account || '-' }}</h3>
+            <p class="profile-account">&#64;{{ profile?.account || '-' }}</p>
+            <div class="profile-roles">
+              <nz-tag *ngFor="let role of profile?.roles" nzColor="blue">{{ role }}</nz-tag>
+            </div>
+          </div>
+          <nz-divider></nz-divider>
+          <ul class="profile-meta">
+            <li>
+              <span>{{ 'personal.email' | t }}</span>
+              <strong>{{ profile?.email || '-' }}</strong>
+            </li>
+            <li>
+              <span>{{ 'personal.createdAt' | t }}</span>
+              <strong>{{ profile?.createTime | date: 'yyyy-MM-dd HH:mm' }}</strong>
+            </li>
+            <li>
+              <span>{{ 'personal.lastLogin' | t }}</span>
+              <strong>{{ profile?.lastLoginDate ? (profile?.lastLoginDate | date: 'yyyy-MM-dd HH:mm') : '-' }}</strong>
+            </li>
+          </ul>
+        </nz-card>
+      </nz-col>
+
+      <nz-col [nzXs]="24" [nzLg]="17">
+        <nz-card [nzTitle]="'personal.basicInfo' | t">
+          <form nz-form nzLayout="vertical">
+            <nz-row [nzGutter]="16">
+              <nz-col [nzXs]="24" [nzMd]="12">
+                <nz-form-item>
+                  <nz-form-label>{{ 'personal.name' | t }}</nz-form-label>
+                  <nz-form-control>
+                    <input nz-input [(ngModel)]="form.name" name="name" [placeholder]="'personal.namePlaceholder' | t" />
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+              <nz-col [nzXs]="24" [nzMd]="12">
+                <nz-form-item>
+                  <nz-form-label>{{ 'personal.nickName' | t }}</nz-form-label>
+                  <nz-form-control>
+                    <input nz-input [(ngModel)]="form.nickName" name="nickName" [placeholder]="'personal.nickNamePlaceholder' | t" />
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+              <nz-col [nzXs]="24" [nzMd]="12">
+                <nz-form-item>
+                  <nz-form-label>{{ 'personal.email' | t }}</nz-form-label>
+                  <nz-form-control>
+                    <input nz-input [(ngModel)]="form.email" name="email" placeholder="name@example.com" />
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+              <nz-col [nzXs]="12" [nzMd]="6">
+                <nz-form-item>
+                  <nz-form-label>{{ 'personal.sex' | t }}</nz-form-label>
+                  <nz-form-control>
+                    <nz-select [(ngModel)]="form.sex" name="sex" style="width: 100%">
+                      <nz-option nzValue="" [nzLabel]="'personal.unset' | t"></nz-option>
+                      <nz-option nzValue="男" [nzLabel]="'personal.male' | t"></nz-option>
+                      <nz-option nzValue="女" [nzLabel]="'personal.female' | t"></nz-option>
+                    </nz-select>
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+              <nz-col [nzXs]="12" [nzMd]="6">
+                <nz-form-item>
+                  <nz-form-label>{{ 'personal.age' | t }}</nz-form-label>
+                  <nz-form-control>
+                    <nz-input-number [(ngModel)]="form.age" name="age" [nzMin]="0" [nzMax]="150" style="width: 100%"></nz-input-number>
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+              <nz-col [nzXs]="24" [nzMd]="12">
+                <nz-form-item>
+                  <nz-form-label>{{ 'personal.phone' | t }}</nz-form-label>
+                  <nz-form-control>
+                    <input nz-input [(ngModel)]="form.phone" name="phone" [placeholder]="'personal.phonePlaceholder' | t" />
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+              <nz-col [nzXs]="24" [nzMd]="12">
+                <nz-form-item>
+                  <nz-form-label>{{ 'personal.github' | t }}</nz-form-label>
+                  <nz-form-control>
+                    <input nz-input [(ngModel)]="form.github" name="github" placeholder="https://github.com/..." />
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+              <nz-col [nzSpan]="24">
+                <nz-form-item>
+                  <nz-form-label>{{ 'personal.hobby' | t }}</nz-form-label>
+                  <nz-form-control>
+                    <input nz-input [(ngModel)]="form.hobby" name="hobby" [placeholder]="'personal.hobbyPlaceholder' | t" />
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+              <nz-col [nzSpan]="24">
+                <nz-form-item>
+                  <nz-form-label>{{ 'personal.address' | t }}</nz-form-label>
+                  <nz-form-control>
+                    <input nz-input [(ngModel)]="form.address" name="address" [placeholder]="'personal.addressPlaceholder' | t" />
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+            </nz-row>
+            <div class="form-actions">
+              <button nz-button nzType="primary" [nzLoading]="saving" (click)="save()">
+                {{ 'common.save' | t }}
+              </button>
+              <button nz-button (click)="load()">{{ 'common.refresh' | t }}</button>
+            </div>
+          </form>
+        </nz-card>
+
+        <nz-card [nzTitle]="'personal.changePassword' | t" class="password-card">
+          <form nz-form nzLayout="vertical">
+            <nz-row [nzGutter]="16">
+              <nz-col [nzXs]="24" [nzMd]="8">
+                <nz-form-item>
+                  <nz-form-label nzRequired>{{ 'personal.oldPassword' | t }}</nz-form-label>
+                  <nz-form-control>
+                    <input nz-input type="password" [(ngModel)]="passwordForm.oldPassword" name="oldPassword" />
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+              <nz-col [nzXs]="24" [nzMd]="8">
+                <nz-form-item>
+                  <nz-form-label nzRequired>{{ 'personal.newPassword' | t }}</nz-form-label>
+                  <nz-form-control>
+                    <input nz-input type="password" [(ngModel)]="passwordForm.newPassword" name="newPassword" />
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+              <nz-col [nzXs]="24" [nzMd]="8">
+                <nz-form-item>
+                  <nz-form-label nzRequired>{{ 'personal.confirmPassword' | t }}</nz-form-label>
+                  <nz-form-control>
+                    <input nz-input type="password" [(ngModel)]="passwordForm.confirmPassword" name="confirmPassword" />
+                  </nz-form-control>
+                </nz-form-item>
+              </nz-col>
+            </nz-row>
+            <div class="form-actions">
+              <button nz-button nzType="primary" nzDanger [nzLoading]="passwordSaving" (click)="changePassword()">
+                {{ 'personal.changePassword' | t }}
+              </button>
+            </div>
+          </form>
+        </nz-card>
+      </nz-col>
+    </nz-row>
+  </div>
+</nz-spin>

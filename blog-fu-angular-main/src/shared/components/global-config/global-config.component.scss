@@ -1,0 +1,108 @@
+// 新增人：fgz
+// 新增时间：2026-12-04 14:24
+// 新增内容：全局配置抽屉样式。
+.settings-body {
+  padding-bottom: 12px;
+}
+
+.setting-section {
+  .section-title {
+    margin: 0 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2d3d;
+  }
+}
+
+.setting-label {
+  margin: 12px 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.setting-desc {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.mode-group {
+  display: flex;
+  gap: 8px;
+
+  button {
+    flex: 1;
+    height: 36px;
+    padding: 0 8px;
+  }
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  .swatch {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    cursor: pointer;
+    outline: none;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08);
+
+    &.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px currentColor;
+    }
+  }
+
+  .custom-color {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #64748b;
+    cursor: pointer;
+
+    input {
+      width: 32px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid #d9d9d9;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+    }
+  }
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px dashed #eef1f6;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .setting-label {
+    margin: 0;
+  }
+
+  .setting-control {
+    flex: 0 0 120px;
+  }
+}
+
+.config-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

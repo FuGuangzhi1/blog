@@ -1,0 +1,122 @@
+// 新增人：fgz
+// 新增时间：2026-12-04 10:56
+// 新增内容：主题变量与深色模式样式。antd 组件由 ConfigProvider 的 darkAlgorithm 处理，
+//           这里补自定义页面（首页、文章页、创作中心、登录页）和静态弹层（message/modal）的颜色。
+
+:root {
+  --theme-primary: #6366f1;
+  --theme-heading: #312e81;
+  --theme-text: #1f2937;
+  --theme-text-muted: #6b7280;
+  --theme-surface: #ffffff;
+  --theme-surface-alt: #f8fafc;
+  --theme-border: rgba(99, 102, 241, 0.12);
+  --theme-shadow: rgba(76, 61, 150, 0.08);
+  --theme-blockquote-bg: #f5f3ff;
+  --theme-page-gradient: linear-gradient(180deg, #f7f9ff 0%, #eef2ff 100%);
+}
+
+[data-theme='dark'] {
+  --theme-heading: #e2e8f0;
+  --theme-text: #e5e7eb;
+  --theme-text-muted: #94a3b8;
+  --theme-surface: #1e293b;
+  --theme-surface-alt: #16203a;
+  --theme-border: rgba(148, 163, 184, 0.18);
+  --theme-shadow: rgba(0, 0, 0, 0.45);
+  --theme-blockquote-bg: #172033;
+  --theme-page-gradient: linear-gradient(180deg, #0b1120 0%, #111c33 100%);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--theme-page-gradient);
+  color: var(--theme-text);
+}
+
+// antd 静态方法（message / Modal.confirm）不在 ConfigProvider 树内，
+// 用全局选择器补上深色配色
+[data-theme='dark'] {
+  // antd 6 的消息提示结构改为 .ant-message-notice，静态方法不继承 ConfigProvider 主题
+  .ant-message-notice {
+    color: var(--theme-text);
+    background: var(--theme-surface);
+    box-shadow: 0 8px 24px var(--theme-shadow);
+  }
+
+  .ant-message-notice-title {
+    color: var(--theme-text);
+  }
+
+  .ant-modal-content,
+  .ant-modal-container,
+  .ant-modal-header {
+    background: var(--theme-surface);
+  }
+
+  .ant-modal-title,
+  .ant-modal-confirm-title,
+  .ant-modal-confirm-content {
+    color: var(--theme-text);
+  }
+
+  .ant-popover-inner {
+    background: var(--theme-surface);
+  }
+
+  .ant-empty-description {
+    color: var(--theme-text-muted);
+  }
+}
+
+/* 新增人：fgz 新增时间：2026-12-04 10:58 新增内容：顶栏主题面板 */
+.theme-panel {
+  width: 268px;
+  padding: 2px 4px;
+
+  .theme-panel-title {
+    margin: 8px 0 6px;
+    color: var(--theme-text-muted);
+    font-size: 12px;
+  }
+
+  .theme-mode {
+    width: 100%;
+    margin-bottom: 4px;
+  }
+
+  .theme-colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .theme-color {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+
+    &:hover {
+      transform: scale(1.08);
+    }
+
+    &.active {
+      border-color: var(--theme-text);
+    }
+  }
+
+  .theme-panel-foot {
+    display: flex;
+    justify-content: flex-end;
+  }
+}

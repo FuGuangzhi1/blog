@@ -18,7 +18,8 @@ import { NzSafeAny } from 'ng-zorro-antd/core/types';
  *   <p>{{ time }}</p>
  * </div>
  */
-@Directive({ selector: '[let]' })
+@Directive({
+  standalone: false, selector: '[let]' })
 export class LetDirective<T> {
   @Input() let!: T;
 

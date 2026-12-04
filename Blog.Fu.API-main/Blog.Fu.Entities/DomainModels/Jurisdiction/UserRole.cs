@@ -1,4 +1,5 @@
-﻿namespace Blog.Fu.Entities.DomainModels.Jurisdiction;
+﻿using Blog.Fu.Entities.DomainModels.Account;
+namespace Blog.Fu.Entities.DomainModels.Jurisdiction;
 /// <summary>
 /// 用户角色表
 /// </summary>
@@ -15,4 +16,7 @@ public class UserRole : ISoftDelete, IEntityCommon
     public string? Creator { get; set; }
     public Guid? LastModifiedID { get; set; }
     public string? LastModified { get; set; }
+
+    [JsonIgnore] public User? User { get; set; }
+    [JsonIgnore] public Role? Role { get; set; }
 }

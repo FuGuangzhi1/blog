@@ -51,8 +51,11 @@ public sealed class DataBaseCreateOrDeleteController(BlogDBContext dBContext,
             return Error(message: "无权操作", state: 403);
         }
 
-        return await DBContext.Database.EnsureCreatedAsync() ?
-          Succee(message: "创建成功") : Warning(message: "创建失败");
+        // 修改人：fgz 修改时间：2026-12-04 10:42
+        // 修改内容：改用 EF 迁移（MigrateAsync），已有库会执行未应用的迁移。
+        await DBContext.Database.MigrateAsync();
+        await Blog.Fu.API.Utilities.Data.ContentMenuSeeder.SeedAsync(DBContext);
+        return Succee(message: "迁移成功");
     }
 
     /// <summary>

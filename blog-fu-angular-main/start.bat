@@ -1,24 +1,26 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul
 setlocal EnableExtensions
 title Angular Admin
 cd /d "%~dp0"
 
 echo ============================================================
-echo   Angular åŽå°ç®¡ç†
+echo   Angular ºóÌ¨¹ÜÀí
 echo   http://localhost:4200
 echo ============================================================
 echo.
 
 if not exist "node_modules" (
-  echo [æç¤º] ä¾èµ–æœªå®‰è£…ï¼Œæ­£åœ¨æ‰§è¡Œ npm install ...
+  echo [ÌáÊ¾] ÒÀÀµÎ´°²×°£¬ÕýÔÚÖ´ÐÐ npm install ...
   call npm install --no-audit --no-fund
   if errorlevel 1 (
-    echo [å¤±è´¥] ä¾èµ–å®‰è£…å¤±è´¥ã€‚
+    echo [Ê§°Ü] ÒÀÀµ°²×°Ê§°Ü¡£
     pause
     exit /b 1
   )
 )
 
+powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort 4200 -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }" >nul 2>nul
+set "BROWSERSLIST_IGNORE_OLD_DATA=true"
 call npm start
 pause

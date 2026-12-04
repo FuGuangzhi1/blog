@@ -1,0 +1,191 @@
+﻿<!-- 修改人：fgz 修改时间：2026-12-04 16:50 修改内容：图库页改为拖拽上传 + 卡片下载 + 灯箱预览 -->
+<div class="page picture-page">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">{{ 'picture.title' | t }}</h2>
+      <p class="page-subtitle">{{ 'picture.subtitle' | t }}</p>
+    </div>
+    <div class="head-meta">
+      <span class="count-pill">
+        <span nz-icon nzType="picture" nzTheme="outline"></span>
+        {{ total }} {{ 'picture.unit' | t }}
+      </span>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <nz-input-group [nzPrefix]="prefixIcon" class="search-input">
+      <input nz-input [placeholder]="'picture.searchPlaceholder' | t" [(ngModel)]="keyword" (keyup.enter)="search()" />
+    </nz-input-group>
+    <ng-template #prefixIcon>
+      <span nz-icon nzType="search"></span>
+    </ng-template>
+    <button nz-button nzType="primary" (click)="search()">{{ 'common.search' | t }}</button>
+    <button nz-button [nzLoading]="loading" (click)="load()">
+      <span nz-icon nzType="reload"></span>
+      {{ 'common.refresh' | t }}
+    </button>
+  </div>
+
+  <nz-upload
+    class="gallery-uploader"
+    nzType="drag"
+    nzAction="picture/uploadPicture"
+    nzName="file"
+    [nzHeaders]="headers"
+    [nzAccept]="accept"
+    [nzMultiple]="true"
+    [nzShowUploadList]="false"
+    [nzDisabled]="uploading"
+    (nzChange)="handleUpload($event)"
+  >
+    <div class="upload-zone">
+      <span class="upload-icon" nz-icon nzType="cloud-upload" nzTheme="outline"></span>
+      <div class="upload-text">
+        <strong>{{ (uploading ? 'picture.uploading' : 'picture.dropHint') | t }}</strong>
+        <span>{{ 'picture.uploadHint' | t }}</span>
+      </div>
+    </div>
+  </nz-upload>
+
+  <nz-spin [nzSpinning]="loading">
+    <div class="empty-panel" *ngIf="pictures.length === 0 && !loading">
+      <span nz-icon nzType="picture" nzTheme="outline"></span>
+      <p>{{ 'picture.empty' | t }}</p>
+      <span class="empty-tip">{{ 'picture.emptyTip' | t }}</span>
+    </div>
+
+    <div class="gallery" *ngIf="pictures.length > 0">
+      <article class="picture-card" *ngFor="let item of pictures">
+        <div class="picture-thumb" (click)="openPreview(item)" tabindex="0" (keydown.enter)="openPreview(item)">
+          <img [src]="fullUrl(item)" [alt]="item.fileName || 'picture'" loading="lazy" />
+          <div class="thumb-overlay">
+            <span nz-icon nzType="eye" nzTheme="outline"></span>
+            <span>{{ 'picture.preview' | t }}</span>
+          </div>
+        </div>
+        <div class="picture-meta">
+          <div class="picture-name" [title]="item.fileName || ''">{{ item.fileName || '-' }}</div>
+          <div class="picture-sub">{{ item.createTime | date: 'yyyy-MM-dd HH:mm' }}</div>
+        </div>
+        <div class="picture-actions">
+          <button nz-button nzType="text" nzSize="small" (click)="openPreview(item)" [title]="'picture.preview' | t">
+            <span nz-icon nzType="eye" nzTheme="outline"></span>
+          </button>
+          <button
+            nz-button
+            nzType="text"
+            nzSize="small"
+            [nzLoading]="downloadingId === item.id"
+            (click)="download(item)"
+            [title]="'picture.download' | t"
+          >
+            <span nz-icon nzType="download" nzTheme="outline"></span>
+          </button>
+          <button
+            nz-button
+            nzType="text"
+            nzSize="small"
+            nzDanger
+            nz-popconfirm
+            [nzPopconfirmTitle]="'picture.deleteConfirm' | t"
+            (nzOnConfirm)="remove(item.id)"
+            [title]="'common.delete' | t"
+          >
+            <span nz-icon nzType="delete" nzTheme="outline"></span>
+          </button>
+        </div>
+      </article>
+    </div>
+  </nz-spin>
+
+  <div class="pager" *ngIf="total > size">
+    <nz-pagination
+      [nzPageIndex]="page"
+      [nzPageSize]="size"
+      [nzTotal]="total"
+      (nzPageIndexChange)="onPageChange($event)"
+    ></nz-pagination>
+  </div>
+</div>
+
+<!-- 预览灯箱 -->
+<div class="lightbox" *ngIf="previewItem" (click)="closePreview()" tabindex="0" (keydown.enter)="closePreview()">
+  <div class="lb-top" (click)="$event.stopPropagation()" tabindex="0" (keydown.enter)="$event.stopPropagation()">
+    <div class="lb-title">
+      <strong>{{ previewItem.fileName || '-' }}</strong>
+      <span>{{ previewIndex + 1 }} / {{ pictures.length }}</span>
+    </div>
+    <button type="button" class="lb-icon-btn" (click)="closePreview()" [title]="'common.cancel' | t">
+      <span nz-icon nzType="close" nzTheme="outline"></span>
+    </button>
+  </div>
+
+  <button
+    type="button"
+    class="lb-nav prev"
+    *ngIf="previewIndex > 0"
+    (click)="prev($event)"
+    [title]="'picture.prev' | t"
+  >
+    <span nz-icon nzType="left" nzTheme="outline"></span>
+  </button>
+  <button
+    type="button"
+    class="lb-nav next"
+    *ngIf="previewIndex < pictures.length - 1"
+    (click)="next($event)"
+    [title]="'picture.next' | t"
+  >
+    <span nz-icon nzType="right" nzTheme="outline"></span>
+  </button>
+
+  <div class="lb-stage" (click)="$event.stopPropagation()" tabindex="0" (keydown.enter)="$event.stopPropagation()">
+    <img
+      [src]="previewSrc"
+      [alt]="previewItem.fileName || 'preview'"
+      [style.transform]="'scale(' + zoom + ') rotate(' + rotation + 'deg)'"
+    />
+  </div>
+
+  <div class="lb-bottom" (click)="$event.stopPropagation()" tabindex="0" (keydown.enter)="$event.stopPropagation()">
+    <div class="lb-toolbar">
+      <button type="button" class="lb-icon-btn" (click)="zoomOut($event)" [title]="'picture.zoomOut' | t">
+        <span nz-icon nzType="zoom-out" nzTheme="outline"></span>
+      </button>
+      <span class="lb-zoom">{{ zoomPercent }}%</span>
+      <button type="button" class="lb-icon-btn" (click)="zoomIn($event)" [title]="'picture.zoomIn' | t">
+        <span nz-icon nzType="zoom-in" nzTheme="outline"></span>
+      </button>
+      <span class="lb-split"></span>
+      <button type="button" class="lb-icon-btn" (click)="rotate($event)" [title]="'picture.rotate' | t">
+        <span nz-icon nzType="reload" nzTheme="outline"></span>
+      </button>
+      <button type="button" class="lb-icon-btn" (click)="resetZoom($event)" [title]="'picture.reset' | t">
+        <span nz-icon nzType="fullscreen" nzTheme="outline"></span>
+      </button>
+      <span class="lb-split"></span>
+      <button
+        type="button"
+        class="lb-icon-btn"
+        [disabled]="downloadingId === previewItem.id"
+        (click)="download(previewItem, $event)"
+        [title]="'picture.download' | t"
+      >
+        <span nz-icon nzType="download" nzTheme="outline"></span>
+      </button>
+    </div>
+
+    <div class="lb-thumbs">
+      <button
+        type="button"
+        class="lb-thumb"
+        *ngFor="let item of pictures; let i = index"
+        [class.active]="i === previewIndex"
+        (click)="selectPreview(i)"
+      >
+        <img [src]="fullUrl(item)" [alt]="item.fileName || ''" />
+      </button>
+    </div>
+  </div>
+</div>

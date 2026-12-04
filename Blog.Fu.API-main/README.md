@@ -4,7 +4,7 @@
 
 # 项目运行
 
-环境要求：.NET 9 SDK（或更高版本，项目已开启 `RollForward=LatestMajor`）。
+环境要求：.NET 10 SDK（或更高版本，项目已开启 `RollForward=LatestMajor`）。
 
 ```bash
 # 开发环境：默认使用 SQLite（blog.db），无需额外配置
@@ -21,7 +21,9 @@ dotnet test Blog.Fu.Test/Blog.Fu.Test.csproj
 
 # 博客案例地址
 
-<a href="http://101.33.199.195:8087">博客<a/> | <a href="http://101.33.199.195:8089">博客后台管理<a/> | <a href="http://101.33.199.195:8088/swagger">博客API-Swagger页面<a/>
+<a href="http://101.33.199.195:8087">博客<a/> | <a href="http://101.33.199.195:8089">博客后台管理<a/> | <a href="http://101.33.199.195:8088/swagger">博客API接口文档<a/>
+
+本地接口文档使用 Scalar（由 Swashbuckle 生成 OpenAPI）：<http://localhost:1000/scalar/v1>，旧 `/swagger` 地址会 302 跳转。
 
 # 关联GitHUb仓库
 

@@ -4,6 +4,8 @@ import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { ResponseResult } from 'src/shared/uilts/entities';
 import { isError } from 'src/shared/uilts/httpContextToken';
+import { I18nService } from 'src/shared/i18n/i18n.service';
+import { GlobalConfigService } from 'src/shared/services/global-config.service';
 
 // 新增人：fgz
 // 新增时间：2026-12-03 21:10
@@ -16,6 +18,7 @@ interface RoleRow {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-role',
   templateUrl: './role.component.html',
   styleUrls: ['./role.component.scss'],
@@ -23,6 +26,8 @@ interface RoleRow {
 export class RoleComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly message = inject(NzMessageService);
+  private readonly i18n = inject(I18nService);
+  protected readonly globalConfig = inject(GlobalConfigService);
 
   public loading = false;
   public roles: RoleRow[] = [];
@@ -63,7 +68,7 @@ export class RoleComponent implements OnInit {
 
   public save(): void {
     if (!this.form.roleName.trim()) {
-      this.message.warning('请填写角色名');
+      this.message.warning(this.i18n.t('role.nameRequired'));
       return;
     }
 
@@ -79,8 +84,8 @@ export class RoleComponent implements OnInit {
         });
 
     request$.pipe(finalize(() => (this.saving = false))).subscribe({
-      next: ({ message }) => {
-        this.message.success(message || '保存成功');
+      next: () => {
+        this.message.success(this.i18n.t('common.saveSuccess'));
         this.modalVisible = false;
         this.load();
       },
@@ -91,8 +96,8 @@ export class RoleComponent implements OnInit {
     this.http
       .delete<ResponseResult<boolean>>(`role/remove?id=${id}`, { ...isError })
       .subscribe({
-        next: ({ message }) => {
-          this.message.success(message || '删除成功');
+        next: () => {
+          this.message.success(this.i18n.t('common.deleteSuccess'));
           this.load();
         },
       });

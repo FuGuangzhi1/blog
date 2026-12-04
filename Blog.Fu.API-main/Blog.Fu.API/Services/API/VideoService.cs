@@ -15,7 +15,100 @@ public sealed class VideoService(IWebHostEnvironment hostingEnvironment, BlogDBC
     /// <returns></returns>
     public async Task<dynamic> GetVideoUrl()
     {
-        return await dBContext.FileDatas.Select(x => new { x.FileName, x.GuidName }).ToListAsync();
+        // 修改人：fgz
+        // 修改时间：2026-12-04 16:10
+        // 修改内容：原来查询全部 FileData，会把图片/头像也当成视频返回；
+        //           这里过滤掉图片与头像目录，并补上主键与创建时间供前端展示、下载和删除。
+        return await dBContext.FileDatas
+            .AsNoTracking()
+            .Where(x => !x.IsDeleted &&
+                        x.GuidName != null &&
+                        !x.GuidName.StartsWith("picture/") &&
+                        !x.GuidName.StartsWith("avatar/"))
+            .OrderByDescending(x => x.CreateTime)
+            .Select(x => new
+            {
+                id = x.ID,
+                fileName = x.FileName,
+                guidName = x.GuidName,
+                createTime = x.CreateTime
+            })
+            .ToListAsync();
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-04 16:10
+    // 新增内容：视频下载与删除接口，前端用 blob 下载，避免跨域 a[download] 失效。
+    /// <summary>
+    /// 下载视频
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns></returns>
+    public async Task<IActionResult> GetVideoDownloadAsync(Guid id)
+    {
+        FileData? fileData = await dBContext.FileDatas
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.ID == id && !x.IsDeleted);
+        if (fileData is null || string.IsNullOrWhiteSpace(fileData.GuidName))
+        {
+            return Error(message: "视频不存在或已删除", state: 404);
+        }
+
+        string physicalPath = Path.Combine(hostingEnvironment.WebRootPath, "video",
+            Path.GetFileName(fileData.GuidName));
+        if (!File.Exists(physicalPath))
+        {
+            return Error(message: "视频文件不存在", state: 404);
+        }
+
+        string downloadName = string.IsNullOrWhiteSpace(fileData.FileName)
+            ? Path.GetFileName(physicalPath)
+            : fileData.FileName;
+        FileStream stream = new(physicalPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        return new FileStreamResult(stream, "application/octet-stream")
+        {
+            FileDownloadName = downloadName,
+            EnableRangeProcessing = true
+        };
+    }
+
+    /// <summary>
+    /// 删除视频（软删除并删除物理文件）
+    /// </summary>
+    /// <param name="id"></param>
+    /// <returns></returns>
+    public async Task<IActionResult> RemoveVideoAsync(Guid id)
+    {
+        FileData? fileData = await dBContext.FileDatas
+            .AsTracking()
+            .FirstOrDefaultAsync(x => x.ID == id && !x.IsDeleted);
+        if (fileData is null)
+        {
+            return Warning(message: "视频不存在或已删除", data: new { id });
+        }
+
+        fileData.IsDeleted = true;
+        fileData.UpdateTime = DateTime.Now;
+        _ = await dBContext.SaveChangesAsync();
+
+        if (!string.IsNullOrWhiteSpace(fileData.GuidName))
+        {
+            string physicalPath = Path.Combine(hostingEnvironment.WebRootPath, "video",
+                Path.GetFileName(fileData.GuidName));
+            try
+            {
+                if (File.Exists(physicalPath))
+                {
+                    File.Delete(physicalPath);
+                }
+            }
+            catch (IOException)
+            {
+                // 文件被占用时保留物理文件，数据库已软删除。
+            }
+        }
+
+        return Succee(message: "删除成功", data: new { id });
     }
 
     /// <summary>

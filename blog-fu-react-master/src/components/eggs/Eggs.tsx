@@ -11,12 +11,14 @@ import {  finalize, tap } from "rxjs";
 import { bolbUploadAsync } from "../../utils/file-helper";
 import { http as httpClient } from "../../utils/httpClient";
 import "./eggs.scss";
-import QRCode from "qrcode.react";
+import { QRCodeCanvas } from "qrcode.react";
 interface ButtonArray {
   event: () => void;
   buttonName: string;
 }
-export default function Eggs(): JSX.Element {
+// 修改人：fgz 修改时间：2026-12-04 11:12
+// 修改内容：适配 qrcode.react 4（默认导出改为 QRCodeCanvas），并去掉 React 19 类型下已移除的全局 JSX.Element 注解。
+export default function Eggs() {
   const navigate = useNavigate();
   let actionName: string | undefined = void window; //区分后端api请求
   let fileExtensionBefore: string | undefined = void window; //文件转化前后缀
@@ -308,7 +310,7 @@ export default function Eggs(): JSX.Element {
         <input type="file" onChange={addLogoFile} hidden id="qRCodeLogo" />
         <p></p>
         {isQRCode ? (
-          <QRCode
+          <QRCodeCanvas
             id="qrCode"
             value={qRCodeText as string}
             size={qRCodeSize} // 二维码的大小

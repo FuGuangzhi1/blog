@@ -1,0 +1,176 @@
+<!-- 新增人：fgz 新增时间：2026-12-04 14:22 新增内容：全局配置抽屉 -->
+<nz-drawer
+  [nzVisible]="globalConfig.settingsVisible()"
+  (nzVisibleChange)="globalConfig.settingsVisible.set($event)"
+  nzPlacement="right"
+  [nzWidth]="390"
+  [nzTitle]="'settings.title' | t"
+  (nzOnClose)="close()"
+>
+  <ng-container *nzDrawerContent>
+    <div class="settings-body">
+      <section class="setting-section">
+        <h4 class="section-title">{{ 'settings.appearance' | t }}</h4>
+
+        <div class="setting-label">{{ 'settings.themeMode' | t }}</div>
+        <div class="mode-group">
+          <button
+            nz-button
+            *ngFor="let mode of themeModes"
+            [nzType]="config.themeMode === mode.value ? 'primary' : 'default'"
+            (click)="setThemeMode(mode.value)"
+          >
+            <span nz-icon [nzType]="mode.icon" nzTheme="outline"></span>
+            {{ mode.label | t }}
+          </button>
+        </div>
+
+        <div class="setting-label">{{ 'settings.primaryColor' | t }}</div>
+        <div class="color-row">
+          <button
+            class="swatch"
+            type="button"
+            *ngFor="let color of presets"
+            [style.background]="color"
+            [class.active]="config.primaryColor.toLowerCase() === color.toLowerCase()"
+            [title]="color"
+            (click)="setPrimaryColor(color)"
+          ></button>
+          <label class="custom-color">
+            <input type="color" [value]="config.primaryColor" (input)="onColorInput($event)" />
+            <span>{{ config.primaryColor }}</span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">{{ 'settings.compact' | t }}</div>
+            <div class="setting-desc">{{ 'settings.compactDesc' | t }}</div>
+          </div>
+          <nz-switch [ngModel]="config.compact" (ngModelChange)="update({ compact: $event })"></nz-switch>
+        </div>
+      </section>
+
+      <nz-divider></nz-divider>
+
+      <section class="setting-section">
+        <h4 class="section-title">{{ 'settings.layout' | t }}</h4>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">{{ 'settings.fixedHeader' | t }}</div>
+            <div class="setting-desc">{{ 'settings.fixedHeaderDesc' | t }}</div>
+          </div>
+          <nz-switch [ngModel]="config.fixedHeader" (ngModelChange)="update({ fixedHeader: $event })"></nz-switch>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">{{ 'settings.sidebarCollapsed' | t }}</div>
+            <div class="setting-desc">{{ 'settings.sidebarCollapsedDesc' | t }}</div>
+          </div>
+          <nz-switch
+            [ngModel]="config.sidebarCollapsed"
+            (ngModelChange)="update({ sidebarCollapsed: $event })"
+          ></nz-switch>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">{{ 'settings.showBreadcrumb' | t }}</div>
+            <div class="setting-desc">{{ 'settings.showBreadcrumbDesc' | t }}</div>
+          </div>
+          <nz-switch
+            [ngModel]="config.showBreadcrumb"
+            (ngModelChange)="update({ showBreadcrumb: $event })"
+          ></nz-switch>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">{{ 'settings.showTabs' | t }}</div>
+            <div class="setting-desc">{{ 'settings.showTabsDesc' | t }}</div>
+          </div>
+          <nz-switch [ngModel]="config.showTabs" (ngModelChange)="update({ showTabs: $event })"></nz-switch>
+        </div>
+      </section>
+
+      <nz-divider></nz-divider>
+
+      <section class="setting-section">
+        <h4 class="section-title">{{ 'settings.preference' | t }}</h4>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">{{ 'settings.language' | t }}</div>
+            <div class="setting-desc">{{ 'settings.languageDesc' | t }}</div>
+          </div>
+          <nz-select
+            class="setting-control"
+            [ngModel]="config.lang"
+            (ngModelChange)="globalConfig.setLang($event)"
+          >
+            <nz-option nzValue="zh" nzLabel="简体中文"></nz-option>
+            <nz-option nzValue="en" nzLabel="English"></nz-option>
+          </nz-select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">{{ 'settings.pageSize' | t }}</div>
+            <div class="setting-desc">{{ 'settings.pageSizeDesc' | t }}</div>
+          </div>
+          <nz-select
+            class="setting-control"
+            [ngModel]="config.pageSize"
+            (ngModelChange)="update({ pageSize: $event })"
+          >
+            <nz-option *ngFor="let size of pageSizes" [nzValue]="size" [nzLabel]="size"></nz-option>
+          </nz-select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">{{ 'settings.requestTimeout' | t }}</div>
+            <div class="setting-desc">{{ 'settings.requestTimeoutDesc' | t }}</div>
+          </div>
+          <nz-input-number
+            class="setting-control"
+            [ngModel]="config.requestTimeout"
+            [nzMin]="5"
+            [nzMax]="300"
+            [nzStep]="5"
+            (ngModelChange)="update({ requestTimeout: $event })"
+          ></nz-input-number>
+        </div>
+      </section>
+
+      <nz-divider></nz-divider>
+
+      <section class="setting-section">
+        <h4 class="section-title">{{ 'settings.configManage' | t }}</h4>
+        <div class="config-actions">
+          <button nz-button (click)="exportConfig()">
+            <span nz-icon nzType="download"></span>
+            {{ 'settings.export' | t }}
+          </button>
+          <button nz-button (click)="triggerImport(fileInput)">
+            <span nz-icon nzType="upload"></span>
+            {{ 'settings.import' | t }}
+          </button>
+          <input #fileInput type="file" accept="application/json,.json" hidden (change)="onImport($event)" />
+          <button
+            nz-button
+            nzDanger
+            nz-popconfirm
+            [nzPopconfirmTitle]="'settings.resetConfirm' | t"
+            (nzOnConfirm)="resetConfig()"
+          >
+            <span nz-icon nzType="reload"></span>
+            {{ 'settings.reset' | t }}
+          </button>
+        </div>
+      </section>
+    </div>
+  </ng-container>
+</nz-drawer>

@@ -1,24 +1,98 @@
-// 底部样式
+// 修改人：fgz 修改时间：2026-12-04 02:40
+// 修改内容：底部原为粉色半透明，与顶部紫色渐变不协调；改为深色渐变并统一链接颜色。
+// 修改人：fgz 修改时间：2026-12-04 11:59
+// 修改内容：随布局重构改为轻量页脚，透明背景 + 顶部分割线，融入整体背景。
 #foot {
-  background-color: #e679c2a2;
-  color: #fff;
-  padding: 20px;
-  text-align: center;
-  font-size: 14px;
+  width: 100%;
+  max-width: var(--layout-content-max);
+  margin: 0 auto;
+  padding: 28px 4px 30px;
+  border-top: 1px solid var(--theme-border);
+  color: var(--theme-text-muted);
+  font-size: 13px;
+}
 
-  div {
-    margin-bottom: 10px;
+.foot-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
 
-    .date {
-      margin-right: 10px;
-    }
+.foot-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 
-    .anticon {
-      margin-right: 5px;
-      font-size: 16px;
-    }
-
-
+  .foot-mark {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--theme-primary), #ec4899);
+    font-size: 15px;
+    font-weight: 800;
   }
 
+  strong {
+    display: block;
+    color: var(--theme-text);
+    font-size: 13px;
+    line-height: 1.2;
+  }
+
+  small {
+    display: block;
+    color: var(--theme-text-muted);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+}
+
+.foot-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+
+  a,
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--theme-text-muted);
+    transition: color 0.2s ease;
+  }
+
+  a:hover {
+    color: var(--theme-primary);
+  }
+
+  .anticon {
+    font-size: 14px;
+  }
+}
+
+.foot-note {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+@media (max-width: 767px) {
+  #foot {
+    padding: 22px 2px 26px;
+  }
+
+  .foot-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .foot-links {
+    gap: 12px;
+  }
 }

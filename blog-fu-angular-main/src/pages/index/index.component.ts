@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
@@ -11,11 +11,12 @@ import { get } from 'src/shared/uilts/localStorage';
 import { MyValidators } from 'src/shared/uilts/myValidators';
 
 @Component({
+  standalone: false,
   selector: 'app-index',
   templateUrl: './index.component.html',
   styleUrls: ['./index.component.scss'],
 })
-export class IndexComponent {
+export class IndexComponent implements OnInit, OnDestroy {
   public isLogin: boolean = true; //登录和注册区分
   public loginForm!: FormGroup; //登录表单
   public registerForm!: FormGroup; //注册表单
@@ -103,7 +104,11 @@ export class IndexComponent {
   public resetForm = (e: MouseEvent): void => {
     e.preventDefault();
 
-    this.isLogin ? this.loginForm.reset() : this.registerForm.reset();
+    if (this.isLogin) {
+      this.loginForm.reset();
+    } else {
+      this.registerForm.reset();
+    }
   };
   /**
    * 登录

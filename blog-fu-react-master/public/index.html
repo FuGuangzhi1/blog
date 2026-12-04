@@ -9,6 +9,25 @@
   <meta name="description" content="Web site created using create-react-app" />
   <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
 
+  <!-- 新增人：fgz 新增时间：2026-12-04 11:28 新增内容：首屏前恢复主题，避免深色/主题色用户看到闪白 -->
+  <script>
+    (function () {
+      try {
+        var mode = window.localStorage.getItem("themeMode") || "light";
+        var dark = mode === "dark" ||
+          (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var color = window.localStorage.getItem("themeColor");
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        if (color) {
+          document.documentElement.style.setProperty("--theme-primary", color);
+        }
+      } catch (error) {
+        // 忽略隐私模式等 localStorage 不可用的情况
+      }
+    })();
+  </script>
+
   <title>Blog-小付同学</title>
 </head>
 
@@ -133,6 +152,11 @@
         position: relative;
         background: rgb(153, 210, 228);
         background: linear-gradient(135deg, rgb(153, 210, 228) 0%, rgb(255, 212, 218) 100%);
+      }
+
+      /* 新增人：fgz 新增时间：2026-12-04 11:29 新增内容：深色模式下首屏加载背景同步为深色 */
+      html[data-theme='dark'] body {
+        background: linear-gradient(135deg, #0b1120 0%, #111c33 100%);
       }
 
       .loader {

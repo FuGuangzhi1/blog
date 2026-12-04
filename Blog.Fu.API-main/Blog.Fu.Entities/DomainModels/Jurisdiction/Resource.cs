@@ -13,4 +13,8 @@ public class Resource : BaseModel
     public long Level { get; set; } = 0;
     public string Icon { get; set; } = null!;
     public int Sort { get; set; } = 0;
+
+    [JsonIgnore] public Resource? Parent { get; set; }
+    [JsonIgnore] public ICollection<Resource> Children { get; set; } = [];
+    [JsonIgnore] public ICollection<RoleResource> RoleResources { get; set; } = [];
 }

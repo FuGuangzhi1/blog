@@ -1,4 +1,5 @@
-﻿namespace Blog.Fu.Entities.DomainModels.Account;
+﻿using Blog.Fu.Entities.DomainModels.CommentsSection;
+namespace Blog.Fu.Entities.DomainModels.Account;
 
 /// <summary>
 /// 文章表
@@ -9,8 +10,12 @@ public class Article : BaseModel
     /// <summary>
     /// 文章标题
     /// </summary>
+    // 修改人：fgz
+    // 修改时间：2026-12-03 23:10
+    // 修改内容：属性名 Tilte 拼写错误，改为 Title；用 Column 保持数据库列名不变，兼容已有库。
+    [Column("Tilte")]
     [MaxLength(100)]
-    public string? Tilte { get; set; }
+    public string? Title { get; set; }
     /// <summary>
     /// 文章封面
     /// </summary>
@@ -40,4 +45,10 @@ public class Article : BaseModel
     /// </summary>
     public Guid ArticleTypeID { get; set; }
 
+
+    #region 导航属性
+    [JsonIgnore] public User? User { get; set; }
+    [JsonIgnore] public DataDictionary? ArticleType { get; set; }
+    [JsonIgnore] public ICollection<Comment> Comments { get; set; } = [];
+    #endregion
 }

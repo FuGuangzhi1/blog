@@ -10,7 +10,10 @@
 
 	<PropertyGroup>
 		<_SkipUpgradeNetAnalyzersNuGetWarning>true</_SkipUpgradeNetAnalyzersNuGetWarning>
-		<TargetFramework>net9.0</TargetFramework>
+		<!-- 修改人：fgz -->
+		<!-- 修改时间：2026-12-04 10:40 -->
+		<!-- 修改内容：项目目标框架由 net9.0 升级到 net10.0。 -->
+		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<AllowUnsafeBlocks>True</AllowUnsafeBlocks>
@@ -21,7 +24,7 @@
 		<PlatformTarget>AnyCPU</PlatformTarget>
 		<!-- 修改人：fgz -->
 		<!-- 修改时间：2026-12-03 19:32 -->
-		<!-- 修改内容：允许在只有更高版本 .NET 运行时的机器上启动，避免必须精确安装 9.0 运行时。 -->
+		<!-- 修改内容：允许在只有更高版本 .NET 运行时的机器上启动，避免必须精确安装 10.0 运行时。 -->
 		<RollForward>LatestMajor</RollForward>
 	</PropertyGroup>
 
@@ -48,13 +51,20 @@
 		<PackageReference Include="Flurl.Http" Version="4.0.2" />
 		<PackageReference Include="IP2Region.Net" Version="2.0.2" />
 		<PackageReference Include="Microsoft.AspNet.WebApi.Client" Version="6.0.0" />
-		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.0-rc.2.24474.3" />
-		<PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="9.0.0-preview.24454.1">
+		<!-- 修改人：fgz -->
+		<!-- 修改时间：2026-12-04 10:40 -->
+		<!-- 修改内容：移除未使用的 Microsoft.AspNetCore.OpenApi 9 RC，避免与 Swashbuckle 的 Microsoft.OpenApi 版本冲突。 -->
+		<PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="10.0.404">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-		<PackageReference Include="Microsoft.Extensions.Logging.Log4Net.AspNetCore" Version="8.0.0" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		  <PrivateAssets>all</PrivateAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.Extensions.Logging.Log4Net.AspNetCore" Version="10.0.0" />
 		<PackageReference Include="RestSharp" Version="112.1.0" />
+		<PackageReference Include="Scalar.AspNetCore" Version="3.4.2" />
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
 		<PackageReference Include="System.Linq.Dynamic.Core" Version="1.4.8" />
 		<PackageReference Include="System.Reactive" Version="6.0.1" />

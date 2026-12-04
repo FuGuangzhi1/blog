@@ -1,53 +1,53 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul
 setlocal EnableExtensions
-title Blog.Fu - æ¸…ç†
+title Blog.Fu - Clean
 cd /d "%~dp0.."
 set "ROOT=%CD%"
 
 echo ============================================================
-echo   Blog.Fu æ¸…ç†æ„å»ºäº§ç‰©ä¸ç¼“å­˜
-echo   ç›®å½•: %ROOT%
+echo   Blog.Fu ÇåÀí¹¹½¨²úÎïÓë»º´æ
+echo   Ä¿Â¼: %ROOT%
 echo ============================================================
 echo.
 
-echo [1/4] æ¸…ç† .NET bin / obj ...
+echo [1/4] ÇåÀí .NET bin / obj ...
 for /d /r "Blog.Fu.API-main" %%D in (bin,obj) do @if exist "%%D" rd /s /q "%%D" 2>nul
-echo   å®Œæˆ
+echo   Íê³É
 
-echo [2/4] æ¸…ç† Angular dist / .angular ç¼“å­˜ ...
+echo [2/4] ÇåÀí Angular dist / .angular »º´æ ...
 if exist "blog-fu-angular-main\dist" rd /s /q "blog-fu-angular-main\dist"
 if exist "blog-fu-angular-main\.angular" rd /s /q "blog-fu-angular-main\.angular"
-echo   å®Œæˆ
+echo   Íê³É
 
-echo [3/4] æ¸…ç† React build / node_modules\.cache ...
+echo [3/4] ÇåÀí React build / node_modules\.cache ...
 if exist "blog-fu-react-master\build" rd /s /q "blog-fu-react-master\build"
 if exist "blog-fu-react-master\node_modules\.cache" rd /s /q "blog-fu-react-master\node_modules\.cache"
-echo   å®Œæˆ
+echo   Íê³É
 
-echo [4/4] æ¸…ç†æœ¬åœ°æ•°æ®åº“ä¸æ—¥å¿—ï¼ˆå¼€å‘æ•°æ®ä¼šä¸¢å¤±ï¼‰...
+echo [4/4] ÇåÀí±¾µØÊı¾İ¿âÓëÈÕÖ¾£¨¿ª·¢Êı¾İ»á¶ªÊ§£©...
 if /i "%~1"=="db" (
   if exist "Blog.Fu.API-main\Blog.Fu.API\blog.db" del /q "Blog.Fu.API-main\Blog.Fu.API\blog.db"
   if exist "Blog.Fu.API-main\Blog.Fu.API\blog-test.db" del /q "Blog.Fu.API-main\Blog.Fu.API\blog-test.db"
-  echo   å·²åˆ é™¤ blog.db / blog-test.db
+  echo   ÒÑÉ¾³ı blog.db / blog-test.db
 ) else (
-  echo   è·³è¿‡ï¼ˆå¦‚éœ€åˆ é™¤æ•°æ®åº“è¯·æ‰§è¡Œ: scripts\clean.bat dbï¼‰
+  echo   Ìø¹ı£¨ÈçĞèÉ¾³ıÊı¾İ¿âÇëÖ´ĞĞ: scripts\clean.bat db£©
 )
 
 echo.
 echo ============================================================
-echo   æ¸…ç†å®Œæˆ
-echo   å¦‚éœ€åŒæ—¶åˆ é™¤ä¾èµ–ï¼ˆnode_modules / publishï¼‰:
+echo   ÇåÀíÍê³É
+echo   ÈçĞèÍ¬Ê±É¾³ıÒÀÀµ£¨node_modules / publish£©:
 echo     scripts\clean.bat all
 echo ============================================================
 
 if /i "%~1"=="all" (
   echo.
-  echo [é™„åŠ ] åˆ é™¤ node_modules ä¸ publish ...
+  echo [¸½¼Ó] É¾³ı node_modules Óë publish ...
   if exist "blog-fu-angular-main\node_modules" rd /s /q "blog-fu-angular-main\node_modules"
   if exist "blog-fu-react-master\node_modules" rd /s /q "blog-fu-react-master\node_modules"
   if exist "Blog.Fu.API-main\publish" rd /s /q "Blog.Fu.API-main\publish"
-  echo   å®Œæˆï¼Œé‡æ–°å®‰è£…è¯·æ‰§è¡Œ scripts\install.bat
+  echo   Íê³É£¬ÖØĞÂ°²×°ÇëÖ´ĞĞ scripts\install.bat
 )
 
 pause

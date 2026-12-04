@@ -1,12 +1,12 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul
 setlocal EnableExtensions
-title Blog.Fu - æµ‹è¯•çŽ¯å¢ƒ
+title Blog.Fu - Test
 cd /d "%~dp0.."
 set "ROOT=%CD%"
 
 echo ============================================================
-echo   Blog.Fu æµ‹è¯•çŽ¯å¢ƒï¼ˆç‹¬ç«‹ç«¯å£ + ç‹¬ç«‹æ•°æ®åº“ blog-test.dbï¼‰
+echo   Blog.Fu ²âÊÔ»·¾³£¨¶ÀÁ¢¶Ë¿Ú + ¶ÀÁ¢Êý¾Ý¿â blog-test.db£©
 echo   API      http://localhost:5100
 echo   Angular  http://localhost:4201
 echo   React    http://localhost:3001
@@ -14,26 +14,62 @@ echo ============================================================
 echo.
 
 if not exist "%ROOT%\Blog.Fu.API-main\Blog.Fu.sln" (
-  echo [é”™è¯¯] æœªæ‰¾åˆ° Blog.Fu.API-main\Blog.Fu.sln
+  echo [´íÎó] Î´ÕÒµ½ Blog.Fu.API-main\Blog.Fu.sln
   pause
   exit /b 1
 )
 
-echo [1/3] å¯åŠ¨ APIï¼ˆASPNETCORE_ENVIRONMENT=Testï¼‰...
-start "Blog.Fu.API [test]" /D "%ROOT%\Blog.Fu.API-main" cmd /k "set ASPNETCORE_ENVIRONMENT=Test && dotnet run --project Blog.Fu.API --no-launch-profile --urls http://localhost:5100"
+echo [0/3] ÊÍ·ÅÒÑÕ¼ÓÃ¶Ë¿Ú£¨5100 / 4201 / 3001£©...
+powershell -NoProfile -Command "$ports=5100,4201,3001; Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $ports -contains $_.LocalPort } | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }" >nul 2>nul
+echo   Íê³É
 
-echo [2/3] å¯åŠ¨ Angular åŽå°ï¼ˆtest é…ç½®ï¼‰...
-start "Angular Admin [test]" /D "%ROOT%\blog-fu-angular-main" cmd /k "npm run start:test"
+echo [1/3] Æô¶¯ API£¨ASPNETCORE_ENVIRONMENT=Test£©...
+start "Blog.Fu.API [test]" /D "%ROOT%\Blog.Fu.API-main" cmd /k "set "ASPNETCORE_ENVIRONMENT=Test" && dotnet run --project Blog.Fu.API --no-launch-profile --urls http://localhost:5100"
 
-echo [3/3] å¯åŠ¨ React å‰å°ï¼ˆç«¯å£ 3001ï¼ŒæŒ‡å‘ 5100 æŽ¥å£ï¼‰...
-start "React Blog [test]" /D "%ROOT%\blog-fu-react-master" cmd /k "set BROWSER=none && set PORT=3001 && set REACT_APP_API_BASE_URL=http://localhost:5100/api/ && npm start"
+echo [2/3] Æô¶¯ Angular ºóÌ¨£¨test ÅäÖÃ£©...
+start "Angular Admin [test]" /D "%ROOT%\blog-fu-angular-main" cmd /k "set "BROWSERSLIST_IGNORE_OLD_DATA=true" && npm run start:test"
+
+echo [3/3] Æô¶¯ React Ç°Ì¨£¨¶Ë¿Ú 3001£¬Ö¸Ïò 5100 ½Ó¿Ú£©...
+start "React Blog [test]" /D "%ROOT%\blog-fu-react-master" cmd /k "set "BROWSER=none" && set "PORT=3001" && set "BROWSERSLIST_IGNORE_OLD_DATA=true" && set "REACT_APP_API_BASE_URL=http://localhost:5100/api/" && npm start"
 
 echo.
-echo ç­‰å¾… API å¯åŠ¨å¹¶åˆå§‹åŒ–æµ‹è¯•æ•°æ®åº“...
-timeout /t 10 /nobreak >nul
-powershell -NoProfile -Command "try { Invoke-RestMethod -Method Post -Uri 'http://localhost:5100/dev/database/init' -TimeoutSec 30 | ConvertTo-Json -Compress } catch { Write-Host '[æç¤º] æ•°æ®åº“åˆå§‹åŒ–å¤±è´¥ï¼Œå¯ç¨åŽæ‰‹åŠ¨æ‰§è¡Œ scripts\init-db.bat test' }"
+echo µÈ´ý API ¾ÍÐ÷²¢³õÊ¼»¯²âÊÔÊý¾Ý¿â...
+call :wait_port 5100 "API"
+powershell -NoProfile -Command "try { Invoke-RestMethod -Method Post -Uri 'http://localhost:5100/dev/database/init' -TimeoutSec 60 | ConvertTo-Json -Compress } catch { Write-Host '  [ÌáÊ¾] Êý¾Ý¿â³õÊ¼»¯Ê§°Ü£¬¿ÉÉÔºóÖ´ÐÐ scripts\init-db.bat test' }"
 
 echo.
-echo æµ‹è¯•çŽ¯å¢ƒå·²å¯åŠ¨ã€‚
-echo åœæ­¢æ‰€æœ‰æœåŠ¡ï¼šscripts\stop.bat
+echo µÈ´ýÇ°¶Ë±àÒëÆô¶¯£¨Ê×´ÎÔ¼ 30-60 Ãë£¬ÇëÎð¹Ø±ÕÐÂ´°¿Ú£©...
+call :wait_port 4201 "Angular"
+call :wait_port 3001 "React"
+
+echo.
+echo ============================================================
+echo   ²âÊÔ»·¾³Æô¶¯Íê³É£¬·ÃÎÊµØÖ·£º
+echo   React Ç°Ì¨     http://localhost:3001
+echo   Angular ºóÌ¨   http://localhost:4201
+echo   API Scalar     http://localhost:5100/scalar/v1
+echo   ²âÊÔÊý¾Ý¿â     Blog.Fu.API-main\Blog.Fu.API\blog-test.db
+echo   Ä¬ÈÏÕËºÅ       1314520 / Fgz123456
+echo ============================================================
+echo Í£Ö¹ËùÓÐ·þÎñ£ºscripts\stop.bat
 pause
+exit /b 0
+
+:wait_port
+setlocal
+set "P=%~1"
+set "N=%~2"
+set /a C=0
+:wait_loop
+powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort %P% -State Listen -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }" >nul 2>nul
+if errorlevel 1 goto :wait_again
+echo   [¾ÍÐ÷] %N% ¶Ë¿Ú %P%
+endlocal & exit /b 0
+:wait_again
+set /a C+=1
+if %C% GEQ 60 (
+  echo   [³¬Ê±] %N% ¶Ë¿Ú %P% Î´¾ÍÐ÷£¬Çë²é¿´¶ÔÓ¦´°¿ÚµÄ±àÒëÈÕÖ¾
+  endlocal & exit /b 1
+)
+ping -n 3 127.0.0.1 >nul 2>nul
+goto :wait_loop

@@ -1,0 +1,1153 @@
+
+> blog-fu@0.1.0 start
+> react-scripts start
+
+(node:15236) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:15236) [DEP_WEBPACK_DEV_SERVER_ON_AFTER_SETUP_MIDDLEWARE] DeprecationWarning: 'onAfterSetupMiddleware' option is deprecated. Please use the 'setupMiddlewares' option.
+(node:15236) [DEP_WEBPACK_DEV_SERVER_ON_BEFORE_SETUP_MIDDLEWARE] DeprecationWarning: 'onBeforeSetupMiddleware' option is deprecated. Please use the 'setupMiddlewares' option.
+Starting the development server...
+
+Compiled successfully!
+
+You can now view blog-fu in the browser.
+
+  Local:            http://localhost:3000
+  On Your Network:  http://192.168.1.8:3000
+
+Note that the development build is not optimized.
+To create a production build, use npm run build.
+
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/theme/theme.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/App.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/blog/blog.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/home/home.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/404/notFound.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/eggs/eggs.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/main/main.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+<w> [1m[33mDeprecation Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.[39m[22m
+<w> [1m[33mUse color.adjust instead.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info and automated migrator: https://sass-lang.com/d/import[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33msrc\components\main\main.scss 91:18  root stylesheet[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mDeprecation darken() is deprecated. Suggestions:[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mcolor.scale($color, $lightness: -50%)[39m[22m
+<w> [1m[33mcolor.adjust($color, $lightness: -10%)[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/color-functions[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33msrc\components\main\main.scss 91:18  root stylesheet[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mDeprecation Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.[39m[22m
+<w> [1m[33mUse color.adjust instead.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info and automated migrator: https://sass-lang.com/d/import[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33msrc\components\main\main.scss 119:18  root stylesheet[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mDeprecation darken() is deprecated. Suggestions:[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mcolor.scale($color, $lightness: -20%)[39m[22m
+<w> [1m[33mcolor.adjust($color, $lightness: -10%)[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/color-functions[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33msrc\components\main\main.scss 119:18  root stylesheet[39m[22m
+<w> [1m[33m[39m[22m
+
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/login/login.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/creation/creation.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/ikun/whackAMole.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+<w> [1m[33mDeprecation Using / for division is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mRecommendation: math.div(50%, 40%)[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info and automated migrator: https://sass-lang.com/d/slash-div[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33msrc\components\ikun\whackAMole.scss 15:27  root stylesheet[39m[22m
+<w> [1m[33m[39m[22m
+
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/head/header.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/foot/foot.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/main/main.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+<w> [1m[33mDeprecation Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.[39m[22m
+<w> [1m[33mUse color.adjust instead.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info and automated migrator: https://sass-lang.com/d/import[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33msrc\components\main\main.scss 91:18  root stylesheet[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mDeprecation darken() is deprecated. Suggestions:[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mcolor.scale($color, $lightness: -50%)[39m[22m
+<w> [1m[33mcolor.adjust($color, $lightness: -10%)[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/color-functions[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33msrc\components\main\main.scss 91:18  root stylesheet[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mDeprecation Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.[39m[22m
+<w> [1m[33mUse color.adjust instead.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info and automated migrator: https://sass-lang.com/d/import[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33msrc\components\main\main.scss 119:18  root stylesheet[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mDeprecation darken() is deprecated. Suggestions:[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mcolor.scale($color, $lightness: -20%)[39m[22m
+<w> [1m[33mcolor.adjust($color, $lightness: -10%)[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/color-functions[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33msrc\components\main\main.scss 119:18  root stylesheet[39m[22m
+<w> [1m[33m[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/main/main.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+<w> [1m[33mDeprecation Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.[39m[22m
+<w> [1m[33mUse color.adjust instead.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info and automated migrator: https://sass-lang.com/d/import[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33msrc\components\main\main.scss 91:18  root stylesheet[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mDeprecation darken() is deprecated. Suggestions:[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mcolor.scale($color, $lightness: -50%)[39m[22m
+<w> [1m[33mcolor.adjust($color, $lightness: -10%)[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/color-functions[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33msrc\components\main\main.scss 91:18  root stylesheet[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mDeprecation Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.[39m[22m
+<w> [1m[33mUse color.adjust instead.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info and automated migrator: https://sass-lang.com/d/import[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33msrc\components\main\main.scss 119:18  root stylesheet[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mDeprecation darken() is deprecated. Suggestions:[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mcolor.scale($color, $lightness: -20%)[39m[22m
+<w> [1m[33mcolor.adjust($color, $lightness: -10%)[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/color-functions[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33msrc\components\main\main.scss 119:18  root stylesheet[39m[22m
+<w> [1m[33m[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/theme/theme.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/theme/theme.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/App.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Failed to compile.
+
+SyntaxError: C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\i18n\I18nContext.tsx: Unterminated string constant. (353:20)
+[0m [90m 351 |[39m     [32m"main.articleTypes"[39m[33m:[39m [32m"Categories"[39m[33m,[39m
+ [90m 352 |[39m     [32m"main.loadError"[39m[33m:[39m [32m"Failed to load the latest articles"[39m[33m,[39m
+[31m[1m>[22m[39m[90m 353 |[39m     [32m"main.viewAll"[39m[33m:[39m [32m"View a[39m
+ [90m     |[39m                     [31m[1m^[22m[39m[0m
+[1m[31mERROR[39m[22m in [1m./src/i18n/I18nContext.tsx[39m[22m
+Module build failed (from ./node_modules/babel-loader/lib/index.js):
+SyntaxError: C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\i18n\I18nContext.tsx: Unterminated string constant. (353:20)
+
+[0m [90m 351 |[39m     [32m"main.articleTypes"[39m[33m:[39m [32m"Categories"[39m[33m,[39m
+ [90m 352 |[39m     [32m"main.loadError"[39m[33m:[39m [32m"Failed to load the latest articles"[39m[33m,[39m
+[31m[1m>[22m[39m[90m 353 |[39m     [32m"main.viewAll"[39m[33m:[39m [32m"View a[39m
+ [90m     |[39m                     [31m[1m^[22m[39m[0m
+    at constructor (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:351:19)
+    at TypeScriptParserMixin.raise (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:3233:19)
+    at Object.unterminated (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:2301:20)
+    at readStringContents (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:2003:14)
+    at TypeScriptParserMixin.readString (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:3132:9)
+    at TypeScriptParserMixin.getTokenFromCode (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:2892:14)
+    at TypeScriptParserMixin.getTokenFromCode (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:6814:11)
+    at TypeScriptParserMixin.getTokenFromCode (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:9576:11)
+    at TypeScriptParserMixin.nextToken (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:2416:10)
+    at TypeScriptParserMixin.next (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:2329:10)
+    at TypeScriptParserMixin.eat (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:2333:12)
+    at TypeScriptParserMixin.parseObjectProperty (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:11453:14)
+    at TypeScriptParserMixin.parseObjPropValue (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:11479:100)
+    at TypeScriptParserMixin.parseObjPropValue (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:9337:18)
+    at TypeScriptParserMixin.parsePropertyDefinition (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:11419:17)
+    at TypeScriptParserMixin.parseObjectLike (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:11334:21)
+    at TypeScriptParserMixin.parseExprAtom (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10853:23)
+    at TypeScriptParserMixin.parseExprAtom (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:6781:20)
+    at TypeScriptParserMixin.parseExprSubscripts (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10568:23)
+    at TypeScriptParserMixin.parseUpdate (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10551:21)
+    at TypeScriptParserMixin.parseMaybeUnary (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10529:23)
+    at TypeScriptParserMixin.parseMaybeUnary (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:9430:18)
+    at TypeScriptParserMixin.parseMaybeUnaryOrPrivate (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10383:61)
+    at TypeScriptParserMixin.parseExprOps (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10388:23)
+    at TypeScriptParserMixin.parseMaybeConditional (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10365:23)
+    at TypeScriptParserMixin.parseMaybeAssign (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10326:21)
+    at TypeScriptParserMixin.parseMaybeAssign (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:9379:20)
+    at C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10296:39
+    at TypeScriptParserMixin.allowInAnd (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:11920:12)
+    at TypeScriptParserMixin.parseMaybeAssignAllowIn (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10296:17)
+    at TypeScriptParserMixin.parseObjectProperty (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:11454:83)
+    at TypeScriptParserMixin.parseObjPropValue (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:11479:100)
+    at TypeScriptParserMixin.parseObjPropValue (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:9337:18)
+    at TypeScriptParserMixin.parsePropertyDefinition (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:11419:17)
+    at TypeScriptParserMixin.parseObjectLike (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:11334:21)
+    at TypeScriptParserMixin.parseExprAtom (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10853:23)
+    at TypeScriptParserMixin.parseExprAtom (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:6781:20)
+    at TypeScriptParserMixin.parseExprSubscripts (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10568:23)
+    at TypeScriptParserMixin.parseUpdate (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10551:21)
+    at TypeScriptParserMixin.parseMaybeUnary (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10529:23)
+    at TypeScriptParserMixin.parseMaybeUnary (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:9430:18)
+    at TypeScriptParserMixin.parseMaybeUnaryOrPrivate (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10383:61)
+    at TypeScriptParserMixin.parseExprOps (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10388:23)
+    at TypeScriptParserMixin.parseMaybeConditional (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10365:23)
+    at TypeScriptParserMixin.parseMaybeAssign (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10326:21)
+    at TypeScriptParserMixin.parseMaybeAssign (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:9379:20)
+    at C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10296:39
+    at TypeScriptParserMixin.allowInAnd (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:11915:16)
+    at TypeScriptParserMixin.parseMaybeAssignAllowIn (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:10296:17)
+    at TypeScriptParserMixin.parseVar (C:\Users\FuGua\Desktop\blog\blog-fu-react-master\node_modules\@babel\parser\lib\index.js:12848:91)
+
+webpack compiled with [1m[31m1 error[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Failed to compile.
+
+Module not found: Error: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'
+[1m[31mERROR[39m[22m in [1m./src/components/home/Home.tsx[39m[22m [1m[32m4:0-46[39m[22m
+[1mModule [1m[31mnot found[39m[22m[1m: [1m[31mError[39m[22m[1m: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'[39m[22m
+
+webpack compiled with [1m[31m1 error[39m[22m
+ERROR in src/components/home/Home.tsx:1:26
+TS2307: Cannot find module '../layout/AppShell' or its corresponding type declarations.
+  [0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mAppShell[39m } [36mfrom[39m [32m"../layout/AppShell"[39m[33m;[39m
+   [90m   |[39m                          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 2 |[39m
+   [90m 3 |[39m [90m// 修改人：fgz[39m
+   [90m 4 |[39m [90m// 修改时间：2026-12-04 11:46[39m[0m
+
+Compiling...
+Failed to compile.
+
+Module not found: Error: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'
+[1m[31mERROR[39m[22m in [1m./src/components/home/Home.tsx[39m[22m [1m[32m4:0-46[39m[22m
+[1mModule [1m[31mnot found[39m[22m[1m: [1m[31mError[39m[22m[1m: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'[39m[22m
+
+webpack compiled with [1m[31m1 error[39m[22m
+ERROR in src/components/home/Home.tsx:1:26
+TS2307: Cannot find module '../layout/AppShell' or its corresponding type declarations.
+  [0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mAppShell[39m } [36mfrom[39m [32m"../layout/AppShell"[39m[33m;[39m
+   [90m   |[39m                          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 2 |[39m
+   [90m 3 |[39m [90m// 修改人：fgz[39m
+   [90m 4 |[39m [90m// 修改时间：2026-12-04 11:46[39m[0m
+
+Compiling...
+Failed to compile.
+
+Module not found: Error: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+[1m[31mERROR[39m[22m in [1m./src/components/home/Home.tsx[39m[22m [1m[32m4:0-46[39m[22m
+[1mModule [1m[31mnot found[39m[22m[1m: [1m[31mError[39m[22m[1m: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'[39m[22m
+
+webpack compiled with [1m[31m1 error[39m[22m and [1m[33m1 warning[39m[22m
+ERROR in src/components/home/Home.tsx:1:26
+TS2307: Cannot find module '../layout/AppShell' or its corresponding type declarations.
+  [0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mAppShell[39m } [36mfrom[39m [32m"../layout/AppShell"[39m[33m;[39m
+   [90m   |[39m                          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 2 |[39m
+   [90m 3 |[39m [90m// 修改人：fgz[39m
+   [90m 4 |[39m [90m// 修改时间：2026-12-04 11:46[39m[0m
+
+Compiling...
+Failed to compile.
+
+Module not found: Error: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/main/main.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+[1m[31mERROR[39m[22m in [1m./src/components/home/Home.tsx[39m[22m [1m[32m4:0-46[39m[22m
+[1mModule [1m[31mnot found[39m[22m[1m: [1m[31mError[39m[22m[1m: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'[39m[22m
+
+webpack compiled with [1m[31m1 error[39m[22m and [1m[33m1 warning[39m[22m
+ERROR in src/components/home/Home.tsx:1:26
+TS2307: Cannot find module '../layout/AppShell' or its corresponding type declarations.
+  [0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mAppShell[39m } [36mfrom[39m [32m"../layout/AppShell"[39m[33m;[39m
+   [90m   |[39m                          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 2 |[39m
+   [90m 3 |[39m [90m// 修改人：fgz[39m
+   [90m 4 |[39m [90m// 修改时间：2026-12-04 11:46[39m[0m
+
+Compiling...
+Failed to compile.
+
+Module not found: Error: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+[1m[31mERROR[39m[22m in [1m./src/components/home/Home.tsx[39m[22m [1m[32m4:0-46[39m[22m
+[1mModule [1m[31mnot found[39m[22m[1m: [1m[31mError[39m[22m[1m: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'[39m[22m
+
+webpack compiled with [1m[31m1 error[39m[22m and [1m[33m1 warning[39m[22m
+Compiling...
+ERROR in src/components/home/Home.tsx:1:26
+TS2307: Cannot find module '../layout/AppShell' or its corresponding type declarations.
+  [0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mAppShell[39m } [36mfrom[39m [32m"../layout/AppShell"[39m[33m;[39m
+   [90m   |[39m                          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 2 |[39m
+   [90m 3 |[39m [90m// 修改人：fgz[39m
+   [90m 4 |[39m [90m// 修改时间：2026-12-04 11:46[39m[0m
+
+Failed to compile.
+
+Module not found: Error: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+[1m[31mERROR[39m[22m in [1m./src/components/home/Home.tsx[39m[22m [1m[32m4:0-46[39m[22m
+[1mModule [1m[31mnot found[39m[22m[1m: [1m[31mError[39m[22m[1m: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'[39m[22m
+
+webpack compiled with [1m[31m1 error[39m[22m and [1m[33m1 warning[39m[22m
+ERROR in src/components/home/Home.tsx:1:26
+TS2307: Cannot find module '../layout/AppShell' or its corresponding type declarations.
+  [0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mAppShell[39m } [36mfrom[39m [32m"../layout/AppShell"[39m[33m;[39m
+   [90m   |[39m                          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 2 |[39m
+   [90m 3 |[39m [90m// 修改人：fgz[39m
+   [90m 4 |[39m [90m// 修改时间：2026-12-04 11:46[39m[0m
+
+Compiling...
+Failed to compile.
+
+Module not found: Error: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/blog/blog.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+[1m[31mERROR[39m[22m in [1m./src/components/home/Home.tsx[39m[22m [1m[32m4:0-46[39m[22m
+[1mModule [1m[31mnot found[39m[22m[1m: [1m[31mError[39m[22m[1m: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'[39m[22m
+
+webpack compiled with [1m[31m1 error[39m[22m and [1m[33m1 warning[39m[22m
+ERROR in src/components/home/Home.tsx:1:26
+TS2307: Cannot find module '../layout/AppShell' or its corresponding type declarations.
+  [0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mAppShell[39m } [36mfrom[39m [32m"../layout/AppShell"[39m[33m;[39m
+   [90m   |[39m                          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 2 |[39m
+   [90m 3 |[39m [90m// 修改人：fgz[39m
+   [90m 4 |[39m [90m// 修改时间：2026-12-04 11:46[39m[0m
+
+Compiling...
+Failed to compile.
+
+Module not found: Error: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+[1m[31mERROR[39m[22m in [1m./src/components/home/Home.tsx[39m[22m [1m[32m4:0-46[39m[22m
+[1mModule [1m[31mnot found[39m[22m[1m: [1m[31mError[39m[22m[1m: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'[39m[22m
+
+webpack compiled with [1m[31m1 error[39m[22m and [1m[33m1 warning[39m[22m
+ERROR in src/components/home/Home.tsx:1:26
+TS2307: Cannot find module '../layout/AppShell' or its corresponding type declarations.
+  [0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mAppShell[39m } [36mfrom[39m [32m"../layout/AppShell"[39m[33m;[39m
+   [90m   |[39m                          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 2 |[39m
+   [90m 3 |[39m [90m// 修改人：fgz[39m
+   [90m 4 |[39m [90m// 修改时间：2026-12-04 11:46[39m[0m
+
+Compiling...
+Failed to compile.
+
+Module not found: Error: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/creation/creation.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+[1m[31mERROR[39m[22m in [1m./src/components/home/Home.tsx[39m[22m [1m[32m4:0-46[39m[22m
+[1mModule [1m[31mnot found[39m[22m[1m: [1m[31mError[39m[22m[1m: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'[39m[22m
+
+webpack compiled with [1m[31m1 error[39m[22m and [1m[33m1 warning[39m[22m
+ERROR in src/components/home/Home.tsx:1:26
+TS2307: Cannot find module '../layout/AppShell' or its corresponding type declarations.
+  [0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mAppShell[39m } [36mfrom[39m [32m"../layout/AppShell"[39m[33m;[39m
+   [90m   |[39m                          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 2 |[39m
+   [90m 3 |[39m [90m// 修改人：fgz[39m
+   [90m 4 |[39m [90m// 修改时间：2026-12-04 11:46[39m[0m
+
+Compiling...
+Failed to compile.
+
+Module not found: Error: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/layout/layout.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+[1m[31mERROR[39m[22m in [1m./src/components/home/Home.tsx[39m[22m [1m[32m4:0-46[39m[22m
+[1mModule [1m[31mnot found[39m[22m[1m: [1m[31mError[39m[22m[1m: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'[39m[22m
+
+webpack compiled with [1m[31m1 error[39m[22m and [1m[33m1 warning[39m[22m
+ERROR in src/components/home/Home.tsx:1:26
+TS2307: Cannot find module '../layout/AppShell' or its corresponding type declarations.
+  [0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mAppShell[39m } [36mfrom[39m [32m"../layout/AppShell"[39m[33m;[39m
+   [90m   |[39m                          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 2 |[39m
+   [90m 3 |[39m [90m// 修改人：fgz[39m
+   [90m 4 |[39m [90m// 修改时间：2026-12-04 11:46[39m[0m
+
+Compiling...
+Failed to compile.
+
+Module not found: Error: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+[1m[31mERROR[39m[22m in [1m./src/components/home/Home.tsx[39m[22m [1m[32m4:0-46[39m[22m
+[1mModule [1m[31mnot found[39m[22m[1m: [1m[31mError[39m[22m[1m: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'[39m[22m
+
+webpack compiled with [1m[31m1 error[39m[22m and [1m[33m1 warning[39m[22m
+ERROR in src/components/home/Home.tsx:1:26
+TS2307: Cannot find module '../layout/AppShell' or its corresponding type declarations.
+  [0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mAppShell[39m } [36mfrom[39m [32m"../layout/AppShell"[39m[33m;[39m
+   [90m   |[39m                          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 2 |[39m
+   [90m 3 |[39m [90m// 修改人：fgz[39m
+   [90m 4 |[39m [90m// 修改时间：2026-12-04 11:46[39m[0m
+
+Compiling...
+Failed to compile.
+
+Module not found: Error: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/login/login.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+[1m[31mERROR[39m[22m in [1m./src/components/home/Home.tsx[39m[22m [1m[32m4:0-46[39m[22m
+[1mModule [1m[31mnot found[39m[22m[1m: [1m[31mError[39m[22m[1m: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'[39m[22m
+
+webpack compiled with [1m[31m1 error[39m[22m and [1m[33m1 warning[39m[22m
+ERROR in src/components/home/Home.tsx:1:26
+TS2307: Cannot find module '../layout/AppShell' or its corresponding type declarations.
+  [0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mAppShell[39m } [36mfrom[39m [32m"../layout/AppShell"[39m[33m;[39m
+   [90m   |[39m                          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 2 |[39m
+   [90m 3 |[39m [90m// 修改人：fgz[39m
+   [90m 4 |[39m [90m// 修改时间：2026-12-04 11:46[39m[0m
+
+Compiling...
+Failed to compile.
+
+Module not found: Error: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/App.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+[1m[31mERROR[39m[22m in [1m./src/components/home/Home.tsx[39m[22m [1m[32m4:0-46[39m[22m
+[1mModule [1m[31mnot found[39m[22m[1m: [1m[31mError[39m[22m[1m: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'[39m[22m
+
+webpack compiled with [1m[31m1 error[39m[22m and [1m[33m1 warning[39m[22m
+Compiling...
+ERROR in src/components/home/Home.tsx:1:26
+TS2307: Cannot find module '../layout/AppShell' or its corresponding type declarations.
+  [0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mAppShell[39m } [36mfrom[39m [32m"../layout/AppShell"[39m[33m;[39m
+   [90m   |[39m                          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 2 |[39m
+   [90m 3 |[39m [90m// 修改人：fgz[39m
+   [90m 4 |[39m [90m// 修改时间：2026-12-04 11:46[39m[0m
+
+Failed to compile.
+
+Module not found: Error: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/App.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+[1m[31mERROR[39m[22m in [1m./src/components/home/Home.tsx[39m[22m [1m[32m4:0-46[39m[22m
+[1mModule [1m[31mnot found[39m[22m[1m: [1m[31mError[39m[22m[1m: Can't resolve '../layout/AppShell' in 'C:\Users\FuGua\Desktop\blog\blog-fu-react-master\src\components\home'[39m[22m
+
+webpack compiled with [1m[31m1 error[39m[22m and [1m[33m1 warning[39m[22m
+ERROR in src/components/home/Home.tsx:1:26
+TS2307: Cannot find module '../layout/AppShell' or its corresponding type declarations.
+  [0m[31m[1m>[22m[39m[90m 1 |[39m [36mimport[39m { [33mAppShell[39m } [36mfrom[39m [32m"../layout/AppShell"[39m[33m;[39m
+   [90m   |[39m                          [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 2 |[39m
+   [90m 3 |[39m [90m// 修改人：fgz[39m
+   [90m 4 |[39m [90m// 修改时间：2026-12-04 11:46[39m[0m
+
+Compiling...
+Compiled with warnings.
+
+[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+Search for the keywords to learn more about each warning.
+To ignore, add // eslint-disable-next-line to the line before.
+
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/foot/foot.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+webpack compiled with [1m[33m1 warning[39m[22m
+No issues found.
+Compiling...
+Compiled with warnings.
+
+[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+Search for the keywords to learn more about each warning.
+To ignore, add // eslint-disable-next-line to the line before.
+
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+webpack compiled with [1m[33m1 warning[39m[22m
+Compiling...
+Files successfully emitted, waiting for typecheck results...
+Issues checking in progress...
+Compiled with warnings.
+
+[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+Search for the keywords to learn more about each warning.
+To ignore, add // eslint-disable-next-line to the line before.
+
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+webpack compiled with [1m[33m1 warning[39m[22m
+Files successfully emitted, waiting for typecheck results...
+Issues checking in progress...
+No issues found.
+Compiling...
+Compiled with warnings.
+
+[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+Search for the keywords to learn more about each warning.
+To ignore, add // eslint-disable-next-line to the line before.
+
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+webpack compiled with [1m[33m1 warning[39m[22m
+No issues found.
+Compiling...
+Compiled with warnings.
+
+[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+Search for the keywords to learn more about each warning.
+To ignore, add // eslint-disable-next-line to the line before.
+
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\main\Main.tsx
+  Line 17:43:  'Tag' is defined but never used  @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+webpack compiled with [1m[33m1 warning[39m[22m
+Files successfully emitted, waiting for typecheck results...
+Issues checking in progress...
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+ERROR in src/components/about/About.tsx:34:3
+TS2305: Module '"../../services/site"' has no exported member 'getLatestCommentsFromSite'.
+  [0m [90m 32 |[39m [36mimport[39m {
+   [90m 33 |[39m   getAuthorList[33m,[39m
+  [31m[1m>[22m[39m[90m 34 |[39m   getLatestCommentsFromSite[33m,[39m
+   [90m    |[39m   [31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m[31m[1m^[22m[39m
+   [90m 35 |[39m   getRandomDiary[33m,[39m
+   [90m 36 |[39m   getSiteInfo[33m,[39m
+   [90m 37 |[39m   getSiteStats[33m,[39m[0m
+
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled with warnings.
+
+[eslint] 
+src\components\blog\Blog.tsx
+  Line 7:3:    'Drawer' is defined but never used                   @typescript-eslint/no-unused-vars
+  Line 19:3:   'CalendarOutlined' is defined but never used         @typescript-eslint/no-unused-vars
+  Line 21:3:   'LinkOutlined' is defined but never used             @typescript-eslint/no-unused-vars
+  Line 86:10:  'archive' is assigned a value but never used         @typescript-eslint/no-unused-vars
+  Line 87:10:  'archiveOpen' is assigned a value but never used     @typescript-eslint/no-unused-vars
+  Line 87:23:  'setArchiveOpen' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  Line 88:10:  'related' is assigned a value but never used         @typescript-eslint/no-unused-vars
+
+Search for the keywords to learn more about each warning.
+To ignore, add // eslint-disable-next-line to the line before.
+
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\blog\Blog.tsx
+  Line 7:3:    'Drawer' is defined but never used                   @typescript-eslint/no-unused-vars
+  Line 19:3:   'CalendarOutlined' is defined but never used         @typescript-eslint/no-unused-vars
+  Line 21:3:   'LinkOutlined' is defined but never used             @typescript-eslint/no-unused-vars
+  Line 86:10:  'archive' is assigned a value but never used         @typescript-eslint/no-unused-vars
+  Line 87:10:  'archiveOpen' is assigned a value but never used     @typescript-eslint/no-unused-vars
+  Line 87:23:  'setArchiveOpen' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  Line 88:10:  'related' is assigned a value but never used         @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+webpack compiled with [1m[33m1 warning[39m[22m
+Compiling...
+No issues found.
+Compiled with warnings.
+
+[eslint] 
+src\components\blog\Blog.tsx
+  Line 7:3:    'Drawer' is defined but never used                   @typescript-eslint/no-unused-vars
+  Line 19:3:   'CalendarOutlined' is defined but never used         @typescript-eslint/no-unused-vars
+  Line 21:3:   'LinkOutlined' is defined but never used             @typescript-eslint/no-unused-vars
+  Line 86:10:  'archive' is assigned a value but never used         @typescript-eslint/no-unused-vars
+  Line 87:10:  'archiveOpen' is assigned a value but never used     @typescript-eslint/no-unused-vars
+  Line 87:23:  'setArchiveOpen' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  Line 88:10:  'related' is assigned a value but never used         @typescript-eslint/no-unused-vars
+
+Search for the keywords to learn more about each warning.
+To ignore, add // eslint-disable-next-line to the line before.
+
+[1m[33mWARNING[39m[22m in [1m[eslint] 
+src\components\blog\Blog.tsx
+  Line 7:3:    'Drawer' is defined but never used                   @typescript-eslint/no-unused-vars
+  Line 19:3:   'CalendarOutlined' is defined but never used         @typescript-eslint/no-unused-vars
+  Line 21:3:   'LinkOutlined' is defined but never used             @typescript-eslint/no-unused-vars
+  Line 86:10:  'archive' is assigned a value but never used         @typescript-eslint/no-unused-vars
+  Line 87:10:  'archiveOpen' is assigned a value but never used     @typescript-eslint/no-unused-vars
+  Line 87:23:  'setArchiveOpen' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  Line 88:10:  'related' is assigned a value but never used         @typescript-eslint/no-unused-vars
+
+[39m[22m
+
+webpack compiled with [1m[33m1 warning[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/blog/blog.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/gallery/gallery.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/diary/diary.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/about/about.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/layout/layout.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/blog/blog.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/blog/blog.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/components/blog/blog.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/layout/layout.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/layout/layout.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/layout/layout.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+Compiling...
+No issues found.
+Compiled successfully!
+[1mLOG from ./node_modules/sass-loader/dist/cjs.js sass-loader ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[2]!./node_modules/resolve-url-loader/index.js??ruleSet[1].rules[1].oneOf[7].use[3]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[1].oneOf[7].use[4]!./src/layout/layout.scss[39m[22m
+<w> [1m[33mDeprecation The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mMore info: https://sass-lang.com/d/legacy-js-api[39m[22m
+<w> [1m[33m[39m[22m
+<w> [1m[33mnull[39m[22m
+
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.
+Compiling...
+Compiled successfully!
+webpack compiled [1m[32msuccessfully[39m[22m
+No issues found.

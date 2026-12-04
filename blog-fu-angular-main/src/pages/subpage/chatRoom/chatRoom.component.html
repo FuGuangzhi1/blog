@@ -1,0 +1,79 @@
+﻿<!-- 新增人：fgz 新增时间：2026-12-04 12:02 新增内容：聊天室页面 -->
+<div class="page chat-room-page">
+  <h2 class="page-title">{{ 'chatRoom.title' | t }}</h2>
+
+  <div class="chat-layout">
+    <aside class="room-panel">
+      <div class="room-panel-header">
+        <span>{{ 'chatRoom.rooms' | t }}</span>
+        <span nz-icon nzType="reload" nzTheme="outline" [title]="'common.refresh' | t" (click)="loadRooms()" tabindex="0" (keydown.enter)="loadRooms()"></span>
+      </div>
+      <nz-spin [nzSpinning]="loading && rooms.length === 0">
+        <div
+          class="room-item"
+          *ngFor="let room of rooms"
+          [class.active]="room.id === selectedRoomId"
+          (click)="selectRoom(room)" tabindex="0" (keydown.enter)="selectRoom(room)">
+          <div class="room-avatar">
+            <span nz-icon nzType="team" nzTheme="outline"></span>
+          </div>
+          <div class="room-info">
+            <div class="room-name">{{ room.name || '-' }}</div>
+            <div class="room-last">{{ room.lastMessage?.content || room.description || ('chatRoom.noMessage' | t) }}</div>
+          </div>
+          <nz-badge [nzCount]="room.messageCount" [nzOverflowCount]="99" [nzShowZero]="false"></nz-badge>
+        </div>
+        <nz-empty *ngIf="rooms.length === 0" [nzNotFoundContent]="'common.empty' | t"></nz-empty>
+      </nz-spin>
+    </aside>
+
+    <section class="message-panel">
+      <header class="message-header">
+        <div>
+          <strong>{{ selectedRoom?.name || ('chatRoom.selectRoom' | t) }}</strong>
+          <span class="room-desc" *ngIf="selectedRoom?.description">{{ selectedRoom?.description }}</span>
+        </div>
+        <nz-tag nzColor="green" *ngIf="connected">
+          <span class="online-dot"></span>{{ 'chatRoom.online' | t }}
+        </nz-tag>
+      </header>
+
+      <div #messageList class="message-list">
+        <nz-empty *ngIf="messages.length === 0" [nzNotFoundContent]="'chatRoom.noHistory' | t"></nz-empty>
+        <div class="message-item" *ngFor="let item of messages" [class.mine]="isMine(item)">
+          <nz-avatar
+            nzSize="small"
+            nzIcon="user"
+            class="message-avatar"
+          ></nz-avatar>
+          <div class="message-body">
+            <div class="message-meta">
+              <span class="message-name">{{ item.sendUserName || ('chatRoom.anonymous' | t) }}</span>
+              <span class="message-time">{{ item.createTime | date: 'MM-dd HH:mm' }}</span>
+            </div>
+            <div class="message-bubble">{{ item.content }}</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="message-input">
+        <textarea
+          nz-input
+          rows="2"
+          maxlength="500"
+          [(ngModel)]="content"
+          [placeholder]="selectedRoomId ? ('chatRoom.inputPlaceholder' | t) : ('chatRoom.selectRoom' | t)"
+          [disabled]="!selectedRoomId"
+          (keydown)="onKeydown($event)"
+        ></textarea>
+        <div class="input-actions">
+          <span class="input-tip">{{ 'chatRoom.enterTip' | t }}</span>
+          <button nz-button nzType="primary" [nzLoading]="sending" [disabled]="!selectedRoomId || !content.trim()" (click)="send()">
+            <span nz-icon nzType="send"></span>
+            {{ 'chatRoom.send' | t }}
+          </button>
+        </div>
+      </footer>
+    </section>
+  </div>
+</div>

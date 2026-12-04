@@ -1,1 +1,55 @@
-﻿
+// 新增人：fgz
+// 新增时间：2026-12-04 11:48
+// 新增内容：权限管理页样式。
+.permissions-page {
+  .toolbar-tip {
+    margin-left: auto;
+    color: #94a3b8;
+    font-size: 12px;
+  }
+
+  .resource-node {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+
+    .node-title {
+      font-weight: 500;
+      color: #334155;
+    }
+
+    .node-path {
+      color: var(--ant-primary-color);
+      font-size: 12px;
+    }
+
+    .node-level {
+      padding: 0 6px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #94a3b8;
+      font-size: 11px;
+    }
+
+    .node-actions {
+      display: none;
+      gap: 10px;
+      margin-left: auto;
+      color: #64748b;
+
+      span:hover {
+        color: var(--ant-primary-color);
+      }
+    }
+  }
+
+  ::ng-deep .ant-tree-node-content-wrapper:hover .node-actions {
+    display: inline-flex;
+  }
+
+  .modal-tip {
+    color: #94a3b8;
+    font-size: 12px;
+  }
+}
