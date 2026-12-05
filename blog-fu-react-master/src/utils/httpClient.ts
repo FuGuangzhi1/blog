@@ -54,16 +54,16 @@ export const http = new HttpClient([
 
 const loding = (): void => { };
 //响应处理
+// 修改人：fgz 修改时间：2026-12-05 16:25 修改内容：移除空的 if 代码块，避免 ESLint no-empty 报错。
 const response = (result: HttpEvent<ResponseResult<any>>): void => {
   if (result.type === HttpEventType.Response) {
-    if (result.body) {
-    }
+    // 响应拦截目前不需要额外处理，保留函数以维持 tap 管道结构。
   }
 };
 //错误处理
 const error = (
   errorInfo: HttpErrorResponse,
-  cauht: Observable<HttpEvent<any>>
+  _caught: Observable<HttpEvent<any>>
 ): ObservableInput<any> => {
   console.error("错误响应", errorInfo);
   let result: ResponseResult<any> | null = null;

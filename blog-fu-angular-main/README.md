@@ -21,12 +21,11 @@ npm run startProxy
 
 # 博客案例地址
 
-[博客]("http://123.207.251.112:1002/")|
-[博客后台管理]("http://123.207.251.112:1001/") |
-[博客 API-Swagger 页面]("http://123.207.251.112:1000/swagger")
+演示环境请使用 HTTPS 域名；仓库不再维护明文 HTTP 地址。
 
 # 关联 GitHUb 仓库
 
+[主仓库](https://github.com/FuGuangzhi1/blog) |
 [react—博客](https://github.com/FuGuangzhi1/blog-fu-react) |
 [C#—博客接口](https://github.com/FuGuangzhi1/Blog.Fu.API)
 

@@ -432,3 +432,52 @@
     }
   }
 }
+
+// 新增人：fgz
+// 新增时间：2026-12-05 16:38
+// 新增内容：独立文章详情页样式。复用 .article-modal 内的正文/评论规则，
+//           这里只覆盖弹窗专属的宽度与负边距，并补充页面标题、返回按钮和窄屏间距。
+.article-detail-page {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 24px 28px 32px;
+  border: 1px solid var(--theme-border);
+  border-radius: var(--radius-card);
+  background: var(--theme-surface);
+  box-shadow: 0 18px 42px var(--theme-shadow);
+
+  .detail-back {
+    margin-bottom: 8px;
+    padding-left: 0;
+    color: var(--theme-text-muted);
+  }
+
+  .detail-title {
+    margin: 0 0 18px;
+    color: var(--theme-heading);
+    font-size: 30px;
+    line-height: 1.3;
+  }
+
+  .detail-cover {
+    width: 100%;
+    max-height: 380px;
+    margin: 0 0 18px;
+    object-fit: cover;
+    border-radius: calc(var(--radius-card) - 4px);
+  }
+
+  .detail-content {
+    max-height: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .article-detail-page {
+    padding: 16px 14px 22px;
+
+    .detail-title {
+      font-size: 23px;
+    }
+  }
+}

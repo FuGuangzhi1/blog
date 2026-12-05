@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
   Card,
@@ -15,6 +15,7 @@ import {
 import { CalendarOutlined, CloudOutlined, SmileOutlined } from "@ant-design/icons";
 import Markdown from "marked-react";
 import { useI18n } from "../../i18n/I18nContext";
+import { usePageMeta } from "../../hooks/usePageMeta";
 import { ArchiveItem, DiaryItem, DiaryOptions } from "../../types/blog";
 import {
   getDiaryArchive,
@@ -31,6 +32,12 @@ const PAGE_SIZE = 10;
 
 export default function Diary() {
   const { t } = useI18n();
+  usePageMeta({ title: t("diary.title"), description: t("diary.subtitle") });
+  // 修改人：fgz 修改时间：2026-12-05 16:45
+  // 修改内容：列表请求增加序号并移除 t 依赖，快速翻页/切语言时不会用旧响应覆盖新数据。
+  const tRef = useRef(t);
+  tRef.current = t;
+  const requestIdRef = useRef(0);
   const [items, setItems] = useState<DiaryItem[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -46,6 +53,7 @@ export default function Diary() {
   const [detailLoading, setDetailLoading] = useState(false);
 
   const load = useCallback(async (): Promise<void> => {
+    const requestId = ++requestIdRef.current;
     setLoading(true);
     try {
       const result = await getDiaryList({
@@ -57,16 +65,26 @@ export default function Diary() {
         year,
         month,
       });
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
       setItems(result.items);
       setTotal(result.total);
     } catch (error) {
-      message.error(error instanceof Error ? error.message : t("diary.loadError"));
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+      message.error(
+        error instanceof Error ? error.message : tRef.current("diary.loadError")
+      );
       setItems([]);
       setTotal(0);
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
-  }, [page, keyword, mood, weather, year, month, t]);
+  }, [page, keyword, mood, weather, year, month]);
 
   useEffect(() => {
     void load();

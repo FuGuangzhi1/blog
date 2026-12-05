@@ -51,6 +51,7 @@ _archive_repo_junk/
 # IDE / 系统
 .vs/
 .idea/
+.zcode/
 Thumbs.db
 Desktop.ini
 _archive_scaffolding/

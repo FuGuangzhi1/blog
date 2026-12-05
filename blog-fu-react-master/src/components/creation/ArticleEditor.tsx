@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Alert, Button, Input, Modal, Select, Space, Spin, Tag, message } from "antd";
 import { ArrowLeftOutlined, PictureOutlined, SaveOutlined } from "@ant-design/icons";
@@ -33,6 +33,16 @@ export default function ArticleEditor() {
   const [content, setContent] = useState("");
   const [articleTypeID, setArticleTypeID] = useState("");
 
+  // 修改人：fgz
+  // 修改时间：2026-12-05 16:42
+  // 修改内容：原来加载 effect 依赖 t，切换语言会重新拉详情并覆盖未保存内容；
+  //           改为 tRef 提供最新文案，effect 只依赖文章 id，并在同一文章已编辑时拒绝覆盖。
+  const tRef = useRef(t);
+  tRef.current = t;
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
+  const loadedIdRef = useRef<string | undefined>(undefined);
+
   useEffect(() => {
     let disposed = false;
 
@@ -46,10 +56,14 @@ export default function ArticleEditor() {
         if (disposed) {
           return;
         }
+        // 同一篇文章已经编辑过时，不再用服务端数据覆盖本地草稿。
+        if (id && loadedIdRef.current === id && dirtyRef.current) {
+          return;
+        }
         setTypes(typeList);
         if (id) {
           if (!detail) {
-            message.error(t("editor.loadError"));
+            message.error(tRef.current("editor.loadError"));
             navigate("/creation", { replace: true });
             return;
           }
@@ -57,17 +71,23 @@ export default function ArticleEditor() {
           setCoverImg(detail.coverImg ?? "");
           setContent(detail.content ?? "");
           setArticleTypeID(detail.articleTypeID ?? typeList[0]?.id ?? "");
+          loadedIdRef.current = id;
         } else {
           setArticleTypeID(typeList[0]?.id ?? "");
         }
       } catch (error) {
         if (!disposed) {
-          message.error(error instanceof Error ? error.message : t("editor.loadError"));
+          message.error(
+            error instanceof Error ? error.message : tRef.current("editor.loadError")
+          );
         }
       } finally {
         if (!disposed) {
           setLoading(false);
-          setDirty(false);
+          // 只有未被用户编辑过时才清除 dirty，避免异步加载结束抹掉未保存标记。
+          if (!dirtyRef.current) {
+            setDirty(false);
+          }
         }
       }
     };
@@ -76,7 +96,7 @@ export default function ArticleEditor() {
     return () => {
       disposed = true;
     };
-  }, [id, navigate, t]);
+  }, [id, navigate]);
 
   useEffect(() => {
     const handler = (event: BeforeUnloadEvent): void => {

@@ -1,10 +1,11 @@
 ﻿<nz-layout [class.fixed-header]="globalConfig.config().fixedHeader">
 
-  <nz-sider nzCollapsible [nzWidth]="236" [nzCollapsedWidth]="72" [nzCollapsed]="homeService.isCollapsed" (nzCollapsedChange)="onCollapsedChange($event)"
-    [nzTrigger]="null" nzTheme="light">
-    <div (click)="homeService.toWelcome()" class="logo" tabindex="0" (keydown.enter)="homeService.toWelcome()">
-      {{ homeService.isCollapsed ? "" : (i18n.lang() === 'zh' ? homeService.logo : ('layout.adminTitle' | t)) }}
-      <img *ngIf="homeService.isCollapsed" class="imgLogo" src="assets/ezgif.com-optimize.gif" alt="logo" />
+  <!-- 新增人：fgz 新增时间：2026-12-05 15:58
+       新增内容：侧栏菜单抽成模板，桌面端放进 nz-sider，移动端放进抽屉，避免两套菜单逻辑重复。 -->
+  <ng-template #sideMenu>
+    <div (click)="homeService.toWelcome(); closeMobileMenu()" class="logo" tabindex="0" (keydown.enter)="homeService.toWelcome(); closeMobileMenu()">
+      <span *ngIf="isMobile() || !homeService.isCollapsed">{{ i18n.lang() === 'zh' ? homeService.logo : ('layout.adminTitle' | t) }}</span>
+      <img *ngIf="!isMobile() && homeService.isCollapsed" class="imgLogo" src="assets/ezgif.com-optimize.gif" alt="logo" />
     </div>
     <nz-spin nzSimple class="example" *ngIf="homeService.menuData.length < 1"></nz-spin>
     <ul *ngIf="homeService.menuData.length > 1" nz-menu nzTheme="light" nzMode="inline">
@@ -12,7 +13,7 @@
         <li [nzPaddingLeft]="stairMenu.level" nz-submenu [nzTitle]="nameLabel(stairMenu.menuName)" [nzIcon]="stairMenu.icon">
           <ul>
             <ng-template ngFor let-foxbaseMenu [ngForOf]="stairMenu.children" let-i="index">
-              <li nzMatchRouter (click)="$event.stopPropagation(); homeService.foxbase(foxbaseMenu)" nz-menu-item tabindex="0" (keydown.enter)="$event.stopPropagation(); homeService.foxbase(foxbaseMenu)">
+              <li nzMatchRouter (click)="$event.stopPropagation(); homeService.foxbase(foxbaseMenu); closeMobileMenu()" nz-menu-item tabindex="0" (keydown.enter)="$event.stopPropagation(); homeService.foxbase(foxbaseMenu); closeMobileMenu()">
                 <a routerLink="{{ foxbaseMenu.path }}" routerLinkActive="active" ariaCurrentWhenActive="page">{{
                   menuLabel(foxbaseMenu.path, foxbaseMenu.menuName) }}</a>
               </li>
@@ -21,12 +22,25 @@
         </li>
       </ng-template>
     </ul>
+  </ng-template>
+
+  <nz-sider *ngIf="!isMobile()" nzCollapsible [nzWidth]="236" [nzCollapsedWidth]="72" [nzCollapsed]="homeService.isCollapsed" (nzCollapsedChange)="onCollapsedChange($event)"
+    [nzTrigger]="null" nzTheme="light">
+    <ng-container *ngTemplateOutlet="sideMenu"></ng-container>
   </nz-sider>
+
+  <!-- 新增人：fgz 新增时间：2026-12-05 15:58 新增内容：移动端抽屉菜单，窄屏下替代固定侧栏。 -->
+  <nz-drawer *ngIf="isMobile()" [nzVisible]="mobileMenuOpen()" nzPlacement="left" [nzWidth]="260"
+    [nzClosable]="false" (nzOnClose)="closeMobileMenu()">
+    <ng-container *nzDrawerContent>
+      <ng-container *ngTemplateOutlet="sideMenu"></ng-container>
+    </ng-container>
+  </nz-drawer>
 
   <nz-layout>
 
     <nz-header>
-      <i nz-icon nzType="menu-fold" nzTheme="outline" (click)="toggleCollapse()"
+      <i nz-icon [nzType]="isMobile() ? 'menu' : 'menu-fold'" nzTheme="outline" (click)="toggleCollapse()"
         [title]="homeService.isCollapsed ? ('layout.expand' | t) : ('layout.collapse' | t)" style="cursor: pointer;font-size: 16px;" tabindex="0" (keydown.enter)="toggleCollapse()"></i>
 
       <div class="cut">

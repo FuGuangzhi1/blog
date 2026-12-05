@@ -41,8 +41,7 @@
             ],
             "styles": [
               "src/styles.less",
-              "node_modules/loaders.css/loaders.css",
-              "node_modules/animate.css/animate.css"
+              "node_modules/loaders.css/loaders.css"
             ],
             "scripts": []
           },

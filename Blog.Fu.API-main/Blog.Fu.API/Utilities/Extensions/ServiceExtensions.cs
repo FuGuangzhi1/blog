@@ -63,9 +63,13 @@ internal static class ServiceExtensions
                })
                .Configure<FormOptions>(x =>
                {
-                   x.ValueLengthLimit = maxFileLength.ToInt32();
+                   // 修改人：fgz
+                   // 修改时间：2026-12-05 15:35
+                   // 修改内容：原来把表单字段值和分段头部上限也设成 256MB，攻击者可用超长头部消耗内存；
+                   //           这里只保留文件 body 的 256MB 上限，字段值/头部收紧到常规大小。
+                   x.ValueLengthLimit = 64 * 1024;
                    x.MultipartBodyLengthLimit = maxFileLength;
-                   x.MultipartHeadersLengthLimit = maxFileLength.ToInt32();
+                   x.MultipartHeadersLengthLimit = 1024 * 1024;
                })
                .AddIOC()
                .AddFilter()

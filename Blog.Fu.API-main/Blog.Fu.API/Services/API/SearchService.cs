@@ -7,6 +7,10 @@ namespace Blog.Fu.API.Services.API;
 // 新增人：fgz
 // 新增时间：2026-12-04 10:32
 // 新增内容：站内全局搜索。文章、日记、评论统一按关键字检索，返回同一结构的结果列表。
+// 修改人：fgz
+// 修改时间：2026-12-05 15:30
+// 修改内容：1) 三类结果改为 UNION ALL 后在数据库端分页，去掉 Take(200) 截断与内存分页；
+//           2) 关键字限制 50 字符，并加 IP 维度限流，降低匿名接口被刷的风险。
 /// <summary>
 /// 全局搜索服务
 /// </summary>
@@ -21,6 +25,7 @@ public sealed class SearchService(BlogDBContext dBContext) : IAutoApi
     /// <param name="size">每页数量</param>
     /// <returns></returns>
     [Anonymity]
+    [Throttle(20, 10)]
     public async Task<IActionResult> QueryGlobalSearchAsync(string? keyword, int page = 1, int size = 10)
     {
         if (string.IsNullOrWhiteSpace(keyword))
@@ -31,28 +36,16 @@ public sealed class SearchService(BlogDBContext dBContext) : IAutoApi
         page = Math.Max(1, page);
         size = Math.Clamp(size, 1, 50);
         string key = keyword.Trim();
-        int takePerType = Math.Min(page * size, 200);
+        if (key.Length > 50)
+        {
+            return Error(message: "搜索关键字不能超过 50 个字符", state: 400);
+        }
 
-        int articleTotal = await dBContext.Articles
-            .CountAsync(x => !x.IsDeleted
-                && ((x.Title != null && x.Title.Contains(key))
-                    || (x.Content != null && x.Content.Contains(key))));
-        int diaryTotal = await dBContext.Diarys
-            .CountAsync(x => !x.IsDeleted
-                && ((x.Title != null && x.Title.Contains(key))
-                    || (x.Content != null && x.Content.Contains(key))));
-        int commentTotal = await dBContext.Comments
-            .CountAsync(x => !x.IsDeleted && x.CommentContent != null && x.CommentContent.Contains(key));
-
-        List<SearchItemDto> items = [];
-
-        items.AddRange(await dBContext.Articles
+        IQueryable<SearchItemDto> articles = dBContext.Articles
             .AsNoTracking()
             .Where(x => !x.IsDeleted
                 && ((x.Title != null && x.Title.Contains(key))
                     || (x.Content != null && x.Content.Contains(key))))
-            .OrderByDescending(x => x.CreateTime)
-            .Take(takePerType)
             .Select(x => new SearchItemDto
             {
                 Type = "article",
@@ -60,16 +53,13 @@ public sealed class SearchService(BlogDBContext dBContext) : IAutoApi
                 Title = x.Title,
                 Summary = x.Content == null ? null : x.Content.Substring(0, 300),
                 CreateTime = x.CreateTime
-            })
-            .ToListAsync());
+            });
 
-        items.AddRange(await dBContext.Diarys
+        IQueryable<SearchItemDto> diaries = dBContext.Diarys
             .AsNoTracking()
             .Where(x => !x.IsDeleted
                 && ((x.Title != null && x.Title.Contains(key))
                     || (x.Content != null && x.Content.Contains(key))))
-            .OrderByDescending(x => x.CreateTime)
-            .Take(takePerType)
             .Select(x => new SearchItemDto
             {
                 Type = "diary",
@@ -77,14 +67,11 @@ public sealed class SearchService(BlogDBContext dBContext) : IAutoApi
                 Title = x.Title,
                 Summary = x.Content == null ? null : x.Content.Substring(0, 300),
                 CreateTime = x.CreateTime
-            })
-            .ToListAsync());
+            });
 
-        items.AddRange(await dBContext.Comments
+        IQueryable<SearchItemDto> comments = dBContext.Comments
             .AsNoTracking()
             .Where(x => !x.IsDeleted && x.CommentContent != null && x.CommentContent.Contains(key))
-            .OrderByDescending(x => x.CreateTime)
-            .Take(takePerType)
             .Select(x => new SearchItemDto
             {
                 Type = "comment",
@@ -92,20 +79,21 @@ public sealed class SearchService(BlogDBContext dBContext) : IAutoApi
                 Title = "评论",
                 Summary = x.CommentContent == null ? null : x.CommentContent.Substring(0, 300),
                 CreateTime = x.CreateTime
-            })
-            .ToListAsync());
+            });
 
-        List<SearchItemDto> pagedItems = items
+        IQueryable<SearchItemDto> query = articles.Concat(diaries).Concat(comments);
+        long total = await query.LongCountAsync();
+        List<SearchItemDto> items = await query
             .OrderByDescending(x => x.CreateTime)
             .Skip((page - 1) * size)
             .Take(size)
-            .ToList();
+            .ToListAsync();
 
         return Succee(data: new SearchResultDto
         {
             Keyword = key,
-            Total = articleTotal + diaryTotal + commentTotal,
-            Items = pagedItems
-        }, total: articleTotal + diaryTotal + commentTotal);
+            Total = total,
+            Items = items
+        }, total: total);
     }
 }

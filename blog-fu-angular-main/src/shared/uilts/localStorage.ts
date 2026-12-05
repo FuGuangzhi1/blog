@@ -32,6 +32,30 @@ export function get(key: string): string {
   }
 }
 
+// 新增人：fgz
+// 新增时间：2026-12-05 15:58
+// 新增内容：localStorage JSON 安全解析。损坏的 JSON、null 或不符合校验器的数据统一返回 null，
+//           避免布局初始化等关键路径因脏缓存直接抛错。
+/**
+ * 安全解析 localStorage 中的 JSON
+ * @param {String} raw 原始字符串
+ * @param {Function} validator 可选类型/结构校验器
+ * @return {T | null} 解析结果，失败返回 null
+ */
+export function safeJsonParse<T>(
+  raw: string,
+  validator?: (value: unknown) => value is T
+): T | null {
+  if (!raw) return null
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (validator && !validator(parsed)) return null
+    return parsed as T
+  } catch {
+    return null
+  }
+}
+
 /**
  * 清除 localStorage，若不填参数 key ，则清除所有 localStorage
  * @param {String} key 键
@@ -69,5 +93,6 @@ export default {
   get,
   set,
   remove,
-  support
+  support,
+  safeJsonParse
 }

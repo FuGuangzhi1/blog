@@ -2,6 +2,7 @@
   "name": "blog-fu",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
     "@ngify/http": "^1.5.1",
@@ -9,54 +10,33 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.4.3",
     "@types/jest": "^29.5.1",
-    "@types/node": "^18.16.0",
+    "@types/node": "^24.0.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "antd": "^6.7.2",
-    "highlight.js": "^11.6.0",
     "marked-react": "^4.0.1",
     "md-editor-rt": "^7.1.2",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-lowlight": "^3.0.0",
     "react-router-dom": "^6.10.0",
-    "react-scripts": "^5.0.1",
-    "react-syntax-highlighter": "^15.5.0",
     "react-transition-group": "^4.4.2",
     "rxjs": "^7.8.0",
     "sass": "^1.77.0",
-    "typescript": "^5.4.4",
-    "web-vitals": "^3.3.1"
+    "typescript": "^5.4.4"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "buildNoMap": "cross-env GENERATE_SOURCEMAP=false react-scripts build",
+    "start": "vite",
+    "dev": "vite",
+    "build": "vite build",
+    "buildNoMap": "vite build",
+    "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "eject": "react-scripts eject",
     "lint": "eslint src --ext .ts,.tsx",
     "lint:fix": "eslint src --ext .ts,.tsx --fix",
     "test:unit": "vitest run",
     "test:e2e": "playwright test"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ],
-    "rules": {
-      "no-console": [
-        "warn",
-        {
-          "allow": [
-            "warn",
-            "error"
-          ]
-        }
-      ]
-    }
   },
   "browserslist": {
     "production": [
@@ -71,13 +51,15 @@
     ]
   },
   "devDependencies": {
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
     "@playwright/test": "^1.65.2",
     "@rc-component/pagination": "^1.7.0",
     "@testing-library/dom": "^10.4.2",
+    "@typescript-eslint/eslint-plugin": "^8.46.0",
+    "@typescript-eslint/parser": "^8.46.0",
     "@vitejs/plugin-react": "^6.3.1",
     "ajv": "^8.16.0",
-    "cross-env": "^7.0.3",
+    "eslint": "^8.57.1",
+    "eslint-plugin-react-hooks": "^4.6.2",
     "jsdom": "^29.1.1",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"

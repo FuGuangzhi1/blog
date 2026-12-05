@@ -17,6 +17,11 @@ using tusdotnet.Stores;
 
 namespace Blog.Fu.API.Utilities.Extensions;
 
+// 新增人：fgz
+// 新增时间：2026-12-05 15:18
+// 新增内容：专用的启动阻断异常，外层种子初始化 catch 会放行该异常，确保生产默认口令问题不会被吞掉。
+internal sealed class InitialAdminPasswordNotConfiguredException(string message) : Exception(message);
+
 internal static class WebApplicationExtensions
 {
     // 新增人：fgz
@@ -41,9 +46,12 @@ internal static class WebApplicationExtensions
             // 新增时间：2026-12-04 17:45
             // 新增内容：允许通过 Security__InitialAdminPassword 在首次启动时替换默认管理员密码；
             //           若仍使用默认密码则记录警告，减少“默认口令上线”的风险。
-            await EnsureInitialAdminPasswordAsync(dbContext, configuration, app.Logger);
+            // 修改人：fgz
+            // 修改时间：2026-12-05 15:18
+            // 修改内容：生产/非测试环境若仍未覆盖默认密码，改为抛出阻断启动的专用异常；开发/测试保留警告。
+            await EnsureInitialAdminPasswordAsync(dbContext, configuration, app.Logger, app.Environment);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not InitialAdminPasswordNotConfiguredException)
         {
             app.Logger.LogWarning(ex, "菜单种子初始化失败，可稍后调用 /dev/database/init 重试");
         }
@@ -51,12 +59,15 @@ internal static class WebApplicationExtensions
         return app;
     }
 
-    // 新增人：fgz
-    // 新增时间：2026-12-04 17:45
-    // 新增内容：默认管理员密码加固。仅当数据库中的密码仍可通过默认值 Fgz123456 校验时才替换，
+    // 修改人：fgz
+    // 修改时间：2026-12-05 17:08
+    // 修改内容：改为与种子哈希常量直接比较，代码里不再出现默认明文密码；
     //           已修改过密码的账号不会被覆盖。
+    private const string DefaultAdminPasswordHash =
+        "PBKDF2-SHA256$210000$YmxvZy1mdS1kZWZhdWx0LXNhbHQ=$gontZcxSyGPlTvVwmkVHrRSF5lvB9Z0dxd9yS8tdayQ=";
+
     private static async Task EnsureInitialAdminPasswordAsync(
-        BlogDBContext dbContext, IConfiguration configuration, ILogger logger)
+        BlogDBContext dbContext, IConfiguration configuration, ILogger logger, IWebHostEnvironment environment)
     {
         User? admin = await dbContext.Users
             .AsTracking()
@@ -70,19 +81,33 @@ internal static class WebApplicationExtensions
             .AsTracking()
             .FirstOrDefaultAsync(x => x.UserID == admin.ID && !x.IsDeleted);
         if (password is null
-            || !PasswordHasher.Verify("Fgz123456", password.NewPassWord, out _))
+            || !string.Equals(password.NewPassWord, DefaultAdminPasswordHash, StringComparison.Ordinal))
         {
             return;
         }
 
         string initialPassword = configuration.GetSection("Security:InitialAdminPassword").Value ?? string.Empty;
+        bool isDevelopmentOrTest = environment.IsDevelopment() || environment.IsEnvironment("Test");
         if (string.IsNullOrWhiteSpace(initialPassword))
         {
+            // 修改人：fgz
+            // 修改时间：2026-12-05 15:18
+            // 修改内容：生产环境不再只记警告，直接拒绝启动，避免默认口令被公开后仍可登录。
+            if (!isDevelopmentOrTest)
+            {
+                throw new InitialAdminPasswordNotConfiguredException(
+                    "默认管理员仍在使用公开的默认密码。请通过环境变量 Security__InitialAdminPassword 设置至少 8 位的新密码后重启。");
+            }
             logger.LogWarning("默认管理员仍在使用默认密码，请设置 Security__InitialAdminPassword 或登录后立即修改");
             return;
         }
         if (initialPassword.Length < 8)
         {
+            if (!isDevelopmentOrTest)
+            {
+                throw new InitialAdminPasswordNotConfiguredException(
+                    "Security:InitialAdminPassword 长度不足 8 位，生产环境拒绝启动。");
+            }
             logger.LogWarning("Security:InitialAdminPassword 长度不足 8 位，已忽略");
             return;
         }

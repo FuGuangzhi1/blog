@@ -23,6 +23,18 @@ if "%JWTToken__Secret%"=="" (
   exit /b 1
 )
 
+if "%Security__InitialAdminPassword%"=="" (
+  echo [错误] 未设置 Security__InitialAdminPassword。
+  echo        生产环境如果数据库仍是默认管理员密码，API 会拒绝启动。
+  echo        请先设置一个至少 8 位的初始密码：
+  echo.
+  echo        set Security__InitialAdminPassword=你的初始管理员密码
+  echo.
+  echo        配置完成后重新运行本脚本。
+  pause
+  exit /b 1
+)
+
 echo [1/4] 发布 API（Release）...
 dotnet publish "Blog.Fu.API-main\Blog.Fu.API\Blog.Fu.API.csproj" -c Release -o "Blog.Fu.API-main\publish" --nologo
 if errorlevel 1 goto :fail
@@ -42,7 +54,6 @@ echo.
 echo [3/4] 构建 React 前台（production）...
 if exist "blog-fu-react-master\build" rd /s /q "blog-fu-react-master\build" 2>nul
 pushd "blog-fu-react-master"
-set "CI=false"
 call npm run build
 if errorlevel 1 (
   popd

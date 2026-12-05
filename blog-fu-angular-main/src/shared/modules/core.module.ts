@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { NzDrawerModule } from 'ng-zorro-antd/drawer';
-import { DragDropModule } from '@angular/cdk/drag-drop';
 import { ClickStopDirective } from '../directives/clickStop.directive';
 import { LetDirective } from '../directives/Let.directive';
 import { TranslatePipe } from '../i18n/translate.pipe';
@@ -16,7 +15,6 @@ import { TranslatePipe } from '../i18n/translate.pipe';
     FormsModule,
     ReactiveFormsModule,
     RouterModule,
-    DragDropModule,
     NzDrawerModule,
     ClickStopDirective,
     LetDirective,

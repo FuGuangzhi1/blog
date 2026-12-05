@@ -53,5 +53,15 @@ export Cors__AllowedOrigins__0="https://your-frontend.example.com"
 - ~~数据库没有任何 EF 迁移文件~~ 已引入 EF Core 迁移（`Blog.Fu.EFCore/Migrations`），开发/测试启动自动迁移，生产可执行 `scripts\db-migrate.bat`。
 - 实体没有导航属性与显式索引，关联查询需要手写 Join。
 - 读写分离的危险实现已移除；如需读写分离，建议使用独立只读 DbContext，而不是在命令拦截器里切换连接。
-- SignalR 使用 Header 鉴权，浏览器 WebSocket 无法携带，实际不可用。
+- SignalR 鉴权已支持 `access_token` 查询参数回退（浏览器 WebSocket 无法携带自定义头）；反向代理需避免把查询字符串写入访问日志。
 - 前端访问令牌已改为内存存储、刷新令牌使用 HttpOnly Cookie 并支持撤销/轮换；生产仍需 HTTPS。
+
+## 五、2026-12-05 全面优化
+
+- JWT 开启 Issuer/Audience 校验，启动时强制检查 `JWTToken:Issuer`、`JWTToken:Audience` 非空。
+- 生产环境若默认管理员仍使用种子密码且未配置 `Security__InitialAdminPassword`，API 拒绝启动；README 不再公开明文密码。
+- SignalR `JoinUserGroup` 只使用 JWT 中的当前用户 ID，禁止加入他人用户组；`AddToGroup`/`SendMessageToGroup` 只接受 `room-{guid}` 组名。
+- 全局搜索改为数据库端 UNION ALL 分页，增加 50 字符关键字上限与 IP 限流（20 次/10 秒）。
+- 上传表单字段值限制降到 64KB、分段头部限制降到 1MB；`FileSize`/`FileFormat` 过滤器修复为超限即返回，并支持文件数组与大小写扩展名。
+- React 前台改用 BrowserRouter，文章详情为 `/blog/:id`；RSS/Sitemap 输出真实文章路径。
+- React 构建从 CRA 迁移到 Vite，移除未使用的 markdown 高亮依赖；Angular 后台补充 404 修复、移动端抽屉菜单与管理员路由守卫。

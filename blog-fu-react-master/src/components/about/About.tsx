@@ -23,6 +23,7 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 import { useI18n } from "../../i18n/I18nContext";
+import { usePageMeta } from "../../hooks/usePageMeta";
 import {
   AuthorSummary,
   CommentItem,
@@ -45,6 +46,7 @@ import "./about.scss";
 // 新增内容：关于页。展示站点信息、统计、公告、分类、作者、最新评论与随机日记。
 export default function About() {
   const { t } = useI18n();
+  usePageMeta({ title: t("nav.about"), description: t("home.profileBio") });
   const [info, setInfo] = useState<SiteInfo | null>(null);
   const [stats, setStats] = useState<SiteStats | null>(null);
   const [authors, setAuthors] = useState<AuthorSummary[]>([]);

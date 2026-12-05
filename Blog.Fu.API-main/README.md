@@ -14,14 +14,15 @@ dotnet run --project Blog.Fu.API
 dotnet test Blog.Fu.Test/Blog.Fu.Test.csproj
 ```
 
-默认管理员：账号 `1314520`，密码 `Fgz123456`（首次登录后请立即修改）。
+默认管理员账号：`1314520`。开发/测试环境的种子密码仅用于本地调试，请勿在生产沿用。
 
-生产环境请先阅读 [SECURITY.md](SECURITY.md)，通过环境变量配置 JWT 密钥、数据库连接、邮箱等敏感配置。
+生产环境必须设置 `Security__InitialAdminPassword`（至少 8 位）；若数据库仍使用种子密码且未配置该变量，API 会拒绝启动。其余密钥请阅读 [SECURITY.md](SECURITY.md)，通过环境变量配置 JWT 密钥、数据库连接、邮箱等敏感配置。
 启动脚本不要再依赖 `TheKey` 后门，需要应急通道时设置 `Security__BossKey`。
 
 # 博客案例地址
 
-<a href="http://101.33.199.195:8087">博客<a/> | <a href="http://101.33.199.195:8089">博客后台管理<a/> | <a href="http://101.33.199.195:8088/swagger">博客API接口文档<a/>
+- 项目源码：<https://github.com/FuGuangzhi1/blog>
+- 部署后请使用 HTTPS 域名访问，仓库不再维护明文 HTTP 演示地址。
 
 本地接口文档使用 Scalar（由 Swashbuckle 生成 OpenAPI）：<http://localhost:1000/scalar/v1>，旧 `/swagger` 地址会 302 跳转。
 

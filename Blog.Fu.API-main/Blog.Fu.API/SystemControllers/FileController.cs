@@ -79,6 +79,10 @@ public sealed class FileController(IWebHostEnvironment hostingEnvironment) : IAu
     /// <param name="file"></param>
     /// <param name="isChinese"></param>
     /// <returns></returns>
+    // 修改人：fgz
+    // 修改时间：2026-12-05 15:38
+    // 修改内容：OCR 会消耗较多 CPU，补 10MB 大小限制，避免超大图片占用处理线程。
+    [FileSize(10)]
     [FileFormat("png,jpeg,jpg")]
     public IActionResult RecognizTextImg(IFormFile file, bool isChinese = true)
     {
@@ -125,6 +129,10 @@ public sealed class FileController(IWebHostEnvironment hostingEnvironment) : IAu
     /// <param name="file"></param>
     /// <param name="password"></param>
     /// <returns></returns>
+    // 修改人：fgz
+    // 修改时间：2026-12-05 15:38
+    // 修改内容：补 20MB 大小限制，避免压缩超大文件导致内存与磁盘压力。
+    [FileSize(20)]
     public IActionResult FileToZip(IFormFile file, string? password)
     {
         return file.ZipCompress(password).FileSuccee("zip", file.ToFileType("zip"));
@@ -134,6 +142,10 @@ public sealed class FileController(IWebHostEnvironment hostingEnvironment) : IAu
     /// </summary>
     /// <param name="file"></param>
     /// <returns></returns>
+    // 修改人：fgz
+    // 修改时间：2026-12-05 15:38
+    // 修改内容：补 20MB 大小限制，防止 zip 炸弹/超大压缩包解压占满磁盘。
+    [FileSize(20)]
     [FileFormat("zip")]
     public IActionResult ZipToFile(IFormFile file)
     {
@@ -269,6 +281,10 @@ public sealed class FileController(IWebHostEnvironment hostingEnvironment) : IAu
     /// </summary>
     /// <param name="file"></param>
     /// <returns></returns>
+    // 修改人：fgz
+    // 修改时间：2026-12-05 15:38
+    // 修改内容：Base64 编码会把文件放大 1/3，补 10MB 限制，避免响应体过大。
+    [FileSize(10)]
     public string? FileToBase64(IFormFile file)
     {
         return file.OpenReadStream().ToBase64();
@@ -334,8 +350,12 @@ public sealed class FileController(IWebHostEnvironment hostingEnvironment) : IAu
     /// <param name="img"></param>
     /// <param name="watermarkText"></param>
     /// <returns></returns>
+    // 修改人：fgz
+    // 修改时间：2026-12-05 15:38
+    // 修改内容：废弃端点也补大小限制，避免被遗忘后被匿名大文件请求利用。
     [Anonymity]
     [Obsolete]
+    [FileSize(20)]
     public IActionResult AddPDFWatermark(IFormFile file, IFormFile img, string watermarkText)
     {
         return file.OpenReadStream()

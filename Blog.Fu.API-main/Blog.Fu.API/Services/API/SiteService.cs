@@ -108,8 +108,11 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
             articles.Select(article => new XElement(
                 "item",
                 new XElement("title", article.Title ?? string.Empty),
-                new XElement("link", $"{baseUrl}/#/blog?articleId={article.ID}"),
-                new XElement("guid", $"{baseUrl}/#/blog?articleId={article.ID}"),
+                // 修改人：fgz
+                // 修改时间：2026-12-05 16:40
+                // 修改内容：前台已从 HashRouter 迁移到 BrowserRouter，RSS 链接改为真实文章路径。
+                new XElement("link", $"{baseUrl}/blog/{article.ID}"),
+                new XElement("guid", $"{baseUrl}/blog/{article.ID}"),
                 new XElement("pubDate", article.CreateTime.ToUniversalTime().ToString("R")),
                 new XElement("description", new XCData(article.Content ?? string.Empty)))));
 
@@ -142,7 +145,8 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
             .ToListAsync();
 
         List<XElement> urls = [];
-        foreach (string path in new[] { "", "/#/blog", "/#/diary", "/#/gallery", "/#/about" })
+        // 修改人：fgz 修改时间：2026-12-05 16:40 修改内容：Sitemap 静态页改为 BrowserRouter 的真实路径。
+        foreach (string path in new[] { "", "/blog", "/diary", "/gallery", "/about" })
         {
             urls.Add(new XElement(
                 ns + "url",
@@ -155,7 +159,7 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
         {
             urls.Add(new XElement(
                 ns + "url",
-                new XElement(ns + "loc", $"{baseUrl}/#/blog?articleId={article.ID}"),
+                new XElement(ns + "loc", $"{baseUrl}/blog/{article.ID}"),
                 new XElement(ns + "lastmod", article.CreateTime.ToString("yyyy-MM-dd")),
                 new XElement(ns + "changefreq", "monthly"),
                 new XElement(ns + "priority", "0.6")));

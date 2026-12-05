@@ -4,6 +4,8 @@ using Blog.Fu.Entities.DtoModels.Blog;
 
 using Blog.Fu.EFCore.Data.DefautDataConfig;
 
+using System.Linq.Expressions;
+
 namespace Blog.Fu.API.Services.API;
 
 // 新增人：fgz
@@ -18,6 +20,21 @@ namespace Blog.Fu.API.Services.API;
 public sealed class ArticleService(BlogDBContext dBContext,
     IHttpContextAccessor httpContextAccessor) : IAutoApi
 {
+    // 新增人：fgz
+    // 新增时间：2026-12-05 15:45
+    // 新增内容：文章列表投影在列表/热榜/相关/后台搜索中重复了五份，抽取为表达式复用，保持原 SQL 不变。
+    private static readonly Expression<Func<Article, ArticleListDto>> ArticleListProjection = x => new ArticleListDto
+    {
+        ID = x.ID!.Value,
+        Title = x.Title,
+        CoverImg = x.CoverImg,
+        Heat = x.Heat,
+        ArticleTypeID = x.ArticleTypeID,
+        UserID = x.UserID,
+        Summary = x.Content == null ? null : x.Content.Substring(0, 300),
+        CreateTime = x.CreateTime
+    };
+
     private HttpContext HttpContext { get; } = httpContextAccessor.HttpContext ?? new DefaultHttpContext();
 
     /// <summary>
@@ -69,20 +86,7 @@ public sealed class ArticleService(BlogDBContext dBContext,
             .OrderByDescending(x => x.CreateTime)
             .Skip((page - 1) * size)
             .Take(size)
-            .Select(x => new ArticleListDto
-            {
-                ID = x.ID!.Value,
-                Title = x.Title,
-                CoverImg = x.CoverImg,
-                Heat = x.Heat,
-                ArticleTypeID = x.ArticleTypeID,
-                UserID = x.UserID,
-                // 修改人：fgz
-                // 修改时间：2026-12-04 10:25
-                // 修改内容：列表返回正文前 300 字作为摘要，首页和文章卡片不用再逐篇请求详情。
-                Summary = x.Content == null ? null : x.Content.Substring(0, 300),
-                CreateTime = x.CreateTime
-            })
+            .Select(ArticleListProjection)
             .ToListAsync();
 
         await FillArticleListExtraAsync(items);
@@ -181,17 +185,7 @@ public sealed class ArticleService(BlogDBContext dBContext,
             .OrderByDescending(x => x.Heat)
             .ThenByDescending(x => x.CreateTime)
             .Take(size)
-            .Select(x => new ArticleListDto
-            {
-                ID = x.ID!.Value,
-                Title = x.Title,
-                CoverImg = x.CoverImg,
-                Heat = x.Heat,
-                ArticleTypeID = x.ArticleTypeID,
-                UserID = x.UserID,
-                Summary = x.Content == null ? null : x.Content.Substring(0, 300),
-                CreateTime = x.CreateTime
-            })
+            .Select(ArticleListProjection)
             .ToListAsync();
 
         await FillArticleListExtraAsync(items);
@@ -293,17 +287,7 @@ public sealed class ArticleService(BlogDBContext dBContext,
             .OrderByDescending(x => x.Heat)
             .ThenByDescending(x => x.CreateTime)
             .Take(size)
-            .Select(x => new ArticleListDto
-            {
-                ID = x.ID!.Value,
-                Title = x.Title,
-                CoverImg = x.CoverImg,
-                Heat = x.Heat,
-                ArticleTypeID = x.ArticleTypeID,
-                UserID = x.UserID,
-                Summary = x.Content == null ? null : x.Content.Substring(0, 300),
-                CreateTime = x.CreateTime
-            })
+            .Select(ArticleListProjection)
             .ToListAsync();
 
         if (items.Count < size)
@@ -314,17 +298,7 @@ public sealed class ArticleService(BlogDBContext dBContext,
                 .Where(x => !x.IsDeleted && !excludeIds.Contains(x.ID!.Value))
                 .OrderByDescending(x => x.CreateTime)
                 .Take(size - items.Count)
-                .Select(x => new ArticleListDto
-                {
-                    ID = x.ID!.Value,
-                    Title = x.Title,
-                    CoverImg = x.CoverImg,
-                    Heat = x.Heat,
-                    ArticleTypeID = x.ArticleTypeID,
-                    UserID = x.UserID,
-                    Summary = x.Content == null ? null : x.Content.Substring(0, 300),
-                    CreateTime = x.CreateTime
-                })
+                .Select(ArticleListProjection)
                 .ToListAsync();
             items.AddRange(fill);
         }
@@ -476,17 +450,7 @@ public sealed class ArticleService(BlogDBContext dBContext,
             .OrderByDescending(x => x.UpdateTime ?? x.CreateTime)
             .Skip((page - 1) * size)
             .Take(size)
-            .Select(x => new ArticleListDto
-            {
-                ID = x.ID!.Value,
-                Title = x.Title,
-                CoverImg = x.CoverImg,
-                Heat = x.Heat,
-                ArticleTypeID = x.ArticleTypeID,
-                UserID = x.UserID,
-                Summary = x.Content == null ? null : x.Content.Substring(0, 300),
-                CreateTime = x.CreateTime
-            })
+            .Select(ArticleListProjection)
             .ToListAsync();
 
         await FillArticleListExtraAsync(items);

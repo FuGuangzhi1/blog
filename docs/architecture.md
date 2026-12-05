@@ -105,7 +105,7 @@ erDiagram
 
 ```mermaid
 flowchart LR
-    N[Nginx / IIS] -->|静态文件| WEB[Angular dist / React build]
+    N[Nginx / IIS] -->|静态文件 + SPA fallback| WEB[Angular dist / React build]
     N -->|/api 反向代理| API[Blog.Fu.API]
     API --> DB[(SQL Server)]
     API --> FILE[上传目录 / wwwroot]
@@ -114,5 +114,6 @@ flowchart LR
 生产环境要求：
 
 - HTTPS 终止在 Nginx/IIS
-- 环境变量注入 `JWTToken__Secret`、`ConnectionStrings__Default`、`Mailbox__*` 等
+- 环境变量注入 `JWTToken__Secret`、`JWTToken__Issuer`、`JWTToken__Audience`、`ConnectionStrings__Default`、`Mailbox__*`、`Security__InitialAdminPassword` 等
+- React 前台使用 BrowserRouter，静态服务器需把非文件请求回退到 `index.html`
 - 启动前执行 `scripts\db-migrate.bat` 或由发布流程执行迁移
