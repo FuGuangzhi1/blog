@@ -192,6 +192,9 @@ internal static class WebApplicationExtensions
         _ = app.UseCustomExceptionMiddleware();
         _ = app.UseCustomResultMiddleware();
         _ = app.UseCustomAuthonizationMiddleware();
+        // 新增人：fgz 新增时间：2026-12-05 09:20
+        // 新增内容：AI SSE 对话端点（前台匿名限流 / 后台角色校验）。
+        app.MapAiEndpoints();
         _ = app.MapControllers();
         return app;
     }

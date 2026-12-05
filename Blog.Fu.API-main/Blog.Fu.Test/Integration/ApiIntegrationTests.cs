@@ -321,6 +321,103 @@ public sealed class ApiIntegrationTests
         }
     }
 
+    // 新增人：fgz
+    // 新增时间：2026-12-05 10:40
+    // 新增内容：AI 设置接口只允许管理员读取；Key 不会以明文返回。
+    [TestMethod]
+    public async Task AiSetting_Get_WithGuest_ReturnsForbidden()
+    {
+        using HttpClient guestClient = _factory.CreateClientWithToken(ApiFactory.GuestId);
+        (HttpStatusCode status, _) = await SendAsync(guestClient, HttpMethod.Get, "/api/aiSetting/getSetting");
+        Assert.AreEqual(HttpStatusCode.Forbidden, status);
+    }
+
+    [TestMethod]
+    public async Task AiSetting_Get_WithAdmin_HidesApiKey()
+    {
+        using HttpClient adminClient = _factory.CreateClientWithToken(_factory.GetAdminId());
+        (HttpStatusCode status, JsonElement root) = await SendAsync(
+            adminClient, HttpMethod.Get, "/api/aiSetting/getSetting");
+        Assert.AreEqual(HttpStatusCode.OK, status);
+        JsonElement data = root.GetProperty("data");
+        Assert.IsFalse(data.GetProperty("hasKey").GetBoolean());
+        Assert.AreEqual(string.Empty, data.GetProperty("apiKeyMasked").GetString());
+        Assert.IsFalse(data.GetProperty("configured").GetBoolean());
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-05 10:40
+    // 新增内容：未配置模型时，公开 AI 端点应以 SSE error 事件提示，而不是 500。
+    [TestMethod]
+    public async Task AiChat_Public_WithoutSetting_StreamsErrorEvent()
+    {
+        using HttpRequestMessage request = new(HttpMethod.Post, "/api/ai/chat")
+        {
+            Content = JsonContent.Create(new
+            {
+                messages = new[] { new { role = "user", content = "hello" } }
+            })
+        };
+        using HttpResponseMessage response = await _anonymous.SendAsync(request);
+        string body = await response.Content.ReadAsStringAsync();
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        Assert.IsTrue(body.Contains("\"error\"", StringComparison.Ordinal), body);
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-05 10:40
+    // 新增内容：数据洞察接口返回真实 KPI 与趋势数据。
+    [TestMethod]
+    public async Task Analytics_Overview_WithAdmin_ReturnsKpis()
+    {
+        using HttpClient adminClient = _factory.CreateClientWithToken(_factory.GetAdminId());
+        (HttpStatusCode status, JsonElement root) = await SendAsync(
+            adminClient, HttpMethod.Get, "/api/analytics/getOverview?days=7");
+        Assert.AreEqual(HttpStatusCode.OK, status);
+        JsonElement data = root.GetProperty("data");
+        Assert.IsTrue(data.GetProperty("kpis").GetProperty("articles").GetInt32() >= 5);
+        Assert.AreEqual(7, data.GetProperty("trend").GetArrayLength());
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-05 11:20
+    // 新增内容：博客小工具入口回归——PDF 合并返回 PDF，图片压缩返回 JPEG。
+    [TestMethod]
+    public async Task Tools_MergePdf_ReturnsPdf()
+    {
+        using MultipartFormDataContent content = new();
+        content.Add(new ByteArrayContent(CreateBlankPdf()), "files", "a.pdf");
+        content.Add(new ByteArrayContent(CreateBlankPdf()), "files", "b.pdf");
+
+        using HttpResponseMessage response = await _anonymous.PostAsync("/api/file/mergePdf", content);
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync());
+        Assert.AreEqual("application/pdf", response.Content.Headers.ContentType?.MediaType);
+        Assert.IsTrue((await response.Content.ReadAsByteArrayAsync()).Length > 0);
+    }
+
+    [TestMethod]
+    public async Task Tools_CompressImage_ReturnsJpeg()
+    {
+        byte[] png = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=");
+        using MultipartFormDataContent content = new();
+        content.Add(new ByteArrayContent(png), "file", "a.png");
+        content.Add(new StringContent("72"), "quality");
+
+        using HttpResponseMessage response = await _anonymous.PostAsync("/api/file/compressImage", content);
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync());
+        Assert.AreEqual("image/jpeg", response.Content.Headers.ContentType?.MediaType);
+    }
+
+    private static byte[] CreateBlankPdf()
+    {
+        using PdfSharp.Pdf.PdfDocument document = new();
+        _ = document.AddPage();
+        using MemoryStream stream = new();
+        document.Save(stream);
+        return stream.ToArray();
+    }
+
     private static async Task<(HttpStatusCode Status, JsonElement Root)> SendAsync(
         HttpClient client,
         HttpMethod method,

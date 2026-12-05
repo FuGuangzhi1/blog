@@ -1,103 +1,433 @@
-$container-width: 500px;
-$container-height: 300px;
-$container-border-radius: 20px;
-$container-background-color: gainsboro;
-$container-box-shadow: 0 0 50px #706565 inset;
-
-$mole-width: 100px;
-$mole-height: 50px;
-$mole-border-radius: 50%;
-$mole-background-color: white;
-$mole-box-shadow: 0 0 50px #706565 inset;
-
-$mole-head-width: 50px;
-$mole-head-height: 70px;
-$mole-head-border-radius: 50%/40%;
-$mole-head-z-index: -1;
-
-$mobile-container-width: 100%;
-$mobile-container-height: 200px;
-$mobile-mole-width: 50px;
-$mobile-mole-height: 30px;
-$mobile-mole-head-width: 30px;
-$mobile-mole-head-height: 50px;
-
-#whackAMole {
-    width: 100%;
-    height: 100%;
+/* 修改人：fgz 修改时间：2026-12-05 11:30
+   修改内容：重做打地鼠视觉：深绿草坪棋盘、椭圆形地洞、弹出动画、
+             命中飘字、倒计时 HUD 与结算面板。 */
+.whack-page {
+  width: 100%;
+  max-width: 1080px;
+  padding: 28px 22px 64px;
+  margin: 0 auto;
 }
 
-.whackAMole-container {
-    display: flex;
-    justify-content: center;
+.whack-layout {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.whack-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.whack-hero {
+  position: relative;
+  padding: 32px 36px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  color: #ecfdf5;
+  background:
+    radial-gradient(560px 260px at 90% 0%, rgba(132, 204, 22, 0.24), transparent 65%),
+    radial-gradient(420px 240px at 4% 100%, rgba(6, 182, 212, 0.16), transparent 70%),
+    linear-gradient(135deg, #07251b, #0c3b2a 60%, #0d4930);
+  border: 1px solid rgba(134, 239, 172, 0.16);
+  border-radius: 26px;
+  box-shadow: 0 24px 50px -30px rgba(5, 46, 22, 0.7);
+
+  &::after {
+    position: absolute;
+    top: -70px;
+    right: -40px;
+    width: 260px;
+    height: 260px;
+    content: '';
+    background: radial-gradient(circle, rgba(163, 230, 53, 0.18), transparent 68%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .whack-kicker {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    gap: 8px;
     align-items: center;
-    margin: 50px auto;
-    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: #bef264;
+  }
 
-    // 针对移动端的样式
-    @media screen and (max-width: 800px) {
-        padding: 1rem;
-        height: 300px;
+  h1 {
+    position: relative;
+    z-index: 1;
+    margin: 10px 0 8px;
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: #f7fee7;
+  }
+
+  p {
+    position: relative;
+    z-index: 1;
+    max-width: 620px;
+    margin: 0;
+    color: rgba(209, 250, 229, 0.74);
+    font-size: 13.5px;
+    line-height: 1.8;
+  }
+}
+
+.whack-hud {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  .hud-card {
+    padding: 12px 16px;
+    background: #fff;
+    border: 1px solid #e6edf5;
+    border-radius: 14px;
+    box-shadow: 0 10px 24px -18px rgba(15, 35, 95, 0.3);
+
+    span {
+      display: block;
+      color: #8a97aa;
+      font-size: 11px;
     }
 
-    // 容器的内容部分
-    &-content {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        width: $container-width;
-        height: $container-height;
-        border-radius: $container-border-radius;
-        background-color: $container-background-color;
-        box-shadow: $container-box-shadow;
-
-        // 针对移动端的样式
-        @media screen and (max-width: 800px) {
-            width: $mobile-container-width;
-            height: $mobile-container-height;
-        }
-
-        // 小土地列表
-        ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            grid-gap: 30px;
-        }
-
-        li {
-            width: $mole-width;
-            height: $mole-height;
-            border-radius: $mole-border-radius;
-            background-color: $mole-background-color;
-            box-shadow: $mole-box-shadow;
-
-            // 针对移动端的样式
-            @media screen and (max-width: 800px) {
-                width: $mobile-mole-width;
-                height: $mobile-mole-height;
-
-                div {
-                    margin-top: -10px;
-                    margin-left: 15px;
-                    width: $mobile-mole-head-width;
-                    height: $mobile-mole-head-height;
-                }
-            }
-        }
-
-        // 小土地的头部
-        div {
-            position: relative;
-            margin-top: -15px;
-            margin-left: 25px;
-            width: $mole-head-width;
-            height: $mole-head-height;
-            border-radius: $mole-head-border-radius;
-            z-index: $mole-head-z-index;
-            background-size: 100% 100%;
-        }
+    strong {
+      display: block;
+      margin-top: 2px;
+      color: #14532d;
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
     }
+  }
+
+  .time-card strong {
+    color: #b45309;
+  }
+
+  .hud-progress {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1 / -1;
+    justify-content: center;
+    padding: 12px 16px;
+    background: #fff;
+    border: 1px solid #e6edf5;
+    border-radius: 14px;
+    box-shadow: 0 10px 24px -18px rgba(15, 35, 95, 0.3);
+
+    > span {
+      margin-bottom: 8px;
+      color: #8a97aa;
+      font-size: 11px;
+    }
+  }
+
+  .hud-track {
+    height: 8px;
+    overflow: hidden;
+    background: #eef2f8;
+    border-radius: 5px;
+
+    i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #84cc16, #facc15);
+      border-radius: 5px;
+      transition: width 0.4s linear;
+    }
+  }
+}
+
+.whack-stage {
+  position: relative;
+}
+
+.whack-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 22px;
+  user-select: none;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(132, 204, 22, 0.2), transparent 42%),
+    radial-gradient(circle at 92% 100%, rgba(6, 182, 212, 0.12), transparent 52%),
+    linear-gradient(145deg, #0d3327, #0a241b);
+  border: 1px solid rgba(134, 239, 172, 0.16);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 0 60px rgba(0, 0, 0, 0.35),
+    0 26px 50px -28px rgba(5, 46, 22, 0.8);
+}
+
+.whack-hole {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  aspect-ratio: 1.08;
+  padding: 0;
+  overflow: visible;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  outline: none;
+
+  &:disabled {
+    cursor: default;
+  }
+
+  .hole-shadow {
+    position: absolute;
+    bottom: 7%;
+    left: 50%;
+    z-index: 0;
+    width: 70%;
+    height: 15%;
+    background: radial-gradient(ellipse, rgba(0, 0, 0, 0.55), transparent 70%);
+    filter: blur(2px);
+    transform: translateX(-50%);
+  }
+
+  .hole-rim {
+    position: absolute;
+    bottom: 7%;
+    left: 50%;
+    z-index: 1;
+    width: 80%;
+    height: 44%;
+    background: radial-gradient(ellipse at 50% 35%, #4a3222 0%, #2b1a10 60%, #1a100a 100%);
+    border: 2px solid rgba(120, 96, 68, 0.5);
+    border-radius: 50%;
+    box-shadow:
+      inset 0 14px 20px rgba(0, 0, 0, 0.6),
+      0 5px 0 rgba(255, 255, 255, 0.05);
+    transform: translateX(-50%);
+  }
+
+  .mole {
+    position: absolute;
+    bottom: 14%;
+    left: 50%;
+    z-index: 2;
+    width: 62%;
+    aspect-ratio: 0.92;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 58%) scale(0.72);
+    transition:
+      transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+      opacity 0.18s ease;
+  }
+
+  .mole img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #f8fafc;
+    border: 3px solid rgba(255, 255, 255, 0.78);
+    border-radius: 46% 46% 38% 38%;
+    box-shadow:
+      0 10px 22px -8px rgba(0, 0, 0, 0.65),
+      0 0 0 4px rgba(255, 255, 255, 0.06);
+  }
+
+  &.is-up .mole {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  &.is-up:hover .mole img {
+    transform: scale(1.04);
+  }
+
+  &.is-bad .mole img {
+    border-color: #f87171;
+    box-shadow:
+      0 10px 22px -8px rgba(0, 0, 0, 0.65),
+      0 0 0 5px rgba(248, 113, 113, 0.22),
+      0 0 22px rgba(248, 113, 113, 0.35);
+  }
+
+  &:focus-visible .hole-rim {
+    border-color: #a3e635;
+    box-shadow:
+      inset 0 14px 20px rgba(0, 0, 0, 0.6),
+      0 0 0 3px rgba(163, 230, 53, 0.35);
+  }
+}
+
+.hit-float {
+  position: absolute;
+  top: 2%;
+  left: 50%;
+  z-index: 5;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: hit-float 0.52s ease-out both;
+
+  &.is-plus {
+    color: #bef264;
+    text-shadow: 0 2px 10px rgba(132, 204, 22, 0.6);
+  }
+
+  &.is-minus {
+    color: #fca5a5;
+    text-shadow: 0 2px 10px rgba(248, 113, 113, 0.55);
+  }
+}
+
+.whack-result {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  color: #f7fee7;
+  background: rgba(3, 20, 14, 0.78);
+  border: 1px solid rgba(134, 239, 172, 0.2);
+  border-radius: 28px;
+  backdrop-filter: blur(8px);
+
+  > span {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    color: #bef264;
+  }
+
+  strong {
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 1;
+    color: #f7fee7;
+    text-shadow: 0 8px 30px rgba(163, 230, 53, 0.25);
+  }
+
+  p {
+    margin: 0 0 14px;
+    color: rgba(209, 250, 229, 0.8);
+    font-size: 14px;
+  }
+}
+
+.whack-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  align-items: flex-start;
+  justify-content: center;
+
+  .ant-btn-primary {
+    width: 100%;
+    height: 46px;
+    padding: 0 28px;
+    font-weight: 600;
+    background: linear-gradient(135deg, #16a34a, #65a30d);
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 16px 30px -16px rgba(22, 163, 74, 0.7);
+  }
+
+  .whack-tip {
+    color: #8a97aa;
+    font-size: 12px;
+  }
+}
+
+@keyframes hit-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.8);
+  }
+
+  25% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -26px) scale(0.95);
+  }
+}
+
+@media (max-width: 900px) {
+  .whack-layout {
+    display: block;
+  }
+
+  .whack-side {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .whack-page {
+    padding: 18px 14px 48px;
+  }
+
+  .whack-hero {
+    padding: 26px 22px;
+    border-radius: 20px;
+  }
+
+  .whack-hud {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .whack-hud .hud-progress {
+    grid-column: 1 / -1;
+  }
+
+  .whack-board {
+    gap: 10px;
+    padding: 14px;
+    border-radius: 22px;
+  }
+
+  .whack-result {
+    border-radius: 22px;
+
+    strong {
+      font-size: 48px;
+    }
+  }
+}
+
+html[data-theme='dark'] {
+  .whack-hud .hud-card,
+  .whack-hud .hud-progress {
+    background: #1c212b;
+    border-color: #2a3140;
+  }
+
+  .whack-hud .hud-card strong {
+    color: #bef264;
+  }
+
+  .whack-hud .time-card strong {
+    color: #fbbf24;
+  }
+
+  .whack-hud .hud-track {
+    background: #2a3140;
+  }
 }

@@ -1,0 +1,109 @@
+/* 新增人：fgz 新增时间：2026-12-05 09:40 新增内容：AI 设置页样式 */
+.ai-setting-page {
+  .page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .page-title {
+    margin-bottom: 6px;
+  }
+
+  .page-subtitle {
+    margin: 0;
+    color: #8a97aa;
+    font-size: 12.5px;
+  }
+
+  .status-alert {
+    margin-bottom: 16px;
+  }
+
+  .setting-card {
+    border-radius: 14px;
+  }
+
+  .clear-key {
+    display: inline-block;
+    margin-top: 8px;
+    color: #8a97aa;
+    font-size: 12px;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .help-list {
+    padding-left: 18px;
+    margin: 0;
+    color: #637083;
+    font-size: 12.5px;
+    line-height: 2;
+
+    code {
+      padding: 1px 5px;
+      color: #1e6fd9;
+      background: #eef5ff;
+      border-radius: 5px;
+    }
+  }
+
+  .security-note {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px;
+    margin-top: 20px;
+    background: #f6f9ff;
+    border: 1px solid #e4edfb;
+    border-radius: 12px;
+
+    > span {
+      margin-top: 2px;
+      color: #1e88e5;
+      font-size: 18px;
+    }
+
+    strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #28364a;
+      font-size: 13px;
+    }
+
+    p {
+      margin: 0;
+      color: #7b8a9e;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+  }
+}
+
+:host-context(html[data-theme='dark']) .ai-setting-page {
+  .page-subtitle,
+  .help-list,
+  .clear-key {
+    color: #9aa7ba;
+  }
+
+  .security-note {
+    background: rgba(30, 136, 229, 0.1);
+    border-color: rgba(30, 136, 229, 0.2);
+
+    strong {
+      color: #e6eefc;
+    }
+
+    p {
+      color: #9aa7ba;
+    }
+  }
+}

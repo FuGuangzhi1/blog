@@ -136,6 +136,9 @@ public static partial class Extensions
             "jpe" => "image/jpeg",
             "rp" => "image/vnd.rn-realpix",
             "doc" => "application/msword",
+            // 新增人：fgz 新增时间：2026-12-05 11:15
+            // 新增内容：小工具的 PDF/Excel 转 Word 输出 docx，补充对应 MIME。
+            "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             "bin" => "application/octet-stream",
             "exe" => "application/octet-stream",
             "so" => "application/octet-stream",

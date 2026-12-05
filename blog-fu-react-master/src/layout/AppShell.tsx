@@ -6,6 +6,7 @@ import { SettingsDrawer } from "./SettingsDrawer";
 import { SideNav } from "./SideNav";
 import { TopNav } from "./TopNav";
 import { useLayoutConfig } from "./LayoutContext";
+import { AiAssistant } from "../components/ai/AiAssistant";
 import "./layout.scss";
 
 // 新增人：fgz
@@ -42,6 +43,8 @@ export function AppShell() {
       </div>
 
       <SettingsDrawer />
+      {/* 新增人：fgz 新增时间：2026-12-05 10:30 新增内容：博客前台 AI 助手 */}
+      <AiAssistant />
     </div>
   );
 }

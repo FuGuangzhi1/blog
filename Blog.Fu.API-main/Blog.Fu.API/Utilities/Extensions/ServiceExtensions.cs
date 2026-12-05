@@ -6,6 +6,7 @@ using System.IO.Compression;
 using tusdotnet.Models.Expiration;
 using tusdotnet.Models;
 using tusdotnet.Stores;
+using Blog.Fu.API.Services.AI;
 using Blog.Fu.API.Utilities.Tus;
 
 namespace Blog.Fu.API.Utilities.Extensions;
@@ -109,6 +110,17 @@ internal static class ServiceExtensions
          {
              x.BaseAddress = new Uri("https://github.com/");
          });
+
+        // 新增人：fgz 新增时间：2026-12-05 09:20
+        // 新增内容：AI 兼容客户端与上下文/加密服务。超时设长一些，兼容推理模型的首 token 延迟。
+        _ = services.AddHttpClient("ai", x =>
+        {
+            x.Timeout = TimeSpan.FromMinutes(3);
+        });
+        _ = services.AddScoped<AiSecretProtector>();
+        _ = services.AddScoped<AiProviderClient>();
+        _ = services.AddScoped<AiContextBuilder>();
+        _ = services.AddScoped<AiChatService>();
 
 
         _ = services.AddResponseCompression(options =>

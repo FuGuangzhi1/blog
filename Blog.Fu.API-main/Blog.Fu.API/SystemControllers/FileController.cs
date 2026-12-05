@@ -1,8 +1,14 @@
-﻿using Blog.Fu.Common.Helper.File;
+using Blog.Fu.Common.Helper.File;
 using Blog.Fu.Common.Helper.Number;
 using Blog.Fu.Common.Helper.PDF;
 using Blog.Fu.Common.Helper.Picture;
 using Microsoft.AspNetCore.Http.HttpResults;
+
+// 新增人：fgz 新增时间：2026-12-05 10:50
+// 新增内容：小工具需要的 PDF/Word 转换别名，避免 PdfSharp 与 Spire 类型重名。
+using PdfSharpDocument = PdfSharp.Pdf.PdfDocument;
+using PdfSharpOpenMode = PdfSharp.Pdf.IO.PdfDocumentOpenMode;
+using PdfSharpReader = PdfSharp.Pdf.IO.PdfReader;
 
 namespace Blog.Fu.API.SystemControllers;
 /// <summary>
@@ -56,6 +62,11 @@ public sealed class FileController(IWebHostEnvironment hostingEnvironment) : IAu
     /// <param name="x"></param>
     /// <param name="y"></param>
     /// <returns></returns>
+    // 新增人：fgz 新增时间：2026-12-05 10:50
+    // 新增内容：小工具面向博客访客开放，按 IP 限流并限制文件大小。
+    [Anonymity]
+    [Throttle(5, 10)]
+    [FileSize(10)]
     [FileFormat("png, jpeg,jpg")]
     public IActionResult AddImgWatermark(IFormFile file, string watermarkText = "小付同学", float x = 10, float y = 10)
     {
@@ -80,6 +91,11 @@ public sealed class FileController(IWebHostEnvironment hostingEnvironment) : IAu
     /// <param name="file"></param>
     /// <param name="quality"></param>
     /// <returns></returns>
+    // 新增人：fgz 新增时间：2026-12-05 10:50
+    // 新增内容：图片压缩开放给访客使用，限制 10MB、每 IP 5 次/10 秒。
+    [Anonymity]
+    [Throttle(5, 10)]
+    [FileSize(10)]
     [FileFormat("png,jpeg,jpg")]
     public IActionResult CompressImage(IFormFile file, int quality = 70)
     {
@@ -92,6 +108,11 @@ public sealed class FileController(IWebHostEnvironment hostingEnvironment) : IAu
     /// xls or xlsx file stream to PDF
     /// </summary>
     /// <returns></returns>
+    // 新增人：fgz 新增时间：2026-12-05 10:50
+    // 新增内容：Excel 转 PDF 开放给访客使用，限制 20MB、每 IP 5 次/10 秒。
+    [Anonymity]
+    [Throttle(5, 10)]
+    [FileSize(20)]
     [FileFormat("xls,xlsx")]
     public IActionResult ExcelToPDF(IFormFile file)
     {
@@ -135,10 +156,112 @@ public sealed class FileController(IWebHostEnvironment hostingEnvironment) : IAu
     /// </summary>
     /// <param name="file"></param>
     /// <returns></returns>
+    // 新增人：fgz 新增时间：2026-12-05 10:50
+    // 新增内容：PDF 转 Excel 开放给访客使用，限制 20MB、每 IP 5 次/10 秒。
+    [Anonymity]
+    [Throttle(5, 10)]
+    [FileSize(20)]
     [FileFormat("pdf")]
     public IActionResult PDFToExcel(IFormFile file)
     {
-        return file.OpenReadStream().PDFToExcel().FileSuccee("xlsx", file.ToFileType("xlxs"));
+        byte[] xlsx = OfficeConvertHelper.RemoveSpireWatermarkFromXlsx(
+            file.OpenReadStream().PDFToExcel());
+        return xlsx.FileSuccee("xlsx", file.ToFileType("xlsx"));
+    }
+
+    // 新增人：fgz 新增时间：2026-12-05 10:50
+    // 新增内容：PDF 合并。使用 PdfSharp 的 Import 模式逐页复制，文件总大小限制 60MB。
+    /// <summary>
+    /// 合并多个 PDF
+    /// </summary>
+    /// <param name="files">至少两个 PDF 文件</param>
+    /// <returns></returns>
+    [Anonymity]
+    [Throttle(3, 10)]
+    public IActionResult MergePdf([FromForm] IFormFile[] files)
+    {
+        if (files is null || files.Length < 2)
+        {
+            return Error(message: "请至少上传两个 PDF 文件", state: 400);
+        }
+        if (files.Any(x => x.Length <= 0 || x.Length > 20 * 1024 * 1024))
+        {
+            return Error(message: "单个 PDF 大小需在 20MB 以内", state: 400);
+        }
+        if (files.Sum(x => x.Length) > 60 * 1024 * 1024)
+        {
+            return Error(message: "PDF 总大小不能超过 60MB", state: 400);
+        }
+
+        try
+        {
+            using PdfSharpDocument output = new();
+            foreach (IFormFile file in files)
+            {
+                using Stream input = file.OpenReadStream();
+                using PdfSharpDocument document = PdfSharpReader.Open(input, PdfSharpOpenMode.Import);
+                for (int i = 0; i < document.PageCount; i++)
+                {
+                    _ = output.AddPage(document.Pages[i]);
+                }
+            }
+
+            using MemoryStream result = new();
+            output.Save(result);
+            return result.ToArray().FileSuccee("pdf", "合并文件.pdf");
+        }
+        catch (Exception ex)
+        {
+            return Error(message: $"PDF 合并失败：{ex.Message}", state: 400);
+        }
+    }
+
+    // 新增人：fgz 新增时间：2026-12-05 10:50
+    // 新增内容：PDF 转 Word。使用 Spire.Pdf 的 DOCX 导出能力。
+    /// <summary>
+    /// PDF 转 Word
+    /// </summary>
+    /// <param name="file"></param>
+    /// <returns></returns>
+    [Anonymity]
+    [Throttle(3, 10)]
+    [FileSize(20)]
+    [FileFormat("pdf")]
+    public IActionResult PdfToWord(IFormFile file)
+    {
+        try
+        {
+            using Stream input = file.OpenReadStream();
+            return OfficeConvertHelper.PdfToWord(input).FileSuccee("docx", file.ToFileType("docx"));
+        }
+        catch (Exception ex)
+        {
+            return Error(message: $"PDF 转 Word 失败：{ex.Message}", state: 400);
+        }
+    }
+
+    // 新增人：fgz 新增时间：2026-12-05 10:50
+    // 新增内容：Excel 转 Word。先由 Spire.Xls 转 PDF，再走 PDF 转 DOCX，避免 Word 组件水印。
+    /// <summary>
+    /// Excel 转 Word
+    /// </summary>
+    /// <param name="file"></param>
+    /// <returns></returns>
+    [Anonymity]
+    [Throttle(3, 10)]
+    [FileSize(20)]
+    [FileFormat("xls,xlsx")]
+    public IActionResult ExcelToWord(IFormFile file)
+    {
+        try
+        {
+            using Stream input = file.OpenReadStream();
+            return OfficeConvertHelper.ExcelToWord(input).FileSuccee("docx", file.ToFileType("docx"));
+        }
+        catch (Exception ex)
+        {
+            return Error(message: $"Excel 转 Word 失败：{ex.Message}", state: 400);
+        }
     }
 
     /// <summary>
@@ -249,7 +372,12 @@ public sealed class FileController(IWebHostEnvironment hostingEnvironment) : IAu
     /// </summary>
     /// <param name="file"></param>
     /// <returns></returns>
+    // 新增人：fgz 新增时间：2026-12-05 10:50
+    // 新增内容：图片转 ICO 开放给访客使用，增加限流与大小限制。
     [Anonymity]
+    [Throttle(5, 10)]
+    [FileSize(10)]
+    [FileFormat("png,jpeg,jpg")]
     public IActionResult ConvertToIcon(IFormFile file)
     {
         return file.OpenReadStream().ConvertToFormat(ImageMagickExtensions.ImageMagickImageFormat.ICO, 64, 64).FileSuccee("ico", file.ToFileType("ico"));

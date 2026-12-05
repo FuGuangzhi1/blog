@@ -1,0 +1,59 @@
+<!-- 新增人：fgz 新增时间：2026-12-05 09:50 新增内容：后台全局 AI 助手 -->
+<button type="button" class="ai-fab" (click)="open()" title="打开 AI 助手">
+  <span nz-icon nzType="message" nzTheme="outline"></span>
+  <span class="ai-fab-text">AI 助手</span>
+</button>
+
+<nz-drawer
+  [nzVisible]="visible"
+  nzTitle="AI 助手"
+  nzPlacement="right"
+  [nzWidth]="430"
+  (nzOnClose)="visible = false">
+  <ng-container *nzDrawerContent>
+    <div class="ai-panel">
+      <div class="ai-context">
+        <span class="context-dot"></span>
+        <span>已连接后台数据上下文</span>
+        <button nz-button nzType="link" nzSize="small" (click)="clear()">清空</button>
+      </div>
+
+      <div #scrollContainer class="ai-messages">
+        <div *ngFor="let message of messages" class="ai-message" [class.user]="message.role === 'user'">
+          <div class="avatar" [class.user-avatar]="message.role === 'user'">
+            <span *ngIf="message.role === 'user'" nz-icon nzType="user" nzTheme="outline"></span>
+            <span *ngIf="message.role === 'assistant'" nz-icon nzType="message" nzTheme="outline"></span>
+          </div>
+          <div class="bubble" [class.pending]="message.pending">
+            <span class="bubble-text">{{ message.content || '正在思考…' }}</span>
+            <span *ngIf="message.pending" class="typing"><i></i><i></i><i></i></span>
+          </div>
+        </div>
+      </div>
+
+      <nz-alert *ngIf="error" nzType="error" [nzMessage]="error" nzShowIcon class="ai-error"></nz-alert>
+
+      <div class="ai-suggestions" *ngIf="messages.length <= 1">
+        <button *ngFor="let suggestion of suggestions" type="button" (click)="send(suggestion)">
+          {{ suggestion }}
+        </button>
+      </div>
+
+      <div class="ai-composer">
+        <textarea
+          nz-input
+          rows="2"
+          [(ngModel)]="input"
+          placeholder="问点什么… Enter 发送，Shift+Enter 换行"
+          [disabled]="streaming"
+          (keydown)="onKeydown($event)"></textarea>
+        <div class="composer-actions">
+          <button *ngIf="streaming" nz-button nzSize="small" (click)="stop()">停止</button>
+          <button nz-button nzType="primary" nzSize="small" [disabled]="!input.trim() || streaming" (click)="send()">
+            发送
+          </button>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</nz-drawer>

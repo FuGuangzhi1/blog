@@ -19,6 +19,32 @@
   <img src="docs/images/angular-login-mobile.png" alt="Angular 后台移动端登录页" width="260" />
 </p>
 
+### AI 与数据能力
+
+<p align="center">
+  <img src="docs/images/angular-ai-settings.png" alt="AI 设置" width="49%" />
+  <img src="docs/images/angular-analytics.png" alt="数据洞察" width="49%" />
+</p>
+
+<p align="center">
+  <img src="docs/images/angular-data-lab.png" alt="数据实验室" width="49%" />
+  <img src="docs/images/blog-ai-assistant.png" alt="博客 AI 助手" width="49%" />
+</p>
+
+<p align="center">
+  <img src="docs/images/blog-ai-summary.png" alt="文章 AI 导读" width="72%" />
+</p>
+
+### 小工具
+
+<p align="center">
+  <img src="docs/images/blog-tools.png" alt="博客小工具" width="82%" />
+</p>
+
+<p align="center">
+  <img src="docs/images/blog-whack-a-mole.png" alt="坤坤打地鼠" width="82%" />
+</p>
+
 ## 目录结构
 
 ```
@@ -104,6 +130,7 @@ scripts\seed-data.bat
 - 创作中心：文章列表、标题搜索、分页、编辑与删除，进入需登录
 - 写文章：Markdown 编辑器、分类选择、封面地址、未保存离开提醒；编辑器代码按路由懒加载
 - 文章页：关键词搜索、分类筛选、分页、详情弹窗，支持登录用户评论与未登录匿名评论
+- 小工具：PDF 合并、PDF/Excel/Word 互转、图片压缩/水印/ICO、二维码生成、MP4 转 GIF（GIF 需管理员，其余访客可用并限流）
 - 首页：展示最新文章与文章分类入口，点击直达文章详情或按分类筛选
 - 主题：浅色 / 深色 / 跟随系统、主题色切换，配置保存在 `localStorage`
 - 布局：顶部 / 侧边 / 混合三种导航，内容宽度、导航风格、圆角、密度可实时配置并持久化
@@ -138,6 +165,29 @@ scripts\seed-data.bat
 - 刷新令牌落库（只存 SHA256 哈希），通过 HttpOnly Cookie 传输，支持过期、撤销与轮换
 - 访问令牌过期后前端自动调用 `account/refreshToken` 续期并重试一次
 - 退出登录调用 `account/logout`，服务端撤销刷新令牌
+
+## AI 助手
+
+后台「系统管理 → AI 设置」可以配置任意兼容 OpenAI `/chat/completions` 协议的模型：
+
+- 自定义接口地址、模型名称、API Key、温度、最大输出 Token、系统提示词
+- API Key 使用 AES-GCM 加密后入库，接口只返回掩码，浏览器和日志都拿不到明文
+- 后台 AI 助手会自动带上文章/评论/日记统计作为上下文
+- 博客前台 AI 助手会按当前文章或关键词检索站内文章，回答中可引用标题
+- 文章详情页「AI 导读」用流式输出生成 3-5 条要点
+- 前台匿名接口按 IP 限流；后台接口需要「主角」角色
+- 开发环境允许 `http://localhost`（Ollama 等本地模型），生产环境只允许公网 HTTP(S)
+- 升级已有数据库后执行一次 `scripts\db-migrate.bat`，创建 `AiSetting` 表
+- Key 的加密密钥来自 `JWTToken__Secret`，更换 JWT 密钥后需要重新填写 Key
+
+常用配置示例：
+
+| 服务 | 接口地址 | 模型 |
+|---|---|---|
+| OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` |
+| DeepSeek | `https://api.deepseek.com/v1` | `deepseek-chat` |
+| 通义千问 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus` |
+| Ollama（仅开发） | `http://localhost:11434/v1` | `qwen2.5:7b` |
 
 ## 生产部署
 
@@ -271,6 +321,20 @@ E2E 默认使用系统 Edge（`channel: 'msedge'`），无需额外下载浏览�
 - 工具栏、表单、按钮、标签、弹窗、抽屉统一圆角与间距。
 - 系统日志页移除遗留的“条件查看”灰色浮层，改为筛选卡片 + 可关闭的条件标签 + 表格卡片。
 
+## 体验、AI 与数据能力升级（2026-12-05）
+
+- **后台密度与可读性**：全局字号收敛到 13px，表格表头 12.5px；内容区恢复可见滚动条，表格内容按视口自适应并吸顶表头。
+- **侧栏悬停修复**：未选中项 hover 使用正文色 + 浅色底，选中项保持主色底 + 白字；暗色主题同步处理。
+- **Tab 批量操作**：右键页签可关闭当前/其他/左侧/右侧/全部，支持中键关闭；关闭后持久化，直接打开 URL 也会自动补页签。
+- **AI 设置**：支持任意 OpenAI 兼容接口、自定义模型与 Key；Key AES-GCM 加密入库，只返回掩码；支持连接测试。
+- **后台 AI 助手**：全局悬浮入口，流式输出，上下文包含文章/评论/日记统计。
+- **博客 AI**：前台悬浮助手 + 文章「AI 导读」，基于当前文章/关键词检索站内内容，流式返回。
+- **数据洞察**：真实文章/评论趋势、类型分布、热度排行与 KPI 卡片，ECharts 渲染。
+- **数据实验室**：浏览器端生成 10 万条事件，CDK 虚拟滚动只渲染可视行，支持筛选、排序、聚合与 CSV 导出。
+- **博客小工具**：重做卡片式工具页，补齐 PDF 合并、PDF→Word、Excel→Word，接入已有的 PDF/Excel 互转、图片压缩/水印/ICO、二维码；文件转换接口按 IP 限流，输出自动清理 Spire 评估水印。
+- **坤坤打地鼠**：改为 React 状态驱动，补上 30 秒倒计时、命中/扣分飘字、结算面板与计时器清理；重做深绿草坪棋盘、地洞与弹出动画。
+- **依赖升级**：新增 `echarts` 与显式 `@angular/cdk` 依赖；数据洞察/数据实验室按路由懒加载。
+
 ## 质量与权限补强（2026-12-04）
 
 - **修复会话同步**：Angular 刷新令牌成功后同步内存令牌，F5/401 续期后聊天、上传不再丢失当前用户；React 刷新失败会清理登录态并通知页面。
@@ -281,13 +345,13 @@ E2E 默认使用系统 Edge（`channel: 'msedge'`），无需额外下载浏览�
 - **修复功能问题**：后台编辑文章不再增加热度；字典接口失败不再导致后台内容区空白；文件地址统一存相对路径；文章列表改为服务端分页，不再只显示前 50 篇。
 - **清理遗留代码**：删除未被注册、仍保留“刷新令牌当访问令牌”旧逻辑的鉴权过滤器，避免以后误启用。
 - **登录页重做**：Angular 后台登录页改为左右分屏的深色品牌区 + 浅色玻璃卡片，补充渐变标题、验证码刷新、响应式与减弱动效支持，并修复暗色主题下按钮/复选框文字不可见的问题。
-- **测试与 CI**：后端测试增至 44 个；Angular 单测 10 个、React 单测 6 个；根目录新增 `.github/workflows/ci.yml`，三个项目分别执行 lint、测试与构建。
+- **测试与 CI**：后端测试增至 53 个；Angular 单测 16 个、React 单测 6 个；根目录新增 `.github/workflows/ci.yml`，三个项目分别执行 lint、测试与构建。
 - **Lint 门禁**：Angular 的 `any`/`console`/组件选择器规则由关闭改为 warning，React 增加 `no-console` 警告，`npm test` 统一走 Vitest。
 
 ### 验证结果
 
 ```bash
-cd Blog.Fu.API-main && dotnet test            # 44 passed
+cd Blog.Fu.API-main && dotnet test            # 53 passed
 cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build
 cd blog-fu-react-master && npm run lint && npm test && npm run build
 ```

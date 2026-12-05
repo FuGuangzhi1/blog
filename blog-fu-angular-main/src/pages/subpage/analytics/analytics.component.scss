@@ -1,0 +1,211 @@
+/* 新增人：fgz 新增时间：2026-12-05 10:00 新增内容：数据洞察页样式 */
+.analytics-page {
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .page-subtitle {
+    margin: 0;
+    color: #8a97aa;
+    font-size: 12.5px;
+  }
+
+  .head-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .range-select {
+    min-width: 112px;
+    background: #f4f7fb;
+    border-radius: 8px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .kpi-card {
+    border-radius: 12px;
+
+    ::ng-deep .ant-card-body {
+      padding: 14px;
+    }
+  }
+
+  .kpi-body {
+    display: flex;
+    gap: 11px;
+    align-items: center;
+  }
+
+  .kpi-icon {
+    display: grid;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+    border-radius: 10px;
+    place-items: center;
+
+    &.blue { color: #2563eb; background: #eaf2ff; }
+    &.cyan { color: #0891b2; background: #e6f8fb; }
+    &.amber { color: #d97706; background: #fff5e5; }
+    &.violet { color: #7c3aed; background: #f1ebff; }
+    &.rose { color: #e11d48; background: #ffeaf0; }
+    &.green { color: #059669; background: #e8f9f1; }
+  }
+
+  .kpi-label {
+    display: block;
+    margin-bottom: 2px;
+    color: #8a97aa;
+    font-size: 11.5px;
+  }
+
+  .kpi-value {
+    color: #1f2d3d;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .chart-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+    gap: 14px;
+  }
+
+  .chart-card {
+    position: relative;
+    border-radius: 14px;
+
+    ::ng-deep .ant-card-head {
+      min-height: 44px;
+      padding: 0 16px;
+    }
+
+    ::ng-deep .ant-card-body {
+      padding: 10px 14px 14px;
+    }
+  }
+
+  .card-hint {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    color: #a0adbf;
+    font-size: 11px;
+  }
+
+  .chart {
+    width: 100%;
+    height: 288px;
+  }
+
+  .top-card {
+    grid-column: 1 / 2;
+  }
+
+  .top-chart {
+    height: 300px;
+  }
+
+  .type-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding-top: 4px;
+  }
+
+  .type-row {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) 42px;
+    gap: 10px;
+    align-items: center;
+    color: #5d6b7e;
+    font-size: 12px;
+
+    strong {
+      color: #28364a;
+      text-align: right;
+    }
+  }
+
+  .type-bar {
+    height: 7px;
+    overflow: hidden;
+    background: #eef2f8;
+    border-radius: 4px;
+
+    i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #06b6d4);
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+  }
+}
+
+@media (max-width: 1200px) {
+  .analytics-page .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .analytics-page {
+    .kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .chart-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .top-card {
+      grid-column: auto;
+    }
+  }
+}
+
+:host-context(html[data-theme='dark']) .analytics-page {
+  .page-subtitle,
+  .kpi-label,
+  .card-hint,
+  .type-row {
+    color: #9aa7ba;
+  }
+
+  .kpi-value,
+  .type-row strong {
+    color: #e6eefc;
+  }
+
+  .range-select {
+    background: #202531;
+  }
+
+  .type-bar {
+    background: #2a3140;
+  }
+
+  .kpi-icon {
+    &.blue { background: rgba(37, 99, 235, 0.18); }
+    &.cyan { background: rgba(8, 145, 178, 0.18); }
+    &.amber { background: rgba(217, 119, 6, 0.18); }
+    &.violet { background: rgba(124, 58, 237, 0.18); }
+    &.rose { background: rgba(225, 29, 72, 0.18); }
+    &.green { background: rgba(5, 150, 105, 0.18); }
+  }
+}

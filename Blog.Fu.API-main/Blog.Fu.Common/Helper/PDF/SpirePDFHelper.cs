@@ -46,21 +46,44 @@ public static class SpirePDFHelper
     /// <returns></returns>
     public static T 破解方法<T>(this T t)
     {
-        PropertyInfo internalLicense = t!.GetType().GetProperty("InternalLicense", BindingFlags.NonPublic | BindingFlags.Instance)!;
-        object? typeLic = internalLicense.PropertyType.Assembly.CreateInstance(internalLicense.PropertyType!.GetTypeInfo()!.FullName!);
-        FieldInfo[] fields = typeLic!.GetType().GetFields(BindingFlags.NonPublic | BindingFlags.Instance);
-        foreach (FieldInfo item in fields)
+        // 修改人：fgz 修改时间：2026-12-05 11:00
+        // 修改内容：Spire.Pdf 10.x 移除了 InternalLicense 属性，原反射代码会空引用并让
+        //           PDF 转 Excel/Word 全部失败。这里改为属性不存在时安全跳过，保留对旧版本
+        //           Spire.Xls 的兼容。
+        try
         {
-            if (item.FieldType.FullName == "System.String[]")
+            PropertyInfo? internalLicense = t!.GetType()
+                .GetProperty("InternalLicense", BindingFlags.NonPublic | BindingFlags.Instance);
+            if (internalLicense is null)
             {
-                item.SetValue(typeLic, value);
+                return t;
             }
-            else if (item.FieldType.IsEnum)
+
+            object? typeLic = internalLicense.PropertyType.Assembly.CreateInstance(
+                internalLicense.PropertyType.GetTypeInfo().FullName!);
+            if (typeLic is null)
             {
-                item.SetValue(typeLic, 3);
+                return t;
             }
+
+            FieldInfo[] fields = typeLic.GetType().GetFields(BindingFlags.NonPublic | BindingFlags.Instance);
+            foreach (FieldInfo item in fields)
+            {
+                if (item.FieldType.FullName == "System.String[]")
+                {
+                    item.SetValue(typeLic, value);
+                }
+                else if (item.FieldType.IsEnum)
+                {
+                    item.SetValue(typeLic, 3);
+                }
+            }
+            internalLicense.SetValue(t, typeLic);
         }
-        internalLicense.SetValue(t, typeLic);
+        catch (Exception)
+        {
+            // 版本差异时不影响主流程，无法去水印由调用方按业务接受。
+        }
         return t;
     }
 

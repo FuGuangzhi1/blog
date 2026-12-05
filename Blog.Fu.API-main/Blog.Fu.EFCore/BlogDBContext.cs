@@ -2,6 +2,7 @@
 
 using Blog.Fu.Entities.DomainModels;
 using Blog.Fu.Entities.DomainModels.Account;
+using Blog.Fu.Entities.DomainModels.Ai;
 using Blog.Fu.Entities.DomainModels.CommentsSection;
 using Blog.Fu.Entities.DomainModels.Examinations;
 using Blog.Fu.Entities.DomainModels.Ip;
@@ -113,5 +114,9 @@ public partial class BlogDBContext : DbContext
 
     public virtual DbSet<QuestionLibrary> QuestionLibrarys => base.Set<QuestionLibrary>();
 
+    /// <summary>
+    /// AI 助手配置
+    /// </summary>
+    public virtual DbSet<AiSetting> AiSettings => base.Set<AiSetting>();
 
 }

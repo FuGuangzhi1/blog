@@ -1,0 +1,79 @@
+/* 新增人：fgz 新增时间：2026-12-05 10:30 新增内容：文章 AI 导读样式 */
+.ai-summary-entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 16px;
+  margin: 18px 0;
+  background: linear-gradient(135deg, #f4f8ff, #f2fdff);
+  border: 1px solid #e1edff;
+  border-radius: 12px;
+
+  span {
+    color: #7b8a9e;
+    font-size: 12px;
+  }
+}
+
+.ai-summary-card {
+  padding: 16px;
+  margin: 18px 0;
+  background: linear-gradient(135deg, #f8fbff, #f5fdff);
+  border: 1px solid #e1edff;
+  border-radius: 14px;
+
+  header {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .ai-summary-title {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2563eb;
+  }
+
+  .ai-summary-actions {
+    display: inline-flex;
+    gap: 2px;
+  }
+
+  .ai-summary-body p {
+    margin: 0;
+    color: #344256;
+    font-size: 13px;
+    line-height: 1.85;
+    white-space: pre-wrap;
+  }
+
+  .ai-summary-loading {
+    margin-top: 6px;
+    color: #7b8a9e;
+    font-size: 12px;
+  }
+
+  .ai-summary-error {
+    margin-top: 6px;
+    color: #cf1322;
+    font-size: 12px;
+  }
+}
+
+html[data-theme='dark'] {
+  .ai-summary-entry,
+  .ai-summary-card {
+    background: rgba(30, 136, 229, 0.08);
+    border-color: rgba(30, 136, 229, 0.18);
+  }
+
+  .ai-summary-body p {
+    color: #dbe4f3;
+  }
+}
