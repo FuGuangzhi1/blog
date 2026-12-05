@@ -23,7 +23,6 @@
     "@angular/platform-browser": "^21.2.27",
     "@angular/router": "^21.2.27",
     "@microsoft/signalr": "^7.0.0",
-    "animate.css": "^4.1.1",
     "echarts": "^6.1.0",
     "loaders.css": "^0.1.2",
     "ng-zorro-antd": "^21.3.3",

@@ -409,6 +409,22 @@ public sealed class ApiIntegrationTests
         Assert.AreEqual("image/jpeg", response.Content.Headers.ContentType?.MediaType);
     }
 
+    // 新增人：fgz
+    // 新增时间：2026-12-05 15:50
+    // 新增内容：全局搜索的匿名参数校验：空关键字与超长关键字都应返回 400，避免全表 LIKE 被滥用。
+    [TestMethod]
+    public async Task GlobalSearch_InvalidKeyword_ReturnsBadRequest()
+    {
+        (HttpStatusCode emptyStatus, _) = await SendAsync(
+            _anonymous, HttpMethod.Get, "/api/search/queryGlobalSearch?keyword=");
+        Assert.AreEqual(HttpStatusCode.BadRequest, emptyStatus);
+
+        string tooLong = new('a', 51);
+        (HttpStatusCode longStatus, _) = await SendAsync(
+            _anonymous, HttpMethod.Get, $"/api/search/queryGlobalSearch?keyword={tooLong}");
+        Assert.AreEqual(HttpStatusCode.BadRequest, longStatus);
+    }
+
     private static byte[] CreateBlankPdf()
     {
         using PdfSharp.Pdf.PdfDocument document = new();

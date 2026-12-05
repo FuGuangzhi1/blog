@@ -1,7 +1,7 @@
 import './App.scss';
 import './theme/theme.scss';
-import type { ReactNode } from 'react';
-import { HashRouter } from 'react-router-dom';
+import { useEffect, type ReactNode } from 'react';
+import { BrowserRouter, useNavigate } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import enUS from 'antd/locale/en_US';
@@ -24,6 +24,32 @@ function AntdLocaleProvider({ children }: { children: ReactNode }) {
   return <ConfigProvider locale={lang === 'zh' ? zhCN : enUS}>{children}</ConfigProvider>;
 }
 
+// 新增人：fgz
+// 新增时间：2026-12-05 16:35
+// 新增内容：HashRouter 迁移到 BrowserRouter 后，旧版 #/blog?articleId=xxx 链接自动跳转到
+//           /blog/xxx，避免已分享的链接失效。
+function LegacyHashRedirect() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash.startsWith('#/')) {
+      return;
+    }
+    const raw = hash.slice(1);
+    const url = new URL(raw, window.location.origin);
+    const articleId = url.searchParams.get('articleId');
+    url.searchParams.delete('articleId');
+    const path = articleId ? `/blog/${articleId}` : url.pathname;
+    const search = url.searchParams.toString();
+    const target = `${path}${search ? `?${search}` : ''}`;
+    window.history.replaceState(null, '', target);
+    navigate(target, { replace: true });
+  }, [navigate]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <ThemeProvider>
@@ -31,9 +57,10 @@ export default function App() {
         <I18nProvider>
           <AntdLocaleProvider>
             <AuthProvider>
-              <HashRouter>
+              <BrowserRouter>
+                <LegacyHashRedirect />
                 <RouteConfig />
-              </HashRouter>
+              </BrowserRouter>
             </AuthProvider>
           </AntdLocaleProvider>
         </I18nProvider>

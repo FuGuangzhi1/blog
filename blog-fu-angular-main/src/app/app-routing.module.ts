@@ -6,6 +6,7 @@ import { NotFoundComponent } from 'src/pages/commpots/notFound/notFound.componen
 import { IndexComponent } from 'src/pages/index/index.component';
 import { LayoutComponent } from 'src/pages/layout/layout.component';
 import { LoginGuard } from 'src/shared/uilts/loginGuard';
+import { AdminGuard } from 'src/shared/uilts/adminGuard';
 
 const routes: Routes = [
   {
@@ -71,6 +72,7 @@ const routes: Routes = [
       },
       {
         path: 'dictionaryData',
+        canActivate: [AdminGuard],
         loadChildren: () =>
           import('../pages/subpage/dictionaryData/dictionaryData.module').then(
             (dictionaryData) => dictionaryData.DictionaryDataModule
@@ -79,6 +81,7 @@ const routes: Routes = [
       },
       {
         path: 'log',
+        canActivate: [AdminGuard],
         loadChildren: () =>
           import('../pages/subpage/log/log.module').then(
             (log) => log.LogModule
@@ -106,6 +109,7 @@ const routes: Routes = [
       // 新增人：fgz 新增时间：2026-12-04 11:30 新增内容：回收站路由
       {
         path: 'recycle',
+        canActivate: [AdminGuard],
         loadChildren: () =>
           import('../pages/subpage/recycle/recycle.module').then(
             (recycle) => recycle.RecycleModule
@@ -114,6 +118,7 @@ const routes: Routes = [
       },
       {
         path: 'permissions',
+        canActivate: [AdminGuard],
         loadChildren: () =>
           import('../pages/subpage/permissions/permissions.module').then(
             (permissions) => permissions.PermissionsModule
@@ -130,6 +135,7 @@ const routes: Routes = [
       },
       {
         path: 'role',
+        canActivate: [AdminGuard],
         loadChildren: () =>
           import('../pages/subpage/role/role.module').then(
             (role) => role.RoleModule
@@ -138,6 +144,7 @@ const routes: Routes = [
       },
       {
         path: 'study',
+        canActivate: [AdminGuard],
         loadChildren: () =>
           import('../pages/subpage/study/study.module').then(
             (study) => study.StudyModule
@@ -146,6 +153,7 @@ const routes: Routes = [
       },
       {
         path: 'userManage',
+        canActivate: [AdminGuard],
         loadChildren: () =>
           import('../pages/subpage/userManage/userManage.module').then(
             (userManage) => userManage.UserManageModule
@@ -163,6 +171,7 @@ const routes: Routes = [
       },
       {
         path: 'aiSetting',
+        canActivate: [AdminGuard],
         loadChildren: () =>
           import('../pages/subpage/aiSetting/aiSetting.module').then(
             (aiSetting) => aiSetting.AiSettingModule
@@ -171,6 +180,7 @@ const routes: Routes = [
       },
       {
         path: 'analytics',
+        canActivate: [AdminGuard],
         loadChildren: () =>
           import('../pages/subpage/analytics/analytics.module').then(
             (analytics) => analytics.AnalyticsModule
@@ -179,6 +189,7 @@ const routes: Routes = [
       },
       {
         path: 'dataLab',
+        canActivate: [AdminGuard],
         loadChildren: () =>
           import('../pages/subpage/dataLab/dataLab.module').then(
             (dataLab) => dataLab.DataLabModule

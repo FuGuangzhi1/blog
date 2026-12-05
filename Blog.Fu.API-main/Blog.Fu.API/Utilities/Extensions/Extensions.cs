@@ -106,6 +106,15 @@ internal static partial class Extensions
             throw new InvalidOperationException(
                 "JWTToken:Secret 未配置或长度不足 32 字节。请通过环境变量 JWTToken__Secret 配置一个随机长密钥。");
         }
+        // 新增人：fgz
+        // 新增时间：2026-12-05 15:12
+        // 新增内容：JWT 已开启 Issuer/Audience 校验，启动时一并确认这两项非空，避免部署时漏配导致全部 token 失效。
+        if (string.IsNullOrWhiteSpace(jWTTokenOptions.Issuer)
+            || string.IsNullOrWhiteSpace(jWTTokenOptions.Audience))
+        {
+            throw new InvalidOperationException(
+                "JWTToken:Issuer 或 JWTToken:Audience 未配置。请通过环境变量 JWTToken__Issuer / JWTToken__Audience 配置。");
+        }
 
         _ = services.AddSingleton(typeof(JWTTokenHelper));
         _ = services.AddSingleton(jWTTokenOptions);
@@ -244,9 +253,13 @@ internal static partial class Extensions
         string url = Path.Combine(hostingEnvironment.WebRootPath, "language", filePath, $"{language}.json");
 
         // 使用 ConcurrentDictionary 缓存语言文件
+        // 修改人：fgz
+        // 修改时间：2026-12-05 15:42
+        // 修改内容：Lazy 内同步调用 .Result 会阻塞线程并把文件异常包成 AggregateException；
+        //           改为同步读取方法，保持缓存语义的同时避免同步等待异步任务。
         var dictionary = LanguageDictionaries.GetOrAdd(url, new Lazy<IDictionary<string, string>>(() =>
         {
-            return ReadLanguageDictionaryAsync(url).Result;
+            return ReadLanguageDictionary(url);
         }));
 
         // 修改人：fgz
@@ -256,19 +269,24 @@ internal static partial class Extensions
         return dictionary.Value.TryGetValue(key, out var value) ? value : key;
     }
 
-    private static async Task<IDictionary<string, string>> ReadLanguageDictionaryAsync(string url)
+    // 修改人：fgz
+    // 修改时间：2026-12-05 15:42
+    // 修改内容：由 async 改为同步读取，配合 Lazy 缓存使用；文件缺失时返回空字典，
+    //           由调用方回退到 key 本身，不再抛 FileNotFoundException。
+    private static IDictionary<string, string> ReadLanguageDictionary(string url)
     {
         // 使用 SemaphoreSlim 确保只有一个线程读取文件
-        await semaphore.WaitAsync();
+        semaphore.Wait();
         try
         {
             if (!File.Exists(url))
             {
-                throw new FileNotFoundException($"Language file not found: {url}");
+                return new Dictionary<string, string>();
             }
 
-            string languageJson = await File.ReadAllTextAsync(url);
-            return languageJson.ToObject<IDictionary<string, string>>()!;
+            string languageJson = File.ReadAllText(url);
+            return languageJson.ToObject<IDictionary<string, string>>()
+                ?? new Dictionary<string, string>();
         }
         finally
         {

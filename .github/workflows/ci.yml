@@ -24,7 +24,7 @@ jobs:
       - name: Build
         run: dotnet build Blog.Fu.sln --no-restore --configuration Release
       - name: Test
-        run: dotnet test Blog.Fu.Test/Blog.Fu.Test.csproj --no-build --configuration Release --verbosity normal
+        run: dotnet test Blog.Fu.Test/Blog.Fu.Test.csproj --no-build --configuration Release --verbosity normal --collect:"XPlat Code Coverage"
 
   angular:
     name: Angular Admin
@@ -71,6 +71,3 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
-        env:
-          # CRA 会把 warning 当成 error（CI=true），这里保留构建产物，告警由 lint 单独统计。
-          CI: ""

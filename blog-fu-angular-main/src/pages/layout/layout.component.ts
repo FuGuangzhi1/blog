@@ -1,8 +1,10 @@
-import { Component, HostListener, OnInit, effect, inject } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, effect, inject, signal } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnimationHomeRoute } from 'src/shared/uilts/animations';
 import { GlobalService } from 'src/shared/services/global.service';
 import { HomeService, Tab } from 'src/shared/services/home.service';
-import { get } from 'src/shared/uilts/localStorage';
+import { get, safeJsonParse } from 'src/shared/uilts/localStorage';
 import { CacheService } from 'src/shared/services/cache.service';
 import { LoginService } from 'src/shared/services/login.service';
 import { I18nService, Lang } from 'src/shared/i18n/i18n.service';
@@ -22,6 +24,15 @@ export class LayoutComponent implements OnInit {
   protected loginService = inject(LoginService);
   protected i18n = inject(I18nService);
   protected globalConfig = inject(GlobalConfigService);
+
+  // 新增人：fgz
+  // 新增时间：2026-12-05 15:58
+  // 新增内容：后台窄屏适配。移动端不再使用固定 236px 侧栏，改为可开合的抽屉菜单，
+  //           且移动端开合状态不写入全局 sidebarCollapsed 偏好。
+  private readonly breakpointObserver = inject(BreakpointObserver);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly isMobile = signal(false);
+  protected readonly mobileMenuOpen = signal(false);
 
   // 新增人：fgz 新增时间：2026-12-05 09:10
   // 新增内容：Tab 右键菜单状态与批量关闭入口。
@@ -60,7 +71,21 @@ export class LayoutComponent implements OnInit {
    * 顶栏折叠按钮
    */
   public toggleCollapse(): void {
+    // 修改人：fgz
+    // 修改时间：2026-12-05 15:58
+    // 修改内容：移动端点击顶栏菜单按钮改为开合抽屉，桌面端仍切换侧栏折叠。
+    if (this.isMobile()) {
+      this.mobileMenuOpen.update((open) => !open);
+      return;
+    }
     this.onCollapsedChange(!this.homeService.isCollapsed);
+  }
+
+  /**
+   * 关闭移动端抽屉菜单
+   */
+  public closeMobileMenu(): void {
+    this.mobileMenuOpen.set(false);
   }
 
   /**
@@ -171,16 +196,42 @@ export class LayoutComponent implements OnInit {
   ngOnInit() {
     this.homeService.initData();
     this.homeService.isCollapsed = this.globalConfig.config().sidebarCollapsed;
-    const tabMenu = get('tabMenu');
+
+    // 新增人：fgz
+    // 新增时间：2026-12-05 15:58
+    // 新增内容：监听窄屏断点，切换移动端抽屉布局；恢复桌面宽度时自动关闭抽屉。
+    this.breakpointObserver
+      .observe('(max-width: 991.98px)')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        this.isMobile.set(result.matches);
+        if (!result.matches) {
+          this.mobileMenuOpen.set(false);
+        }
+      });
+
+    // 修改人：fgz
+    // 修改时间：2026-12-05 15:58
+    // 修改内容：tabMenu 直接 JSON.parse 在 localStorage 损坏时会中断布局初始化；
+    //           改用 safeJsonParse 并校验数组结构，异常数据回退默认页签。
+    const tabMenu = safeJsonParse<Tab[]>(get('tabMenu'), (value): value is Tab[] =>
+      Array.isArray(value)
+      && value.every((item) => typeof item === 'object'
+        && item !== null
+        && typeof (item as Tab).path === 'string'
+        && typeof (item as Tab).menuName === 'string')
+    );
     if (tabMenu) {
       const { url } = this.homeService.router;
-      this.homeService.tabs = JSON.parse(tabMenu);
+      this.homeService.tabs = tabMenu;
       const { menuName, parentName } =
         this.homeService.tabs.find(
           (x) => x.path === url.replace('/home/', '')
         ) || {};
       this.homeService.navigationStairName = parentName ?? '';
       this.homeService.navigationFoxbaseName = menuName ?? '';
+    } else if (get('tabMenu')) {
+      console.warn('tabMenu 数据已损坏，已忽略本地页签缓存');
     }
   }
 }

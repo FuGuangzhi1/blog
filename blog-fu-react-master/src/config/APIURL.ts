@@ -8,12 +8,16 @@
 const normalize = (url: string): string =>
   url.endsWith("/") ? url : `${url}/`;
 
+// 修改人：fgz
+// 修改时间：2026-12-05 16:20
+// 修改内容：CRA 的 process.env.REACT_APP_* 改为 Vite 的 import.meta.env.VITE_*；
+//           默认仍为同源 /api/，生产部署方式不变。
 export const BASE_URL = normalize(
-  process.env.REACT_APP_API_BASE_URL ?? "/api/"
+  import.meta.env.VITE_API_BASE_URL ?? "/api/"
 );
 
 export const IMG_URL = normalize(
-  process.env.REACT_APP_IMG_BASE_URL ?? "/"
+  import.meta.env.VITE_IMG_BASE_URL ?? "/"
 );
 
 // 新增人：fgz

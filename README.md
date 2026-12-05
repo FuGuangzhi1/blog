@@ -51,7 +51,7 @@
 blog/
 ├─ Blog.Fu.API-main/        API（Blog.Fu.sln、Blog.Fu.API、Blog.Fu.Test 等）
 ├─ blog-fu-angular-main/    后台管理（Angular 21 + ng-zorro）
-├─ blog-fu-react-master/    博客前台（React 19 + Ant Design 6）
+├─ blog-fu-react-master/    博客前台（React 19 + Vite 8 + Ant Design 6）
 ├─ scripts/                 一键安装 / 启动 / 测试 / 清理脚本
 ├─ docs/                    架构说明与界面预览图
 ├─ .github/workflows/       CI（API / Angular / React）
@@ -102,7 +102,7 @@ blog/
 3. 正式库：SQL Server（输入服务器、库名、账号、密码）
 4. 清除本地覆盖
 
-切换结果写入 `Blog.Fu.APIppsettings.local.json`（已 gitignore），优先级最高，重启 API 生效。
+切换结果写入 `Blog.Fu.API-main\Blog.Fu.API\appsettings.local.json`（已 gitignore），优先级最高，重启 API 生效。
 生产部署建议仍用环境变量 `ConnectionStrings__Default` + `UseSQL`，不要把正式库密码长期留在本地文件里。
 
 ## 测试数据
@@ -129,7 +129,7 @@ scripts\seed-data.bat
 - 登录：账号/邮箱 + 密码 + 图形验证码，支持“记住账号”（不保存密码），token 过期自动清理登录态
 - 创作中心：文章列表、标题搜索、分页、编辑与删除，进入需登录
 - 写文章：Markdown 编辑器、分类选择、封面地址、未保存离开提醒；编辑器代码按路由懒加载
-- 文章页：关键词搜索、分类筛选、分页、详情弹窗，支持登录用户评论与未登录匿名评论
+- 文章页：关键词搜索、分类筛选、分页，文章详情为独立路由 `/blog/:id`（可直接分享与抓取），支持登录用户评论与未登录匿名评论
 - 小工具：PDF 合并、PDF/Excel/Word 互转、图片压缩/水印/ICO、二维码生成、MP4 转 GIF（GIF 需管理员，其余访客可用并限流）
 - 首页：展示最新文章与文章分类入口，点击直达文章详情或按分类筛选
 - 主题：浅色 / 深色 / 跟随系统、主题色切换，配置保存在 `localStorage`
@@ -151,9 +151,9 @@ scripts\seed-data.bat
 | 测试 | http://localhost:5100 | http://localhost:4201 | http://localhost:3001 | `Blog.Fu.API\blog-test.db` |
 | 正式 | http://localhost:1000 | 由 Nginx/IIS 托管 | 由 Nginx/IIS 托管 | 环境变量指定 |
 
-默认管理员：**`1314520` / `Fgz123456`**（首次登录后请立即修改）。
+默认管理员账号：`1314520`。开发/测试环境的种子密码仅用于本地调试，请勿在生产沿用。
 
-生产环境建议首次启动前设置 `Security__InitialAdminPassword`：只要数据库里仍是默认密码，API 启动时会自动替换为环境变量中的新密码；若未设置且仍在使用默认密码，启动日志会给出警告。修改过密码的账号不会被覆盖。
+**生产环境必须在首次启动前设置 `Security__InitialAdminPassword`（至少 8 位）**：只要数据库里仍是种子密码，API 启动时会自动替换为新密码；若未设置且仍在使用种子密码，API 会拒绝启动。修改过密码的账号不会被覆盖。
 
 - 开发接口文档（Scalar）：<http://localhost:1000/scalar/v1>
 - 测试接口文档（Scalar）：<http://localhost:5100/scalar/v1>
@@ -215,8 +215,28 @@ set Swagger__Enabled=false
 前端默认使用**同源相对地址**：
 
 - Angular 生产包请求 `/api/`，图片走同源，由 Nginx/IIS 把 `/api` 反向代理到 API。
-- React 生产包默认也请求 `/api/`；如需独立域名，在构建前设置 `REACT_APP_API_BASE_URL` / `REACT_APP_IMG_BASE_URL`。
+- React 生产包默认也请求 `/api/`；如需独立域名，在构建前设置 `VITE_API_BASE_URL` / `VITE_IMG_BASE_URL`。
 - 仓库中不再包含任何公网 IP 或明文 HTTP 接口地址，避免 AccessToken / 刷新 Cookie 在链路上泄露。
+
+### React 前端路由（BrowserRouter）
+
+React 前台已从 HashRouter 迁移到 BrowserRouter，文章详情使用 `/blog/:id`。静态服务器必须把未知路径回退到 `index.html`，否则刷新深链接会 404。
+
+Nginx 示例：
+
+```nginx
+location / {
+    try_files $uri $uri/ /index.html;
+}
+
+location /api/ {
+    proxy_pass http://127.0.0.1:1000/api/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+```
+
+IIS 需要在站点根目录配置 URL Rewrite，把非文件、非目录请求重写到 `/index.html`。旧版 `#/blog?articleId=xxx` 链接会在前端自动跳转到 `/blog/xxx`。
 
 > 生产环境必须使用 HTTPS。仓库里不含任何真实密钥，JWT 密钥为空或不足 32 字节时 API 会直接启动失败。
 
@@ -354,4 +374,22 @@ E2E 默认使用系统 Edge（`channel: 'msedge'`），无需额外下载浏览�
 cd Blog.Fu.API-main && dotnet test            # 53 passed
 cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build
 cd blog-fu-react-master && npm run lint && npm test && npm run build
+```
+
+## 全面优化（2026-12-05）
+
+- **认证与口令**：JWT 开启 Issuer/Audience 校验；生产环境默认管理员未改密且未配置 `Security__InitialAdminPassword` 时拒绝启动；README 不再公开明文密码。
+- **SignalR 越权**：私聊分组只允许加入 JWT 中的当前用户，聊天室组名限定 `room-{guid}`。
+- **匿名接口**：全局搜索改为数据库端分页并增加 IP 限流；上传字段值/分段头部上限收紧，`FileSize`/`FileFormat` 超限直接返回。
+- **Angular 后台**：修复 404 组件未声明；窄屏改为抽屉菜单；新增管理员路由守卫（权限/角色/用户/字典/日志/AI/数据页）；localStorage 脏数据安全解析；翻译缓存。
+- **React 前台**：CRA 5 迁移到 Vite 8；HashRouter 改为 BrowserRouter，文章详情独立为 `/blog/:id` 并补充 title/description/canonical/OG；修复编辑器切语言丢稿、列表请求竞态、彩蛋页进入首屏包的问题。
+- **工程化**：新增 `Directory.Build.props` 与 `.editorconfig` 根规则；CI 增加后端覆盖率收集；测试增至后端 59、Angular 21、React 7。
+- **部署要求**：React 使用 BrowserRouter，Nginx/IIS 需配置 SPA fallback（见上文“React 前端路由”）。
+
+### 本轮验证结果
+
+```bash
+cd Blog.Fu.API-main && dotnet build Blog.Fu.sln -c Release && dotnet test   # 59 passed
+cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 21 passed
+cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 7 passed
 ```

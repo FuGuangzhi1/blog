@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Card, Empty, Image, Input, Pagination, Spin, Typography, message } from "antd";
 import { PictureOutlined } from "@ant-design/icons";
 import { useI18n } from "../../i18n/I18nContext";
+import { usePageMeta } from "../../hooks/usePageMeta";
 import { PictureItem } from "../../types/blog";
 import { getPictures } from "../../services/site";
 import { assetUrl } from "../../config/APIURL";
@@ -14,6 +15,12 @@ const PAGE_SIZE = 24;
 
 export default function Gallery() {
   const { t } = useI18n();
+  usePageMeta({ title: t("gallery.title"), description: t("gallery.subtitle") });
+  // 修改人：fgz 修改时间：2026-12-05 16:45
+  // 修改内容：列表请求增加序号并移除 t 依赖，避免快速翻页时旧响应覆盖新结果。
+  const tRef = useRef(t);
+  tRef.current = t;
+  const requestIdRef = useRef(0);
   const [items, setItems] = useState<PictureItem[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -21,6 +28,7 @@ export default function Gallery() {
   const [loading, setLoading] = useState(false);
 
   const load = useCallback(async (): Promise<void> => {
+    const requestId = ++requestIdRef.current;
     setLoading(true);
     try {
       const result = await getPictures({
@@ -28,16 +36,26 @@ export default function Gallery() {
         size: PAGE_SIZE,
         keyword: keyword || undefined,
       });
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
       setItems(result.items);
       setTotal(result.total);
     } catch (error) {
-      message.error(error instanceof Error ? error.message : t("gallery.loadError"));
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
+      message.error(
+        error instanceof Error ? error.message : tRef.current("gallery.loadError")
+      );
       setItems([]);
       setTotal(0);
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
-  }, [page, keyword, t]);
+  }, [page, keyword]);
 
   useEffect(() => {
     void load();

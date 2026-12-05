@@ -173,3 +173,47 @@ nz-header {
     background: rgba(207, 19, 34, 0.18);
   }
 }
+
+/* 新增人：fgz
+   新增时间：2026-12-05 15:58
+   新增内容：窄屏布局适配。移动端使用抽屉菜单后，顶栏收紧、隐藏装饰头像与页脚，
+   内容区减少外边距，保证 375px 宽度下仍可操作。 */
+@media (max-width: 991.98px) {
+  nz-header {
+    gap: 2px;
+    padding: 0 8px;
+  }
+
+  nz-header .cut {
+    gap: 0;
+  }
+
+  nz-avatar {
+    display: none;
+  }
+
+  .ant-layout-footer {
+    display: none;
+  }
+
+  .inner-content {
+    margin: 6px 8px;
+    padding: 10px 4px;
+  }
+
+  .ant-breadcrumb,
+  .ant-tabs {
+    padding-left: 8px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .lang-switch {
+    margin-right: 2px;
+  }
+
+  .ant-layout-header .ant-btn-link {
+    margin-right: 0;
+    padding: 0 4px;
+  }
+}

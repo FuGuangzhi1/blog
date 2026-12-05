@@ -112,6 +112,10 @@ export async function apiRequest<T>(
     if (error instanceof ApiError) {
       throw error;
     }
+    // 新增人：fgz 新增时间：2026-12-05 16:50 新增内容：主动取消的请求原样抛出 AbortError，调用方可静默忽略。
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw error;
+    }
     throw new ApiError("网络异常，请确认 API 是否已启动", 0);
   }
 

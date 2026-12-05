@@ -6,8 +6,6 @@ import { Blog } from "../components/blog/Blog";
 import Home from "../components/home/Home";
 import Main from "../components/main/Main";
 import Creation from "../components/creation/Creation";
-import Eggs from "../components/eggs/Eggs";
-import WhackAMole from "../components/ikun/WhackAMole";
 import Login from "../components/login/Login";
 import { RequireAuth } from "../auth/RequireAuth";
 
@@ -22,6 +20,13 @@ const ArticleEditor = lazy(() => import("../components/creation/ArticleEditor"))
 const DiaryPage = lazy(() => import("../components/diary/Diary"));
 const GalleryPage = lazy(() => import("../components/gallery/Gallery"));
 const AboutPage = lazy(() => import("../components/about/About"));
+const ArticleDetailPage = lazy(() => import("../components/blog/ArticleDetail"));
+
+// 新增人：fgz
+// 新增时间：2026-12-05 16:35
+// 新增内容：彩蛋页改为路由懒加载，qrcode/rxjs 等依赖不再进入首屏主包。
+const EggsPage = lazy(() => import("../components/eggs/Eggs"));
+const WhackAMolePage = lazy(() => import("../components/ikun/WhackAMole"));
 
 const EditorFallback = () => (
   <div style={{ padding: "80px 0", textAlign: "center" }}>
@@ -50,6 +55,15 @@ export default function Route() {
         {
           path: "blog",
           element: <Blog />,
+        },
+        // 新增人：fgz 新增时间：2026-12-05 16:35 新增内容：文章独立详情路由，便于分享与 SEO。
+        {
+          path: "blog/:id",
+          element: (
+            <Suspense fallback={<EditorFallback />}>
+              <ArticleDetailPage />
+            </Suspense>
+          ),
         },
         {
           path: "diary",
@@ -105,11 +119,19 @@ export default function Route() {
         },
         {
           path: "eggs",
-          element: <Eggs />,
+          element: (
+            <Suspense fallback={<EditorFallback />}>
+              <EggsPage />
+            </Suspense>
+          ),
         },
         {
           path: "whackAMole",
-          element: <WhackAMole />,
+          element: (
+            <Suspense fallback={<EditorFallback />}>
+              <WhackAMolePage />
+            </Suspense>
+          ),
         },
       ],
     },

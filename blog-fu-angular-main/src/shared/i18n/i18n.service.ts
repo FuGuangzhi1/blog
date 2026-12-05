@@ -639,13 +639,27 @@ const DICTIONARY: Record<Lang, Record<string, string>> = {
 export class I18nService {
   public readonly lang = signal<Lang>(this.read());
 
+  // 新增人：fgz
+  // 新增时间：2026-12-05 16:10
+  // 新增内容：翻译管道是 impure 的，模板约 189 处 | t 会在每轮变更检测时重复查字典；
+  //           这里按 lang+key+fallback 缓存结果，字典是静态的，缓存有界且无需手动失效。
+  private readonly translateCache = new Map<string, string>();
+
   public constructor() {
     this.apply(this.lang());
   }
 
   public t(key: string, fallback?: string): string {
     const current = this.lang();
-    return DICTIONARY[current][key] ?? DICTIONARY.zh[key] ?? fallback ?? key;
+    const cacheKey = `${current}|${key}|${fallback ?? ''}`;
+    const cached = this.translateCache.get(cacheKey);
+    if (cached !== undefined) {
+      return cached;
+    }
+
+    const value = DICTIONARY[current][key] ?? DICTIONARY.zh[key] ?? fallback ?? key;
+    this.translateCache.set(cacheKey, value);
+    return value;
   }
 
   public setLang(lang: Lang): void {

@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
     "strict": true,
-    "isolatedModules": false,
-    "target": "es5",
+    "isolatedModules": true,
+    "target": "ES2020",
     "lib": [
       "dom",
       "dom.iterable",
@@ -14,11 +14,14 @@
     "allowSyntheticDefaultImports": true,
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
-    "module": "esnext",
-    "moduleResolution": "node",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "noEmit": true,
-    "jsx": "preserve"
+    "jsx": "react-jsx",
+    "types": [
+      "vite/client"
+    ]
   },
   "include": [
     "src"

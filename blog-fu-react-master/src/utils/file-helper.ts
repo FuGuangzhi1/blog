@@ -2,7 +2,8 @@ function dataURLtoBlob(dataurl: string) {
     const arr = dataurl.split(',')
     const mime = arr[0].match(/:(.*?);/)![1]
     const bstr = atob(arr[1])
-    let n = bstr.length, u8arr = new Uint8Array(n);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
     while (n--) {
         u8arr[n] = bstr.charCodeAt(n);
     }
@@ -14,7 +15,7 @@ function downloadFile(url: string, name = 'What\'s the fuvk') {
     a.setAttribute("href", url)
     a.setAttribute("download", name)
     a.setAttribute("target", "_blank")
-    let clickEvent = document.createEvent("MouseEvents");
+    const clickEvent = document.createEvent("MouseEvents");
     clickEvent.initEvent("click", true, true);
     a.dispatchEvent(clickEvent);
 }

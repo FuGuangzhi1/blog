@@ -8,3 +8,10 @@ test('登录页可渲染并加载验证码', async ({ page }) => {
   const captcha = page.locator('#app img').first();
   await expect(captcha).toHaveAttribute('src', /^data:image\/png/, { timeout: 20_000 });
 });
+
+// 新增人：fgz 新增时间：2026-12-05 17:02
+// 新增内容：验证 404 组件已声明为 standalone，未知路由不再因未声明组件而运行时报错。
+test('未知路由显示 404 页面', async ({ page }) => {
+  await page.goto('/#/this-route-does-not-exist');
+  await expect(page.getByText('404')).toBeVisible();
+});

@@ -12,12 +12,15 @@ namespace Blog.Fu.Test;
 [TestClass]
 public sealed class JwtTokenHelperTests
 {
-    private static JWTTokenHelper CreateHelper(string secret = "unit-test-secret-must-be-at-least-32-bytes")
+    private static JWTTokenHelper CreateHelper(
+        string secret = "unit-test-secret-must-be-at-least-32-bytes",
+        string issuer = "test-issuer",
+        string audience = "test-audience")
     {
         return new JWTTokenHelper(new JWTTokenOptions
         {
-            Audience = "test-audience",
-            Issuer = "test-issuer",
+            Audience = audience,
+            Issuer = issuer,
             Expire = 1200,
             LongExpire = 6000,
             Secret = secret
@@ -60,6 +63,25 @@ public sealed class JwtTokenHelperTests
     public void ValidateToken_TokenSignedWithAnotherSecret_ReturnsFalse()
     {
         string token = CreateHelper("another-secret-that-is-long-enough-123456").GetJWTString([new Claim("User", "x")], 60);
+
+        Assert.IsFalse(CreateHelper().ValidateToken(token, out _, out _));
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-05 15:48
+    // 新增内容：开启 Issuer/Audience 校验后，验证同密钥但不同签发方/受众的 token 会被拒绝。
+    [TestMethod]
+    public void ValidateToken_IssuerMismatch_ReturnsFalse()
+    {
+        string token = CreateHelper(issuer: "another-issuer").GetJWTString([new Claim("User", "x")], 60);
+
+        Assert.IsFalse(CreateHelper().ValidateToken(token, out _, out _));
+    }
+
+    [TestMethod]
+    public void ValidateToken_AudienceMismatch_ReturnsFalse()
+    {
+        string token = CreateHelper(audience: "another-audience").GetJWTString([new Claim("User", "x")], 60);
 
         Assert.IsFalse(CreateHelper().ValidateToken(token, out _, out _));
     }

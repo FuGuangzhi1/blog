@@ -17,7 +17,7 @@ beforeAll(() => {
 });
 
 test('加载并展示文章标题', async () => {
-  const fetchMock = vi.spyOn(global, 'fetch').mockImplementation(async (input) => {
+  const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
     const url = String(input);
     const body = url.includes('getArticleTypes') || url.includes('getArticleArchive')
       ? { data: [] }

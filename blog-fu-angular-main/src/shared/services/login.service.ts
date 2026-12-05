@@ -8,6 +8,7 @@ import { ResponseResult } from 'src/shared/uilts/entities';
 import { isError, isMessageAndError } from 'src/shared/uilts/httpContextToken';
 import { blobToDataURI } from '../uilts';
 import { AuthService } from './auth.service';
+import { PermissionService } from './permission.service';
 @Injectable({
   providedIn: 'root',
 })
@@ -32,7 +33,15 @@ export class LoginService {
   // 修改人：fgz 修改时间：2026-12-04 17:55
   // 修改内容：改为 signal，避免 FileReader 回调后不触发变更检测导致验证码一直不显示。
   public readonly imgData = signal('');
-  public constructor(private http: HttpClient, private router: Router, private auth: AuthService) {}
+  // 修改人：fgz
+  // 修改时间：2026-12-05 16:08
+  // 修改内容：登录/退出时清理角色缓存，避免切换账号后仍沿用上一个用户的权限。
+  public constructor(
+    private http: HttpClient,
+    private router: Router,
+    private auth: AuthService,
+    private permission: PermissionService
+  ) {}
 
   public submitForm = (loginData: any): void => {
     this.isLoginOK = true;
@@ -51,6 +60,7 @@ export class LoginService {
         //           2) “记住我”原来把整个登录表单（含密码）escape 后写进 localStorage，等于明文存密码，
         //              改为只记住账号，密码永远不落盘。
         this.auth.setAccessToken(data.accessToken);
+        this.permission.clear();
         window.localStorage.removeItem('token');
         window.localStorage.removeItem('refreshToken');
         set(
@@ -86,6 +96,7 @@ export class LoginService {
   // 新增内容：补上退出登录：清理本地 token/用户信息并回到登录页（原来删了 token 也无法主动退出）。
   public logout = (): void => {
     remove('userInfo');
+    this.permission.clear();
     this.auth.logout();
   };
   public testShow = (): void => {

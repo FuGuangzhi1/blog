@@ -55,7 +55,8 @@ export async function streamAiChat(options: AiStreamOptions): Promise<void> {
 
   const decoder = new TextDecoder("utf-8");
   let buffer = "";
-  while (true) {
+  // 修改人：fgz 修改时间：2026-12-05 16:25 修改内容：ESLint 禁止 while(true) 常量条件，改为等价的 for(;;)。
+  for (;;) {
     const { done, value } = await reader.read();
     if (done) {
       break;

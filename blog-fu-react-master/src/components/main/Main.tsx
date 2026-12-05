@@ -16,6 +16,7 @@ import {
 } from "@ant-design/icons";
 import { Avatar, Button, Empty, Skeleton, message } from "antd";
 import { useI18n } from "../../i18n/I18nContext";
+import { usePageMeta } from "../../hooks/usePageMeta";
 import { useAuth } from "../../auth/AuthContext";
 import { getArticleList, getArticleTypes } from "../../services/blog";
 import { getSiteInfo } from "../../services/site";
@@ -248,6 +249,8 @@ function QuickLinksCard() {
 
 export default function Main() {
   const { t } = useI18n();
+  // 新增人：fgz 新增时间：2026-12-05 16:48 新增内容：首页按路由更新 title/description。
+  usePageMeta({ title: t("nav.main"), description: t("home.subtitle") });
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [articles, setArticles] = useState<ArticleItem[]>([]);

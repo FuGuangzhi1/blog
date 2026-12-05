@@ -53,10 +53,13 @@ public sealed class JWTTokenHelper(JWTTokenOptions tokenOptions)
             ValidIssuer = tokenOptions.Issuer,
             //获取或设置一个字符串，该字符串表示将用于检查的有效受众反对令牌的观众。
             ValidAudience = tokenOptions.Audience,
+            // 修改人：fgz
+            // 修改时间：2026-12-05 15:10
+            // 修改内容：签发时已写入 Issuer/Audience，这里改为开启校验，防止其他系统签发的同密钥 token 被误用。
             //是否验证发起人
-            ValidateIssuer = false,
+            ValidateIssuer = true,
             //是否验证订阅者
-            ValidateAudience = false,
+            ValidateAudience = true,
             //允许的服务器时间偏移量
             ClockSkew = TimeSpan.Zero,
             //是否验证Token有效期，使用当前时间与Token的Claims中的NotBefore和Expires对比
