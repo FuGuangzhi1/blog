@@ -25,6 +25,7 @@ import {
 import Markdown from "marked-react";
 import { useI18n } from "../../i18n/I18nContext";
 import { useAuth } from "../../auth/AuthContext";
+import { AiSummary } from "../ai/AiSummary";
 import {
   addComment,
   getArticleArchive,
@@ -390,6 +391,8 @@ export function Blog() {
             <Markdown>{detail?.content ?? ""}</Markdown>
           </div>
         </Spin>
+
+        {detail && articleId ? <AiSummary articleId={articleId} /> : null}
 
         {related.length > 0 ? (
           <div className="related-articles">

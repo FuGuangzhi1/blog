@@ -44,6 +44,17 @@ services
     .AddDynamicApi();
 #endregion
 
+// 新增人：fgz
+// 新增时间：2026-12-05 11:40
+// 新增内容：启动时在控制台输出开源仓库地址，方便部署后直接查看项目源码。
+Console.WriteLine(
+    """
+    ============================================================
+      Blog.Fu Open Source
+      GitHub: https://github.com/FuGuangzhi1/blog
+    ============================================================
+    """);
+
 #region surpris
 var iKUN =
     @"""        鸡你太美

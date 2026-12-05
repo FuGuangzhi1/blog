@@ -1,0 +1,71 @@
+<!-- 新增人：fgz 新增时间：2026-12-05 10:00 新增内容：数据洞察页 -->
+<div class="page analytics-page">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">数据洞察</h2>
+      <p class="page-subtitle">基于真实文章、评论与用户数据聚合，不依赖外部统计服务。</p>
+    </div>
+    <div class="head-actions">
+      <nz-select [(ngModel)]="days" class="range-select" (ngModelChange)="load($event)">
+        <nz-option [nzValue]="7" nzLabel="近 7 天"></nz-option>
+        <nz-option [nzValue]="14" nzLabel="近 14 天"></nz-option>
+        <nz-option [nzValue]="30" nzLabel="近 30 天"></nz-option>
+        <nz-option [nzValue]="90" nzLabel="近 90 天"></nz-option>
+      </nz-select>
+      <button nz-button nzType="primary" [nzLoading]="loading" (click)="load()">刷新数据</button>
+    </div>
+  </div>
+
+  <nz-spin [nzSpinning]="loading">
+    <div class="kpi-grid">
+      <nz-card class="kpi-card" *ngFor="let item of [
+        { label: '文章', value: overview?.kpis?.articles, icon: 'file-text', tone: 'blue' },
+        { label: '评论', value: overview?.kpis?.comments, icon: 'message', tone: 'cyan' },
+        { label: '日记', value: overview?.kpis?.diaries, icon: 'book', tone: 'amber' },
+        { label: '用户', value: overview?.kpis?.users, icon: 'team', tone: 'violet' },
+        { label: '总热度', value: overview?.kpis?.totalHeat, icon: 'fire', tone: 'rose' },
+        { label: '近 7 天评论', value: overview?.kpis?.weekComments, icon: 'rise', tone: 'green' }
+      ]">
+        <div class="kpi-body">
+          <span class="kpi-icon" [ngClass]="item.tone">
+            <span nz-icon [nzType]="item.icon" nzTheme="outline"></span>
+          </span>
+          <div>
+            <span class="kpi-label">{{ item.label }}</span>
+            <strong class="kpi-value">{{ item.value ?? 0 }}</strong>
+          </div>
+        </div>
+      </nz-card>
+    </div>
+
+    <div class="chart-grid">
+      <nz-card class="chart-card trend-card" nzTitle="内容趋势">
+        <span class="card-hint">文章与评论按天新增</span>
+        <div #trendChart class="chart"></div>
+      </nz-card>
+
+      <nz-card class="chart-card type-card" nzTitle="文章类型分布">
+        <span class="card-hint">按文章类型统计</span>
+        <div #typeChart class="chart"></div>
+      </nz-card>
+
+      <nz-card class="chart-card top-card" nzTitle="热度排行">
+        <span class="card-hint">OpenAI 兼容模型可直接被本页数据作为上下文</span>
+        <div #topChart class="chart top-chart"></div>
+      </nz-card>
+
+      <nz-card class="chart-card type-list-card" nzTitle="类型明细">
+        <div class="type-list">
+          <div *ngFor="let type of overview?.types" class="type-row">
+            <span>{{ type.name }}</span>
+            <div class="type-bar">
+              <i [style.width.%]="(type.value / maxTypeValue()) * 100"></i>
+            </div>
+            <strong>{{ type.value }}</strong>
+          </div>
+          <nz-empty *ngIf="!overview?.types?.length" nzNotFoundImage="simple"></nz-empty>
+        </div>
+      </nz-card>
+    </div>
+  </nz-spin>
+</div>

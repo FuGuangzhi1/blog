@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { OPEN_SOURCE_URL } from "../../config/siteLinks";
 import {
   Alert,
   Avatar,
@@ -113,7 +114,7 @@ export default function About() {
                 <Button
                   size="small"
                   icon={<GithubOutlined />}
-                  href={info.authorGithub}
+                  href={OPEN_SOURCE_URL}
                   target="_blank"
                 >
                   GitHub
@@ -278,7 +279,7 @@ export default function About() {
             Sitemap
           </Button>
           {info?.authorGithub ? (
-            <Button icon={<GithubOutlined />} href={info.authorGithub} target="_blank">
+            <Button icon={<GithubOutlined />} href={OPEN_SOURCE_URL} target="_blank">
               GitHub
             </Button>
           ) : null}

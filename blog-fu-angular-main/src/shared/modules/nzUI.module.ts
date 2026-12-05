@@ -39,8 +39,14 @@ import { NzGridModule } from 'ng-zorro-antd/grid';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzBadgeModule } from 'ng-zorro-antd/badge';
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
+// 新增人：fgz 新增时间：2026-12-05 09:40
+// 新增内容：AI 设置页与数据洞察页需要的提示/进度组件。
+import { NzAlertModule } from 'ng-zorro-antd/alert';
+import { NzProgressModule } from 'ng-zorro-antd/progress';
 @NgModule({
   exports: [
+    NzAlertModule,
+    NzProgressModule,
     NzInputNumberModule,
     NzCardModule,
     NzStatisticModule,

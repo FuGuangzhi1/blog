@@ -1,0 +1,137 @@
+<!-- 新增人：fgz 新增时间：2026-12-05 09:40 新增内容：AI 设置页 -->
+<div class="page ai-setting-page">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">AI 设置</h2>
+      <p class="page-subtitle">配置 OpenAI 兼容模型，后台助手与博客前台 AI 共用同一套配置。</p>
+    </div>
+    <nz-tag [nzColor]="form.isEnabled ? 'green' : 'default'">
+      {{ form.isEnabled ? '已启用' : '已停用' }}
+    </nz-tag>
+  </div>
+
+  <nz-alert
+    *ngIf="statusMessage"
+    class="status-alert"
+    [nzType]="status"
+    [nzMessage]="statusMessage"
+    nzShowIcon
+    nzCloseable
+    (nzOnClose)="statusMessage = ''">
+  </nz-alert>
+
+  <nz-spin [nzSpinning]="loading">
+    <div nz-row [nzGutter]="[18, 18]">
+      <div nz-col [nzXs]="24" [nzLg]="16">
+        <nz-card nzTitle="模型配置" class="setting-card">
+          <form nz-form nzLayout="vertical" (ngSubmit)="save()">
+            <div nz-row [nzGutter]="[16, 0]">
+              <div nz-col [nzXs]="24" [nzMd]="8">
+                <nz-form-item>
+                  <nz-form-label>提供方</nz-form-label>
+                  <nz-form-control>
+                    <nz-select name="provider" [(ngModel)]="form.provider">
+                      <nz-option nzValue="openai-compatible" nzLabel="OpenAI 兼容"></nz-option>
+                    </nz-select>
+                  </nz-form-control>
+                </nz-form-item>
+              </div>
+              <div nz-col [nzXs]="24" [nzMd]="16">
+                <nz-form-item>
+                  <nz-form-label>接口地址</nz-form-label>
+                  <nz-form-control nzExtra="例如 https://api.deepseek.com/v1、https://api.openai.com/v1；本地 Ollama 可填 http://localhost:11434/v1（仅开发环境）">
+                    <input nz-input name="baseUrl" [(ngModel)]="form.baseUrl" placeholder="https://api.openai.com/v1" />
+                  </nz-form-control>
+                </nz-form-item>
+              </div>
+            </div>
+
+            <div nz-row [nzGutter]="[16, 0]">
+              <div nz-col [nzXs]="24" [nzMd]="12">
+                <nz-form-item>
+                  <nz-form-label>模型名称</nz-form-label>
+                  <nz-form-control nzExtra="填写服务商实际的模型 ID，例如 deepseek-chat、qwen-plus">
+                    <input nz-input name="model" [(ngModel)]="form.model" placeholder="gpt-4o-mini" />
+                  </nz-form-control>
+                </nz-form-item>
+              </div>
+              <div nz-col [nzXs]="24" [nzMd]="12">
+                <nz-form-item>
+                  <nz-form-label>API Key</nz-form-label>
+                  <nz-form-control [nzExtra]="setting?.hasKey ? '已保存：' + setting?.apiKeyMasked + '，留空表示不修改' : '尚未保存 Key'">
+                    <input nz-input type="password" name="apiKey" [(ngModel)]="form.apiKey"
+                      autocomplete="new-password" placeholder="sk-..." />
+                  </nz-form-control>
+                  <label nz-checkbox name="clearApiKey" [(ngModel)]="form.clearApiKey" class="clear-key">
+                    清除已保存的 Key
+                  </label>
+                </nz-form-item>
+              </div>
+            </div>
+
+            <div nz-row [nzGutter]="[16, 0]">
+              <div nz-col [nzXs]="24" [nzMd]="8">
+                <nz-form-item>
+                  <nz-form-label>温度</nz-form-label>
+                  <nz-form-control nzExtra="0 更稳定，1 更发散">
+                    <nz-input-number name="temperature" [(ngModel)]="form.temperature"
+                      [nzMin]="0" [nzMax]="2" [nzStep]="0.1" nzPlaceHolder="0.7"></nz-input-number>
+                  </nz-form-control>
+                </nz-form-item>
+              </div>
+              <div nz-col [nzXs]="24" [nzMd]="8">
+                <nz-form-item>
+                  <nz-form-label>最大输出 Token</nz-form-label>
+                  <nz-form-control>
+                    <nz-input-number name="maxTokens" [(ngModel)]="form.maxTokens"
+                      [nzMin]="64" [nzMax]="8192" [nzStep]="64" nzPlaceHolder="800"></nz-input-number>
+                  </nz-form-control>
+                </nz-form-item>
+              </div>
+              <div nz-col [nzXs]="24" [nzMd]="8">
+                <nz-form-item>
+                  <nz-form-label>启用 AI 助手</nz-form-label>
+                  <nz-form-control>
+                    <nz-switch name="isEnabled" [(ngModel)]="form.isEnabled"></nz-switch>
+                  </nz-form-control>
+                </nz-form-item>
+              </div>
+            </div>
+
+            <nz-form-item>
+              <nz-form-label>系统提示词</nz-form-label>
+              <nz-form-control nzExtra="描述 AI 的身份、语气和边界；站点文章会作为上下文自动附加">
+                <textarea nz-input name="systemPrompt" [(ngModel)]="form.systemPrompt" rows="5"></textarea>
+              </nz-form-control>
+            </nz-form-item>
+
+            <div class="form-actions">
+              <button nz-button nzType="primary" type="submit" [nzLoading]="saving">保存配置</button>
+              <button nz-button type="button" [nzLoading]="testing" (click)="testConnection()">测试连接</button>
+              <button nz-button type="button" (click)="load()">刷新</button>
+            </div>
+          </form>
+        </nz-card>
+      </div>
+
+      <div nz-col [nzXs]="24" [nzLg]="8">
+        <nz-card nzTitle="使用说明" class="setting-card help-card">
+          <ol class="help-list">
+            <li>支持任何兼容 <code>/chat/completions</code> 的服务。</li>
+            <li>Key 使用 AES-GCM 加密后入库，接口只返回掩码。</li>
+            <li>后台助手会读取文章、评论、日记的统计数据作为上下文。</li>
+            <li>博客前台的 AI 问答会检索相关文章，并在回答中引用标题。</li>
+            <li>生产环境只允许公网 HTTP(S) 接口，避免访问内网地址。</li>
+          </ol>
+          <div class="security-note">
+            <span nz-icon nzType="safety-certificate" nzTheme="outline"></span>
+            <div>
+              <strong>Key 安全</strong>
+              <p>密钥不会返回给浏览器，也不会写入日志。更换 JWT 密钥后需要重新填写 Key。</p>
+            </div>
+          </div>
+        </nz-card>
+      </div>
+    </div>
+  </nz-spin>
+</div>

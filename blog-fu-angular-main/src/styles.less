@@ -1194,3 +1194,146 @@ html[data-theme='dark'] {
     border-color: transparent !important;
   }
 }
+
+/* 新增人：fgz 新增时间：2026-12-05 09:10
+   新增内容：后台整体字号收敛。原表格/表单/菜单使用 14px，长时间阅读偏大，
+             统一降到 13px，标题降到 18px，表格表头 12.5px。 */
+body {
+  font-size: 13px !important;
+}
+
+.ant-btn,
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select,
+.ant-table,
+.ant-form-item,
+.ant-form-item-label > label,
+.ant-tabs,
+.ant-menu,
+.ant-breadcrumb,
+.ant-pagination,
+.ant-card,
+.ant-drawer,
+.ant-modal {
+  font-size: 13px;
+}
+
+.ant-table-thead > tr > th {
+  font-size: 12.5px;
+}
+
+.page-title {
+  font-size: 18px;
+}
+
+.ant-menu-inline .ant-menu-item,
+.ant-menu-inline .ant-menu-submenu-title {
+  font-size: 13px;
+}
+
+/* 新增人：fgz 新增时间：2026-12-05 09:10
+   新增内容：内容区滚动 + 表格高度动态。
+             1) .inner-content 成为唯一滚动容器，恢复可见滚动条；
+             2) 表格内容区按视口高度自适应，超出后内部滚动，表头吸顶；
+             3) 不再依赖各页面写死高度。 */
+nz-content {
+  min-height: 0;
+}
+
+.ant-layout-content {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.inner-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+
+.inner-content::-webkit-scrollbar {
+  display: block;
+  width: 8px;
+  height: 8px;
+}
+
+.inner-content > *:not(router-outlet) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.page {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.page .ant-table-wrapper {
+  min-height: 0;
+}
+
+.page .ant-table-content {
+  max-height: calc(100vh - 390px);
+  overflow: auto;
+}
+
+.page .ant-table-content .ant-table-thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.page .ant-table-content .ant-table-thead > tr > th::before {
+  display: none;
+}
+
+/* 新增人：fgz 新增时间：2026-12-05 09:10
+   新增内容：侧栏悬停/选中对比度修复。
+             未选中项 hover 使用正文色 + 浅色底；选中项 hover 保持主色底 + 白字；
+             暗色模式统一使用白字 + 半透明白底，避免浅色文字落在浅色背景上。 */
+.ant-menu-inline .ant-menu-item:not(.ant-menu-item-selected):hover,
+.ant-menu-inline .ant-menu-submenu-title:hover {
+  color: var(--app-text) !important;
+  background: var(--ant-primary-1) !important;
+}
+
+.ant-menu-inline .ant-menu-item.ant-menu-item-selected,
+.ant-menu-inline .ant-menu-item.ant-menu-item-selected:hover {
+  color: #fff !important;
+  background: var(--ant-primary-color) !important;
+}
+
+.ant-menu-inline .ant-menu-item.ant-menu-item-selected a,
+.ant-menu-inline .ant-menu-item.ant-menu-item-selected .anticon,
+.ant-menu-inline .ant-menu-item.ant-menu-item-selected:hover a {
+  color: #fff !important;
+}
+
+.ant-menu-inline .ant-menu-submenu-selected > .ant-menu-submenu-title:hover {
+  color: var(--ant-primary-color) !important;
+  background: var(--ant-primary-1) !important;
+}
+
+html[data-theme='dark'] {
+  .ant-menu-inline .ant-menu-item:not(.ant-menu-item-selected):hover,
+  .ant-menu-inline .ant-menu-submenu-title:hover {
+    color: #fff !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .ant-menu-inline .ant-menu-submenu-selected > .ant-menu-submenu-title:hover {
+    color: #fff !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+  }
+
+  .page .ant-table-content .ant-table-thead > tr > th {
+    background: #1c212b !important;
+  }
+}

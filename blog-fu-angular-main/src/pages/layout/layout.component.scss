@@ -57,26 +57,33 @@ nz-header {
 }
 .ant-tabs {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   padding: 6px 0;
   padding-left: 12px;
+  overflow-x: auto;
 }
+
+/* 修改人：fgz 修改时间：2026-12-05 09:10
+   修改内容：内容区改为可见滚动条，Tab 过多时横向滚动，不再隐藏滚动条。 */
+::ng-deep .ant-tabs-nav-wrap {
+  overflow-x: auto;
+}
+
 .inner-content {
   margin: 6px 12px;
   padding: 12px 6px;
   background: #fff;
   border-radius: 5px;
   flex: 1;
-  overflow: scroll;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  -ms-overflow-style: auto;
 }
 .inner-content::-webkit-scrollbar {
-  display: none;
-}
-
-/* 隐藏 IE、Edge 和 Firefox 的滚动条 */
-.inner-content {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
+  display: block;
+  width: 8px;
+  height: 8px;
 }
 .ant-layout-footer {
   padding: 12px 0;
@@ -108,4 +115,61 @@ nz-header {
 /* 新增人：fgz 新增时间：2026-12-04 02:50 新增内容：顶栏按钮间距 */
 .ant-layout-header .ant-btn-link {
   margin-right: 4px;
+}
+
+/* 新增人：fgz 新增时间：2026-12-05 09:10
+   新增内容：Tab 右键批量关闭菜单。 */
+.tab-context-menu {
+  position: fixed;
+  z-index: 1200;
+  width: 188px;
+  padding: 6px;
+  background: var(--app-card-bg, #fff);
+  border: 1px solid var(--app-border, #e5e7eb);
+  border-radius: 10px;
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.28);
+
+  button {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: var(--app-text, #1f2937);
+    text-align: left;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  button:hover:not(:disabled) {
+    color: var(--ant-primary-color, #1e88e5);
+    background: var(--ant-primary-1, #e6f4ff);
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  .menu-sep {
+    height: 1px;
+    margin: 5px 6px;
+    background: var(--app-border, #e5e7eb);
+  }
+
+  .danger:hover:not(:disabled) {
+    color: #cf1322;
+    background: #fff1f0;
+  }
+}
+
+:host-context(html[data-theme='dark']) .tab-context-menu {
+  .danger:hover:not(:disabled) {
+    color: #ff7875;
+    background: rgba(207, 19, 34, 0.18);
+  }
 }

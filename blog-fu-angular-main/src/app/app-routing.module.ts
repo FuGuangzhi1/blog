@@ -162,6 +162,30 @@ const routes: Routes = [
         data: { animation: 'video' },
       },
       {
+        path: 'aiSetting',
+        loadChildren: () =>
+          import('../pages/subpage/aiSetting/aiSetting.module').then(
+            (aiSetting) => aiSetting.AiSettingModule
+          ),
+        data: { animation: 'aiSetting' },
+      },
+      {
+        path: 'analytics',
+        loadChildren: () =>
+          import('../pages/subpage/analytics/analytics.module').then(
+            (analytics) => analytics.AnalyticsModule
+          ),
+        data: { animation: 'analytics' },
+      },
+      {
+        path: 'dataLab',
+        loadChildren: () =>
+          import('../pages/subpage/dataLab/dataLab.module').then(
+            (dataLab) => dataLab.DataLabModule
+          ),
+        data: { animation: 'dataLab' },
+      },
+      {
         path: 'test',
         loadChildren: () =>
           import('../pages/subpage/test/test.module').then(

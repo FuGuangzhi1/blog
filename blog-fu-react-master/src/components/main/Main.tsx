@@ -21,6 +21,7 @@ import { getArticleList, getArticleTypes } from "../../services/blog";
 import { getSiteInfo } from "../../services/site";
 import { ArticleItem, ArticleType, SiteInfo } from "../../types/blog";
 import { assetUrl } from "../../config/APIURL";
+import { OPEN_SOURCE_URL } from "../../config/siteLinks";
 import "./main.scss";
 
 // 修改人：fgz
@@ -164,7 +165,7 @@ function ProfileCard({
 
       <div className="profile-social">
         <a
-          href={site?.authorGithub || "https://github.com/FuGuangzhi1"}
+          href={OPEN_SOURCE_URL}
           target="_blank"
           rel="noreferrer"
           aria-label="GitHub"

@@ -7,6 +7,7 @@ import {
   TwitterOutlined,
 } from "@ant-design/icons";
 import { RSS_URL, SITEMAP_URL } from "../../config/APIURL";
+import { OPEN_SOURCE_URL } from "../../config/siteLinks";
 import "./foot.scss";
 
 // 修改人：fgz
@@ -27,7 +28,7 @@ export function Foot() {
         </div>
 
         <nav className="foot-links">
-          <a href="https://github.com/FuGuangzhi1" target="_blank" rel="noreferrer">
+          <a href={OPEN_SOURCE_URL} target="_blank" rel="noreferrer">
             <GithubOutlined /> GitHub
           </a>
           <a href="mailto:FuGuangzhi1@outlook.com">

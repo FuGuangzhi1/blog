@@ -62,13 +62,38 @@
       <nz-tabs *ngIf="globalConfig.config().showTabs" nzHideAdd nzLinkRouter [nzTabBarStyle]="{'height.px':'35','margin-bottom.px': '1' }"
         nzType="editable-card" nzSize="small" (nzClose)="homeService.closeTab($event)">
         <ng-template ngFor let-tab [ngForOf]="homeService.tabs" let-i="index">
-          <nz-tab nzClosable (nzClick)="homeService.navigationTip(tab)">
-            <a *nzTabLink nz-tab-link [routerLink]="[tab.path]">
+          <nz-tab [nzClosable]="tab.menuName !== '首页'" (nzClick)="homeService.navigationTip(tab)">
+            <a *nzTabLink nz-tab-link [routerLink]="[tab.path]"
+              title="右键可批量关闭"
+              (contextmenu)="openTabMenu($event, tab)"
+              (auxclick)="onTabAuxClick($event, tab)">
               {{ menuLabel(tab.path, tab.menuName) }}
             </a>
           </nz-tab>
         </ng-template>
       </nz-tabs>
+      <!-- 新增人：fgz 新增时间：2026-12-05 09:10
+           新增内容：Tab 右键菜单，支持关闭当前/其他/左侧/右侧/全部。 -->
+      <div class="tab-context-menu" *ngIf="tabMenuVisible"
+        [style.left.px]="tabMenuX" [style.top.px]="tabMenuY"
+        (click)="$event.stopPropagation()">
+        <button type="button" (click)="runTabAction('current')">
+          <span nz-icon nzType="close" nzTheme="outline"></span>关闭当前
+        </button>
+        <button type="button" [disabled]="!tabMenuCanOthers" (click)="runTabAction('others')">
+          <span nz-icon nzType="column-width" nzTheme="outline"></span>关闭其他
+        </button>
+        <button type="button" [disabled]="!tabMenuCanLeft" (click)="runTabAction('left')">
+          <span nz-icon nzType="arrow-left" nzTheme="outline"></span>关闭左侧
+        </button>
+        <button type="button" [disabled]="!tabMenuCanRight" (click)="runTabAction('right')">
+          <span nz-icon nzType="arrow-right" nzTheme="outline"></span>关闭右侧
+        </button>
+        <div class="menu-sep"></div>
+        <button type="button" class="danger" [disabled]="!tabMenuCanAll" (click)="runTabAction('all')">
+          <span nz-icon nzType="delete" nzTheme="outline"></span>全部关闭
+        </button>
+      </div>
       <!-- 修改人：fgz 修改时间：2026-12-04 17:45
            修改内容：移除“字典非空才渲染 router-outlet”的判断。字典接口失败时不应该让整个后台内容区空白。 -->
       <div class="inner-content"
@@ -81,7 +106,8 @@
       31159950559 |
       E-mail:FuGuangzhi1&#64;outlook.com |
       <i nz-icon nzType="github" nzTheme="outline"></i>
-      <a href="https://github.com/FuGuangzhi1">小付同学</a> |<i nz-icon nzType="twitter"
+      <!-- 修改人：fgz 修改时间：2026-12-05 11:40 修改内容：GitHub 链接指向开源仓库 -->
+      <a href="https://github.com/FuGuangzhi1/blog" target="_blank" rel="noreferrer">Blog.Fu 开源仓库</a> |<i nz-icon nzType="twitter"
         nzTheme="outline"></i><strong>小付同学</strong> :&#64;Bec0meHero
     </nz-footer>
 
@@ -90,4 +116,6 @@
 </nz-layout>
 
 <app-global-config></app-global-config>
+<!-- 新增人：fgz 新增时间：2026-12-05 09:50 新增内容：后台全局 AI 助手入口 -->
+<app-ai-assistant></app-ai-assistant>
 <app-loading [hidden]="!globalService.isLoading"></app-loading>

@@ -1,0 +1,111 @@
+<!-- 新增人：fgz 新增时间：2026-12-05 10:00 新增内容：数据实验室 -->
+<div class="page data-lab-page">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">数据实验室</h2>
+      <p class="page-subtitle">
+        10 万条事件在浏览器端生成与聚合：虚拟滚动只渲染可视窗口，筛选、排序、导出全部即时完成。
+      </p>
+    </div>
+    <div class="head-actions">
+      <button nz-button nzType="primary" [nzLoading]="generating" (click)="generate()">
+        重新生成 10 万条
+      </button>
+      <button nz-button [nzLoading]="exporting" (click)="exportCsv()">导出 CSV</button>
+    </div>
+  </div>
+
+  <div class="metric-grid">
+    <div class="metric-card">
+      <span>总记录</span>
+      <strong>{{ rows.length | number }}</strong>
+      <small>浏览器内存</small>
+    </div>
+    <div class="metric-card accent">
+      <span>筛选结果</span>
+      <strong>{{ filtered.length | number }}</strong>
+      <small>虚拟滚动渲染</small>
+    </div>
+    <div class="metric-card">
+      <span>生成耗时</span>
+      <strong>{{ generationMs | number: '1.0-0' }} ms</strong>
+      <small>10 万条对象</small>
+    </div>
+    <div class="metric-card">
+      <span>筛选耗时</span>
+      <strong>{{ filterMs | number: '1.0-1' }} ms</strong>
+      <small>含聚合与排序</small>
+    </div>
+    <div class="metric-card">
+      <span>平均停留</span>
+      <strong>{{ averageDuration | number }} ms</strong>
+      <small>当前结果集</small>
+    </div>
+  </div>
+
+  <nz-card class="filter-card" nzTitle="筛选与分布">
+    <div class="filter-row">
+      <input nz-input [(ngModel)]="keyword" placeholder="搜索行为 / 地区 / 渠道 / 状态码" (keyup.enter)="applyFilters()" />
+      <nz-select [(ngModel)]="region" nzPlaceHolder="全部地区" nzAllowClear (ngModelChange)="applyFilters()">
+        <nz-option *ngFor="let item of ['华东', '华北', '华南', '西南', '海外']" [nzValue]="item" [nzLabel]="item"></nz-option>
+      </nz-select>
+      <nz-select [(ngModel)]="channel" nzPlaceHolder="全部渠道" nzAllowClear (ngModelChange)="applyFilters()">
+        <nz-option *ngFor="let item of ['搜索引擎', '直接访问', '社交媒体', '邮件订阅', '外链']" [nzValue]="item" [nzLabel]="item"></nz-option>
+      </nz-select>
+      <nz-select [(ngModel)]="sortBy" (ngModelChange)="applyFilters()">
+        <nz-option nzValue="none" nzLabel="默认顺序"></nz-option>
+        <nz-option nzValue="duration" nzLabel="按停留时长"></nz-option>
+        <nz-option nzValue="time" nzLabel="按时间倒序"></nz-option>
+      </nz-select>
+      <button nz-button (click)="applyFilters()">筛选</button>
+      <button nz-button nzType="text" (click)="reset()">重置</button>
+    </div>
+
+    <div class="bucket-grid">
+      <div class="bucket">
+        <div class="bucket-title">地区分布</div>
+        <div *ngFor="let item of byRegion" class="bucket-row">
+          <span>{{ item.name }}</span>
+          <div class="bucket-bar"><i [style.width.%]="(item.count / maxBucket(byRegion)) * 100"></i></div>
+          <strong>{{ item.count | number }}</strong>
+        </div>
+      </div>
+      <div class="bucket">
+        <div class="bucket-title">渠道分布</div>
+        <div *ngFor="let item of byChannel" class="bucket-row">
+          <span>{{ item.name }}</span>
+          <div class="bucket-bar"><i [style.width.%]="(item.count / maxBucket(byChannel)) * 100"></i></div>
+          <strong>{{ item.count | number }}</strong>
+        </div>
+      </div>
+    </div>
+  </nz-card>
+
+  <nz-card class="table-card" nzTitle="事件明细（虚拟滚动）">
+    <span class="virtual-hint">仅渲染可视区域，滚动 10 万行不卡顿</span>
+    <div class="data-table">
+      <div class="data-row data-header">
+        <span>#</span>
+        <span>时间</span>
+        <span>地区</span>
+        <span>渠道</span>
+        <span>设备</span>
+        <span>行为</span>
+        <span>耗时</span>
+        <span>状态</span>
+      </div>
+      <cdk-virtual-scroll-viewport itemSize="38" class="data-viewport">
+        <div class="data-row" *cdkVirtualFor="let row of filtered; let i = index; trackBy: trackById">
+          <span class="muted">{{ i + 1 }}</span>
+          <span>{{ row.time | date: 'MM-dd HH:mm:ss' }}</span>
+          <span>{{ row.region }}</span>
+          <span>{{ row.channel }}</span>
+          <span>{{ row.device }}</span>
+          <span>{{ row.action }}</span>
+          <span>{{ row.duration }} ms</span>
+          <span [class.ok]="row.status < 400" [class.bad]="row.status >= 400">{{ row.status }}</span>
+        </div>
+      </cdk-virtual-scroll-viewport>
+    </div>
+  </nz-card>
+</div>

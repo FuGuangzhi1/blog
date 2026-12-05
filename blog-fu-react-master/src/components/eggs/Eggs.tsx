@@ -1,368 +1,453 @@
-import {
-  HttpEvent,
-  HttpEventType,
-  HttpResponse,
-  HttpClient,
-} from "@ngify/http";
-import { Button, Card, Input, message, Modal, Progress } from "antd";
-import { useState } from "react";
+import { HttpEvent, HttpEventType, HttpResponse } from "@ngify/http";
+import { Button, Input, message, Modal, Progress, Tag } from "antd";
+import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import {  finalize, tap } from "rxjs";
+import { finalize, tap } from "rxjs";
+import {
+  CompressOutlined,
+  FileExcelOutlined,
+  FileImageOutlined,
+  FilePdfOutlined,
+  FileWordOutlined,
+  HighlightOutlined,
+  MergeCellsOutlined,
+  PictureOutlined,
+  QrcodeOutlined,
+  SmileOutlined,
+  ThunderboltOutlined,
+  VideoCameraOutlined,
+} from "@ant-design/icons";
+import { QRCodeCanvas } from "qrcode.react";
 import { bolbUploadAsync } from "../../utils/file-helper";
 import { http as httpClient } from "../../utils/httpClient";
+import { OPEN_SOURCE_URL } from "../../config/siteLinks";
 import "./eggs.scss";
-import { QRCodeCanvas } from "qrcode.react";
-interface ButtonArray {
-  event: () => void;
-  buttonName: string;
+
+// 新增人：fgz
+// 新增时间：2026-12-05 10:50
+// 新增内容：重做博客小工具页。把后端已有的文件转换能力接入统一卡片式界面，
+//           并补齐 PDF 合并、PDF→Word、Excel→Word；移除“开发中”占位按钮。
+
+interface ToolDef {
+  id: string;
+  title: string;
+  desc: string;
+  icon: ReactNode;
+  accept?: string;
+  multiple?: boolean;
+  endpoint?: string;
+  field?: "file" | "files";
+  output?: string;
+  fixedName?: string;
+  extra?: Record<string, string>;
+  tag?: string;
+  kind?: "upload" | "qr" | "mole";
 }
-// 修改人：fgz 修改时间：2026-12-04 11:12
-// 修改内容：适配 qrcode.react 4（默认导出改为 QRCodeCanvas），并去掉 React 19 类型下已移除的全局 JSX.Element 注解。
+
+interface ToolSection {
+  title: string;
+  hint: string;
+  tools: ToolDef[];
+}
+
+const SECTIONS: ToolSection[] = [
+  {
+    title: "文档转换",
+    hint: "PDF / Excel / Word 互转与合并，单个文件不超过 20MB",
+    tools: [
+      {
+        id: "mergePdf",
+        title: "PDF 合并",
+        desc: "多个 PDF 按选择顺序合并为一个文件",
+        icon: <MergeCellsOutlined />,
+        accept: ".pdf",
+        multiple: true,
+        endpoint: "File/MergePdf",
+        field: "files",
+        output: "pdf",
+        fixedName: "合并文件.pdf",
+        tag: "多文件",
+      },
+      {
+        id: "pdfToWord",
+        title: "PDF 转 Word",
+        desc: "把 PDF 内容提取为可编辑的 Word 文档",
+        icon: <FileWordOutlined />,
+        accept: ".pdf",
+        endpoint: "File/PdfToWord",
+        output: "docx",
+      },
+      {
+        id: "pdfToExcel",
+        title: "PDF 转 Excel",
+        desc: "提取 PDF 表格与文本到 XLSX",
+        icon: <FileExcelOutlined />,
+        accept: ".pdf",
+        endpoint: "File/PDFToExcel",
+        output: "xlsx",
+      },
+      {
+        id: "excelToPdf",
+        title: "Excel 转 PDF",
+        desc: "把工作簿导出为便于分享的 PDF",
+        icon: <FilePdfOutlined />,
+        accept: ".xls,.xlsx",
+        endpoint: "File/ExcelToPDF",
+        output: "pdf",
+      },
+      {
+        id: "excelToWord",
+        title: "Excel 转 Word",
+        desc: "把表格内容转换为 Word 文档",
+        icon: <FileWordOutlined />,
+        accept: ".xls,.xlsx",
+        endpoint: "File/ExcelToWord",
+        output: "docx",
+      },
+    ],
+  },
+  {
+    title: "图片处理",
+    hint: "处理后的文件直接下载，不在服务器保存",
+    tools: [
+      {
+        id: "compress",
+        title: "图片压缩",
+        desc: "体积更小，画质仍然在线",
+        icon: <CompressOutlined />,
+        accept: ".png,.jpg,.jpeg",
+        endpoint: "File/CompressImage",
+        output: "jpg",
+        extra: { quality: "72" },
+      },
+      {
+        id: "watermark",
+        title: "图片加水印",
+        desc: "给图片加上文字水印",
+        icon: <HighlightOutlined />,
+        accept: ".png,.jpg,.jpeg",
+        endpoint: "File/AddImgWatermark",
+        output: "jpg",
+        extra: { watermarkText: "Blog.Fu", x: "10", y: "10" },
+      },
+      {
+        id: "icon",
+        title: "图片转 ICO",
+        desc: "生成 64×64 的站点图标",
+        icon: <PictureOutlined />,
+        accept: ".png,.jpg,.jpeg",
+        endpoint: "File/ConvertToIcon",
+        output: "ico",
+      },
+    ],
+  },
+  {
+    title: "媒体与趣味",
+    hint: "GIF 转换需要管理员身份；其余工具对访客开放",
+    tools: [
+      {
+        id: "mp4ToGif",
+        title: "MP4 转 GIF",
+        desc: "截取前 8 秒生成动图，最大 18MB",
+        icon: <VideoCameraOutlined />,
+        accept: ".mp4",
+        endpoint: "Ffmpeg/MP4ToGifResponseStream",
+        output: "gif",
+        tag: "管理员",
+      },
+      {
+        id: "qr",
+        title: "二维码生成",
+        desc: "文字、链接转二维码，可加 Logo",
+        icon: <QrcodeOutlined />,
+        kind: "qr",
+      },
+      {
+        id: "mole",
+        title: "坤坤打地鼠",
+        desc: "写代码累了，来放松一下",
+        icon: <SmileOutlined />,
+        kind: "mole",
+        tag: "小游戏",
+      },
+    ],
+  },
+];
+
+function outputName(file: File, output: string): string {
+  const index = file.name.lastIndexOf(".");
+  const base = index > 0 ? file.name.slice(0, index) : file.name;
+  return `${base}.${output}`;
+}
+
 export default function Eggs() {
   const navigate = useNavigate();
-  let actionName: string | undefined = void window; //区分后端api请求
-  let fileExtensionBefore: string | undefined = void window; //文件转化前后缀
-  let fileExtensionAfter: string | undefined = void window; //文件转化后后缀
-  const [isQRCodeModalOpen, setIsQRCodeModalOpen] = useState<boolean>(false); //二维码模态框
-  const [percent, setPercent] = useState<number>(0); //进度条
-  const [isHazy, setIsHazy] = useState<boolean>(false); //打开朦胧
-  const qRCodeModalOpen = (): void => setIsQRCodeModalOpen(true); //二维码模态框开关
-  const qRCodeModalClose = (): void => setIsQRCodeModalOpen(false);
-  const [isQRCode, setIsQRCode] = useState<boolean>(false); //二维码显示隐藏
-  const [qRCodeText, setQRCodeText] = useState<string>("hello"); //二维码文字
-  const [qRCodeSize, setQRCodeSize] = useState<number>(200); //二维码文字
-  const [qRCodeLogoSize, setQRCodeLogoSize] = useState<number>(18); //二维码文字
-  const [qRCodeColor, setQRCodeColor] = useState<string>("#000000"); //二维码文字
-  const [qRCodeImg, setQRCodeImg] = useState<string>(""); //二维码文字
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const qrContainerRef = useRef<HTMLDivElement>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const [activeTool, setActiveTool] = useState<ToolDef | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [percent, setPercent] = useState(0);
+  const [busyText, setBusyText] = useState("正在处理…");
 
-  //单文件上传
-  const fileUpload = (): void => {
-    const fileInput = document.getElementById("fileInput") as HTMLInputElement;
-    if (!(fileInput.files && fileInput.files[0])) return;
-    const file = fileInput.files[0];
-    const formData = new FormData();
-    formData.append("file", file);
-    // console.log(file.type)
-    switch (actionName) {
-      case "Ffmpeg/MP4ToGifResponseStream":
-        if (file.type !== "video/mp4") {
-          message.warning("文件格式必须为MP4");
-          return;
-        }
-        break;
-      default:
-        break;
+  const [qrOpen, setQrOpen] = useState(false);
+  const [qrText, setQrText] = useState(OPEN_SOURCE_URL);
+  const [qrSize, setQrSize] = useState(220);
+  const [qrLogoSize, setQrLogoSize] = useState(34);
+  const [qrColor, setQrColor] = useState("#1e88e5");
+  const [qrLogo, setQrLogo] = useState("");
+
+  const pickFile = (tool: ToolDef): void => {
+    if (tool.kind === "qr") {
+      setQrOpen(true);
+      return;
     }
-    send(formData, file.name);
+    if (tool.kind === "mole") {
+      navigate("/whackAMole");
+      return;
+    }
+    setActiveTool(tool);
+    const input = fileInputRef.current;
+    if (!input) return;
+    input.accept = tool.accept ?? "";
+    input.multiple = Boolean(tool.multiple);
+    input.value = "";
+    input.click();
   };
-  //多单文件上传
-  const fileUploads = (): void => {
-    const filesInput = document.getElementById(
-      "filesInput"
-    ) as HTMLInputElement;
-    const files = filesInput.files;
-    if (!files) return;
-    send(files, files[0].name);
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    const tool = activeTool;
+    const selected = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    if (!tool || selected.length === 0) return;
+
+    const files = tool.multiple ? selected : selected.slice(0, 1);
+    const formData = new FormData();
+    if (tool.multiple) {
+      files.forEach((file) => formData.append(tool.field ?? "files", file));
+    } else {
+      formData.append(tool.field ?? "file", files[0]);
+    }
+    Object.entries(tool.extra ?? {}).forEach(([key, value]) => formData.append(key, value));
+
+    upload(tool, files, formData);
   };
-  //发送请求
-  const send = (data: FormData | FileList, fileName: string): void => {
-    setIsHazy(true);
+
+  const upload = (tool: ToolDef, files: File[], formData: FormData): void => {
+    setBusy(true);
+    setPercent(0);
+    setBusyText(`正在处理 ${files.length > 1 ? `${files.length} 个文件` : files[0].name}`);
+
     const request$ = httpClient
-      .post(actionName!, data, {
+      .post(tool.endpoint!, formData, {
         responseType: "blob",
         reportProgress: true,
         observe: "events",
       })
       .pipe(
         tap((event: HttpEvent<Blob>) => {
-          switch (event.type) {
-            case HttpEventType.Sent:
-              setPercent(0);
-              break;
-            case HttpEventType.UploadProgress:
-              const { total, loaded } = event;
-              if (total && total > 0) {
-                const percent = +((loaded / total) * 100).toFixed(); // 计算进读条
-                setPercent(percent);
-              }
-              break;
-            case HttpEventType.Response:
-              setPercent(100);
-              break;
+          if (event.type === HttpEventType.UploadProgress && event.total) {
+            setPercent(Math.min(95, Math.round((event.loaded / event.total) * 100)));
+          } else if (event.type === HttpEventType.Response) {
+            setPercent(100);
           }
         }),
-        finalize(() => {
-          setIsHazy(false);
-        })
+        finalize(() => setBusy(false))
       );
-    request$.subscribe(async (response: any) => {
-      const result: HttpResponse<Blob> = response as HttpResponse<Blob>;
-      if (
-        result.body &&
-        result.body.type !== "application/json" &&
-        data &&
-        data instanceof FormData
-      ) {
-        await bolbUploadAsync(
-          result.body,
-          fileName.replace(fileExtensionBefore!, fileExtensionAfter!) ??
-            "default.txt"
-        );
-        message.success(`${fileName}文件转化成功`);
-        const element = document.getElementById(
-          "fileInput"
-        ) as HTMLInputElement;
-        element.value = "";
-      }
+
+    request$.subscribe({
+      next: async (event: any) => {
+        const response = event as HttpResponse<Blob>;
+        if (response.type !== HttpEventType.Response || !response.body) {
+          return;
+        }
+        if (response.body.type.includes("application/json")) {
+          const text = await response.body.text();
+          let errorMessage = "处理失败";
+          try {
+            errorMessage = (JSON.parse(text) as { message?: string }).message ?? errorMessage;
+          } catch {
+            if (text) errorMessage = text.slice(0, 200);
+          }
+          message.error(errorMessage);
+          return;
+        }
+
+        const name = tool.fixedName ?? outputName(files[0], tool.output ?? "bin");
+        await bolbUploadAsync(response.body, name);
+        message.success(files.length > 1 ? "文件已合并" : "文件已处理");
+      },
+      error: () => {
+        // httpClient 拦截器已经统一提示错误，这里只结束 loading。
+      },
     });
   };
-  //mp4转gif
-  const mP4ToGifResponseStream = (): void => {
-    actionName = "Ffmpeg/MP4ToGifResponseStream";
-    fileExtensionBefore = ".mp4";
-    fileExtensionAfter = ".gif";
-    document.getElementById("fileInput")?.click();
-  };
-  //PDF合并
-  // const pDFMerge = (): void => {
-  //     fileExtensionBefore = '.pdf'
-  //     fileExtensionAfter = '.pdf'
-  //     actionName = 'File/PDFMerge'
-  //     document.getElementById('filesInput')?.click();
-  // }
-  //开发中
-  const test = (): void => {
-    message.info("亲开发中了");
-  };
-  //坤坤打地鼠页面跳转
-  const toWhackAMole = (): void => {
-    navigate("WhackAMole");
-  };
-  //测试
-  const test1 = () => {
-    const http1 = new HttpClient();
-    http1
-      .get("http://localhost:5177/api/test/testForm")
-      .subscribe((data: any) => {});
-  };
-  //文字转文字
-  const textToQRCode = () => {
-    qRCodeModalOpen();
-  };
-  //创建二维码
-  const createQRCode = () => {
-    const [qRCodeTextDom, qRCodeSizeDom, qRCodeLogoSizeDom, qRCodeColorDom] = [
-      document.querySelector("#qRCodeText") as HTMLInputElement,
-      document.querySelector("#qRCodeSize") as HTMLInputElement,
-      document.querySelector("#qRCodeLogoSize") as HTMLInputElement,
-      document.querySelector("#qRCodeColor") as HTMLInputElement,
-    ];
 
-    setIsQRCode(true);
-    qRCodeTextDom.value && setQRCodeText(qRCodeTextDom.value);
-    qRCodeColorDom.value && setQRCodeColor(qRCodeColorDom.value);
-    qRCodeSizeDom.value && setQRCodeSize(parseInt(qRCodeSizeDom.value));
-    qRCodeLogoSizeDom.value &&
-      setQRCodeLogoSize(parseInt(qRCodeLogoSizeDom.value));
-  };
-  const addQRCodeLogo = () => {
-    const qRCodeLogoDom = document.querySelector(
-      "#qRCodeLogo"
-    ) as HTMLInputElement;
-    qRCodeLogoDom.click();
-  };
-  const addLogoFile = () => {
-    const qRCodeLogoDom = document.querySelector(
-      "#qRCodeLogo"
-    ) as HTMLInputElement;
-    if (qRCodeLogoDom.files) {
-      const img = qRCodeLogoDom.files[0];
-      // 获取FileReader实例
-      var reader = new FileReader();
-      // 将文件加载进入
-      reader.readAsDataURL(img);
-      reader.onload = function (e) {
-        // 转换完成输出该文件base64编码
-        setQRCodeImg(this.result as string);
-      };
+  const downloadQrCode = (): void => {
+    const canvas = qrContainerRef.current?.querySelector("canvas");
+    if (!canvas) {
+      message.warning("请先生成二维码");
+      return;
     }
-  };
-  const uploadQRCode = () => {
-    const canvasImg = document.getElementById("qrCode") as HTMLCanvasElement; // 获取canvas类型的二维码
-    if (!canvasImg) return;
-    const img = new Image();
-    img.src = canvasImg.toDataURL("image/png"); // 将canvas对象转换为图片的data url
-    let a = document.createElement("a");
-    a.download = "二维码"; // 设置下载的文件名，默认是'下载'
-    a.href = img.src;
-    document.body.appendChild(a);
-    a.click();
-    a.remove(); // 下载之后把创建的元素删除
+    const anchor = document.createElement("a");
+    anchor.download = "二维码.png";
+    anchor.href = canvas.toDataURL("image/png");
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
   };
 
-  //小工具按钮
-  const toolButtonArray: Array<ButtonArray> = [
-    {
-      event: mP4ToGifResponseStream,
-      buttonName: "Mp4转Gif",
-    },
-    {
-      event: test,
-      buttonName: "PDF合并",
-    },
-    {
-      event: test,
-      buttonName: "PDF转Execl",
-    },
-    {
-      event: test,
-      buttonName: "PDF转Word",
-    },
-    {
-      event: test,
-      buttonName: "Word转PDF",
-    },
-    {
-      event: test,
-      buttonName: "Word转Execl",
-    },
-    {
-      event: test,
-      buttonName: "Execl转PDF",
-    },
-    {
-      event: test,
-      buttonName: "Execl转Word",
-    },
-    {
-      event: textToQRCode,
-      buttonName: "二维码生成",
-    },
-    {
-      event: test,
-      buttonName: "发邮件",
-    },
-    {
-      event: test1,
-      buttonName: "测试",
-    },
-  ];
-  //坤坤
-  const IKUNButtonArray: Array<ButtonArray> = [
-    {
-      event: test,
-      buttonName: "真爱粉答题",
-    },
-    {
-      event: test,
-      buttonName: "坤坤跑酷",
-    },
-    {
-      event: toWhackAMole,
-      buttonName: "坤坤打地鼠",
-    },
-  ];
+  const onLogoChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setQrLogo(String(reader.result ?? ""));
+    reader.readAsDataURL(file);
+  };
 
   return (
-    <div id="eggs">
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          backgroundColor: "gray",
-          zIndex: "2",
-          position: "fixed",
-          top: "0",
-          opacity: 0.5,
-          display: isHazy ? "block" : "none",
-        }}
-      >
-        <Progress
-          style={{
-            opacity: "1 !important",
-            position: "absolute",
-            top: "50% ",
-            left: "50%",
-            transition: 'transform("-50%","-50%")',
-          }}
-          // type="circle"
-          percent={percent}
-          format={(percent) => `${percent} %`}
-        />
-      </div>
+    <div id="eggs" className="tools-page page">
+      <header className="tools-hero">
+        <span className="tools-kicker">TOOLBOX</span>
+        <h1>小工具</h1>
+        <p>文件转换、图片处理、二维码生成。上传即处理，文件不会留在服务器。</p>
+        <div className="tools-meta">
+          <span><ThunderboltOutlined /> 11 个实用工具</span>
+          <span>单文件 ≤ 20MB</span>
+          <span>访客可用</span>
+        </div>
+      </header>
+
+      {SECTIONS.map((section) => (
+        <section className="tools-section" key={section.title}>
+          <div className="tools-section-head">
+            <h2>{section.title}</h2>
+            <span>{section.hint}</span>
+          </div>
+          <div className="tools-grid">
+            {section.tools.map((tool) => (
+              <button
+                type="button"
+                className="tool-card"
+                key={tool.id}
+                onClick={() => pickFile(tool)}
+              >
+                <span className="tool-icon">{tool.icon}</span>
+                <span className="tool-copy">
+                  <span className="tool-title">
+                    {tool.title}
+                    {tool.tag ? <Tag color={tool.tag === "管理员" ? "orange" : "blue"}>{tool.tag}</Tag> : null}
+                  </span>
+                  <span className="tool-desc">{tool.desc}</span>
+                </span>
+                <span className="tool-arrow">→</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        onChange={handleFileChange}
+        style={{ display: "none" }}
+      />
+
       <Modal
-        title="文字转二维码"
-        open={isQRCodeModalOpen}
-        onOk={createQRCode}
-        onCancel={qRCodeModalClose}
-        cancelText={"关闭"}
-        okText={"生成二维码"}
+        open={busy}
+        footer={null}
+        closable={false}
+        maskClosable={false}
+        centered
+        width={360}
+        title={busyText}
       >
-        二维码文字： <Input type="text" id="qRCodeText" />
-        二维码大小： <Input type="text" id="qRCodeSize" />
-        二维码商标大小： <Input type="text" id="qRCodeLogoSize" />
-        二维码颜色：
-        <Input
-          placeholder="十六进制或者颜色英文"
-          type="text"
-          id="qRCodeColor"
-        />
-        <input type="file" onChange={addLogoFile} hidden id="qRCodeLogo" />
-        <p></p>
-        {isQRCode ? (
-          <QRCodeCanvas
-            id="qrCode"
-            value={qRCodeText as string}
-            size={qRCodeSize} // 二维码的大小
-            fgColor={qRCodeColor} // 二维码的颜色
-            style={{ margin: "auto" }}
-            imageSettings={{
-              src: qRCodeImg,
-              height: qRCodeLogoSize,
-              width: qRCodeLogoSize,
-              excavate: true, // 中间图片所在的位置是否镂空
-            }}
-          />
-        ) : null}
-        <Button onClick={addQRCodeLogo}>添加Logo</Button>{" "}
-        <Button onClick={uploadQRCode}>图片下载</Button>
+        <div className="tool-progress">
+          <Progress percent={percent} status="active" />
+          <span>
+            <FileImageOutlined /> 正在上传并处理，请勿关闭页面
+          </span>
+        </div>
       </Modal>
-      <Card title="小工具">
-        {toolButtonArray.map((toolButton, index) => (
-          <Button
-            key={index}
-            style={{ margin: "12px" }}
-            onClick={toolButton.event}
-          >
-            {toolButton.buttonName}
-          </Button>
-        ))}
-        <input
-          id="fileInput"
-          name="file"
-          onChange={fileUpload}
-          type="file"
-          style={{ visibility: "hidden", width: 0, height: 0 }}
-        />
-        <input
-          id="filesInput"
-          multiple
-          onChange={fileUploads}
-          type="file"
-          style={{ visibility: "hidden", width: 0, height: 0 }}
-        />
-      </Card>
-      <Card title="IKUN">
-        {IKUNButtonArray.map((iKUNButton, index) => (
-          <Button
-            key={index}
-            style={{ margin: "12px" }}
-            onClick={iKUNButton.event}
-          >
-            {iKUNButton.buttonName}
-          </Button>
-        ))}
-      </Card>
+
+      <Modal
+        open={qrOpen}
+        onCancel={() => setQrOpen(false)}
+        onOk={downloadQrCode}
+        okText="下载二维码"
+        cancelText="关闭"
+        title="二维码生成"
+        width={460}
+      >
+        <div className="qr-form">
+          <label>
+            内容
+            <Input value={qrText} onChange={(event) => setQrText(event.target.value)} />
+          </label>
+          <div className="qr-row">
+            <label>
+              尺寸
+              <Input
+                type="number"
+                value={qrSize}
+                onChange={(event) => setQrSize(Math.max(120, Number(event.target.value) || 220))}
+              />
+            </label>
+            <label>
+              Logo 尺寸
+              <Input
+                type="number"
+                value={qrLogoSize}
+                onChange={(event) => setQrLogoSize(Math.max(16, Number(event.target.value) || 34))}
+              />
+            </label>
+            <label>
+              颜色
+              <input
+                className="qr-color"
+                type="color"
+                value={qrColor}
+                onChange={(event) => setQrColor(event.target.value)}
+              />
+            </label>
+          </div>
+          <div className="qr-actions">
+            <Button onClick={() => logoInputRef.current?.click()}>上传 Logo</Button>
+            {qrLogo ? (
+              <Button type="text" danger onClick={() => setQrLogo("")}>
+                移除 Logo
+              </Button>
+            ) : null}
+            <input
+              ref={logoInputRef}
+              type="file"
+              accept="image/png,image/jpeg"
+              hidden
+              onChange={onLogoChange}
+            />
+          </div>
+          <div className="qr-preview" ref={qrContainerRef}>
+            {qrText ? (
+              <QRCodeCanvas
+                value={qrText}
+                size={qrSize}
+                fgColor={qrColor}
+                bgColor="#ffffff"
+                level="M"
+                imageSettings={
+                  qrLogo
+                    ? { src: qrLogo, width: qrLogoSize, height: qrLogoSize, excavate: true }
+                    : undefined
+                }
+              />
+            ) : (
+              <span className="qr-empty">输入内容后生成二维码</span>
+            )}
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

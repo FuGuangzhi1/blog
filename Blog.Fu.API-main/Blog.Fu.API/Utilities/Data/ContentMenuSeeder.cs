@@ -16,7 +16,12 @@ internal static class ContentMenuSeeder
     [
         ("个人管理", "article", "文章管理", 3),
         ("个人管理", "comment", "评论管理", 4),
-        ("系统管理", "recycle", "回收站", 5)
+        ("系统管理", "recycle", "回收站", 5),
+        // 新增人：fgz 新增时间：2026-12-05 09:40
+        // 新增内容：AI 设置、数据洞察、数据实验室入口。
+        ("系统管理", "aiSetting", "AI 设置", 8),
+        ("系统管理", "analytics", "数据洞察", 9),
+        ("系统管理", "dataLab", "数据实验室", 10)
     ];
 
     /// <summary>
