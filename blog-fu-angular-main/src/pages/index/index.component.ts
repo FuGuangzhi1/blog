@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
@@ -16,7 +16,7 @@ import { MyValidators } from 'src/shared/uilts/myValidators';
   templateUrl: './index.component.html',
   styleUrls: ['./index.component.scss'],
 })
-export class IndexComponent implements OnInit, OnDestroy {
+export class IndexComponent implements OnInit {
   public isLogin: boolean = true; //登录和注册区分
   public loginForm!: FormGroup; //登录表单
   public registerForm!: FormGroup; //注册表单
@@ -90,26 +90,11 @@ export class IndexComponent implements OnInit, OnDestroy {
     );
 
     this.getImgCode();
-    this.loginService.testShow();
+    // 修改人：fgz 修改时间：2026-12-04 18:10
+    // 修改内容：新登录页不再展示顶部轮播文案，移除 testShow 计时器，避免登录页后台空跑 interval。
   }
-  /**
-   * 登录和注册切换
-   */
-  public toLoginOrRegister = () => {
-    this.isLogin = !this.isLogin;
-  };
-  /**
-   * 重置表单
-   */
-  public resetForm = (e: MouseEvent): void => {
-    e.preventDefault();
-
-    if (this.isLogin) {
-      this.loginForm.reset();
-    } else {
-      this.registerForm.reset();
-    }
-  };
+  // 修改人：fgz 修改时间：2026-12-04 18:10
+  // 修改内容：登录/注册切换改由模板直接绑定 isLogin，移除不再使用的切换与重置方法。
   /**
    * 登录
    */
@@ -150,10 +135,4 @@ export class IndexComponent implements OnInit, OnDestroy {
     }
     return {};
   };
-  /**
-   * 销毁右上角文字切换事件
-   */
-  public ngOnDestroy(): void {
-    this.loginService.intervalSubscription?.unsubscribe();
-  }
 }

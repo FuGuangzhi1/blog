@@ -1,81 +1,832 @@
-// 修改人：fgz 修改时间：2026-12-04 13:58
-// 修改内容：Angular 21 的样式解析不再支持 "~" 前缀，改为相对 node_modules 路径。
-@import "../../../node_modules/animate.css/animate.min.css";
-
-#app {
+// 修改人：fgz 修改时间：2026-12-04 18:10
+// 修改内容：登录页重构为左右分屏：深色品牌区 + 浅色玻璃卡片。
+//           统一定义颜色、圆角、阴影与动效，补充 900px / 420px 响应式和减弱动效支持。
+:host {
+  display: block;
   width: 100%;
   height: 100%;
-  background-color: #f4f8f8;
-  display: flex;
+}
 
-  .textString {
+$ink: #070c18;
+$ink-soft: #0d1729;
+$blue: #2563eb;
+$cyan: #06b6d4;
+$text: #0f172a;
+$muted: #64748b;
+$line: #e3e8f0;
+$bg: #f5f7fb;
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: $text;
+  background: $bg;
+  font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system,
+    sans-serif;
+}
+
+.auth-shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(440px, 0.92fr);
+  width: 100%;
+  height: 100%;
+}
+
+/* ------------------------------ 左侧品牌区 ------------------------------ */
+.brand-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 48px clamp(40px, 5vw, 76px);
+  overflow: hidden;
+  color: #e8eefc;
+  background:
+    radial-gradient(900px 620px at 6% -12%, rgba(37, 99, 235, 0.36), transparent 62%),
+    radial-gradient(760px 540px at 96% 108%, rgba(6, 182, 212, 0.2), transparent 66%),
+    linear-gradient(145deg, #060a14 0%, #0a1222 48%, #0d1a30 100%);
+
+  &::after {
     position: absolute;
-    right: 10px;
-    top: 0;
-    font-size: 18px;
-    margin: 25px 50px;
+    inset: 0;
+    z-index: 0;
+    content: '';
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+    background-size: 58px 58px;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse at 30% 18%, #000 18%, transparent 74%);
+    -webkit-mask-image: radial-gradient(ellipse at 30% 18%, #000 18%, transparent 74%);
   }
 
+  > :not(.brand-watermark) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.brand-watermark {
+  position: absolute;
+  right: -36px;
+  bottom: -110px;
+  z-index: 0;
+  font-size: 320px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.09em;
+  color: rgba(255, 255, 255, 0.028);
+  pointer-events: none;
+  user-select: none;
+}
+
+.brand-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  animation: fade-up 0.6s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.brand-mark {
+  position: relative;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px -10px rgba(37, 99, 235, 0.7);
+  place-items: center;
+
+  .brand-dot {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 7px;
+    height: 7px;
+    background: #fbbf24;
+    border-radius: 50%;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.9);
+  }
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+
+  strong {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.14em;
+  }
+
+  small {
+    margin-top: 5px;
+    font-size: 9px;
+    letter-spacing: 0.28em;
+    color: rgba(226, 232, 240, 0.5);
+  }
+}
+
+.brand-copy {
+  margin-top: clamp(48px, 11vh, 120px);
+  animation: fade-up 0.7s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  .eyebrow {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: #7dd3fc;
+  }
+
+  .eyebrow i {
+    width: 26px;
+    height: 1px;
+    background: linear-gradient(90deg, #38bdf8, transparent);
+  }
+
+  h1 {
+    margin: 22px 0 20px;
+    font-size: clamp(38px, 4.5vw, 62px);
+    font-weight: 650;
+    line-height: 1.14;
+    letter-spacing: -0.035em;
+    color: #f8fafc;
+
+    em {
+      font-style: normal;
+      color: transparent;
+      background: linear-gradient(100deg, #93c5fd 0%, #67e8f9 56%, #fbbf24 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+  }
+
+  p {
+    max-width: 520px;
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.95;
+    color: rgba(203, 213, 225, 0.72);
+  }
+}
+
+.feature-list {
+  display: grid;
+  gap: 13px;
+  max-width: 520px;
+  padding: 0;
+  margin: clamp(34px, 6vh, 58px) 0 0;
+  list-style: none;
+  animation: fade-up 0.7s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  li {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 13px 16px;
+    background: rgba(15, 23, 42, 0.34);
+    border: 1px solid rgba(148, 163, 184, 0.13);
+    border-radius: 16px;
+    backdrop-filter: blur(8px);
+    transition:
+      border-color 0.25s,
+      background 0.25s,
+      transform 0.25s;
+  }
+
+  li:hover {
+    background: rgba(30, 41, 59, 0.5);
+    border-color: rgba(96, 165, 250, 0.34);
+    transform: translateX(4px);
+  }
+
+  .feature-icon {
+    display: grid;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    font-size: 16px;
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(96, 165, 250, 0.16);
+    border-radius: 12px;
+    place-items: center;
+  }
+
+  .feature-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  strong {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+
+  small {
+    margin-top: 3px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: rgba(148, 163, 184, 0.72);
+  }
+}
+
+.brand-foot {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 36px;
+  margin-top: auto;
+  font-size: 11.5px;
+  color: rgba(148, 163, 184, 0.65);
+  animation: fade-up 0.7s 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  .status {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+
+    i {
+      width: 7px;
+      height: 7px;
+      background: #34d399;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.12);
+      animation: pulse 2.6s ease-in-out infinite;
+    }
+  }
+
+  .brand-quote {
+    font-style: italic;
+    color: rgba(226, 232, 240, 0.5);
+  }
+}
+
+/* ------------------------------ 右侧表单区 ------------------------------ */
+.form-panel {
+  position: relative;
+  display: flex;
   align-items: center;
   justify-content: center;
+  padding: 48px clamp(28px, 4vw, 64px);
+  overflow-y: auto;
+  background:
+    radial-gradient(600px 420px at 100% 0%, rgba(37, 99, 235, 0.075), transparent 60%),
+    radial-gradient(520px 420px at 0% 100%, rgba(6, 182, 212, 0.06), transparent 62%),
+    $bg;
+}
 
-  .tilte {
-    font-size: 30px;
-    font-weight: 600;
+.form-wrap {
+  width: 100%;
+  max-width: 432px;
+  margin: auto;
+  animation: rise 0.68s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mobile-brand {
+  display: none;
+}
+
+.auth-card {
+  position: relative;
+  padding: 38px 38px 30px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.93);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 28px;
+  box-shadow:
+    0 32px 80px -34px rgba(15, 23, 42, 0.3),
+    0 2px 8px rgba(15, 23, 42, 0.035);
+  backdrop-filter: blur(18px);
+
+  &::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 3px;
+    content: '';
+    background: linear-gradient(90deg, #2563eb, #06b6d4 55%, #fbbf24);
+    opacity: 0.9;
+  }
+}
+
+.auth-head {
+  .auth-kicker {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: #2563eb;
+
+    i {
+      width: 6px;
+      height: 6px;
+      background: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.1);
+    }
   }
 
-  .example {
-    margin: -40px;
-    position: absolute;
+  h2 {
+    margin: 12px 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    color: $text;
+  }
+
+  p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: $muted;
+  }
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin: 24px 0 22px;
+  background: #f1f5f9;
+  border-radius: 14px;
+
+  button {
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #7c8ba1;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    transition:
+      color 0.2s,
+      background 0.2s,
+      box-shadow 0.2s;
+  }
+
+  button:hover {
+    color: $text;
+  }
+
+  button.is-active {
+    color: $text;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  }
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.captcha-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+
+  nz-input-group {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.captcha-box {
+  display: grid;
+  flex: 0 0 116px;
+  width: 116px;
+  height: 52px;
+  padding: 0;
+  overflow: hidden;
+  font-size: 11px;
+  color: #94a3b8;
+  cursor: pointer;
+  background: #f8fafc;
+  border: 1px solid $line;
+  border-radius: 14px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+  place-items: center;
+
+  img {
+    display: block;
     width: 100%;
     height: 100%;
-    z-index: 2;
-    text-align: center;
-    line-height: 414px;
+    object-fit: cover;
   }
 
-  .text {
-    position: absolute;
-    top: 30%;
-    left: 20%;
-    width: 500px;
+  &:hover {
+    border-color: $blue;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+  }
+}
+
+.code-btn.ant-btn {
+  flex: 0 0 116px;
+  width: 116px;
+  height: 52px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: $blue;
+  background: #fff;
+  border: 1px solid #dbe3f0;
+  border-radius: 14px;
+
+  &:hover {
+    color: #1d4ed8;
+    border-color: #93b4f5;
+    background: #f8fbff;
+  }
+}
+
+.form-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 2px 10px;
+  font-size: 12.5px;
+  color: $muted;
+}
+
+.link-muted {
+  font-size: 12.5px;
+  color: #7c8ba1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover {
+    color: $blue;
+  }
+}
+
+.submit-btn.ant-btn {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 52px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 18px 34px -18px rgba(37, 99, 235, 0.68);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    filter 0.2s;
+
+  &:hover:not(:disabled) {
+    filter: saturate(1.06);
+    box-shadow: 0 22px 40px -18px rgba(37, 99, 235, 0.78);
+    transform: translateY(-1px);
   }
 
-  .form-container {
-    background-color: white;
-    border-radius: 10px;
-    width: 60%;
-    min-width: 450px;
-    max-width: 500px;
-    padding: 40px;
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
 
-    .form-button {
-      width: 100%;
-      text-align: right;
+  &:disabled {
+    color: #fff !important;
+    background: #c7d2e2 !important;
+    box-shadow: none;
+  }
+}
 
-      .ant-btn {
-        margin-right: 6%;
-      }
+// 修改人：fgz 修改时间：2026-12-04 18:12
+// 修改内容：暗色主题的全局规则会给 disabled 主按钮套白色半透明背景，导致白底卡片上按钮不可见。
+//           这里用 #app 作用域 + !important 覆盖，保持浅灰禁用态。
+#app .submit-btn.ant-btn:disabled {
+  color: #fff !important;
+  background: #c7d2e2 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.auth-switch {
+  margin-top: 18px;
+  font-size: 12.5px;
+  color: #94a3b8;
+  text-align: center;
+
+  a {
+    margin-left: 4px;
+    font-weight: 600;
+    color: $blue;
+    cursor: pointer;
+
+    &:hover {
+      color: #1d4ed8;
     }
-
-    .form-switch {
-      a {
-        float: right;
-      }
-    }
   }
+}
 
-  .form-div-last {
-    i {
-      float: right;
+.form-foot {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 22px;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: #9aa7ba;
+
+  .legal {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+
+    a {
+      color: #9aa7ba;
       cursor: pointer;
-      margin-left: 2px;
+
+      &:hover {
+        color: $blue;
+      }
+    }
+
+    i {
+      width: 3px;
+      height: 3px;
+      background: #cbd5e1;
+      border-radius: 50%;
+    }
+  }
+}
+
+/* --------------------------- ng-zorro 深层样式 --------------------------- */
+#app ::ng-deep {
+  .auth-form .ant-form-item {
+    margin-bottom: 14px;
+  }
+
+  .auth-form .ant-input-affix-wrapper {
+    height: 52px;
+    padding: 0 15px;
+    background: #f8fafc;
+    border: 1px solid $line;
+    border-radius: 14px;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s,
+      background 0.2s;
+  }
+
+  .auth-form .ant-input-affix-wrapper:hover {
+    border-color: #b9c6db;
+  }
+
+  .auth-form .ant-input-affix-wrapper-focused,
+  .auth-form .ant-input-affix-wrapper:focus-within {
+    background: #fff;
+    border-color: $blue;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+  }
+
+  .auth-form .ant-input-affix-wrapper .ant-input {
+    height: 100%;
+    font-size: 14px;
+    color: $text !important;
+    background: transparent !important;
+  }
+
+  .auth-form .ant-input::placeholder {
+    color: #a3afc2 !important;
+  }
+
+  .auth-form .ant-input-prefix {
+    margin-right: 10px;
+    font-size: 15px;
+    color: #94a3b8;
+  }
+
+  .auth-form .ant-input-suffix {
+    color: #94a3b8;
+  }
+
+  .auth-form .ant-form-item-explain-error {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .auth-form .ant-form-item-has-error .ant-input-affix-wrapper {
+    background: #fff8f8;
+    border-color: #ef4444;
+  }
+
+  .auth-form .ant-form-item-has-error .ant-input-affix-wrapper:focus-within {
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+  }
+
+  .form-options .ant-checkbox-wrapper {
+    font-size: 12.5px;
+    // 修改人：fgz 修改时间：2026-12-04 18:12
+    // 修改内容：全局暗色模式会用 !important 把 checkbox 文字改成浅色，这里提高优先级固定为深色。
+    color: $muted !important;
+  }
+
+  .form-options .ant-checkbox-inner {
+    border-radius: 6px;
+  }
+
+  .form-options .ant-checkbox-checked .ant-checkbox-inner {
+    background: $blue;
+    border-color: $blue;
+  }
+
+  .password-toggle {
+    padding: 4px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition:
+      color 0.2s,
+      background 0.2s;
+  }
+
+  .password-toggle:hover {
+    color: $blue;
+    background: rgba(37, 99, 235, 0.08);
+  }
+}
+
+/* -------------------------------- 响应式 -------------------------------- */
+@media (max-width: 1080px) {
+  .auth-shell {
+    grid-template-columns: minmax(0, 1fr) minmax(420px, 460px);
+  }
+
+  .brand-panel {
+    padding: 40px;
+  }
+
+  .brand-copy h1 {
+    font-size: clamp(34px, 4vw, 48px);
+  }
+}
+
+@media (max-width: 900px) {
+  .auth-shell {
+    display: block;
+    height: 100%;
+  }
+
+  .brand-panel {
+    display: none;
+  }
+
+  .form-panel {
+    min-height: 100%;
+    padding: 28px 20px;
+  }
+
+  .mobile-brand {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding-left: 4px;
+    margin-bottom: 20px;
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      font-size: 19px;
+      border-radius: 12px;
+    }
+
+    .brand-text strong {
+      color: $text;
+    }
+
+    .brand-text small {
+      color: #94a3b8;
     }
   }
 
-  .foot {
-    position: absolute;
-    bottom: 50px;
-    right: 50px;
+  .auth-card {
+    padding: 30px 22px 26px;
+    border-radius: 22px;
+  }
+
+  .auth-head h2 {
+    font-size: 24px;
+  }
+
+  .form-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  .form-panel {
+    padding: 20px 14px;
+  }
+
+  .auth-card {
+    padding: 26px 18px 22px;
+  }
+
+  .captcha-box,
+  .code-btn.ant-btn {
+    flex-basis: 100px;
+    width: 100px;
+  }
+
+  .form-options {
+    font-size: 12px;
+  }
+}
+
+@media (max-height: 760px) and (min-width: 901px) {
+  .brand-panel {
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+
+  .brand-copy {
+    margin-top: 40px;
+  }
+
+  .feature-list {
+    margin-top: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-head,
+  .brand-copy,
+  .feature-list,
+  .brand-foot,
+  .form-wrap,
+  .brand-foot .status i {
+    animation: none !important;
+  }
+
+  .feature-list li,
+  .submit-btn.ant-btn {
+    transition: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.12);
+  }
+
+  50% {
+    box-shadow: 0 0 0 7px rgba(52, 211, 153, 0.04);
   }
 }

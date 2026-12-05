@@ -55,6 +55,20 @@ public sealed class ApiIntegrationTests
         Assert.IsTrue(root.GetProperty("data").GetProperty("total").GetInt32() >= 5);
     }
 
+    // 新增人：fgz
+    // 新增时间：2026-12-04 17:55
+    // 新增内容：验证文章列表按请求的页码/条数返回，且 total 不受分页影响。
+    [TestMethod]
+    public async Task ArticleList_Pagination_RespectsPageSize()
+    {
+        (HttpStatusCode status, JsonElement root) = await SendAsync(
+            _anonymous, HttpMethod.Get, "/api/article/getArticleList?page=1&size=2");
+
+        Assert.AreEqual(HttpStatusCode.OK, status);
+        Assert.AreEqual(2, root.GetProperty("data").GetProperty("items").GetArrayLength());
+        Assert.IsTrue(root.GetProperty("data").GetProperty("total").GetInt32() >= 5);
+    }
+
     [TestMethod]
     public async Task ProtectedEndpoint_WithoutToken_ReturnsUnauthorized()
     {

@@ -4,6 +4,21 @@
 
 架构图与模块说明见 [docs/architecture.md](docs/architecture.md)。
 
+## 界面预览
+
+<p align="center">
+  <img src="docs/images/angular-login.png" alt="Angular 后台登录页" width="49%" />
+  <img src="docs/images/angular-dashboard.png" alt="Angular 后台首页" width="49%" />
+</p>
+
+<p align="center">
+  <img src="docs/images/react-home.png" alt="React 博客首页" width="98%" />
+</p>
+
+<p align="center">
+  <img src="docs/images/angular-login-mobile.png" alt="Angular 后台移动端登录页" width="260" />
+</p>
+
 ## 目录结构
 
 ```
@@ -12,6 +27,8 @@ blog/
 ├─ blog-fu-angular-main/    后台管理（Angular 21 + ng-zorro）
 ├─ blog-fu-react-master/    博客前台（React 19 + Ant Design 6）
 ├─ scripts/                 一键安装 / 启动 / 测试 / 清理脚本
+├─ docs/                    架构说明与界面预览图
+├─ .github/workflows/       CI（API / Angular / React）
 ├─ README.md
 └─ .gitignore
 ```
@@ -263,13 +280,14 @@ E2E 默认使用系统 Edge（`channel: 'msedge'`），无需额外下载浏览�
 - **补齐头像上传**：新增 `personal/uploadAvatar`，保存到 `wwwroot/avatar` 并回写用户资料，限制格式与 5MB 大小。
 - **修复功能问题**：后台编辑文章不再增加热度；字典接口失败不再导致后台内容区空白；文件地址统一存相对路径；文章列表改为服务端分页，不再只显示前 50 篇。
 - **清理遗留代码**：删除未被注册、仍保留“刷新令牌当访问令牌”旧逻辑的鉴权过滤器，避免以后误启用。
-- **测试与 CI**：后端测试增至 43 个；Angular 单测 10 个、React 单测 5 个；根目录新增 `.github/workflows/ci.yml`，三个项目分别执行 lint、测试与构建。
+- **登录页重做**：Angular 后台登录页改为左右分屏的深色品牌区 + 浅色玻璃卡片，补充渐变标题、验证码刷新、响应式与减弱动效支持，并修复暗色主题下按钮/复选框文字不可见的问题。
+- **测试与 CI**：后端测试增至 44 个；Angular 单测 10 个、React 单测 6 个；根目录新增 `.github/workflows/ci.yml`，三个项目分别执行 lint、测试与构建。
 - **Lint 门禁**：Angular 的 `any`/`console`/组件选择器规则由关闭改为 warning，React 增加 `no-console` 警告，`npm test` 统一走 Vitest。
 
 ### 验证结果
 
 ```bash
-cd Blog.Fu.API-main && dotnet test            # 43 passed
+cd Blog.Fu.API-main && dotnet test            # 44 passed
 cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build
 cd blog-fu-react-master && npm run lint && npm test && npm run build
 ```
