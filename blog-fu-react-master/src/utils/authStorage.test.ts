@@ -71,10 +71,37 @@ describe("authStorage", () => {
     expect(parseUserFromToken("")).toBeNull();
   });
 
+  // 新增人：fgz 新增时间：2026-12-07 14:45 新增内容：覆盖标准 sub/unique_name/name claim 解析。
+  it("parseUserFromToken 支持标准 JWT claim", () => {
+    const token = fakeJwt({ sub: "u4", unique_name: "std", name: "Standard User" });
+    expect(parseUserFromToken(token)).toMatchObject({
+      id: "u4",
+      account: "std",
+      nickName: "Standard User",
+    });
+  });
+
   it("记住账号为空时删除本地记录", () => {
     setRememberedAccount("fgz");
     expect(getRememberedAccount()).toBe("fgz");
     setRememberedAccount("");
     expect(getRememberedAccount()).toBe("");
+  });
+
+  // 新增人：fgz
+  // 新增时间：2026-12-07 11:46
+  // 新增内容：localStorage 被手工改坏时不应让应用启动崩溃。
+  it("getStoredUser 对损坏的用户 JSON 返回 null", () => {
+    window.localStorage.setItem("authUser", "{broken");
+    expect(getStoredUser()).toBeNull();
+  });
+
+  // 新增人：fgz 新增时间：2026-12-07 12:00 新增内容：合法缓存应能正常恢复，避免隐私模式/清缓存后误判。
+  it("getStoredUser 对合法 JSON 返回用户信息", () => {
+    window.localStorage.setItem(
+      "authUser",
+      JSON.stringify({ id: "u3", account: "cached", nickName: "缓存用户" })
+    );
+    expect(getStoredUser()).toMatchObject({ id: "u3", account: "cached" });
   });
 });

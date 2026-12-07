@@ -1,6 +1,7 @@
-﻿global using System.Xml.Linq;
+global using System.Xml.Linq;
 
 namespace Blog.Fu.API.SystemControllers;
+[NonController]
 
 /// <summary>
 /// 

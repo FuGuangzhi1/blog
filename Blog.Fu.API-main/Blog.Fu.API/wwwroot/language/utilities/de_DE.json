@@ -1,0 +1,8 @@
+{
+  "AddSuccess": "Erfolgreich hinzugefügt",
+  "RemoveSuccess": "Erfolgreich gelöscht",
+  "RemoveFailed": "Gelöscht",
+  "UpdateSuccess": "Erfolgreich aktualisiert",
+  "UpdateFailed": "Aktualisierung fehlgeschlagen, Daten existieren nicht",
+  "GetDataSuccess": "Daten erfolgreich abgerufen"
+}

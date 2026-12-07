@@ -1,4 +1,4 @@
-﻿global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore;
 
 using Blog.Fu.Entities.DomainModels;
 using Blog.Fu.Entities.DomainModels.Account;
@@ -118,5 +118,9 @@ public partial class BlogDBContext : DbContext
     /// AI 助手配置
     /// </summary>
     public virtual DbSet<AiSetting> AiSettings => base.Set<AiSetting>();
+    /// <summary>
+    /// 功能演示数据
+    /// </summary>
+    public virtual DbSet<Blog.Fu.Entities.DomainModels.Demo.DemoItem> DemoItems => base.Set<Blog.Fu.Entities.DomainModels.Demo.DemoItem>();
 
 }

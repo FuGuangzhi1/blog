@@ -55,8 +55,17 @@ describe('auth token', () => {
     expect(getCurrentUser()).toMatchObject({ id: 'user-2', account: 'tester' });
   });
 
-  it('缺少 User 声明时返回 null', () => {
-    setAuthToken(fakeJwt({ sub: 'no-user-claim' }));
+  it('缺少旧 User 声明时从标准 sub 声明解析', () => {
+    setAuthToken(fakeJwt({ sub: 'user-4', unique_name: 'std', name: 'Standard User' }));
+    expect(getCurrentUser()).toMatchObject({
+      id: 'user-4',
+      account: 'std',
+      nickName: 'Standard User',
+    });
+  });
+
+  it('标准和旧声明都不存在时返回 null', () => {
+    setAuthToken(fakeJwt({ foo: 'bar' }));
     expect(getCurrentUser()).toBeNull();
   });
 

@@ -8,8 +8,29 @@ import {
   ViewChild,
   inject,
 } from '@angular/core';
-import * as echarts from 'echarts';
+import * as echarts from 'echarts/core';
+import { BarChart, LineChart, PieChart } from 'echarts/charts';
+import {
+  GridComponent,
+  LegendComponent,
+  TooltipComponent,
+} from 'echarts/components';
+import { CanvasRenderer } from 'echarts/renderers';
 import { AnalyticsOverview, AnalyticsService } from 'src/shared/services/analytics.service';
+
+// 新增人：fgz
+// 新增时间：2026-12-07 12:18
+// 新增内容：ECharts 改为按需注册折线/饼图/柱状图 + 网格/提示/图例 + Canvas 渲染器，
+//           数据洞察路由的懒加载 chunk 从约 1.15MB 降到按需体积。
+echarts.use([
+  BarChart,
+  LineChart,
+  PieChart,
+  GridComponent,
+  LegendComponent,
+  TooltipComponent,
+  CanvasRenderer,
+]);
 
 // 新增人：fgz
 // 新增时间：2026-12-05 10:00

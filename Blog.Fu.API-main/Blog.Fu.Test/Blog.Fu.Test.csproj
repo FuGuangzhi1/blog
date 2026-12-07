@@ -14,8 +14,18 @@
     <RollForward>LatestMajor</RollForward>
   </PropertyGroup>
 
+  <!-- 新增人：fgz -->
+  <!-- 新增时间：2026-12-07 13:00 -->
+  <!-- 新增内容：覆盖率统计排除 EF 迁移文件（自动生成、无业务逻辑），
+       CI 用 Threshold=30 作为当前下限，后续新增测试再逐级上调。 -->
+  <PropertyGroup Condition="'$(CollectCoverage)' == 'true'">
+    <ExcludeByFile>**/Migrations/*.cs</ExcludeByFile>
+  </PropertyGroup>
+
   <ItemGroup>
     <None Include="..\.editorconfig" Link=".editorconfig" />
+    <!-- 新增人：fgz 新增时间：2026-12-07 13:20 新增内容：动态 API 迁移前的路由契约基线。 -->
+    <None Include="Contract\swagger-baseline.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,6 +34,11 @@
     <PackageReference Include="MSTest.TestAdapter" Version="3.6.2" />
     <PackageReference Include="MSTest.TestFramework" Version="3.6.2" />
     <PackageReference Include="coverlet.collector" Version="6.0.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <!-- 新增人：fgz 新增时间：2026-12-07 10:55 新增内容：CI 覆盖率门禁，使用 MSBuild 阈值让 dotnet test 直接失败。 -->
+    <PackageReference Include="coverlet.msbuild" Version="6.0.2">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>

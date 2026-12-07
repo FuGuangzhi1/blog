@@ -9,14 +9,15 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: [['list']],
   use: {
-    channel: 'msedge',
+    // 本地默认用系统 Edge；CI 安装 Playwright Chromium 后通过环境变量切换。
+    channel: process.env.PLAYWRIGHT_CHANNEL || (process.env.CI ? undefined : 'msedge'),
     headless: true,
     ignoreHTTPSErrors: true,
   },
   projects: [
     {
       name: 'react-blog',
-      testMatch: /react-blog\.spec\.ts/,
+      testMatch: /(react-blog|visual)\.spec\.ts/,
       use: { baseURL: 'http://localhost:3000' },
     },
     {

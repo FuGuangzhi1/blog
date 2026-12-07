@@ -2,7 +2,6 @@ using Blog.Fu.Common.Helper.File;
 using Blog.Fu.Common.Helper.Number;
 using Blog.Fu.Common.Helper.PDF;
 using Blog.Fu.Common.Helper.Picture;
-using Microsoft.AspNetCore.Http.HttpResults;
 
 // 新增人：fgz 新增时间：2026-12-05 10:50
 // 新增内容：小工具需要的 PDF/Word 转换别名，避免 PdfSharp 与 Spire 类型重名。
@@ -11,6 +10,7 @@ using PdfSharpOpenMode = PdfSharp.Pdf.IO.PdfDocumentOpenMode;
 using PdfSharpReader = PdfSharp.Pdf.IO.PdfReader;
 
 namespace Blog.Fu.API.SystemControllers;
+[NonController]
 /// <summary>
 /// 文件操作
 /// </summary>
@@ -190,7 +190,7 @@ public sealed class FileController(IWebHostEnvironment hostingEnvironment) : IAu
     /// <returns></returns>
     [Anonymity]
     [Throttle(3, 10)]
-    public IActionResult MergePdf([FromForm] IFormFile[] files)
+    public IActionResult MergePdf( IFormFile[] files)
     {
         if (files is null || files.Length < 2)
         {
@@ -311,12 +311,6 @@ public sealed class FileController(IWebHostEnvironment hostingEnvironment) : IAu
         return base64Array[NumberHelper.GetInt(0, base64Array.Length - 1)]
             .ToFile()?.StreamToBytes().CompressImage(70).FileSuccee("png", "帅哥.png");
     }
-    /// <summary>
-    /// 文件下载
-    /// </summary>
-    /// <param name="key"></param>
-    /// <returns></returns>
-    [HttpGet]
     [Anonymity]
     [TypeFilter(typeof(CurrentLimitingAttribute))]
     [Throttle(5, 5)]

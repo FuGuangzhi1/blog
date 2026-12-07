@@ -1,8 +1,7 @@
-﻿using Blog.Fu.API.Config;
-using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DomainModels.Jurisdiction;
 
 namespace Blog.Fu.API.SystemControllers;
+[NonController]
 
 /// <summary>
 ///Database data creation and deletion
@@ -12,32 +11,21 @@ namespace Blog.Fu.API.SystemControllers;
 /// </remarks>
 /// <param name="dBContext"></param>
 /// <param name="environment"></param>
-/// <param name="httpContextAccessor"></param>
 // 修改人：fgz
-// 修改时间：2026-12-03 19:52
-// 修改内容：原来只依赖 SystemFilter（需要公开的 TheKey）。TheKey 废弃后新环境无法建库，
-//           改为：开发环境通过 /dev/database/init 初始化（见 WebApplicationExtensions），
-//           本控制器保留给生产维护使用，必须同时具备有效登录态和 Security__BossKey。
+// 修改时间：2026-12-07 09:43
+// 修改内容：移除 Security__BossKey 万能通道。该控制器只允许 Development/Test 环境调用，
+//           生产环境统一由部署流程执行 EF 迁移，不再提供匿名/万能 key 的建库删库入口。
 public sealed class DataBaseCreateOrDeleteController(BlogDBContext dBContext,
-    IWebHostEnvironment environment,
-    IHttpContextAccessor httpContextAccessor) : IAutoApi
+    IWebHostEnvironment environment) : IAutoApi
 {
     private BlogDBContext DBContext { get; } = dBContext;
-    private HttpContext HttpContext { get; } = httpContextAccessor?.HttpContext ?? new DefaultHttpContext();
 
     private bool IsAllowed()
     {
         // 修改人：fgz
         // 修改时间：2026-12-03 22:23
         // 修改内容：测试环境（ASPNETCORE_ENVIRONMENT=Test）也可初始化数据库，与开发环境一致。
-        if (environment.IsDevelopment() || environment.IsEnvironment("Test"))
-        {
-            return true;
-        }
-
-        Boss? boss = this.HttpContext.RequestServices.GetService<Boss>();
-        string token = this.HttpContext.Request.Headers["AccessToken"].ToString();
-        return boss?.IsBoss(token) == true;
+        return environment.IsDevelopment() || environment.IsEnvironment("Test");
     }
 
     /// <summary>

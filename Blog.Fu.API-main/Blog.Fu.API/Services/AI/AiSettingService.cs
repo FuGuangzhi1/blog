@@ -4,6 +4,7 @@ using Blog.Fu.Entities.DomainModels.Ai;
 using Blog.Fu.Entities.DtoModels.Ai;
 
 namespace Blog.Fu.API.Services.AI;
+[NonController]
 
 // 新增人：fgz
 // 新增时间：2026-12-05 09:20

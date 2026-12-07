@@ -1,0 +1,8 @@
+{
+  "AddSuccess": "追加しました",
+  "RemoveSuccess": "削除しました",
+  "RemoveFailed": "削除済み",
+  "UpdateSuccess": "更新しました",
+  "UpdateFailed": "更新に失敗しました。データが存在しません",
+  "GetDataSuccess": "データを取得しました"
+}

@@ -1,5 +1,4 @@
-﻿using Blog.Fu.API.Utilities.ExceptionClass;
-using Blog.Fu.API.Utilities.Extensions;
+using Blog.Fu.API.Utilities.ExceptionClass;
 using Blog.Fu.EFCore.Exceptions;
 
 using static Blog.Fu.API.Interfaces.ILogInterface;
@@ -13,7 +12,7 @@ internal class CustomExceptionMiddleware(RequestDelegate next,
     ILogger<CustomExceptionMiddleware> logger
         , IWebHostEnvironment hostingEnvironment)
 {
-    public async Task Invoke(HttpContext httpContext)
+    public async Task Invoke(HttpContext httpContext, ILogInterface logInterface)
     {
         string language = httpContext.Request.Headers["language"].ToString().IsNullOrEmptyToNewValue("zh_CN");
         var getMessage = (string name, string value) => string.Format(httpContext.GetErrorMultilingualMessage(hostingEnvironment, name), value);
@@ -49,9 +48,7 @@ internal class CustomExceptionMiddleware(RequestDelegate next,
             string requset = "";
             logger.LogError("错误：{error}，错误时间：{Now}，请求信息：{requset}", error, DateTime.Now, requset); // 日志记录
 
-            _ = await httpContext.RequestServices
-                 .GetService<ILogInterface>()!
-                 .WriteLogAsync(LogType.Error, $"错误：{error}, 具体信息：{exception.StackTrace}，请求信息：{requset}");
+            _ = await logInterface.WriteLogAsync(LogType.Error, $"错误：{error}, 具体信息：{exception.StackTrace}，请求信息：{requset}");
 
             // 修改人：fgz
             // 修改时间：2026-12-03 19:11

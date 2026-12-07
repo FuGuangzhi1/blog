@@ -16,7 +16,10 @@ export function NavItems({ vertical = false, onNavigate }: NavItemsProps) {
   const { t } = useI18n();
 
   return (
-    <nav className={`nav-items ${vertical ? "nav-items-vertical" : "nav-items-horizontal"}`}>
+    <nav
+      className={`nav-items ${vertical ? "nav-items-vertical" : "nav-items-horizontal"}`}
+      aria-label={t("nav.menu")}
+    >
       {menuData.map((item) => {
         const Icon = item.icon;
         return (

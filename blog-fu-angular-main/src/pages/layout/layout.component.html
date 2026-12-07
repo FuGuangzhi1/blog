@@ -1,4 +1,7 @@
-﻿<nz-layout [class.fixed-header]="globalConfig.config().fixedHeader">
+<nz-layout [class.fixed-header]="globalConfig.config().fixedHeader">
+
+  <!-- 新增人：fgz 新增时间：2026-12-07 12:28 新增内容：键盘用户跳过菜单直达内容区。 -->
+  <a class="skip-link" href="#main-content">{{ 'layout.skipToContent' | t }}</a>
 
   <!-- 新增人：fgz 新增时间：2026-12-05 15:58
        新增内容：侧栏菜单抽成模板，桌面端放进 nz-sider，移动端放进抽屉，避免两套菜单逻辑重复。 -->
@@ -41,19 +44,26 @@
 
     <nz-header>
       <i nz-icon [nzType]="isMobile() ? 'menu' : 'menu-fold'" nzTheme="outline" (click)="toggleCollapse()"
+        role="button"
+        [attr.aria-expanded]="!homeService.isCollapsed"
+        [attr.aria-label]="homeService.isCollapsed ? ('layout.expand' | t) : ('layout.collapse' | t)"
         [title]="homeService.isCollapsed ? ('layout.expand' | t) : ('layout.collapse' | t)" style="cursor: pointer;font-size: 16px;" tabindex="0" (keydown.enter)="toggleCollapse()"></i>
 
       <div class="cut">
         <span class="lang-switch">
-          <a [class.active]="i18n.lang() === 'zh'" (click)="switchLang('zh')" tabindex="0" (keydown.enter)="switchLang('zh')">中文</a>
+          <a role="button" [attr.aria-pressed]="i18n.lang() === 'zh'" [class.active]="i18n.lang() === 'zh'" (click)="switchLang('zh')" tabindex="0" (keydown.enter)="switchLang('zh')">中文</a>
           <span class="sep">/</span>
-          <a [class.active]="i18n.lang() === 'en'" (click)="switchLang('en')" tabindex="0" (keydown.enter)="switchLang('en')">EN</a>
+          <a role="button" [attr.aria-pressed]="i18n.lang() === 'en'" [class.active]="i18n.lang() === 'en'" (click)="switchLang('en')" tabindex="0" (keydown.enter)="switchLang('en')">EN</a>
+          <span class="sep">/</span>
+          <a role="button" [attr.aria-pressed]="i18n.lang() === 'de'" [class.active]="i18n.lang() === 'de'" (click)="switchLang('de')" tabindex="0" (keydown.enter)="switchLang('de')">DE</a>
+          <span class="sep">/</span>
+          <a role="button" [attr.aria-pressed]="i18n.lang() === 'ja'" [class.active]="i18n.lang() === 'ja'" (click)="switchLang('ja')" tabindex="0" (keydown.enter)="switchLang('ja')">日本語</a>
         </span>
         <!-- 新增人：fgz 新增时间：2026-12-04 14:30 新增内容：亮/暗色快捷切换与全局配置入口 -->
-        <button nz-button nzType="link" class="header-icon-btn" (click)="toggleTheme()" [title]="'layout.toggleTheme' | t">
+        <button nz-button nzType="link" class="header-icon-btn" (click)="toggleTheme()" [attr.aria-label]="'layout.toggleTheme' | t" [title]="'layout.toggleTheme' | t">
           <span nz-icon [nzType]="globalConfig.isDark() ? 'sun' : 'moon'" nzTheme="outline"></span>
         </button>
-        <button nz-button nzType="link" class="header-icon-btn" (click)="openSettings()" [title]="'settings.title' | t">
+        <button nz-button nzType="link" class="header-icon-btn" (click)="openSettings()" [attr.aria-label]="'settings.title' | t" [title]="'settings.title' | t">
           <span nz-icon nzType="setting" nzTheme="outline"></span>
         </button>
         <!-- 新增人：fgz 新增时间：2026-12-03 20:44 新增内容：退出登录按钮 -->
@@ -65,7 +75,7 @@
 
     </nz-header>
 
-    <nz-content>
+    <nz-content id="main-content" tabindex="-1">
       <nz-breadcrumb *ngIf="globalConfig.config().showBreadcrumb">
         <nz-breadcrumb-item>{{ nameLabel(homeService.navigationStairName)
           }}</nz-breadcrumb-item>

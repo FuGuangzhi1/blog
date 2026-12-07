@@ -1,9 +1,10 @@
-﻿using Blog.Fu.API.Utilities.ExceptionClass;
+using Blog.Fu.API.Utilities.ExceptionClass;
 
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 
 namespace Blog.Fu.API.SystemControllers;
+[NonController]
 
 /// <summary>
 /// Ffmpeg控制器
@@ -99,7 +100,9 @@ public sealed class FfmpegController(
     /// <param name="file">输入的文件</param>
     /// <param name="newFileSuffix">新文件的后缀名</param>
     /// <returns></returns>
-    [TypeFilter(typeof(SystemFilterAttribute))]
+    // 修改人：fgz
+    // 修改时间：2026-12-07 09:41
+    // 修改内容：移除冗余的 SystemFilter；类上已有 [Role("主角")]，继续由真实角色校验保护。
     public async Task FileFormatConversion(IFormFile file, string newFileSuffix)
     {
         // 修改人：fgz

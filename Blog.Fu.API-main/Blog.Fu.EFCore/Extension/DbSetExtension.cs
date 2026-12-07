@@ -1,4 +1,4 @@
-﻿using Blog.Fu.Common.Extensions;
+using Blog.Fu.Common.Extensions;
 using Blog.Fu.Common.Helper.Linq;
 using Blog.Fu.EFCore.Extension.Entities;
 using Blog.Fu.EFCore.Extension.ExpressionExtensions;
@@ -45,16 +45,26 @@ public static class DbSetExtension
         (this DbSet<TEntity> db, TEntity entity) where TEntity : class, ISoftDelete
     {
         DbContext dbContext = db.GetService<ICurrentDbContext>().Context;
+        // 修改人：fgz
+        // 修改时间：2026-12-07 19:20
+        // 修改内容：遍历所有 CLR 属性会把导航属性（如 Article.User）当成标量属性，EF 直接抛异常；
+        //           只处理 EF 元数据中真实存在的字段，并只修改 IsDeleted。
+        var entry = dbContext.Entry(entity);
         entity.GetType().GetProperties().MyForEach(p =>
         {
+            if (entry.Metadata.FindProperty(p.Name) is null)
+            {
+                return;
+            }
+
             if (p.Name == nameof(entity.IsDeleted))
             {
-                dbContext.Entry(entity).Property(p.Name).CurrentValue = true;
-                dbContext.Entry(entity).Property(p.Name).IsModified = true;
+                entry.Property(p.Name).CurrentValue = true;
+                entry.Property(p.Name).IsModified = true;
             }
             else
             {
-                dbContext.Entry(entity).Property(p.Name).IsModified = false;
+                entry.Property(p.Name).IsModified = false;
             }
         });
     }

@@ -29,7 +29,7 @@ internal static class ContentDataSeeder
         Guid adminId = await dbContext.Users
             .Where(x => !x.IsDeleted)
             .Select(x => x.ID)
-            .FirstOrDefaultAsync() ?? Guid.Empty;
+            .FirstOrDefaultAsync();
 
         if (await dbContext.Articles.CountAsync(x => !x.IsDeleted) < 3)
         {
@@ -50,7 +50,7 @@ internal static class ContentDataSeeder
             Guid[] articleIds = await dbContext.Articles
                 .Where(x => !x.IsDeleted)
                 .OrderBy(x => x.CreateTime)
-                .Select(x => x.ID!.Value)
+                .Select(x => x.ID)
                 .Take(2)
                 .ToArrayAsync();
             if (articleIds.Length > 0)
@@ -67,7 +67,7 @@ internal static class ContentDataSeeder
         Dictionary<string, Guid> result = [];
         Guid? parentId = await dbContext.DataDictionaries
             .Where(x => x.Value == "文章类型" && !x.IsDeleted)
-            .Select(x => x.ID)
+            .Select(x => (Guid?)x.ID)
             .FirstOrDefaultAsync();
         if (parentId is null)
         {
@@ -93,7 +93,7 @@ internal static class ContentDataSeeder
                 _ = await dbContext.SaveChangesAsync();
             }
 
-            result[name] = type.ID!.Value;
+            result[name] = type.ID;
         }
 
         return result;

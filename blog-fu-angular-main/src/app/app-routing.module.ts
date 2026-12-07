@@ -8,7 +8,8 @@ import { LayoutComponent } from 'src/pages/layout/layout.component';
 import { LoginGuard } from 'src/shared/uilts/loginGuard';
 import { AdminGuard } from 'src/shared/uilts/adminGuard';
 
-const routes: Routes = [
+// 修改人：fgz 修改时间：2026-12-07 12:50 修改内容：导出路由表，供单测校验懒加载与管理员守卫覆盖。
+export const routes: Routes = [
   {
     path: '',
     redirectTo: 'index',
@@ -195,6 +196,15 @@ const routes: Routes = [
             (dataLab) => dataLab.DataLabModule
           ),
         data: { animation: 'dataLab' },
+      },
+      {
+        path: 'demo',
+        canActivate: [AdminGuard],
+        loadChildren: () =>
+          import('../pages/subpage/demo/demo.module').then(
+            (demo) => demo.DemoModule
+          ),
+        data: { animation: 'demo' },
       },
       {
         path: 'test',

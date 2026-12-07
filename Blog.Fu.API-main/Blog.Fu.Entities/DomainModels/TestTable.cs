@@ -1,4 +1,4 @@
-﻿using Blog.Fu.Common.Helper.Excel.Attributes;
+using Blog.Fu.Primitives.Attributes;
 
 namespace Blog.Fu.Entities.DomainModels;
 

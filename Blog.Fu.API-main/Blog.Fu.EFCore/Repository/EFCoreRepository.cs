@@ -42,7 +42,7 @@ public abstract class EFCoreRepository(BlogDBContext dBContext)
     {
         entities.MyForEach(e =>
         {
-            e.ID = null;
+            e.ID = Guid.Empty;
             dBContext.Entry(e).State = EntityState.Added;
         });
         
@@ -150,7 +150,7 @@ public abstract class EFCoreRepository(BlogDBContext dBContext)
     protected virtual async Task EditAsync<TEntity>(TEntity entity)
         where TEntity : BaseModel, new()
     {
-        if (entity.ID == Guid.Empty || entity.ID == null)
+        if (entity.ID == Guid.Empty)
         {
             throw new GuidException();
         }
@@ -185,7 +185,7 @@ public abstract class EFCoreRepository(BlogDBContext dBContext)
     protected virtual void Edit<TEntity>(TEntity entity, TEntity oldEntity)
         where TEntity : BaseModel, new()
     {
-        if (entity.ID == Guid.Empty || entity.ID == null)
+        if (entity.ID == Guid.Empty)
         {
             throw new GuidException();
         }
@@ -222,26 +222,26 @@ public abstract class EFCoreRepository(BlogDBContext dBContext)
         // 修改时间：2026-12-03 18:50
         // 修改内容：原实现查询后拿集合里每个实体和它自己比较（永远判定“未修改”），而且全程没有 SaveChanges，
         //           批量编辑实际不会落库。改为按 ID 取出被跟踪实体，用传入值覆盖、保留审计字段，最后统一保存。
-        List<TEntity> incomingList = entities.Where(x => x.ID is not null).ToList();
+        List<TEntity> incomingList = entities.Where(x => x.ID != Guid.Empty).ToList();
         if (incomingList.Count == 0)
         {
             throw new UpdateException();
         }
 
-        List<Guid> ids = incomingList.Select(x => x.ID!.Value).Distinct().ToList();
+        List<Guid> ids = incomingList.Select(x => x.ID).Distinct().ToList();
         List<TEntity> oldEntities = await dBContext
             .Set<TEntity>()
-            .Where(e => ids.Contains(e.ID!.Value))
+            .Where(e => ids.Contains(e.ID))
             .ToListAsync();
         if (oldEntities.Count == 0)
         {
             throw new UpdateException();
         }
 
-        Dictionary<Guid, TEntity> oldById = oldEntities.ToDictionary(x => x.ID!.Value);
+        Dictionary<Guid, TEntity> oldById = oldEntities.ToDictionary(x => x.ID);
         foreach (TEntity incoming in incomingList)
         {
-            if (!oldById.TryGetValue(incoming.ID!.Value, out TEntity? oldEntity))
+            if (!oldById.TryGetValue(incoming.ID, out TEntity? oldEntity))
             {
                 continue;
             }

@@ -10,7 +10,7 @@ import {
 // 新增人：fgz
 // 新增时间：2026-12-04 02:00
 // 新增内容：React 轻量国际化。提供中英文词典、语言持久化与 useI18n Hook，不引入额外依赖。
-export type Lang = "zh" | "en";
+export type Lang = "zh" | "en" | "de" | "ja";
 
 const DICTIONARY: Record<Lang, Record<string, string>> = {
   zh: {
@@ -31,6 +31,7 @@ const DICTIONARY: Record<Lang, Record<string, string>> = {
 
     "brand.tagline": "代码 · 生活 · 思考",
     "nav.menu": "导航",
+    "a11y.skipToContent": "跳到主要内容",
     "nav.write": "写文章",
 
     "profile.name": "姓名",
@@ -109,6 +110,30 @@ const DICTIONARY: Record<Lang, Record<string, string>> = {
     "auth.remember": "记住账号",
     "auth.submit": "登 录",
     "auth.backHome": "返回首页",
+    "auth.forgotPassword": "忘记密码",
+    "forgot.title": "找回密码",
+    "forgot.subtitle": "通过注册邮箱验证码重置密码，验证码 10 分钟内有效。",
+    "forgot.stepEmail": "验证邮箱",
+    "forgot.stepReset": "设置新密码",
+    "forgot.email": "注册邮箱",
+    "forgot.emailRequired": "请输入邮箱",
+    "forgot.emailInvalid": "邮箱格式不正确",
+    "forgot.sendCode": "发送验证码",
+    "forgot.codeSent": "如果邮箱已注册，验证码已发送",
+    "forgot.sendFailed": "验证码发送失败，请稍后重试",
+    "forgot.code": "邮箱验证码",
+    "forgot.codeRequired": "请输入验证码",
+    "forgot.newPassword": "新密码",
+    "forgot.passwordRequired": "请输入新密码",
+    "forgot.passwordMin": "新密码至少 8 位",
+    "forgot.confirmPassword": "确认新密码",
+    "forgot.confirmRequired": "请再次输入新密码",
+    "forgot.passwordMismatch": "两次输入的密码不一致",
+    "forgot.submit": "重置密码",
+    "forgot.resetSuccess": "密码已重置，请使用新密码登录",
+    "forgot.resetFailed": "密码重置失败，请稍后重试",
+    "forgot.changeEmail": "更换邮箱",
+    "forgot.backLogin": "返回登录",
     "auth.success": "登录成功",
     "auth.expired": "登录已过期，请重新登录",
     "auth.loginRequired": "请先登录后再发布文章",
@@ -293,6 +318,7 @@ const DICTIONARY: Record<Lang, Record<string, string>> = {
 
     "brand.tagline": "Code · Life · Ideas",
     "nav.menu": "Navigation",
+    "a11y.skipToContent": "Skip to main content",
     "nav.write": "Write",
 
     "profile.name": "Name",
@@ -371,6 +397,30 @@ const DICTIONARY: Record<Lang, Record<string, string>> = {
     "auth.remember": "Remember account",
     "auth.submit": "Sign in",
     "auth.backHome": "Back home",
+    "auth.forgotPassword": "Forgot password",
+    "forgot.title": "Reset password",
+    "forgot.subtitle": "Reset your password with a code sent to your registered email. The code is valid for 10 minutes.",
+    "forgot.stepEmail": "Verify email",
+    "forgot.stepReset": "Set new password",
+    "forgot.email": "Registered email",
+    "forgot.emailRequired": "Please enter your email",
+    "forgot.emailInvalid": "Invalid email address",
+    "forgot.sendCode": "Send code",
+    "forgot.codeSent": "If the email is registered, a code has been sent",
+    "forgot.sendFailed": "Failed to send the code. Please try again.",
+    "forgot.code": "Email code",
+    "forgot.codeRequired": "Please enter the code",
+    "forgot.newPassword": "New password",
+    "forgot.passwordRequired": "Please enter a new password",
+    "forgot.passwordMin": "Password must be at least 8 characters",
+    "forgot.confirmPassword": "Confirm new password",
+    "forgot.confirmRequired": "Please confirm the new password",
+    "forgot.passwordMismatch": "Passwords do not match",
+    "forgot.submit": "Reset password",
+    "forgot.resetSuccess": "Password reset. Please sign in with the new password.",
+    "forgot.resetFailed": "Failed to reset the password. Please try again.",
+    "forgot.changeEmail": "Change email",
+    "forgot.backLogin": "Back to sign in",
     "auth.success": "Signed in",
     "auth.expired": "Session expired. Please sign in again.",
     "auth.loginRequired": "Please sign in before publishing",
@@ -536,6 +586,130 @@ const DICTIONARY: Record<Lang, Record<string, string>> = {
 
     "notFound.title": "Page not found",
     "notFound.back": "Back home"
+  },
+  de: {
+    "nav.main": "Startseite",
+    "nav.blog": "Artikel",
+    "nav.creation": "Erstellen",
+    "nav.eggs": "Easter Eggs",
+    "nav.diary": "Tagebuch",
+    "nav.gallery": "Galerie",
+    "nav.about": "Über",
+    "nav.menu": "Navigation",
+    "nav.write": "Artikel schreiben",
+    "common.loading": "Wird geladen...",
+    "common.confirm": "OK",
+    "common.cancel": "Abbrechen",
+    "common.readMore": "Weiterlesen",
+    "common.comments": "Kommentare",
+    "common.views": "Aufrufe",
+    "auth.loginTitle": "Anmelden",
+    "auth.loginSubtitle": "Melden Sie sich an, um Artikel zu veröffentlichen und zu verwalten",
+    "auth.account": "Konto oder E-Mail",
+    "auth.accountPlaceholder": "Konto oder E-Mail",
+    "auth.accountRequired": "Bitte Konto oder E-Mail eingeben",
+    "auth.password": "Passwort",
+    "auth.passwordPlaceholder": "Bitte Passwort eingeben",
+    "auth.passwordRequired": "Bitte Passwort eingeben",
+    "auth.captcha": "Bestätigungscode",
+    "auth.captchaPlaceholder": "Code eingeben",
+    "auth.captchaRequired": "Bitte Code eingeben",
+    "auth.captchaRefresh": "Code aktualisieren",
+    "auth.captchaError": "Code konnte nicht geladen werden",
+    "auth.remember": "Konto merken",
+    "auth.submit": "Anmelden",
+    "auth.backHome": "Zur Startseite",
+    "auth.success": "Angemeldet",
+    "auth.forgotPassword": "Passwort vergessen",
+    "forgot.title": "Passwort zurücksetzen",
+    "forgot.subtitle": "Setzen Sie Ihr Passwort per E-Mail-Code zurück. Der Code ist 10 Minuten gültig.",
+    "forgot.stepEmail": "E-Mail prüfen",
+    "forgot.stepReset": "Neues Passwort",
+    "forgot.email": "Registrierte E-Mail",
+    "forgot.emailRequired": "Bitte E-Mail eingeben",
+    "forgot.emailInvalid": "Ungültige E-Mail-Adresse",
+    "forgot.sendCode": "Code senden",
+    "forgot.codeSent": "Falls die E-Mail registriert ist, wurde ein Code gesendet",
+    "forgot.sendFailed": "Code konnte nicht gesendet werden",
+    "forgot.code": "E-Mail-Code",
+    "forgot.codeRequired": "Bitte Code eingeben",
+    "forgot.newPassword": "Neues Passwort",
+    "forgot.passwordRequired": "Bitte neues Passwort eingeben",
+    "forgot.passwordMin": "Mindestens 8 Zeichen",
+    "forgot.confirmPassword": "Neues Passwort bestätigen",
+    "forgot.confirmRequired": "Bitte Passwort bestätigen",
+    "forgot.passwordMismatch": "Passwörter stimmen nicht überein",
+    "forgot.submit": "Passwort zurücksetzen",
+    "forgot.resetSuccess": "Passwort zurückgesetzt. Bitte mit dem neuen Passwort anmelden.",
+    "forgot.resetFailed": "Zurücksetzen fehlgeschlagen",
+    "forgot.changeEmail": "E-Mail ändern",
+    "forgot.backLogin": "Zur Anmeldung",
+    "notFound.title": "Seite nicht gefunden",
+    "notFound.back": "Zur Startseite",
+    "settings.language": "Sprache",
+    "theme.button": "Design wechseln"
+  },
+  ja: {
+    "nav.main": "ホーム",
+    "nav.blog": "記事",
+    "nav.creation": "作成",
+    "nav.eggs": "イースターエッグ",
+    "nav.diary": "日記",
+    "nav.gallery": "ギャラリー",
+    "nav.about": "について",
+    "nav.menu": "ナビゲーション",
+    "nav.write": "記事を書く",
+    "common.loading": "読み込み中...",
+    "common.confirm": "OK",
+    "common.cancel": "キャンセル",
+    "common.readMore": "続きを読む",
+    "common.comments": "コメント",
+    "common.views": "閲覧数",
+    "auth.loginTitle": "ログイン",
+    "auth.loginSubtitle": "ログインして記事を公開・管理します",
+    "auth.account": "アカウントまたはメール",
+    "auth.accountPlaceholder": "アカウントまたはメール",
+    "auth.accountRequired": "アカウントまたはメールを入力してください",
+    "auth.password": "パスワード",
+    "auth.passwordPlaceholder": "パスワードを入力",
+    "auth.passwordRequired": "パスワードを入力してください",
+    "auth.captcha": "認証コード",
+    "auth.captchaPlaceholder": "認証コードを入力",
+    "auth.captchaRequired": "認証コードを入力してください",
+    "auth.captchaRefresh": "コードを更新",
+    "auth.captchaError": "コードを読み込めませんでした",
+    "auth.remember": "アカウントを記憶",
+    "auth.submit": "ログイン",
+    "auth.backHome": "ホームに戻る",
+    "auth.success": "ログインしました",
+    "auth.forgotPassword": "パスワードをお忘れですか",
+    "forgot.title": "パスワードの再設定",
+    "forgot.subtitle": "登録メールの認証コードでパスワードを再設定します。コードは10分間有効です。",
+    "forgot.stepEmail": "メール確認",
+    "forgot.stepReset": "新しいパスワード",
+    "forgot.email": "登録メールアドレス",
+    "forgot.emailRequired": "メールアドレスを入力してください",
+    "forgot.emailInvalid": "メールアドレスの形式が正しくありません",
+    "forgot.sendCode": "コードを送信",
+    "forgot.codeSent": "メールが登録されている場合、コードを送信しました",
+    "forgot.sendFailed": "コードの送信に失敗しました",
+    "forgot.code": "メール認証コード",
+    "forgot.codeRequired": "認証コードを入力してください",
+    "forgot.newPassword": "新しいパスワード",
+    "forgot.passwordRequired": "新しいパスワードを入力してください",
+    "forgot.passwordMin": "8文字以上で入力してください",
+    "forgot.confirmPassword": "新しいパスワード（確認）",
+    "forgot.confirmRequired": "パスワードを再入力してください",
+    "forgot.passwordMismatch": "パスワードが一致しません",
+    "forgot.submit": "パスワードを再設定",
+    "forgot.resetSuccess": "パスワードを再設定しました。新しいパスワードでログインしてください。",
+    "forgot.resetFailed": "再設定に失敗しました",
+    "forgot.changeEmail": "メールを変更",
+    "forgot.backLogin": "ログインに戻る",
+    "notFound.title": "ページが見つかりません",
+    "notFound.back": "ホームに戻る",
+    "settings.language": "言語",
+    "theme.button": "テーマ切替"
   }
 };
 
@@ -548,12 +722,14 @@ interface I18nValue {
 const I18nContext = createContext<I18nValue | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() =>
-    window.localStorage.getItem("lang") === "en" ? "en" : "zh"
-  );
+  const [lang, setLangState] = useState<Lang>(() => {
+    const saved = window.localStorage.getItem("lang");
+    return saved === "en" || saved === "de" || saved === "ja" ? saved : "zh";
+  });
 
   useEffect(() => {
-    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const htmlLang = lang === "zh" ? "zh-CN" : lang === "de" ? "de-DE" : lang === "ja" ? "ja-JP" : "en";
+    document.documentElement.lang = htmlLang;
   }, [lang]);
 
   const value = useMemo<I18nValue>(
@@ -563,8 +739,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         window.localStorage.setItem("lang", next);
         setLangState(next);
       },
-      t: (key: string, fallback?: string) =>
-        DICTIONARY[lang][key] ?? DICTIONARY.zh[key] ?? fallback ?? key,
+      t: (key: string, fallback?: string) => {
+        const primary = DICTIONARY[lang][key];
+        if (primary) return primary;
+        // 德/日词典按核心 UI 维护，未覆盖的 key 回退英文，再回退中文。
+        const secondary = lang === "zh" ? undefined : DICTIONARY.en[key];
+        return secondary ?? DICTIONARY.zh[key] ?? fallback ?? key;
+      },
     }),
     [lang]
   );

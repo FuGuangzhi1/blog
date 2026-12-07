@@ -1,10 +1,15 @@
-﻿namespace Blog.Fu.API.SystemControllers;
+namespace Blog.Fu.API.SystemControllers;
+[NonController]
 
 /// <remarks>
 /// Template replacement generates interfaces and services
 /// </remarks>
 /// <param name="hostingEnvironment"></param>
-[TypeFilter(type: typeof(SystemFilterAttribute))]
+// 修改人：fgz
+// 修改时间：2026-12-07 09:40
+// 修改内容：SystemFilter(依赖 Boss 应急 key)已移除；代码生成属于管理操作，
+//           改为要求真实“主角”角色，未登录返回 401、普通用户返回 403。
+[Role("主角")]
 public sealed class BuilderController(IWebHostEnvironment hostingEnvironment) : IAutoApi
 {
 

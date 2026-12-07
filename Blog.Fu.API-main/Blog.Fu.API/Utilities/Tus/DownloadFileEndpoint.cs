@@ -1,13 +1,12 @@
-﻿using tusdotnet.Interfaces;
+using tusdotnet.Interfaces;
 using tusdotnet.Models;
 
 namespace Blog.Fu.API.Utilities.Tus;
 
 internal static class DownloadFileEndpoint
 {
-    public static async Task HandleRoute(HttpContext context)
+    public static async Task HandleRoute(HttpContext context, DefaultTusConfiguration config)
     {
-        DefaultTusConfiguration config = context.RequestServices.GetRequiredService<DefaultTusConfiguration>();
 
         if (config.Store is not ITusReadableStore store)
         {

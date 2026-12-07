@@ -259,7 +259,7 @@ export default function ArticleEditor() {
                 markDirty();
               }}
               theme={resolvedMode}
-              language={lang === "zh" ? "zh-CN" : "en-US"}
+              language={lang === "zh" ? "zh-CN" : lang === "de" ? "de-DE" : lang === "ja" ? "ja-JP" : "en-US"}
               placeholder={t("editor.contentPlaceholder")}
               style={{ height: 520 }}
             />

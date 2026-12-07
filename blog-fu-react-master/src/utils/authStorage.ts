@@ -90,7 +90,7 @@ export function isTokenUsable(token: string): boolean {
 }
 
 /**
- * 解析 JWT payload（base64url），取出后端写入的 User Claim
+ * 解析 JWT payload（base64url），取出后端写入的用户信息
  */
 export function parseUserFromToken(token: string): AuthUser | null {
   try {
@@ -98,6 +98,22 @@ export function parseUserFromToken(token: string): AuthUser | null {
     if (!payload) {
       return null;
     }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-07 14:40
+    // 新增内容：优先读取标准 claim（sub/unique_name/name），旧 User JSON claim 仅用于兼容存量 token。
+    const subject = payload.sub;
+    if (typeof subject === "string" && subject) {
+      return {
+        id: subject,
+        account: typeof payload.unique_name === "string" ? payload.unique_name : "",
+        name: typeof payload.name === "string" ? payload.name : "",
+        nickName: typeof payload.name === "string" ? payload.name : "",
+        email: typeof payload.email === "string" ? payload.email : "",
+        avatarUrl: typeof payload.avatarUrl === "string" ? payload.avatarUrl : "",
+      };
+    }
+
     const claim = payload.User ?? payload.user;
     const raw = typeof claim === "string" ? (JSON.parse(claim) as UserInfo) : (claim as UserInfo | undefined);
     if (!raw) {
@@ -114,4 +130,16 @@ export function parseUserFromToken(token: string): AuthUser | null {
   } catch {
     return null;
   }
+}
+
+
+// 新增人：fgz
+// 新增时间：2026-12-08 10:50
+// 新增内容：后端按 language 头返回本地化提示；前端统一从 localStorage.lang 生成标签。
+export function getLanguageTag(): string {
+  const lang = window.localStorage.getItem("lang");
+  if (lang === "de") return "de-DE";
+  if (lang === "ja") return "ja-JP";
+  if (lang === "en") return "en";
+  return "zh-CN";
 }

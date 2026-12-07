@@ -10,7 +10,7 @@ export const NotFound = () => {
   usePageMeta({ title: t("notFound.title") });
   return (
     <div className="all">
-      <div className="warning">ERROR 404</div>
+      <h1 className="warning">ERROR 404</h1>
       <p>{t("notFound.title")}</p>
       <Link to="/main">{t("notFound.back")}</Link>
     </div>

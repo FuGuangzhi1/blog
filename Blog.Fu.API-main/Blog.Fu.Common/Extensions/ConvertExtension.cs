@@ -1,4 +1,4 @@
-﻿using Blog.Fu.Common.Helper.Linq;
+using Blog.Fu.Common.Helper.Linq;
 
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -247,14 +247,16 @@ public static partial class Extensions
     /// <returns></returns>
     public static byte[]? ToBytes<T>(this T value)
     {
-        try
+        // 修改人：fgz
+        // 修改时间：2026-12-07 18:20
+        // 修改内容：原实现只支持 byte[]，字符串调用会返回 null，导致 RemoveProperty 解析空 JSON 抛异常；
+        //           补上字符串 UTF8 编码分支。
+        return value switch
         {
-            return value as byte[];
-        }
-        catch (Exception)
-        {
-            return null;
-        }
+            byte[] bytes => bytes,
+            string text => System.Text.Encoding.UTF8.GetBytes(text),
+            _ => null
+        };
     }
 
     /// <summary>

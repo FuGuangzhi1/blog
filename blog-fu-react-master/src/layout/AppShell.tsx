@@ -7,6 +7,7 @@ import { SideNav } from "./SideNav";
 import { TopNav } from "./TopNav";
 import { useLayoutConfig } from "./LayoutContext";
 import { AiAssistant } from "../components/ai/AiAssistant";
+import { useI18n } from "../i18n/I18nContext";
 import "./layout.scss";
 
 // 新增人：fgz
@@ -15,11 +16,16 @@ import "./layout.scss";
 //           移动端统一使用 MobileNav，并挂载外观设置抽屉。
 export function AppShell() {
   const { layout } = useLayoutConfig();
+  const { t } = useI18n();
   const isSide = layout.navMode === "side";
   const isMix = layout.navMode === "mix";
 
   return (
     <div className={`app-shell app-shell-${layout.navMode}`}>
+      {/* 新增人：fgz 新增时间：2026-12-07 11:35 新增内容：键盘用户跳过导航直达正文。 */}
+      <a className="skip-link" href="#main-content">
+        {t("a11y.skipToContent")}
+      </a>
       <div className="app-backdrop" aria-hidden="true">
         <span className="backdrop-orb backdrop-orb-a" />
         <span className="backdrop-orb backdrop-orb-b" />
@@ -36,7 +42,7 @@ export function AppShell() {
 
       <div className="app-main">
         {isSide ? <PageTopBar /> : null}
-        <main className="page-container">
+        <main id="main-content" className="page-container" tabIndex={-1}>
           <Outlet />
         </main>
         <Foot />

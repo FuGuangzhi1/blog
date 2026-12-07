@@ -1,4 +1,4 @@
-﻿using static Blog.Fu.API.Interfaces.ILogInterface;
+using static Blog.Fu.API.Interfaces.ILogInterface;
 
 namespace Blog.Fu.API.Services.Tool;
 
@@ -31,6 +31,6 @@ public sealed class LogService(BlogDBContext DBContext) : ILogInterface
     {
         return await DBContext.DataDictionaries
                           .Where(x => x.Value == name)
-                          .Select(x => x.ID).FirstOrDefaultAsync();
+                          .Select(x => (Guid?)x.ID).FirstOrDefaultAsync();
     }
 }

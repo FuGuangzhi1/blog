@@ -1,6 +1,6 @@
 import { BASE_URL } from "../config/APIURL";
 import { ResponseResult } from "../types/blog";
-import { clearAuth, getAccessToken, setAccessToken } from "../utils/authStorage";
+import { clearAuth, getAccessToken, getLanguageTag, setAccessToken } from "../utils/authStorage";
 
 // 新增人：fgz
 // 新增时间：2026-12-04 10:20
@@ -43,6 +43,7 @@ export async function refreshAccessToken(): Promise<string> {
     refreshTask = fetch(`${BASE_URL}account/refreshToken`, {
       method: "POST",
       credentials: "include",
+      headers: { language: getLanguageTag() },
     })
       .then(async (response) => {
         if (!response.ok) {
@@ -77,6 +78,7 @@ export async function apiRequest<T>(
   options: RequestInit = {}
 ): Promise<ResponseResult<T>> {
   const headers = new Headers(options.headers);
+  headers.set("language", getLanguageTag());
   const accessToken = getAccessToken();
   if (accessToken) {
     headers.set("AccessToken", accessToken);

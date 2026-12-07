@@ -21,7 +21,8 @@ internal static class ContentMenuSeeder
         // 新增内容：AI 设置、数据洞察、数据实验室入口。
         ("系统管理", "aiSetting", "AI 设置", 8),
         ("系统管理", "analytics", "数据洞察", 9),
-        ("系统管理", "dataLab", "数据实验室", 10)
+        ("系统管理", "dataLab", "数据实验室", 10),
+        ("系统管理", "demo", "功能演示", 11)
     ];
 
     /// <summary>
@@ -33,14 +34,14 @@ internal static class ContentMenuSeeder
     {
         Guid? adminRoleId = await dbContext.Roles
             .Where(x => x.RoleName == "主角")
-            .Select(x => x.ID)
+            .Select(x => (Guid?)x.ID)
             .FirstOrDefaultAsync();
 
         foreach ((string parentName, string path, string name, int sort) in Menus)
         {
             Guid? parentId = await dbContext.Resources
                 .Where(x => x.ParentID == null && x.ResourceName == parentName)
-                .Select(x => x.ID)
+                .Select(x => (Guid?)x.ID)
                 .FirstOrDefaultAsync();
             if (parentId is null)
             {

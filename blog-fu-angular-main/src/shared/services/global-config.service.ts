@@ -197,7 +197,8 @@ export class GlobalConfigService {
    * 读取本地配置，并与 i18n 已保存的语言保持一致
    */
   private load(): GlobalConfig {
-    const storedLang = window.localStorage.getItem('lang') === 'en' ? 'en' : 'zh';
+    const savedLang = window.localStorage.getItem('lang');
+    const storedLang: Lang = savedLang === 'en' || savedLang === 'de' || savedLang === 'ja' ? savedLang : 'zh';
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) {

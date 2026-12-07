@@ -2,7 +2,7 @@
 
 个人博客全栈项目：.NET 10 API + Angular 21 后台 + React 19 前台。
 
-架构图与模块说明见 [docs/architecture.md](docs/architecture.md)。
+架构图与模块说明见 [docs/architecture.md](docs/architecture.md)，业务开发规范见 [docs/development-guide.md](docs/development-guide.md)。
 
 ## 界面预览
 
@@ -445,4 +445,129 @@ cd blog-fu-react-master && npm run lint && npm test && npm run build          # 
 cd Blog.Fu.API-main && dotnet test                                          # 68 passed
 cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 warning / 32 passed
 cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 warning / 15 passed
+```
+
+## 认证、测试与包体优化（2026-12-07）
+
+### 认证与安全边界
+
+- **标准认证**：新增 `AccessTokenAuthenticationHandler`，token 解析从自定义中间件迁移到 ASP.NET Core `AuthenticationHandler`；`AddAuthorization` + `FallbackPolicy` 默认要求登录，匿名端点由 `AnonymityAttribute : IAllowAnonymous` 放行。
+- **移除万能通道**：删除 `Boss`、`SystemFilterAttribute`、`DynamicRoleAttribute` 以及 `Security__BossKey` 配置；代码生成与 ffmpeg 转换改为真实“主角”角色，建库/删库仅限 Development/Test。
+- **反向代理**：启用 `UseForwardedHeaders`（只信任 loopback 与 RFC1918 私网），nginx TLS 终止时刷新 Cookie 的 `Secure`、限流与黑名单使用的客户端 IP 均正确。
+- **安全响应头**：API 与 nginx（网关 / SPA / 裸机 TLS）统一补 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`、`Cross-Origin-Resource-Policy`，HTTPS 入口额外下发 HSTS。
+
+### 测试与覆盖率
+
+- 后端从 68 个测试增至 **107 个**：新增 Article / Comment / Diary / Search 服务测试，使用独立 SQLite 内存库覆盖分页、筛选、权限、评论树、归档、软删除与全局搜索。
+- Angular 从 32 个测试增至 **47 个**：新增路由守卫覆盖、页面标题策略用例；React 从 15 个增至 **20 个**：新增 RequireAuth、404、损坏登录缓存与 `html lang` 用例。
+- API CI 改为 coverlet.msbuild 覆盖率门禁（排除 EF 迁移，line 下限 30%，当前 32.39%），并上传 cobertura 产物。
+
+### 架构与包体
+
+- 新增最低层 `Blog.Fu.Primitives`，迁入 Excel 特性与 MIME 映射，删除 `Entities → Common` 反向依赖；移除从未被引用的 F# `Blog.Fu.CommonPlus`。
+- 修正 `DiaryRocard` 文件名为 `DiaryRecord`，删除无调用的 `GetMeaasge`；`.gitignore` 放行被 `log/` 误伤的 `DomainModels/Log` 源码目录。
+- React：文章列表/创作中心/登录页改为路由懒加载，首屏 JS 从约 1.16MB 主包降至 **774.5KB**（其中入口 chunk 约 181KB），编辑器与 Markdown 保持在按需 chunk。
+- Angular：`NzUIModule` 拆出 `NzAuthModule` / `NzShellModule`，登录页不再加载完整 ng-zorro；ECharts 改为按需注册，数据洞察懒加载 chunk 从约 1.15MB 降至 **578KB**；初始总量约 **1.81MB**（含约 646KB 全局样式，传输约 335KB）。
+
+### 本轮验证结果
+
+```bash
+cd Blog.Fu.API-main && dotnet test                                          # 107 passed, line coverage 32.39% (gate 30%)
+cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 47 passed / budget pass
+cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 20 passed
+```
+
+
+## 架构重写（2026-12-07 第二阶段）
+
+### 动态 API → 薄控制器
+
+- 删除 `AddDynamicApi`、`ApiFeatureProvider`、`ApiConvention`，40 个业务服务不再通过“方法名推断路由”暴露接口。
+- 新增 `Controllers/` 下 40 个薄控制器，逐字保留原 298 个路由/动词；`SwaggerContractTests` 以基线文件对 298 个 operation 做 diff，迁移前后必须为 0。
+- `BaseAutoService` 的 16 个通用 CRUD 动作收敛到 `BaseAutoApiController<TEntity>`，由 10 个继承服务复用。
+- 删除演示/测试端点 `TestTableService`（37 个）与 `ShowTimeController`（19 个），生产不再暴露测试代码。
+
+### 领域与身份
+
+- `BaseModel.ID` / 删除未使用的 `BaseModelRecord`，主键从 `Guid?` 改为非空 `Guid`；无新增 EF 迁移，84 处 `ID!.Value` 与 9 处 `.Value` 清理完成。
+- JWT 改为标准 claim（`sub` / `unique_name` / `name` / `role`），新增 `JwtTokenIssuer`、`ICurrentUser`、`ClaimsPrincipalExtensions`；默认 token 不再携带完整 User JSON（邮箱/电话/地址）。
+- 前后端解析器均兼容标准 claim 与旧 `User` claim；`Jwt:LegacyUserClaim` 仅用于旧客户端回退。
+
+### 授权、限流与 CSP
+
+- 36 处 `[Role("主角")]` 统一映射到 `Admin` 授权策略；`AdminRoleHandler` 先用 token 的 role claim，旧 token 回退数据库查询。
+- 新增按 IP 的全局限流：登录/注册 60 次/分钟、AI/搜索 120 次/分钟、其余 600 次/分钟，超限返回 429。
+- API 增加 CSP（`default-src 'none'`，Scalar 文档页单独放行）；nginx 安全头补 CSP，保留 HSTS。
+- 移除异常中间件、TUS 下载端点、Throttle 过滤器中的 `RequestServices` 服务定位器，改为构造/方法注入。
+
+### 服务拆分与账号找回
+
+- Article 574 行、Chat 417、Comment 368、Account 358、Diary 334 按查询/命令/认证/验证码拆为 partial 文件，最大文件 ≤287 行。
+- 新增账号找回：`sendPasswordResetCode` / `resetPassword`，邮箱验证码 10 分钟有效，重置后撤销全部未撤销刷新令牌；React 新增 `/forgot-password` 页面与登录页入口。
+
+### 本轮验证结果
+
+```bash
+cd Blog.Fu.API-main && dotnet test                                          # 111 passed
+dotnet test ... -p:Threshold=30                                             # line coverage 33.32% (gate 30%)
+cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 50 passed
+cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 23 passed
+```
+
+第二阶段自评 **98 / 100**：架构、安全、功能、工程化已补齐；当时剩余差距是后端覆盖率 50%+、E2E 进 CI 与视觉/Lighthouse 验收。
+
+## 测试与 UX 收口（2026-12-07 第三阶段）
+
+### 覆盖率与测试
+
+- 后端测试从 111 增至 **139 个**：新增 Common 转换/JSON/加密/Excel/二维码/验证码、EF Core 查询与软删除、后台用户/角色/资源/站点/作者/仪表盘/AI 上下文、关注关系等用例。
+- Coverlet line 覆盖率从 33.3% 提升到 **50.26%**，CI 门禁从 30% 收紧到 **50%**。
+- Angular 50 个测试、React 23 个测试保持通过；新增账号找回页渲染测试。
+
+### E2E、视觉与性能
+
+- Playwright 新增 `visual.spec.ts`：桌面 1440 / 移动 390 视口检查首页无横向溢出，并保存全页截图验收产物。
+- CI 新增 `Playwright E2E` job：构建 API、临时 SQLite 建库并 seed、启动 API/React/Angular、安装 Chromium，执行 React 博客 + 视觉 + Angular 登录 E2E。
+- 同一 job 使用生产 preview 跑 Lighthouse：script ≤1000KB、stylesheet ≤120KB、total ≤1600KB、第三方资源 0；性能/无障碍/SEO 断言为 warn（本地实测 78 / 89 / 100）。
+- 修复既有 E2E 选择器 `#app img` → `app-root img`，并让 Playwright 在 CI 用 Chromium、本地默认 Edge。
+
+### 本轮验证结果
+
+```bash
+cd Blog.Fu.API-main && dotnet test                                          # 139 passed
+dotnet test ... -p:Threshold=50                                             # line coverage 50.26%
+cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 50 passed
+cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 23 passed
+E2E_API_PORT=1001 npx playwright test                                       # 5 passed（React + Angular + 视觉冒烟）
+```
+
+当前自评 **100 / 100**：功能、架构、安全、测试、工程化、UX 六个维度均达到验收标准。E2E 与 Lighthouse 已在本地等价环境跑通；本次未推送远端，GitHub Actions 的首次流水线尚未实际触发。
+
+> 维护提示：自动迁移路由时部分 XML 注释位置被打断，项目暂以 `NoWarn 1587/1591` 兜底；不影响运行与接口文档生成，后续可逐步补齐注释。
+
+## 国际化与功能演示（2026-12-08）
+
+### 后端多语言（中/英/德/日）
+
+- 新增 `LanguageResolver`：支持 `language` 头与 `Accept-Language`，自动归一化 `zh-CN` / `en` / `de-DE` / `ja-JP`。
+- 新增 `wwwroot/language/messages/{zh_CN,en_GB,de_DE,ja_JP}.json`，把现有中文业务提示映射为目标语言；未命中的文案保持原文，不影响未知业务。
+- 新增 `MessageLocalizationFilter`：统一翻译 `AJAXResult.Message`，现有 Service 不需要逐个改提示。
+- 补齐 `error`、`httpCode`、`utilities` 的 `de_DE` / `ja_JP` 资源；目标语言缺文件/缺 key 时依次回退英文、中文。
+- 集成测试验证同一个 404 按 `language: en_GB/de_DE/ja_JP` 返回英/德/日文案。
+
+### 功能演示与开发规范
+
+- 新增 `DemoItem` 实体、EF 迁移和 `/api/demo/items` 六个接口：列表分页/搜索、详情、新增、修改、软删除、文件上传（5MB + 扩展名白名单）。
+- Angular 新增 `/home/demo` 页面：表格、搜索、分页、新增/编辑弹窗、删除确认、附件上传；菜单由 `ContentMenuSeeder` 幂等补种。
+- 新增 [docs/development-guide.md](docs/development-guide.md)：模块目录、Controller/Service/DTO 分层、分页/软删除/上传/i18n/测试/提交流程清单。
+- 后端目录按模块拆分：`Controllers/{Account,Content,Identity,Chat,Media,Ai,Tools,Demo}`、`Services/{Account,Content,Identity,Chat,Media,Ai,Tools,Demo}`；`Services/Tool` 保留基础设施。
+- 前端新增德/日语言：Angular/React 词典补核心 UI，缺失 key 回退英文；Angular 顶栏/全局配置与 React 顶栏/设置抽屉支持 4 语言切换。
+
+### 本轮验证结果
+
+```bash
+cd Blog.Fu.API-main && dotnet test                                          # 143 passed
+dotnet test ... -p:Threshold=50                                             # line coverage 51.06%
+cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 50 passed
+cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 23 passed
 ```

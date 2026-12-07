@@ -1,8 +1,6 @@
 using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
-using System.Text;
-using System.Text.Json;
 
 using Blog.Fu.Entities.DomainModels.Ai;
 using Blog.Fu.Entities.DtoModels.Ai;

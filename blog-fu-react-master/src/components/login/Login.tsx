@@ -11,7 +11,7 @@ import {
 } from "@ant-design/icons";
 import { Brand } from "../../layout/Brand";
 import { useAuth } from "../../auth/AuthContext";
-import { useI18n } from "../../i18n/I18nContext";
+import { useI18n, type Lang } from "../../i18n/I18nContext";
 import { useTheme } from "../../theme/ThemeContext";
 import { getCaptchaImage } from "../../services/api";
 import { getRememberedAccount, setRememberedAccount } from "../../utils/authStorage";
@@ -31,6 +31,17 @@ interface LoginFormValues {
   password: string;
   captcha: string;
   remember: boolean;
+}
+
+const LANGUAGE_ORDER: Lang[] = ["zh", "en", "de", "ja"];
+const LANGUAGE_LABELS: Record<Lang, string> = { zh: "中文", en: "English", de: "Deutsch", ja: "日本語" };
+
+function nextLanguage(lang: Lang): Lang {
+  return LANGUAGE_ORDER[(LANGUAGE_ORDER.indexOf(lang) + 1) % LANGUAGE_ORDER.length];
+}
+
+function nextLanguageLabel(lang: Lang): string {
+  return LANGUAGE_LABELS[nextLanguage(lang)];
 }
 
 export default function Login() {
@@ -121,8 +132,8 @@ export default function Login() {
           onClick={() => setMode(resolvedMode === "dark" ? "light" : "dark")}
           aria-label={t("theme.button")}
         />
-        <Button type="text" onClick={() => setLang(lang === "zh" ? "en" : "zh")}>
-          {lang === "zh" ? "EN" : "中文"}
+        <Button type="text" onClick={() => setLang(nextLanguage(lang))}>
+          {nextLanguageLabel(lang)}
         </Button>
       </div>
 
@@ -232,8 +243,13 @@ export default function Login() {
                 </div>
               </Form.Item>
 
-              <Form.Item name="remember" valuePropName="checked" className="login-remember">
-                <Checkbox>{t("auth.remember")}</Checkbox>
+              <Form.Item className="login-remember">
+                <Form.Item name="remember" valuePropName="checked" noStyle>
+                  <Checkbox>{t("auth.remember")}</Checkbox>
+                </Form.Item>
+                <Link className="login-forgot" to="/forgot-password">
+                  {t("auth.forgotPassword")}
+                </Link>
               </Form.Item>
 
               <Button type="primary" htmlType="submit" block loading={submitting} className="login-submit">

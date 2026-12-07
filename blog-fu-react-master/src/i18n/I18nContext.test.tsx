@@ -24,4 +24,29 @@ it('默认中文，切换后显示英文', async () => {
   expect(screen.getByText('文章')).toBeTruthy();
   await userEvent.click(screen.getByRole('button', { name: 'en' }));
   expect(screen.getByText('Articles')).toBeTruthy();
+  // 新增人：fgz 新增时间：2026-12-07 11:47 新增内容：切换语言时同步 html lang，读屏与搜索引擎可识别。
+  expect(document.documentElement.lang).toBe('en');
+});
+
+
+it('支持德语和日语核心文案', async () => {
+  function LangProbe() {
+    const { t, setLang } = useI18n();
+    return (
+      <div>
+        <span>{t('common.loading')}</span>
+        <button type="button" onClick={() => setLang('de')}>de</button>
+        <button type="button" onClick={() => setLang('ja')}>ja</button>
+      </div>
+    );
+  }
+  render(
+    <I18nProvider>
+      <LangProbe />
+    </I18nProvider>
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'de' }));
+  expect(screen.getByText('Wird geladen...')).toBeTruthy();
+  await userEvent.click(screen.getByRole('button', { name: 'ja' }));
+  expect(screen.getByText('読み込み中...')).toBeTruthy();
 });

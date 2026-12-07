@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 新增人：fgz -->
+  <!-- 新增时间：2026-12-07 11:05 -->
+  <!-- 新增内容：最低层共享原语项目。Common 与 Entities 都依赖它，避免 Entities 反向依赖 Common。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

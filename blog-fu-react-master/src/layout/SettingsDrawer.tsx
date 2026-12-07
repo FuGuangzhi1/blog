@@ -121,10 +121,12 @@ export function SettingsDrawer() {
         <Segmented
           block
           value={lang}
-          onChange={(value) => setLang(value as "zh" | "en")}
+          onChange={(value) => setLang(value as "zh" | "en" | "de" | "ja")}
           options={[
             { label: "中文", value: "zh" },
-            { label: "English", value: "en" },
+            { label: "EN", value: "en" },
+            { label: "DE", value: "de" },
+            { label: "日本語", value: "ja" },
           ]}
         />
       </Section>

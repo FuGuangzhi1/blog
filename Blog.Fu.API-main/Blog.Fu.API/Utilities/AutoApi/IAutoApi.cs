@@ -1,4 +1,4 @@
-﻿namespace Blog.Fu.API.Utilities.AutoApi;
+namespace Blog.Fu.API.Utilities.AutoApi;
 /// <summary>
 /// Dynamic interface marking
 /// </summary>
@@ -57,7 +57,7 @@ public interface IAutoApi
     /// </summary>
     /// <param name="id">Primary key</param>
     /// <returns><see cref="AJAXResult"/></returns>
-    protected static IActionResult AddSuccessTip(Guid? id)
+    protected static IActionResult AddSuccessTip(Guid id)
     {
         return Succee(message: ADD_SUCCESS_TIP, data: new { id });
     }
@@ -67,7 +67,7 @@ public interface IAutoApi
     /// </summary>
     /// <param name="ids">Primary key list</param>
     /// <returns><see cref="AJAXResult"/></returns>
-    protected static IActionResult AddSuccessTip(IEnumerable<Guid?> ids)
+    protected static IActionResult AddSuccessTip(IEnumerable<Guid> ids)
     {
         return Succee(message: ADD_SUCCESS_TIP, data: new { ids });
     }

@@ -51,4 +51,8 @@
     <!-- 修改内容：IFormFile 等 ASP.NET Core 类型改由共享框架提供。 -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- 修改人：fgz 修改时间：2026-12-07 11:10 修改内容：Excel 特性与 MIME 映射迁到最低层 Primitives。 -->
+    <ProjectReference Include="..\Blog.Fu.Primitives\Blog.Fu.Primitives.csproj" />
+  </ItemGroup>
 </Project>

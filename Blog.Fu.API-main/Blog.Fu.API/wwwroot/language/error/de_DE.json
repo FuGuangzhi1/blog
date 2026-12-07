@@ -1,0 +1,12 @@
+{
+  "401": "Nicht angemeldet. Bitte anmelden.",
+  "403": "Unzureichende Berechtigung",
+  "405": "Methode nicht erlaubt",
+  "406": "Ungültiges Content-Type-Format",
+  "408": "Zeitüberschreitung",
+  "413": "Anfrage zu groß",
+  "415": "Anfrageparameter fehlen",
+  "429": "Zu viele Anfragen, bitte später erneut versuchen",
+  "451": "Zugriff gesperrt",
+  "500": "Serverfehler"
+}

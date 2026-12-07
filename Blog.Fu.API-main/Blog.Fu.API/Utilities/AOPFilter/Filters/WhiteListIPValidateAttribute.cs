@@ -1,4 +1,4 @@
-﻿namespace Blog.Fu.API.Utilities.AOPFilter.Filters;
+namespace Blog.Fu.API.Utilities.AOPFilter.Filters;
 /// <summary>
 /// 白名单
 /// </summary>
@@ -18,7 +18,7 @@ internal sealed class WhiteListIPValidateAttribute(IMemoryCache cache, BlogDBCon
         }
         Guid? whiteIP = await DBContext.DataDictionaries
             .Where(x => x.Value == "白名单")
-            .Select(x => x.ID).FirstOrDefaultAsync();
+            .Select(x => (Guid?)x.ID).FirstOrDefaultAsync();
         bool isWhiteList = await DBContext.ManagementIPs
             .AnyAsync(m => m.IPAddress == remoteIp && m.ManagementIPTypeID == whiteIP);
         if (!isWhiteList)
