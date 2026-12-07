@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ChildrenOutletContexts, Router } from '@angular/router';
 import { filter } from 'rxjs';
-import { STRING_EMPTY } from '../uilts/entities';
+import { ResponseResult, STRING_EMPTY } from '../uilts/entities';
 import { set } from '../uilts/localStorage';
 import { isError } from '../uilts/httpContextToken';
 
@@ -44,9 +44,9 @@ export class HomeService {
   }
 
   public initData = (): void => {
-    this.http.get('Home/FindMenuDataById', { ...isError }).subscribe({
-      next: (value: any) => {
-        this.menuData = value.data;
+    this.http.get<ResponseResult<Menu[]>>('Home/FindMenuDataById', { ...isError }).subscribe({
+      next: (value) => {
+        this.menuData = value.data ?? [];
         this.syncCurrentRoute();
       },
     });
@@ -88,7 +88,9 @@ export class HomeService {
   /**
    * 关闭指定 Tab；支持 nzClose 事件对象或索引
    */
-  public closeTab = (data: any): void => {
+  // 修改人：fgz 修改时间：2026-12-05 17:51
+  // 修改内容：nzClose 事件对象类型显式声明为 { index }，去掉 any。
+  public closeTab = (data: number | { index?: number }): void => {
     const index = typeof data === 'number' ? data : Number(data?.index);
     if (!Number.isInteger(index) || index < 0 || index >= this.tabs.length) {
       return;

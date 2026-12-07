@@ -29,6 +29,15 @@ interface ArticleType {
   name: string;
 }
 
+// 新增人：fgz
+// 新增时间：2026-12-05 17:51
+// 新增内容：文章详情接口的返回结构，替代 openEdit 里的 any。
+interface ArticleDetail {
+  title?: string;
+  coverImg?: string;
+  content?: string;
+}
+
 @Component({
   standalone: false,
   selector: 'app-article',
@@ -159,7 +168,7 @@ export class ArticleComponent implements OnInit {
       // 修改人：fgz
       // 修改时间：2026-12-04 17:45
       // 修改内容：后台编辑只是加载详情，传 increaseHeat=false，避免每打开一次编辑框热度 +1。
-      .get<ResponseResult<any>>(`article/getArticleDetail?id=${row.id}&increaseHeat=false`, { ...isError })
+      .get<ResponseResult<ArticleDetail>>(`article/getArticleDetail?id=${row.id}&increaseHeat=false`, { ...isError })
       .subscribe({
         next: ({ data }) => {
           this.form = {

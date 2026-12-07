@@ -30,7 +30,10 @@ export interface CurrentUser {
 /**
  * 解析 JWT payload（base64url）
  */
-function decodePayload(token: string): Record<string, any> | null {
+// 修改人：fgz
+// 修改时间：2026-12-05 17:51
+// 修改内容：payload 与 User 声明改为 unknown/Record 类型，读取字段时统一走字符串收窄，去掉 any。
+function decodePayload(token: string): Record<string, unknown> | null {
   const payload = token.split('.')[1];
   if (!payload) {
     return null;
@@ -40,7 +43,8 @@ function decodePayload(token: string): Record<string, any> | null {
     const padded = normalized.padEnd(normalized.length + ((4 - (normalized.length % 4)) % 4), '=');
     const binary = atob(padded);
     const bytes = Array.from(binary).map((char) => '%' + ('00' + char.charCodeAt(0).toString(16)).slice(-2));
-    return JSON.parse(decodeURIComponent(bytes.join('')));
+    const parsed: unknown = JSON.parse(decodeURIComponent(bytes.join('')));
+    return typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : null;
   } catch {
     return null;
   }
@@ -61,30 +65,43 @@ export function getCurrentUser(): CurrentUser | null {
     return null;
   }
 
-  let user: any = raw;
+  let user: Record<string, unknown> | null = null;
   if (typeof raw === 'string') {
     try {
-      user = JSON.parse(raw);
+      const parsed: unknown = JSON.parse(raw);
+      user = typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : null;
     } catch {
       // 修改人：fgz
       // 修改时间：2026-12-04 17:45
       // 修改内容：JWT 中的 User 声明损坏时返回 null，避免个人中心/聊天页因 JSON.parse 抛异常白屏。
       return null;
     }
+  } else if (typeof raw === 'object') {
+    user = raw as Record<string, unknown>;
   }
-  const id = user?.id ?? user?.ID;
+  if (!user) {
+    return null;
+  }
+  const id = asString(user['id']) ?? asString(user['ID']);
   if (!id) {
     return null;
   }
 
   return {
     id,
-    account: user.account ?? user.Account,
-    name: user.name ?? user.Name,
-    nickName: user.nickName ?? user.NickName,
-    email: user.email ?? user.Email,
-    avatarUrl: user.avatarUrl ?? user.AvatarUrl,
+    account: asString(user['account']) ?? asString(user['Account']),
+    name: asString(user['name']) ?? asString(user['Name']),
+    nickName: asString(user['nickName']) ?? asString(user['NickName']),
+    email: asString(user['email']) ?? asString(user['Email']),
+    avatarUrl: asString(user['avatarUrl']) ?? asString(user['AvatarUrl']),
   };
+}
+
+/**
+ * 只接受字符串，其他类型统一返回 undefined
+ */
+function asString(value: unknown): string | undefined {
+  return typeof value === 'string' ? value : undefined;
 }
 
 /**

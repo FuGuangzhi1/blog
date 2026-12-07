@@ -54,14 +54,16 @@ export class SignalrService {
         return await this.startPromise;
       }
       if (this.connection.state === HubConnectionState.Disconnected) {
-        console.log('SignalR连接正在启动...');
+        console.warn('SignalR连接正在启动...');
         this.startPromise = this.connection.start().finally(() => {
           this.startPromise = undefined;
         });
         await this.startPromise;
       }
     } catch (e) {
-      console.log(e);
+      // 修改人：fgz 修改时间：2026-12-05 17:51
+      // 修改内容：catch 变量改为 unknown，统一用 console.warn 输出，符合 lint 规则。
+      console.warn(e);
     }
   }
 
@@ -74,19 +76,19 @@ export class SignalrService {
       return;
     }
     if (this.connection.state === HubConnectionState.Connected) {
-      console.log('SignalR连接正在关闭...');
+      console.warn('SignalR连接正在关闭...');
       await this.connection.stop();
     } else {
-      console.log('SignalR已关闭');
+      console.warn('SignalR已关闭');
     }
   }
 
   /**
    * 监听服务端推送的消息
    */
-  public async on(
+  public async on<Args extends unknown[]>(
     methodName: string,
-    callback: (...args: any[]) => void,
+    callback: (...args: Args) => void,
     retryFilter?: (error: Error) => boolean
   ): Promise<void> {
     if (!this.connection) {
@@ -96,10 +98,10 @@ export class SignalrService {
     try {
       await this.start();
       await this.connection.on(methodName, callback);
-    } catch (error: any) {
-      console.log(error);
+    } catch (error: unknown) {
+      console.warn(error);
       if (retryFilter) {
-        retryFilter(error);
+        retryFilter(error instanceof Error ? error : new Error(String(error)));
       }
     }
   }
@@ -109,11 +111,11 @@ export class SignalrService {
    */
   public async invoke<T>(
     methodName: string,
-    ...args: any[]
+    ...args: unknown[]
   ): Promise<T | null> {
     if (!this.connection) {
       console.error('请先实例化SignalR');
-      throw '请先实例化SignalR';
+      throw new Error('请先实例化SignalR');
     }
     await this.start();
     return this.connection.invoke<T>(methodName, ...args);

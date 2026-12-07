@@ -3,6 +3,12 @@ import { Component, inject, OnInit } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { SignalrService } from 'src/shared/services/signalr.service';
 import { SignalROptions } from 'src/shared/uilts/entities';
+// 新增人：fgz
+// 新增时间：2026-12-05 17:51
+// 新增内容：SignalR 测试消息结构，替代 any[] 后模板里的 item.name 仍有明确类型。
+interface TestMessage {
+  name?: string;
+}
 @Component({
   standalone: false,
   selector: 'app-test',
@@ -11,10 +17,11 @@ import { SignalROptions } from 'src/shared/uilts/entities';
 })
 export class TestComponent implements OnInit {
   private signalrService: SignalrService = inject(SignalrService)
-  protected testArray: any[] = []
+  // 修改人：fgz 修改时间：2026-12-05 17:51
+  // 修改内容：测试数组改为明确的 TestMessage[]，并移除调试用 console.log。
+  protected testArray: TestMessage[] = []
   // constructor(private signalrService: SignalrService) { }
   ngOnInit() {
-    console.log(this.signalrService)
     const option: SignalROptions = {
       url: environment.baseURL + "hub",
       httpConnectionOptions: {
@@ -22,10 +29,10 @@ export class TestComponent implements OnInit {
       }
     }
     this.signalrService.init(option)
-    this.signalrService.on("ReceiveMessageJSON", (result) => {
+    this.signalrService.on("ReceiveMessageJSON", (result: unknown) => {
       // this.testArray = [...this.testArray, JSON.parse(result)]
-      this.testArray.push(JSON.parse(result))
-      console.log(result)
+      if (typeof result !== 'string') return;
+      this.testArray.push(JSON.parse(result) as TestMessage)
     })
   }
 

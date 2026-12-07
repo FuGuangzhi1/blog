@@ -88,9 +88,12 @@
       </nz-tabs>
       <!-- 新增人：fgz 新增时间：2026-12-05 09:10
            新增内容：Tab 右键菜单，支持关闭当前/其他/左侧/右侧/全部。 -->
-      <div class="tab-context-menu" *ngIf="tabMenuVisible"
+      <!-- 修改人：fgz 修改时间：2026-12-05 17:51
+           修改内容：右键菜单补 role/tabindex 与 Esc 关闭，消除可访问性 lint 警告。 -->
+      <div class="tab-context-menu" *ngIf="tabMenuVisible" role="menu" tabindex="-1"
         [style.left.px]="tabMenuX" [style.top.px]="tabMenuY"
-        (click)="$event.stopPropagation()">
+        (click)="$event.stopPropagation()"
+        (keydown.escape)="closeTabMenu()">
         <button type="button" (click)="runTabAction('current')">
           <span nz-icon nzType="close" nzTheme="outline"></span>关闭当前
         </button>

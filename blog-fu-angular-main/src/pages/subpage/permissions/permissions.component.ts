@@ -121,15 +121,17 @@ export class PermissionsComponent implements OnInit {
 
   public onNodeClick(event: NzFormatEmitEvent): void {
     // nz-tree 会把传入的节点配置再包一层：node.origin 是 NzTreeNodeOptions，node.origin.origin 才是 ResourceRow。
-    const origin = event.node?.origin as any;
+    // 修改人：fgz 修改时间：2026-12-05 17:51
+    // 修改内容：用 NzTreeNodeOptions 交叉类型替代 as any，保留节点包装层的真实结构。
+    const origin = event.node?.origin as (ResourceRow & { origin?: ResourceRow }) | undefined;
     this.selectedResource = origin?.origin ?? origin ?? null;
   }
 
   /**
    * 从树节点中取出原始资源数据
    */
-  public dataOf(node: any): ResourceRow {
-    const origin = node?.origin;
+  public dataOf(node: NzTreeNodeOptions): ResourceRow {
+    const origin = (node as NzTreeNodeOptions & { origin?: ResourceRow & { origin?: ResourceRow } }).origin;
     return (origin?.origin ?? origin) as ResourceRow;
   }
 

@@ -32,7 +32,10 @@ export const copyText = (text: string) => {
  * @param array 删除数组索引数据
  * @param index
  */
-export function deleteByIndex(array: Array<any>, index: number) {
+// 修改人：fgz
+// 修改时间：2026-12-05 17:50
+// 修改内容：去掉显式 any，改为泛型，保持原地删除语义的同时保留调用方的元素类型。
+export function deleteByIndex<T>(array: Array<T>, index: number) {
   const length = array.length - 1;
   for (let i = index; i < length; i++) array[i] = array[i + 1];
   array.length = length;
@@ -71,7 +74,10 @@ export function blobToDataURI(
  * @param data 响应数据处理
  * @returns
  */
-export function formatData(data: ResponseResult<any>) {
+// 修改人：fgz
+// 修改时间：2026-12-05 17:50
+// 修改内容：改用泛型返回值，调用方可直接拿到 ResponseResult 里的具体数据类型，不再退化为 any。
+export function formatData<Data>(data: ResponseResult<Data>): Data {
   return data.data;
 }
 /**
@@ -80,9 +86,12 @@ export function formatData(data: ResponseResult<any>) {
  * @param {number} operand2 - 第二个操作数
  * @returns {number} - 两个操作数的精确加法结果
  */
-export const accurateAddition = (operand1: any, operand2: any) => {
+// 修改人：fgz
+// 修改时间：2026-12-05 17:50
+// 修改内容：四个精确运算函数的入参明确为 number，去掉 any；行为不变。
+export const accurateAddition = (operand1: number, operand2: number) => {
   // 获取参数的小数位数
-  const getDecimalPlaces = (number: { toString: () => string; }) => {
+  const getDecimalPlaces = (number: number) => {
     try {
       return number.toString().split(".")[1].length;
     } catch {
@@ -91,7 +100,7 @@ export const accurateAddition = (operand1: any, operand2: any) => {
   };
 
   // 去除小数点并将字符串转换为数字
-  const removeDecimal = (number: { toString: () => string; }) => {
+  const removeDecimal = (number: number) => {
     return Number(number.toString().replace(".", ""));
   };
 
@@ -121,8 +130,8 @@ export const accurateAddition = (operand1: any, operand2: any) => {
  * @param {number} operand2 - 减数
  * @returns {number} - 两个操作数的精确减法结果
  */
-export const accurateSubtraction = (operand1: any, operand2: any) => {
-  const getDecimalPlaces = (number: { toString: () => string; }) => {
+export const accurateSubtraction = (operand1: number, operand2: number) => {
+  const getDecimalPlaces = (number: number) => {
     try {
       return number.toString().split(".")[1].length;
     } catch {
@@ -157,8 +166,8 @@ export const accurateSubtraction = (operand1: any, operand2: any) => {
  * @param {number} operand2 - 第二个乘数
  * @returns {number} - 两个操作数的精确乘法结果
  */
-export const accurateMultiplication = (operand1: any, operand2: any) => {
-  const getDecimalPlaces = (number: { toString: () => string; }) => {
+export const accurateMultiplication = (operand1: number, operand2: number) => {
+  const getDecimalPlaces = (number: number) => {
     try {
       return number.toString().split(".")[1].length;
     } catch {
@@ -185,8 +194,12 @@ export const accurateMultiplication = (operand1: any, operand2: any) => {
  * @param {number} divisor - 除数
  * @returns {number} - 两个操作数的精确除法结果
  */
-export const accurateDivision = (dividend: any, divisor: any) => {
-  const getDecimalPlaces = (number: { toString: () => string; }) => {
+// 修改人：fgz
+// 修改时间：2026-12-05 17:51
+// 修改内容：修复小数位不同时除法结果差 10 倍的问题（如 1 / 0.2 原返回 0.05）。
+//           先各自转为整数相除，再乘以 10^(d2-d1)，而不是除以该系数。
+export const accurateDivision = (dividend: number, divisor: number) => {
+  const getDecimalPlaces = (number: number) => {
     try {
       return number.toString().split(".")[1].length;
     } catch {
@@ -198,16 +211,13 @@ export const accurateDivision = (dividend: any, divisor: any) => {
   const decimalPlaces2 = getDecimalPlaces(divisor);
   const multiplier = Math.pow(10, decimalPlaces2 - decimalPlaces1);
 
-  let processedDividend = dividend;
-  let processedDivisor = divisor;
+  const processedDividend = removeDecimal(dividend);
+  const processedDivisor = removeDecimal(divisor);
 
-  processedDividend = removeDecimal(dividend);
-  processedDivisor = removeDecimal(divisor);
-
-  return processedDividend / (processedDivisor * multiplier);
+  return (processedDividend / processedDivisor) * multiplier;
 };
 
 // 去除小数点并将字符串转换为数字
-const removeDecimal = (number: { toString: () => string; }) => {
+const removeDecimal = (number: number) => {
   return Number(number.toString().replace(".", ""));
 };

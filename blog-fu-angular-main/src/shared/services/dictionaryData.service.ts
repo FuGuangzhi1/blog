@@ -10,6 +10,11 @@ import {
   STRING_EMPTY,
 } from 'src/shared/uilts/entities';
 import {
+  NzFormatEmitEvent,
+  NzTreeNode,
+  NzTreeNodeOptions,
+} from 'ng-zorro-antd/tree';
+import {
   isLoadingAndError,
   isLoadingAndMessageAndError,
 } from 'src/shared/uilts/httpContextToken';
@@ -33,7 +38,9 @@ export class DictionaryDataService {
   };
   public form!: FormGroup;
   public searchValue = STRING_EMPTY;
-  public data: Array<any> = [];
+  // 修改人：fgz 修改时间：2026-12-05 17:51
+  // 修改内容：nz-tree 的数据源与事件参数改用 ng-zorro 官方类型，既去掉 any 又满足 strictTemplates。
+  public data: Array<NzTreeNodeOptions> = [];
   public keys: Array<string> = [];
   public constructor(
     private formBuilder: FormBuilder,
@@ -52,7 +59,7 @@ export class DictionaryDataService {
 
   public initData = (): void => {
     this.http
-      .get<ResponseResult<any>>(
+      .get<ResponseResult<NzTreeNodeOptions[]>>(
         'dataDictionary/queryAllDataDictionaryNZTreeView',
         { ...isLoadingAndError }
       )
@@ -89,8 +96,8 @@ export class DictionaryDataService {
     origin,
     parentNode,
   }: {
-    origin: any;
-    parentNode: any;
+    origin: NzTreeNodeOptions;
+    parentNode: NzTreeNode | NzTreeNodeOptions | null;
   }): void =>
     parentNode
       ? this.form.patchValue({
@@ -107,7 +114,7 @@ export class DictionaryDataService {
           value: origin.title,
           sort: origin['sort'],
         });
-  public addData = (node: any): void =>
+  public addData = (node: NzTreeNodeOptions): void =>
     this.form.patchValue({
       id: GUID_EMPTY,
       parentName: node.title,
@@ -132,14 +139,17 @@ export class DictionaryDataService {
       })
       .subscribe(this.initData);
   };
-  public checkedData = (data: any): void => {
+  // 修改人：fgz 修改时间：2026-12-05 17:51
+  // 修改内容：nzCheckBoxChange 在模板里声明为 Event，实际运行时是带 checkedKeys 的事件对象，
+  //           这里用交叉类型接住，避免退回 any。
+  public checkedData = (data: Event & { checkedKeys?: NzTreeNode[] }): void => {
     this.keys = [];
-    Array.from(data.checkedKeys || []).forEach((data: any) => {
-      this.addKey(data.origin);
+    Array.from(data.checkedKeys || []).forEach((node) => {
+      this.addKey(node.origin);
     });
   };
-  public copyID = (data: any): void => {
-    copyText(data.node.key);
+  public copyID = (data: NzFormatEmitEvent): void => {
+    copyText(data.node?.key ?? '');
     this.message.success('复制ID成功');
   };
   public queryDataDictionaryFindIDByName = (
@@ -156,11 +166,11 @@ export class DictionaryDataService {
       `dataDictionary/queryDataDictionaryByParentID?id=${id}`
     );
 
-  private addKey = (origin: any) => {
+  private addKey = (origin: NzTreeNodeOptions) => {
     if (this.keys.some((x) => x == origin.key)) return;
     this.keys.push(origin.key);
     if (origin.children && origin.children.length > 0) {
-      origin.children.forEach((x: any) => {
+      origin.children.forEach((x) => {
         this.addKey(x);
       });
     }

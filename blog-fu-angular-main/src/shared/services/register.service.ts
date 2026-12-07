@@ -33,7 +33,9 @@ export class RegisterService {
       /^([A-Za-z0-9_.-])+@([A-Za-z0-9_.-])+\.([A-Za-z]{2,4})$/;
     if (email && emailCheck.test(email)) {
       this.http
-        .post<ResponseResult<any>>(
+        // 修改人：fgz 修改时间：2026-12-05 17:51
+        // 修改内容：发送验证码接口不需要具体 data 类型，用 unknown 替代 any。
+        .post<ResponseResult<unknown>>(
           `Account/SendEmailVerificationCode?email=${email}`,
           null
         )
