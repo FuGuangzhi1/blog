@@ -52,6 +52,8 @@ blog/
 ├─ Blog.Fu.API-main/        API（Blog.Fu.sln、Blog.Fu.API、Blog.Fu.Test 等）
 ├─ blog-fu-angular-main/    后台管理（Angular 21 + ng-zorro）
 ├─ blog-fu-react-master/    博客前台（React 19 + Vite 8 + Ant Design 6）
+├─ deploy/                  容器环境变量样例与 nginx 反向代理样例
+├─ docker-compose.yml       四容器一键启动（API / Angular / React / 网关）
 ├─ scripts/                 一键安装 / 启动 / 测试 / 清理脚本
 ├─ docs/                    架构说明与界面预览图
 ├─ .github/workflows/       CI（API / Angular / React）
@@ -240,6 +242,39 @@ IIS 需要在站点根目录配置 URL Rewrite，把非文件、非目录请求�
 
 > 生产环境必须使用 HTTPS。仓库里不含任何真实密钥，JWT 密钥为空或不足 32 字节时 API 会直接启动失败。
 
+## 容器化部署（Docker Compose）
+
+仓库内置三个 Dockerfile 和一套 nginx 网关样例，一条命令启动四个容器：
+
+| 服务 | 作用 | 对外入口 |
+|---|---|---|
+| `react` | React 博客前台（nginx 托管） | `/` |
+| `angular` | Angular 后台（nginx 托管） | `/admin/` |
+| `api` | .NET API（含 SignalR、SSE） | `/api/`、`/health` |
+| `gateway` | nginx 反向代理，统一域名与端口 | `8088`（默认） |
+
+```bash
+copy deploy\.env.example .env
+:: 修改 .env 中的 JWT_TOKEN_SECRET 与 INITIAL_ADMIN_PASSWORD
+docker compose up -d --build
+```
+
+启动后访问：
+
+- 博客前台：<http://localhost:8088/>
+- 后台管理：<http://localhost:8088/admin/>
+- API 健康检查：<http://localhost:8088/health>
+- 接口文档默认关闭；需要时把 `Swagger__Enabled` 改为 `true`
+
+说明：
+
+- 数据库、头像、图库、视频、临时文件分别使用命名卷，容器重建不丢数据。
+- 首次启动通过 `Database__AutoCreate=true` 自动执行 EF 迁移并补齐菜单；已有库重复执行是幂等的。
+- API 容器以非 root 用户运行，自带 `/health` 健康检查。
+- 生产环境请在网关外层终止 HTTPS，或参考 [deploy/nginx/blog.conf](deploy/nginx/blog.conf) 配置证书。
+- 非容器部署（Nginx 直接托管静态文件）同样参考 `deploy/nginx/blog.conf`，React 与 Angular 的 SPA fallback 已写好。
+- 网关对 `/api/` 关闭了代理缓冲，AI 流式输出与文件上传不会被 nginx 攒包。
+
 ## 手动启动
 
 ```bat
@@ -392,4 +427,22 @@ cd blog-fu-react-master && npm run lint && npm test && npm run build
 cd Blog.Fu.API-main && dotnet build Blog.Fu.sln -c Release && dotnet test   # 59 passed
 cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 21 passed
 cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 7 passed
+```
+
+## 测试与质量补强（2026-12-05）
+
+- **后端测试**：新增 9 个集成用例，覆盖匿名发文 401、篡改令牌 401、未知文章 404、分页参数越界收敛、空评论/无归属评论 400、全局搜索分页、站点信息与个人资料鉴权。
+- **Angular 测试**：新增精确运算、数组删除、响应解包与 JWT 解析边界等 11 个用例。
+- **React 测试**：新增登录态存储、JWT 过期判断、Markdown 摘要等 8 个用例。
+- **Lint 清零**：Angular 62 条 warning、React 9 条 warning 全部消除，两端 `tsc --noEmit` 通过。
+- **修复真实缺陷**：`accurateDivision` 在小数位不同时结果差 10 倍；React 上传拦截器把 `headers` 写成 `Headers`，AccessToken 实际未发送。
+- **仓库清理**：删除空的重复 DbContext 占位文件，把反引号命名的分部类文件重命名为 `BlogDBContext.ModelCreating.cs`；移除 React 未使用的 4 个依赖。
+- **部署能力**：新增 API / Angular / React 三个 Dockerfile、`docker-compose.yml`、nginx 网关与裸机反向代理样例；API 支持 `Database__AutoCreate=true` 首次启动自动迁移。
+
+### 本轮验证结果
+
+```bash
+cd Blog.Fu.API-main && dotnet test                                          # 68 passed
+cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 warning / 32 passed
+cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 warning / 15 passed
 ```

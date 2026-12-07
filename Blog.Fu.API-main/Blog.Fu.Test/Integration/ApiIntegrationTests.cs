@@ -425,6 +425,137 @@ public sealed class ApiIntegrationTests
         Assert.AreEqual(HttpStatusCode.BadRequest, longStatus);
     }
 
+    // 新增人：fgz
+    // 新增时间：2026-12-05 17:51
+    // 新增内容：补充匿名越权、无效令牌、空评论、分页边界与站点公开接口的回归测试。
+    [TestMethod]
+    public async Task Article_Add_WithoutToken_ReturnsUnauthorized()
+    {
+        (HttpStatusCode status, _) = await SendAsync(_anonymous, HttpMethod.Post, "/api/article/addArticle", new
+        {
+            title = "匿名文章",
+            coverImg = "",
+            content = "匿名不应能发文",
+            articleTypeID = Guid.Empty
+        });
+
+        Assert.AreEqual(HttpStatusCode.Unauthorized, status);
+    }
+
+    [TestMethod]
+    public async Task Article_Edit_WithTamperedToken_ReturnsUnauthorized()
+    {
+        string token = _factory.CreateToken(_factory.GetAdminId());
+        string tampered = token[..^2] + (token.EndsWith("AA", StringComparison.Ordinal) ? "BB" : "AA");
+
+        using HttpClient client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Add("AccessToken", tampered);
+
+        (HttpStatusCode status, _) = await SendAsync(client, HttpMethod.Get, "/api/user/queryAll");
+        Assert.AreEqual(HttpStatusCode.Unauthorized, status);
+    }
+
+    [TestMethod]
+    public async Task Article_Detail_UnknownId_ReturnsNotFound()
+    {
+        (HttpStatusCode status, _) = await SendAsync(
+            _anonymous, HttpMethod.Get, $"/api/article/getArticleDetail?id={Guid.NewGuid()}");
+
+        Assert.AreEqual(HttpStatusCode.NotFound, status);
+    }
+
+    [TestMethod]
+    public async Task ArticleList_SizeZero_ClampsToOneItem()
+    {
+        (HttpStatusCode status, JsonElement root) = await SendAsync(
+            _anonymous, HttpMethod.Get, "/api/article/getArticleList?page=1&size=0");
+
+        Assert.AreEqual(HttpStatusCode.OK, status);
+        Assert.AreEqual(1, root.GetProperty("data").GetProperty("items").GetArrayLength());
+    }
+
+    [TestMethod]
+    public async Task Comment_EmptyContent_ReturnsBadRequest()
+    {
+        (_, JsonElement listRoot) = await SendAsync(
+            _anonymous, HttpMethod.Get, "/api/article/getArticleList?page=1&size=1");
+        Guid articleId = listRoot.GetProperty("data").GetProperty("items")[0].GetProperty("id").GetGuid();
+
+        (HttpStatusCode status, _) = await SendAsync(_anonymous, HttpMethod.Post, "/api/comment/addComment", new
+        {
+            articleID = articleId,
+            commentContent = "   "
+        });
+
+        Assert.AreEqual(HttpStatusCode.BadRequest, status);
+    }
+
+    [TestMethod]
+    public async Task Comment_MissingArticle_ReturnsBadRequest()
+    {
+        (HttpStatusCode status, _) = await SendAsync(_anonymous, HttpMethod.Post, "/api/comment/addComment", new
+        {
+            articleID = Guid.Empty,
+            commentContent = "没有归属文章的评论"
+        });
+
+        Assert.AreEqual(HttpStatusCode.BadRequest, status);
+    }
+
+    [TestMethod]
+    public async Task GlobalSearch_ValidKeyword_ReturnsPagedResult()
+    {
+        // 先创建一篇带唯一关键字的文章，避免依赖种子数据文案。
+        using HttpClient adminClient = _factory.CreateClientWithToken(_factory.GetAdminId());
+        string keyword = $"搜索回归{Guid.NewGuid():N}"[..16];
+        (HttpStatusCode addStatus, JsonElement addRoot) = await SendAsync(adminClient, HttpMethod.Post,
+            "/api/article/addArticle", new
+            {
+                title = keyword,
+                coverImg = "",
+                content = "全局搜索集成测试内容",
+                articleTypeID = Guid.Empty
+            });
+        Assert.AreEqual(HttpStatusCode.OK, addStatus, addRoot.ToString());
+        Guid articleId = addRoot.GetProperty("data").GetProperty("id").GetGuid();
+
+        try
+        {
+            (HttpStatusCode status, JsonElement root) = await SendAsync(
+                _anonymous, HttpMethod.Get,
+                $"/api/search/queryGlobalSearch?keyword={Uri.EscapeDataString(keyword)}&page=1&size=5");
+
+            Assert.AreEqual(HttpStatusCode.OK, status);
+            JsonElement data = root.GetProperty("data");
+            Assert.AreEqual(keyword, data.GetProperty("keyword").GetString());
+            Assert.IsTrue(data.GetProperty("total").GetInt64() >= 1);
+            Assert.IsTrue(data.GetProperty("items").EnumerateArray()
+                .Any(x => x.GetProperty("id").GetGuid() == articleId));
+        }
+        finally
+        {
+            _ = await SendAsync(adminClient, HttpMethod.Delete, $"/api/article/removeArticle?id={articleId}");
+        }
+    }
+
+    [TestMethod]
+    public async Task SiteInfo_Anonymous_ReturnsSiteName()
+    {
+        (HttpStatusCode status, JsonElement root) = await SendAsync(
+            _anonymous, HttpMethod.Get, "/api/site/getSiteInfo");
+
+        Assert.AreEqual(HttpStatusCode.OK, status);
+        Assert.IsFalse(string.IsNullOrWhiteSpace(
+            root.GetProperty("data").GetProperty("name").GetString()));
+    }
+
+    [TestMethod]
+    public async Task Personal_GetProfile_WithoutToken_ReturnsUnauthorized()
+    {
+        (HttpStatusCode status, _) = await SendAsync(_anonymous, HttpMethod.Get, "/api/personal/getProfile");
+        Assert.AreEqual(HttpStatusCode.Unauthorized, status);
+    }
+
     private static byte[] CreateBlankPdf()
     {
         using PdfSharp.Pdf.PdfDocument document = new();

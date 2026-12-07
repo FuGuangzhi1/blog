@@ -1,6 +1,7 @@
 ﻿import { HttpClient, HttpResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { Injectable } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { debounceTime, finalize, interval, map, Subscription } from 'rxjs';
 import { remove, set } from 'src/shared/uilts/localStorage';
@@ -43,10 +44,12 @@ export class LoginService {
     private permission: PermissionService
   ) {}
 
-  public submitForm = (loginData: any): void => {
+  // 修改人：fgz 修改时间：2026-12-05 17:51
+  // 修改内容：登录表单与响应结构显式声明，移除 any；验证码请求按 Blob 响应处理。
+  public submitForm = (loginData: LoginForm): void => {
     this.isLoginOK = true;
     this.http
-      .post<ResponseResult<any>>(
+      .post<ResponseResult<{ accessToken: string }>>(
         'account/loginNeedVerificationCode',
         loginData,
         { ...isMessageAndError }
@@ -72,7 +75,8 @@ export class LoginService {
         this.router.navigate(['/home']);
       });
   };
-  public getCode = (loginForm: any) => {    this.http
+  public getCode = (loginForm: FormGroup) => {
+    this.http
       .get('account/getVerificationCodeV2', {
         responseType: 'blob',
         observe: 'response',
@@ -80,7 +84,7 @@ export class LoginService {
       })
       .pipe(
         debounceTime(2 * 1000),
-        map((r: HttpResponse<any>) => {
+        map((r: HttpResponse<Blob>) => {
           loginForm.patchValue({
             verificationCodeKey: r.headers.get('codekey'),
           });
@@ -88,7 +92,9 @@ export class LoginService {
         })
       )
       .subscribe((r) => {
-        blobToDataURI(r, (s) => this.imgData.set(s as string));
+        if (r) {
+          blobToDataURI(r, (s) => this.imgData.set(s as string));
+        }
       });
   };
   // 新增人：fgz
@@ -108,4 +114,15 @@ export class LoginService {
       i++;
     });
   };
+}
+
+/**
+ * 登录表单字段（与 index.component 的 FormGroup 对应）
+ */
+export interface LoginForm {
+  emailOrAccount?: string;
+  password?: string;
+  verificationCode?: string;
+  verificationCodeKey?: string;
+  rememberMe?: boolean;
 }

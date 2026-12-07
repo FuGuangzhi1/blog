@@ -256,7 +256,9 @@ export default function Eggs() {
       );
 
     request$.subscribe({
-      next: async (event: any) => {
+      // 修改人：fgz 修改时间：2026-12-05 17:51
+      // 修改内容：事件参数由 any 改为 HttpEvent<Blob>，与 post 的响应类型保持一致。
+      next: async (event: HttpEvent<Blob>) => {
         const response = event as HttpResponse<Blob>;
         if (response.type !== HttpEventType.Response || !response.body) {
           return;

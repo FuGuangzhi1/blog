@@ -37,7 +37,14 @@ internal static class WebApplicationExtensions
             BlogDBContext dbContext = scope.ServiceProvider.GetRequiredService<BlogDBContext>();
             // 修改人：fgz 修改时间：2026-12-04 11:15
             // 修改内容：开发/测试环境启动时先执行 EF 迁移，再补菜单；否则空库上种子会报“表不存在”。
-            if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Test"))
+            // 修改人：fgz
+            // 修改时间：2026-12-05 17:51
+            // 修改内容：容器化部署允许通过 Database:AutoCreate=true 在生产首次启动时自动迁移，
+            //           否则空库只有警告、没有表，compose 起来后接口全部不可用。
+            bool autoMigrate = app.Environment.IsDevelopment()
+                || app.Environment.IsEnvironment("Test")
+                || configuration.GetSection("Database:AutoCreate").Value.ToBool();
+            if (autoMigrate)
             {
                 await dbContext.Database.MigrateAsync();
             }

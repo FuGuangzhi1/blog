@@ -1,0 +1,33 @@
+# 新增人：fgz
+# 新增时间：2026-12-05 17:51
+# 新增内容：docker 构建上下文过滤，避免把 node_modules、bin/obj、日志和备份打进镜像。
+
+.git
+.gitignore
+.gitattributes
+
+# 依赖与构建产物
+**/node_modules
+**/bin
+**/obj
+**/dist
+**/build
+**/.angular
+**/publish
+**/packages
+
+# 本地配置与数据
+**/.env
+**/.env.local
+**/appsettings.local.json
+**/*.db
+**/*.db-shm
+**/*.db-wal
+
+# 日志、备份与归档
+**/*.log
+_backup_src_*
+_archive_scaffolding
+
+# 文档与演示资源不参与镜像构建
+docs

@@ -1,0 +1,84 @@
+# 新增人：fgz
+# 新增时间：2026-12-05 17:51
+# 新增内容：一键启动 API + Angular 后台 + React 前台 + nginx 网关。
+#           使用前复制 deploy/.env.example 为仓库根目录的 .env 并修改密钥。
+
+name: blog-fu
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Blog.Fu.API-main/Dockerfile
+    image: blog-fu-api:latest
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      TZ: Asia/Shanghai
+      UseSQL: SQLite
+      ConnectionStrings__Default: Data Source=/app/data/blog.db
+      # 首次启动自动执行 EF 迁移；已有库重复执行是幂等的
+      Database__AutoCreate: "true"
+      JWTToken__Secret: ${JWT_TOKEN_SECRET:?JWT_TOKEN_SECRET is required}
+      Security__InitialAdminPassword: ${INITIAL_ADMIN_PASSWORD:?INITIAL_ADMIN_PASSWORD is required}
+      # 应急通道默认关闭；确需使用时再显式配置 32 位以上随机串
+      Security__BossKey: ""
+      Swagger__Enabled: "false"
+      Site__BaseUrl: ${SITE_BASE_URL:-http://localhost:8088}
+      Cors__AllowedOrigins__0: ${SITE_BASE_URL:-http://localhost:8088}
+      Mailbox__SendAddress: ${MAILBOX_SEND_ADDRESS:-}
+      Mailbox__Password: ${MAILBOX_PASSWORD:-}
+      Mailbox__Host: ${MAILBOX_HOST:-smtp.qq.com}
+      Mailbox__Port: ${MAILBOX_PORT:-587}
+    volumes:
+      - blog-data:/app/data
+      - blog-avatar:/app/wwwroot/avatar
+      - blog-picture:/app/wwwroot/picture
+      - blog-video:/app/wwwroot/video
+      - blog-file:/app/wwwroot/file
+    expose:
+      - "8080"
+    restart: unless-stopped
+
+  angular:
+    build:
+      context: .
+      dockerfile: blog-fu-angular-main/Dockerfile
+      args:
+        # 后台挂在网关的 /admin/ 子路径下
+        BASE_HREF: /admin/
+    image: blog-fu-angular:latest
+    expose:
+      - "80"
+    restart: unless-stopped
+
+  react:
+    build:
+      context: .
+      dockerfile: blog-fu-react-master/Dockerfile
+    image: blog-fu-react:latest
+    expose:
+      - "80"
+    restart: unless-stopped
+
+  gateway:
+    image: nginx:1.27-alpine
+    ports:
+      - "${HTTP_PORT:-8088}:80"
+    volumes:
+      - ./deploy/nginx/gateway.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      angular:
+        condition: service_started
+      react:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  blog-data:
+  blog-avatar:
+  blog-picture:
+  blog-video:
+  blog-file:

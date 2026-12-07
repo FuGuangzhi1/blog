@@ -36,6 +36,28 @@ export interface QueryEntity {
   operator: string;
   logicalOperator: 'AND' | 'OR';
 }
+
+// 新增人：fgz
+// 新增时间：2026-12-05 17:55
+// 新增内容：字典树与日志行的公共类型，替代 cache/log/dictionaryData 里的 any[]。
+export interface DictionaryItem {
+  id?: string;
+  value?: string;
+  parentID?: string | null;
+  key?: string;
+  title?: string;
+  sort?: number;
+  children?: DictionaryItem[];
+  /** nz-tree 事件节点会把原始数据再包一层 */
+  origin?: DictionaryItem;
+}
+
+export interface LogRow {
+  updateTime?: string;
+  createTime?: string;
+  diaryRecordTypeID: string;
+  content?: string;
+}
 /**
  * Represents the empty string. This field is const.
  */

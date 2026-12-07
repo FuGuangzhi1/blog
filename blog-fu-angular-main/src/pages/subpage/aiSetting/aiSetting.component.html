@@ -62,6 +62,9 @@
                     <input nz-input type="password" name="apiKey" [(ngModel)]="form.apiKey"
                       autocomplete="new-password" placeholder="sk-..." />
                   </nz-form-control>
+                  <!-- 修改人：fgz 修改时间：2026-12-05 17:51
+                       修改内容：nz-checkbox 宿主 label 自带复选框，无独立 input，豁免模板关联检查。 -->
+                  <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
                   <label nz-checkbox name="clearApiKey" [(ngModel)]="form.clearApiKey" class="clear-key">
                     清除已保存的 Key
                   </label>

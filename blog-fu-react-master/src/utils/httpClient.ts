@@ -7,6 +7,9 @@ import {
   HttpErrorResponse,
   HttpEvent,
   HttpEventType,
+  HttpHandler,
+  HttpInterceptor,
+  HttpRequest,
 } from "@ngify/http";
 import {
   Observable,
@@ -20,42 +23,45 @@ import {
 } from "rxjs";
 import { message } from "antd";
 
-export const http = new HttpClient([
-  {
-    intercept(request: any, next: any) {
-      // 修改人：fgz
-      // 修改时间：2026-12-04 17:45
-      // 修改内容：令牌改为读取内存中的访问令牌。新登录流程已不写 localStorage.token，
-      //           原写法会让遗留页面（彩蛋页上传）请求不带鉴权。
-      request = request.clone({
-        url: BASE_URL + request.url,
-        Headers: { AccessToken: getAccessToken() },
-      });
-      let requestResult: Observable<HttpEvent<any>> = next.handle(request).pipe(
-        debounceTime(1 * 1000), //节流
-        timeout(600 * 1000), //超时时间
-        catchError(error) //统一错误处理
+// 修改人：fgz
+// 修改时间：2026-12-05 17:51
+// 修改内容：拦截器参数由 any 改为 HttpRequest/HttpHandler 真实类型；
+//           同时把 clone 选项里的 Headers 修正为 headers，原来大写 H 不生效，上传请求实际没带 AccessToken。
+const authInterceptor: HttpInterceptor = {
+  intercept(
+    request: HttpRequest<unknown>,
+    next: HttpHandler
+  ): Observable<HttpEvent<unknown>> {
+    request = request.clone({
+      url: BASE_URL + request.url,
+      headers: request.headers.set("AccessToken", getAccessToken()),
+    });
+    let requestResult: Observable<HttpEvent<unknown>> = next.handle(request).pipe(
+      debounceTime(1 * 1000), //节流
+      timeout(600 * 1000), //超时时间
+      catchError(error) //统一错误处理
+    );
+    if (request.context.get(IS_LOADING) === true) {
+      //是否加载中
+      requestResult = requestResult.pipe(
+        tap(loding),
+        finalize(finaliy) //最后肯定会走的一个函数
       );
-      if (request.context.get(IS_LOADING) === true) {
-        //是否加载中
-        requestResult = requestResult.pipe(
-          tap(loding),
-          finalize(finaliy) //最后肯定会走的一个函数
-        );
-      }
-      if (request.context.get(IS_MESSAGE) === true) {
-        //是否成功提示
-        requestResult = requestResult.pipe(tap(response)); //响应拦截
-      }
-      return requestResult;
-    },
+    }
+    if (request.context.get(IS_MESSAGE) === true) {
+      //是否成功提示
+      requestResult = requestResult.pipe(tap(response)); //响应拦截
+    }
+    return requestResult;
   },
-]);
+};
+
+export const http = new HttpClient([authInterceptor]);
 
 const loding = (): void => { };
 //响应处理
 // 修改人：fgz 修改时间：2026-12-05 16:25 修改内容：移除空的 if 代码块，避免 ESLint no-empty 报错。
-const response = (result: HttpEvent<ResponseResult<any>>): void => {
+const response = (result: HttpEvent<unknown>): void => {
   if (result.type === HttpEventType.Response) {
     // 响应拦截目前不需要额外处理，保留函数以维持 tap 管道结构。
   }
@@ -63,16 +69,16 @@ const response = (result: HttpEvent<ResponseResult<any>>): void => {
 //错误处理
 const error = (
   errorInfo: HttpErrorResponse,
-  _caught: Observable<HttpEvent<any>>
-): ObservableInput<any> => {
+  _caught: Observable<HttpEvent<unknown>>
+): ObservableInput<never> => {
   console.error("错误响应", errorInfo);
-  let result: ResponseResult<any> | null = null;
+  let result: ResponseResult<unknown> | null = null;
   // 处理下载文件错误
   if (errorInfo?.error && errorInfo?.error instanceof Blob) {
     const reader = new FileReader();
     reader.onload = () => {
       if (errorInfo?.error.size > 0) {
-        result = JSON.parse(reader.result as string) as ResponseResult<any>;
+        result = JSON.parse(reader.result as string) as ResponseResult<unknown>;
         if (result?.message) {
           message.error(result?.message);
         } else {
@@ -90,7 +96,7 @@ const error = (
   } else if (errorInfo.status === 404) {
     message.error("后端API地址迁移或者前端调用地址写错");
   } else {
-    result = errorInfo.error;
+    result = errorInfo.error as ResponseResult<unknown> | null;
     if (result?.message) {
       if (errorInfo.status === 401) {
         // timer(2 * 1000).subscribe(() => this.router.navigate(['/login']));

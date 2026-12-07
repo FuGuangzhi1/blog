@@ -38,10 +38,13 @@ export class Interceptor implements HttpInterceptor {
     private globalConfig: GlobalConfigService,
     private auth: AuthService
   ) {}
+  // 修改人：fgz
+  // 修改时间：2026-12-05 17:52
+  // 修改内容：拦截器泛型由 any 改为 unknown，响应体在读取 message 时显式断言为 ResponseResult。
   intercept = (
-    request: HttpRequest<any>,
+    request: HttpRequest<unknown>,
     next: HttpHandler
-  ): Observable<HttpEvent<any>> => {
+  ): Observable<HttpEvent<unknown>> => {
     request = request.clone({
       url: environment.baseURL + request.url,
       // 修改人：fgz 修改时间：2026-12-04 20:00
@@ -51,7 +54,7 @@ export class Interceptor implements HttpInterceptor {
         AccessToken: this.auth.getToken(),
       },
     });
-    let requestResult: Observable<HttpEvent<any>> = next.handle(request).pipe(
+    let requestResult: Observable<HttpEvent<unknown>> = next.handle(request).pipe(
       // 修改人：fgz 修改时间：2026-12-04 14:38 修改内容：请求超时时间改为全局配置项，默认仍为 60 秒。
       timeout((this.globalConfig.config().requestTimeout || 60) * 1000), //超时时间
     );
@@ -99,10 +102,11 @@ export class Interceptor implements HttpInterceptor {
     this.globalService.isLoading = true;
   };
   //响应处理
-  response = (result: HttpEvent<ResponseResult<any>>): void => {
+  response = (result: HttpEvent<unknown>): void => {
     if (result.type == HttpEventType.Response) {
       if (result.body) {
-        const message: string | null = result.body.message;
+        const body = result.body as ResponseResult<unknown>;
+        const message: string | null = body.message;
         if (message) {
           this.message.success(message);
         }
@@ -112,16 +116,16 @@ export class Interceptor implements HttpInterceptor {
   //错误处理
   error = (
     errorInfo: HttpErrorResponse,
-    _cauht: Observable<HttpEvent<any>>
-  ): ObservableInput<any> => {
+    _cauht: Observable<HttpEvent<unknown>>
+  ): ObservableInput<never> => {
     console.error(errorInfo);
-    let result: ResponseResult<any> | null = null;
+    let result: ResponseResult<unknown> | null = null;
     // 处理下载文件错误
     if (errorInfo?.error && errorInfo?.error instanceof Blob) {
       const reader = new FileReader();
       reader.onload = () => {
         if (errorInfo?.error.size > 0) {
-          result = JSON.parse(reader.result as string) as ResponseResult<any>;
+          result = JSON.parse(reader.result as string) as ResponseResult<unknown>;
           if (result?.message) {
             this.message.error(result?.message);
           } else {
@@ -156,7 +160,7 @@ export class Interceptor implements HttpInterceptor {
         throw new Error('登录已过期');
       }
 
-      result = errorInfo.error;
+      result = errorInfo.error as ResponseResult<unknown> | null;
       if (result?.message) {
         this.message.error(result?.message);
       } else {

@@ -195,6 +195,10 @@
             </nz-form-item>
 
             <div class="form-options">
+              <!-- 修改人：fgz 修改时间：2026-12-05 17:51
+                   修改内容：nz-checkbox 的宿主 label 本身会渲染复选框，模板里没有独立 input，
+                   规则无法识别这种组件用法，这里显式豁免并说明原因。 -->
+              <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
               <label nz-checkbox formControlName="rememberMe">记住账号</label>
               <a class="link-muted" title="请联系管理员重置密码">忘记密码？</a>
             </div>

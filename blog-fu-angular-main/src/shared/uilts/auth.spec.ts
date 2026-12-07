@@ -46,4 +46,28 @@ describe('auth token', () => {
     expect(() => getCurrentUser()).not.toThrow();
     expect(getCurrentUser()).toBeNull();
   });
+
+  // 新增人：fgz
+  // 新增时间：2026-12-05 17:51
+  // 新增内容：补充 User 声明为对象、缺少 User 声明、字段大小写兼容三类边界。
+  it('User 声明为对象时同样可以解析', () => {
+    setAuthToken(fakeJwt({ User: { ID: 'user-2', Account: 'tester' } }));
+    expect(getCurrentUser()).toMatchObject({ id: 'user-2', account: 'tester' });
+  });
+
+  it('缺少 User 声明时返回 null', () => {
+    setAuthToken(fakeJwt({ sub: 'no-user-claim' }));
+    expect(getCurrentUser()).toBeNull();
+  });
+
+  it('兼容小写字段', () => {
+    setAuthToken(
+      fakeJwt({ user: { id: 'user-3', account: 'lower', nickName: 'Lower' } })
+    );
+    expect(getCurrentUser()).toMatchObject({
+      id: 'user-3',
+      account: 'lower',
+      nickName: 'Lower',
+    });
+  });
 });
