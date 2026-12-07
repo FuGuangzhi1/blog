@@ -1,6 +1,5 @@
+using Blog.Fu.API.Utilities.Auth;
 using Blog.Fu.API.Services.AI;
-using Blog.Fu.API.Utilities.AOPFilter.Attributes;
-using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Ai;
 
 namespace Blog.Fu.API.Utilities.Extensions;
@@ -134,16 +133,18 @@ public static class AiEndpoints
 
     private static async Task<bool> IsAdminAsync(HttpContext context, BlogDBContext dbContext)
     {
-        string? rawUser = context.User.Claims
-            .FirstOrDefault(x => x.Type == "User")?.Value;
-        User? user = rawUser?.ToObject<User>();
-        if (user?.ID is null)
+        Guid userId = context.User.GetUserId();
+        if (userId == Guid.Empty)
         {
             return false;
         }
+        if (context.User.IsAdmin())
+        {
+            return true;
+        }
 
         IQueryable<Guid?> roleIds = dbContext.UserRoles
-            .Where(x => x.UserId == user.ID && !x.IsDeleted)
+            .Where(x => x.UserId == userId && !x.IsDeleted)
             .Select(x => x.RoleId);
         return await dbContext.Roles
             .AnyAsync(x => roleIds.Contains(x.ID) && x.RoleName == "主角" && !x.IsDeleted);

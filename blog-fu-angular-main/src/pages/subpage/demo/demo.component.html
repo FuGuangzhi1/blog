@@ -1,0 +1,148 @@
+<div class="page demo-page">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">{{ 'demo.title' | t }}</h2>
+      <p class="page-desc">{{ 'demo.desc' | t }}</p>
+    </div>
+    <a class="guide-link" href="https://github.com/FuGuangzhi1/blog/blob/main/docs/development-guide.md" target="_blank" rel="noreferrer">
+      {{ 'demo.guide' | t }}
+    </a>
+  </div>
+
+  <nz-card [nzBordered]="false" class="demo-card">
+    <div class="demo-toolbar">
+      <div class="demo-search">
+        <input
+          nz-input
+          [(ngModel)]="keyword"
+          [placeholder]="'demo.searchPlaceholder' | t"
+          (keydown.enter)="search()"
+        />
+        <button nz-button nzType="primary" (click)="search()">{{ 'common.search' | t }}</button>
+        <button nz-button (click)="resetSearch()">{{ 'demo.reset' | t }}</button>
+      </div>
+      <div class="demo-actions">
+        <input #fileInput type="file" class="hidden-file" (change)="onFileSelected($event)" />
+        <button nz-button [nzLoading]="uploading" (click)="fileInput.click()">
+          {{ 'demo.upload' | t }}
+        </button>
+        <button nz-button nzType="primary" (click)="openCreate()">{{ 'demo.add' | t }}</button>
+      </div>
+    </div>
+
+    <nz-table
+      #table
+      [nzData]="items"
+      [nzLoading]="loading"
+      [nzFrontPagination]="false"
+      [nzTotal]="total"
+      [nzPageIndex]="page"
+      [nzPageSize]="size"
+      [nzShowSizeChanger]="true"
+      (nzPageIndexChange)="pageIndexChange($event)"
+      (nzPageSizeChange)="pageSizeChange($event)"
+    >
+      <thead>
+        <tr>
+          <th nzWidth="220px">{{ 'demo.fieldTitle' | t }}</th>
+          <th>{{ 'demo.fieldContent' | t }}</th>
+          <th nzWidth="100px">{{ 'demo.fieldStatus' | t }}</th>
+          <th nzWidth="200px">{{ 'demo.fieldAttachment' | t }}</th>
+          <th nzWidth="170px">{{ 'demo.fieldCreateTime' | t }}</th>
+          <th nzWidth="160px">{{ 'common.actions' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of items">
+          <td><strong>{{ item.title }}</strong></td>
+          <td class="demo-content">{{ item.content || '-' }}</td>
+          <td>
+            <nz-tag [nzColor]="item.isEnabled ? 'green' : 'default'">
+              {{ item.isEnabled ? ('demo.enabled' | t) : ('demo.disabled' | t) }}
+            </nz-tag>
+          </td>
+          <td>
+            <a *ngIf="item.attachmentUrl" [href]="item.attachmentUrl" target="_blank" rel="noreferrer">
+              {{ item.attachmentName || ('demo.attachment' | t) }}
+            </a>
+            <span *ngIf="!item.attachmentUrl">-</span>
+          </td>
+          <td>{{ item.createTime | date: 'yyyy-MM-dd HH:mm' }}</td>
+          <td>
+            <button nz-button nzType="link" (click)="openEdit(item)">{{ 'common.edit' | t }}</button>
+            <button
+              nz-button
+              nzType="link"
+              nzDanger
+              nz-popconfirm
+              [nzPopconfirmTitle]="'demo.deleteConfirm' | t"
+              (nzOnConfirm)="remove(item)"
+            >
+              {{ 'common.delete' | t }}
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="!loading && items.length === 0">
+          <td colspan="6" class="demo-empty">{{ 'common.empty' | t }}</td>
+        </tr>
+      </tbody>
+    </nz-table>
+  </nz-card>
+
+  <nz-modal
+    [(nzVisible)]="modalVisible"
+    [nzTitle]="editing ? ('demo.editTitle' | t) : ('demo.addTitle' | t)"
+    [nzOkLoading]="saving"
+    [nzOkText]="'common.save' | t"
+    [nzCancelText]="'common.cancel' | t"
+    (nzOnOk)="save()"
+    (nzOnCancel)="modalVisible = false"
+  >
+    <ng-container *nzModalContent>
+      <form nz-form [formGroup]="form" nzLayout="vertical">
+        <nz-form-item>
+          <nz-form-label nzRequired>{{ 'demo.fieldTitle' | t }}</nz-form-label>
+          <nz-form-control [nzErrorTip]="'demo.titleRequired' | t">
+            <input nz-input formControlName="title" maxlength="120" />
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label>{{ 'demo.fieldContent' | t }}</nz-form-label>
+          <nz-form-control>
+            <textarea nz-input formControlName="content" rows="4" maxlength="1000"></textarea>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label>{{ 'demo.fieldStatus' | t }}</nz-form-label>
+          <nz-form-control>
+            <nz-switch formControlName="isEnabled"></nz-switch>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label>{{ 'demo.fieldAttachment' | t }}</nz-form-label>
+          <nz-form-control>
+            <div class="demo-upload-row">
+              <input #modalFileInput type="file" class="hidden-file" (change)="onFileSelected($event)" />
+              <button nz-button type="button" [nzLoading]="uploading" (click)="modalFileInput.click()">
+                {{ 'demo.upload' | t }}
+              </button>
+              <a *ngIf="form.value.attachmentUrl" [href]="form.value.attachmentUrl" target="_blank" rel="noreferrer">
+                {{ form.value.attachmentName || ('demo.attachment' | t) }}
+              </a>
+              <button
+                *ngIf="form.value.attachmentUrl"
+                nz-button
+                type="button"
+                nzType="link"
+                nzDanger
+                (click)="form.patchValue({ attachmentUrl: '', attachmentName: '' })"
+              >
+                {{ 'demo.removeAttachment' | t }}
+              </button>
+            </div>
+          </nz-form-control>
+        </nz-form-item>
+      </form>
+    </ng-container>
+  </nz-modal>
+</div>

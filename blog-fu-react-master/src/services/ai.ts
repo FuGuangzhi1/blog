@@ -21,7 +21,7 @@ export interface AiStreamOptions {
 export async function streamAiChat(options: AiStreamOptions): Promise<void> {
   const response = await fetch(`${BASE_URL}ai/chat`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", language: getLanguageTag() },
     body: JSON.stringify({
       messages: options.messages,
       articleId: options.articleId,

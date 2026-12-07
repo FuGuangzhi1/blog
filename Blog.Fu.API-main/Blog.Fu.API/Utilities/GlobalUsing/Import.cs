@@ -1,4 +1,4 @@
-﻿
+
 global using Blog.Fu.API.Interfaces;
 global using Blog.Fu.API.Services.Tool;
 global using Blog.Fu.API.Utilities.AutoApi;
@@ -15,7 +15,6 @@ global using Blog.Fu.Entities.ViewModels;
 global using Blog.Fu.Entities.ViewModels.Select;
 
 global using Microsoft.AspNetCore.Mvc;
-global using Microsoft.AspNetCore.Mvc.Controllers;
 global using Microsoft.AspNetCore.Mvc.Filters;
 global using Microsoft.EntityFrameworkCore;
 global using Microsoft.Extensions.Caching.Memory;

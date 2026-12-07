@@ -40,8 +40,7 @@ services
         options.JsonSerializerOptions.PropertyNameCaseInsensitive = false;
         // 设置循环引用处理
         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
-    })
-    .AddDynamicApi();
+    });
 #endregion
 
 // 新增人：fgz

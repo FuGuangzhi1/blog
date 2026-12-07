@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Blog.Fu.API.Utilities.WxWorkRobot.Extensions;
+﻿namespace Blog.Fu.API.Utilities.WxWorkRobot.Extensions;
 
 internal static class ClientConfigurationExtensions
 {

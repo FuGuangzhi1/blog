@@ -4,3 +4,33 @@
 }
 
 /* @import '~antd/dist/antd.variable.min.css' */
+
+/* 新增人：fgz 新增时间：2026-12-07 11:40 新增内容：无障碍跳过导航与仅屏幕阅读器可见文本。 */
+.skip-link {
+    position: fixed;
+    top: -100px;
+    left: 16px;
+    z-index: 9999;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--color-primary, #1677ff);
+    color: #fff;
+    text-decoration: none;
+    transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+    top: 16px;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

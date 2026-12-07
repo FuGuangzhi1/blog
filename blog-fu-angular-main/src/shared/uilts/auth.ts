@@ -60,7 +60,26 @@ export function getCurrentUser(): CurrentUser | null {
   }
 
   const payload = decodePayload(token);
-  const raw = payload?.['User'] ?? payload?.['user'];
+  if (!payload) {
+    return null;
+  }
+
+  // 新增人：fgz
+  // 新增时间：2026-12-07 14:42
+  // 新增内容：优先读取标准 claim（sub/unique_name/name），旧 User JSON claim 仅用于兼容存量 token。
+  const subject = asString(payload['sub']);
+  if (subject) {
+    return {
+      id: subject,
+      account: asString(payload['unique_name']),
+      name: asString(payload['name']),
+      nickName: asString(payload['name']),
+      email: asString(payload['email']),
+      avatarUrl: asString(payload['avatarUrl']),
+    };
+  }
+
+  const raw = payload['User'] ?? payload['user'];
   if (!raw) {
     return null;
   }

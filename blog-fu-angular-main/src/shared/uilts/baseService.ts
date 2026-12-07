@@ -28,6 +28,7 @@ import { GlobalService } from '../services/global.service';
 import { GlobalConfigService } from '../services/global-config.service';
 import { AuthService } from '../services/auth.service';
 import { environment } from 'src/environments/environment';
+import { I18nService } from '../i18n/i18n.service';
 
 @Injectable()
 export class Interceptor implements HttpInterceptor {
@@ -36,7 +37,8 @@ export class Interceptor implements HttpInterceptor {
     private message: NzMessageService,
     private globalService: GlobalService,
     private globalConfig: GlobalConfigService,
-    private auth: AuthService
+    private auth: AuthService,
+    private i18n: I18nService
   ) {}
   // 修改人：fgz
   // 修改时间：2026-12-05 17:52
@@ -52,6 +54,7 @@ export class Interceptor implements HttpInterceptor {
       withCredentials: true,
       setHeaders: {
         AccessToken: this.auth.getToken(),
+        language: this.i18n.lang() === 'zh' ? 'zh-CN' : this.i18n.lang() === 'de' ? 'de-DE' : this.i18n.lang() === 'ja' ? 'ja-JP' : 'en',
       },
     });
     let requestResult: Observable<HttpEvent<unknown>> = next.handle(request).pipe(

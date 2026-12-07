@@ -1,4 +1,3 @@
-﻿using Blog.Fu.API.Config;
 using Blog.Fu.Entities.DomainModels.Ip;
 
 namespace Blog.Fu.API.Utilities.AOPFilter.Filters;
@@ -8,22 +7,18 @@ namespace Blog.Fu.API.Utilities.AOPFilter.Filters;
 /// </summary>
 /// <param name="cache"></param>
 /// <param name="dBContext"></param>
-/// <param name="boss"></param>
-internal class BlacklistAttribute(IMemoryCache cache, BlogDBContext dBContext, Boss boss) : ActionFilterAttribute
+// 修改人：fgz
+// 修改时间：2026-12-07 09:37
+// 修改内容：移除 Boss 参数与万能 key 绕过；黑名单对所有身份一视同仁。
+internal class BlacklistAttribute(IMemoryCache cache, BlogDBContext dBContext) : ActionFilterAttribute
 {
     public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
-        string token = context.HttpContext.Request.Headers["AccessToken"].ToString();
-        if (boss.IsBoss(token))//作者拥有最高权限
-        {
-            await base.OnActionExecutionAsync(context, next);
-            return;
-        }
         string remoteIp = context.HttpContext.Connection.RemoteIpAddress.ToStringTrim();
 
         Guid? blackIPTypeID = await dBContext.DataDictionaries
               .Where(x => x.Value == "黑名单")
-              .Select(x => x.ID).FirstOrDefaultAsync();
+              .Select(x => (Guid?)x.ID).FirstOrDefaultAsync();
 
         if (await dBContext.ManagementIPs.AnyAsync(x => x.IPAddress == remoteIp && x.ManagementIPTypeID == blackIPTypeID))
         {

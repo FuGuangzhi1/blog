@@ -395,3 +395,11 @@ logs/
 wwwroot/file/
 wwwroot/tusfiles/
 wwwroot/video/*.mp4
+
+# 新增人：fgz
+# 新增时间：2026-12-07 11:20
+# 新增内容：上面的 log/ 会误伤源码目录 Blog.Fu.Entities/DomainModels/Log，导致 DiaryRecord.cs
+#           从未被提交；这里显式放行源码目录及其 .cs 文件。
+!Blog.Fu.Entities/DomainModels/Log/
+!Blog.Fu.Entities/DomainModels/Log/*.cs
+

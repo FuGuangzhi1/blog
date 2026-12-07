@@ -40,8 +40,7 @@
               }
             ],
             "styles": [
-              "src/styles.less",
-              "node_modules/loaders.css/loaders.css"
+              "src/styles.less"
             ],
             "scripts": []
           },
@@ -50,13 +49,13 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5mb",
-                  "maximumError": "5mb"
+                  "maximumWarning": "1.9mb",
+                  "maximumError": "2.0mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "5mb",
-                  "maximumError": "5mb"
+                  "maximumWarning": "256kb",
+                  "maximumError": "512kb"
                 }
               ],
               "fileReplacements": [
@@ -65,7 +64,9 @@
                   "with": "src/environments/environment.prod.ts"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "optimization": true,
+              "sourceMap": false
             },
             "development": {
               "optimization": false,

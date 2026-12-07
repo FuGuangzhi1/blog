@@ -1,5 +1,4 @@
-﻿using Blog.Fu.Common.Extensions;
-using Blog.Fu.Entities.DomainModels.Account;
+using Blog.Fu.API.Utilities.Auth;
 
 using Microsoft.AspNetCore.SignalR;
 
@@ -87,9 +86,8 @@ public class ChatHub : Hub<IChatClient>
     // 新增内容：统一从 JWT 的 User claim 解析当前用户，鉴权只信任服务端解析结果，不信任前端传参。
     private Guid? GetCurrentUserID()
     {
-        return Context.User?.Claims
-            .FirstOrDefault(x => x.Type == "User")?.Value
-            ?.ToObject<User>()?.ID;
+        Guid id = Context.User?.GetUserId() ?? Guid.Empty;
+        return id == Guid.Empty ? null : id;
     }
     /// <summary>
     /// 前端补登用户分组（WebSocket 握手无法携带自定义请求头时使用）

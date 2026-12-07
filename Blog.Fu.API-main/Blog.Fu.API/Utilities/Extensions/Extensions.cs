@@ -1,4 +1,5 @@
-﻿using Blog.Fu.API.Config;
+using Blog.Fu.API.Utilities.Auth;
+using Blog.Fu.API.Utilities.Localization;
 using Blog.Fu.Common.Helper.JWT;
 using Blog.Fu.Common.Helper.Mail;
 using Blog.Fu.Common.Helper.Redis;
@@ -7,7 +8,8 @@ using Blog.Fu.EFCore.Interceptor;
 using IP2Region.Net.Abstractions;
 using IP2Region.Net.XDB;
 
-using Microsoft.AspNetCore.Mvc.ApplicationParts;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using System.Collections.Concurrent;
 using System.Web;
 
@@ -22,11 +24,13 @@ internal static partial class Extensions
     /// <returns></returns>
     public static IServiceCollection AddIOC(this IServiceCollection services)
     {
-        return services
+        _ = services
                        .AddSingleton<IHttpContextAccessor, HttpContextAccessor>()
                        .AddScoped<ILogInterface, LogService>()
                        .AddScoped<RefreshTokenService>()
-                       .AddSingleton<Boss>()
+                       .AddScoped<Blog.Fu.API.Services.Demo.DemoItemService>()
+                       .AddScoped<JwtTokenIssuer>()
+                       .AddScoped<ICurrentUser, CurrentUser>()
                        .AddSingleton<MailboxService>()
                        .AddSingleton<ISearcher>(new Searcher(CachePolicy.File, "./wwwroot/ipData/ip2region.xdb"))
 #if DEBUG
@@ -35,6 +39,17 @@ internal static partial class Extensions
                        .AddScoped<SaveAddIdentityInterceptor>()
                        .AddScoped<EFCoreFactory>()
                        .AddScoped(sp => sp.GetRequiredService<EFCoreFactory>().CreateDbContext<BlogDBContext>());
+
+        // 新增人：fgz
+        // 新增时间：2026-12-07 15:55
+        // 新增内容：薄控制器通过构造函数注入业务服务；IAutoApi 实现类统一按 Scoped 注册。
+        foreach (Type serviceType in typeof(IAutoApi).Assembly.GetTypes()
+                     .Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IAutoApi).IsAssignableFrom(t)))
+        {
+            _ = services.AddScoped(serviceType);
+        }
+
+        return services;
     }
 
     /// <summary>
@@ -52,6 +67,8 @@ internal static partial class Extensions
             //options.Filters.Add(typeof(CustomResultFilterAttribute));
             // options.Filters.Add(typeof(CustomResourceFilterAttribute));
             _ = options.Filters.Add(typeof(ValidateModelAttribute));
+            // 新增人：fgz 新增时间：2026-12-08 09:10 新增内容：统一按 language 头翻译 AJAXResult.Message。
+            _ = options.Filters.Add(typeof(MessageLocalizationFilter));
             //options.Filters.Add(new AuthorizeFilter());
 
         });
@@ -118,6 +135,33 @@ internal static partial class Extensions
 
         _ = services.AddSingleton(typeof(JWTTokenHelper));
         _ = services.AddSingleton(jWTTokenOptions);
+
+        // 新增人：fgz
+        // 新增时间：2026-12-07 09:20
+        // 新增内容：接入 ASP.NET Core 标准认证/授权。认证方案沿用 AccessToken 头与
+        //           access_token 查询参数；FallbackPolicy 要求所有端点默认登录，
+        //           公开端点通过 AnonymityAttribute（IAllowAnonymous）显式放行。
+        _ = services
+            .AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = AccessTokenAuthenticationHandler.SchemeName;
+                options.DefaultChallengeScheme = AccessTokenAuthenticationHandler.SchemeName;
+            })
+            .AddScheme<AuthenticationSchemeOptions, AccessTokenAuthenticationHandler>(
+                AccessTokenAuthenticationHandler.SchemeName,
+                _ => { });
+
+        _ = services.AddAuthorization(options =>
+        {
+            options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                .RequireAuthenticatedUser()
+                .Build();
+            // 新增人：fgz 新增时间：2026-12-07 16:14 新增内容：管理员策略，替代 RoleAttribute 里的手写角色判断。
+            options.AddPolicy(AuthPolicies.Admin, policy =>
+                policy.Requirements.Add(new AdminRoleRequirement()));
+        });
+        _ = services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, AdminRoleHandler>();
+
         return services;
     }
     /// <summary>
@@ -153,23 +197,6 @@ internal static partial class Extensions
             _ = services.AddSingleton(typeof(RedisClient));
         }
         return services;
-    }
-    /// <summary>
-    /// 使用动态api
-    /// </summary>
-    /// <param name="builder"></param>
-    public static void AddDynamicApi(this IMvcCoreBuilder builder)
-    {
-        _ = builder.ConfigureApplicationPartManager(m =>
-        {
-            m.ApplicationParts.Add(new AssemblyPart(typeof(IAutoApi).Assembly));
-            m.FeatureProviders.Add(new ApiFeatureProvider());
-        });
-
-        _ = builder.Services.Configure<MvcOptions>(o =>
-        {
-            o.Conventions.Add(new ApiConvention());
-        });
     }
     /// <summary>
     /// 文件下载带进度
@@ -249,24 +276,29 @@ internal static partial class Extensions
     private static readonly SemaphoreSlim semaphore = new SemaphoreSlim(1, 1);
     public static string GetMultilingualMessage(this HttpContext httpContext, IWebHostEnvironment hostingEnvironment, string filePath, string key)
     {
-        string language = httpContext.Request.Headers["language"].ToString().IsNullOrEmptyToNewValue("zh_CN");
-        string url = Path.Combine(hostingEnvironment.WebRootPath, "language", filePath, $"{language}.json");
-
-        // 使用 ConcurrentDictionary 缓存语言文件
         // 修改人：fgz
-        // 修改时间：2026-12-05 15:42
-        // 修改内容：Lazy 内同步调用 .Result 会阻塞线程并把文件异常包成 AggregateException；
-        //           改为同步读取方法，保持缓存语义的同时避免同步等待异步任务。
-        var dictionary = LanguageDictionaries.GetOrAdd(url, new Lazy<IDictionary<string, string>>(() =>
+        // 修改时间：2026-12-08 09:12
+        // 修改内容：支持 de_DE / ja_JP，并统一做语言别名归一化；目标语言缺文件/缺 key 时
+        //           依次回退英文、中文，避免新增语言时旧资源全部报 key。
+        string language = LanguageResolver.Resolve(httpContext);
+        foreach (string candidate in new[] { language, "en_GB", "zh_CN" }.Distinct(StringComparer.Ordinal))
         {
-            return ReadLanguageDictionary(url);
-        }));
+            string url = Path.Combine(hostingEnvironment.WebRootPath, "language", filePath, $"{candidate}.json");
+            var dictionary = LanguageDictionaries.GetOrAdd(url, new Lazy<IDictionary<string, string>>(() =>
+            {
+                return ReadLanguageDictionary(url);
+            }));
+            if (dictionary.Value.TryGetValue(key, out var value))
+            {
+                return value;
+            }
+        }
 
         // 修改人：fgz
         // 修改时间：2026-12-03 19:02
         // 修改内容：缺 key 时原来直接抛 KeyNotFoundException，451 等状态码会导致 500；
         //           改为返回状态码本身做兜底。
-        return dictionary.Value.TryGetValue(key, out var value) ? value : key;
+        return key;
     }
 
     // 修改人：fgz

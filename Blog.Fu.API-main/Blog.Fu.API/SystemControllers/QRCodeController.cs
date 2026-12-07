@@ -1,6 +1,7 @@
-﻿using Blog.Fu.Common.Helper.Barcode;
+using Blog.Fu.Common.Helper.Barcode;
 
 namespace Blog.Fu.API.SystemControllers;
+[NonController]
 
 /// <summary>
 /// QR code Controller

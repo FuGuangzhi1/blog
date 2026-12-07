@@ -4,6 +4,8 @@ using System.Text.Json;
 
 using Blog.Fu.API.Services.Tool;
 using Blog.Fu.EFCore;
+using Blog.Fu.Entities.DomainModels.Account;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -84,6 +86,34 @@ public sealed class ApiIntegrationTests
 
         (HttpStatusCode status, _) = await SendAsync(client, HttpMethod.Get, "/api/user/queryAll");
         Assert.AreEqual(HttpStatusCode.Unauthorized, status);
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-07 10:02
+    // 新增内容：回归测试移除 Boss 万能通道：即使配置了 32 位 Security__BossKey，
+    //           它也不能替代 JWT 访问受保护接口。
+    [TestMethod]
+    public async Task ProtectedEndpoint_WithConfiguredBossKey_ReturnsUnauthorized()
+    {
+        using HttpClient client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Add("AccessToken", ApiFactory.LegacyBossKey);
+
+        (HttpStatusCode status, _) = await SendAsync(client, HttpMethod.Get, "/api/user/queryAll");
+        Assert.AreEqual(HttpStatusCode.Unauthorized, status);
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-07 10:04
+    // 新增内容：验证统一安全响应头，避免 JSON/静态响应缺少浏览器侧防护。
+    [TestMethod]
+    public async Task Health_ReturnsSecurityHeaders()
+    {
+        using HttpResponseMessage response = await _anonymous.GetAsync("/health");
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        Assert.AreEqual("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
+        Assert.AreEqual("DENY", response.Headers.GetValues("X-Frame-Options").Single());
+        Assert.AreEqual("no-referrer", response.Headers.GetValues("Referrer-Policy").Single());
+        StringAssert.Contains(response.Headers.GetValues("Content-Security-Policy").Single(), "default-src 'none'");
     }
 
     [TestMethod]
@@ -167,6 +197,68 @@ public sealed class ApiIntegrationTests
     }
 
 
+
+    // 新增人：fgz
+    // 新增时间：2026-12-07 17:15
+    // 新增内容：账号找回集成测试：预置缓存验证码 -> 重置密码 -> 旧密码哈希变化、刷新令牌全部撤销。
+    [TestMethod]
+    public async Task PasswordReset_WithCachedCode_ChangesPasswordAndRevokesTokens()
+    {
+        using IServiceScope scope = _factory.Services.CreateScope();
+        BlogDBContext db = scope.ServiceProvider.GetRequiredService<BlogDBContext>();
+        Microsoft.Extensions.Caching.Memory.IMemoryCache cache =
+            scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>();
+        RefreshTokenService refreshTokens = scope.ServiceProvider.GetRequiredService<RefreshTokenService>();
+
+        User admin = db.Users.First(x => x.Account == "1314520");
+        PassWord password = db.PassWords.First(x => x.UserID == admin.ID);
+        string oldHash = password.NewPassWord;
+        cache.Set($"pwdreset:{admin.Email!.ToLowerInvariant()}", "123456", TimeSpan.FromMinutes(10));
+        (string rawToken, _) = await refreshTokens.CreateAsync(admin.ID, "127.0.0.1");
+
+        using HttpClient client = _factory.CreateClient();
+        using HttpResponseMessage response = await client.PostAsJsonAsync("/api/account/resetPassword", new
+        {
+            email = admin.Email,
+            code = "123456",
+            newPassword = "NewPassw0rd!"
+        });
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync());
+
+        using IServiceScope verifyScope = _factory.Services.CreateScope();
+        BlogDBContext verifyDb = verifyScope.ServiceProvider.GetRequiredService<BlogDBContext>();
+        PassWord updated = verifyDb.PassWords.First(x => x.UserID == admin.ID);
+        Assert.AreNotEqual(oldHash, updated.NewPassWord);
+        Assert.IsTrue(updated.NewPassWord.StartsWith("PBKDF2-SHA256$", StringComparison.Ordinal));
+        Assert.IsTrue(verifyDb.RefreshTokens.Any(x => x.UserID == admin.ID && x.RevokedAt != null));
+        Assert.IsFalse(string.IsNullOrEmpty(rawToken));
+    }
+
+
+    // 新增人：fgz
+    // 新增时间：2026-12-08 09:30
+    // 新增内容：后端国际化回归：同一个 404 消息按 language 头返回英/德/日。
+    [TestMethod]
+    public async Task ErrorMessage_IsLocalized_ByLanguageHeader()
+    {
+        (string Language, string Expected)[] cases =
+        [
+            ("en_GB", "Article does not exist or has been deleted"),
+            ("de_DE", "Artikel existiert nicht oder wurde gelöscht"),
+            ("ja_JP", "記事が存在しないか削除されています")
+        ];
+
+        foreach ((string language, string expected) in cases)
+        {
+            using HttpClient client = _factory.CreateClient();
+            client.DefaultRequestHeaders.Add("language", language);
+            using HttpResponseMessage response = await client.GetAsync($"/api/article/getArticleDetail?id={Guid.NewGuid()}");
+            Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
+            string body = await response.Content.ReadAsStringAsync();
+            StringAssert.Contains(body, expected, $"{language}: {body}");
+        }
+    }
+
     [TestMethod]
     public async Task RefreshToken_RotatesAndRejectsReuse()
     {
@@ -186,6 +278,29 @@ public sealed class ApiIntegrationTests
         reuse.Headers.Add("Cookie", $"refresh_token={rawToken}");
         using HttpResponseMessage reuseResponse = await client.SendAsync(reuse);
         Assert.AreEqual(HttpStatusCode.Unauthorized, reuseResponse.StatusCode);
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-07 10:07
+    // 新增内容：验证 ForwardedHeaders 生效后，TLS 终止于 nginx 的场景下刷新 Cookie
+    //           会带上 Secure，避免生产环境把长期令牌发到明文连接。
+    [TestMethod]
+    public async Task RefreshToken_WithForwardedHttps_SetsSecureCookie()
+    {
+        using IServiceScope scope = _factory.Services.CreateScope();
+        RefreshTokenService service = scope.ServiceProvider.GetRequiredService<RefreshTokenService>();
+        (string rawToken, _) = await service.CreateAsync(_factory.GetAdminId(), "127.0.0.1");
+
+        using HttpClient client = _factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { HandleCookies = false });
+        using HttpRequestMessage request = new(HttpMethod.Post, "/api/account/refreshToken");
+        request.Headers.Add("Cookie", $"refresh_token={rawToken}");
+        request.Headers.Add("X-Forwarded-Proto", "https");
+        request.Headers.Add("X-Forwarded-For", "127.0.0.1");
+        using HttpResponseMessage response = await client.SendAsync(request);
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync());
+        string setCookie = response.Headers.GetValues("Set-Cookie").Single();
+        StringAssert.Contains(setCookie, "secure", "Set-Cookie 应带 Secure");
     }
 
     // 新增人：fgz

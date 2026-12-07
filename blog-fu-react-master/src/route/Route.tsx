@@ -2,12 +2,21 @@ import { lazy, Suspense } from "react";
 import { Spin } from "antd";
 import { useRoutes } from "react-router-dom";
 import { NotFound } from "../components/404/NotFound";
-import { Blog } from "../components/blog/Blog";
 import Home from "../components/home/Home";
 import Main from "../components/main/Main";
-import Creation from "../components/creation/Creation";
-import Login from "../components/login/Login";
 import { RequireAuth } from "../auth/RequireAuth";
+import { useI18n } from "../i18n/I18nContext";
+
+// 新增人：fgz
+// 新增时间：2026-12-07 11:30
+// 新增内容：文章列表、创作中心、登录页改为路由懒加载，把 antd 的 Table/Form/Select/Pagination
+//           从首屏主包移到对应路由 chunk，降低公开首页的初始下载量。
+const BlogPage = lazy(() =>
+  import("../components/blog/Blog").then((module) => ({ default: module.Blog }))
+);
+const CreationPage = lazy(() => import("../components/creation/Creation"));
+const LoginPage = lazy(() => import("../components/login/Login"));
+const ForgotPasswordPage = lazy(() => import("../components/login/ForgotPassword"));
 
 // 新增人：fgz
 // 新增时间：2026-12-04 10:28
@@ -28,11 +37,20 @@ const ArticleDetailPage = lazy(() => import("../components/blog/ArticleDetail"))
 const EggsPage = lazy(() => import("../components/eggs/Eggs"));
 const WhackAMolePage = lazy(() => import("../components/ikun/WhackAMole"));
 
-const EditorFallback = () => (
-  <div style={{ padding: "80px 0", textAlign: "center" }}>
-    <Spin size="large" />
-  </div>
-);
+const EditorFallback = () => {
+  const { t } = useI18n();
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label={t("common.loading")}
+      style={{ padding: "80px 0", textAlign: "center" }}
+    >
+      <Spin size="large" />
+      <span className="sr-only">{t("common.loading")}</span>
+    </div>
+  );
+};
 
 // 修改人：fgz
 // 修改时间：2026-12-04 10:28
@@ -54,7 +72,11 @@ export default function Route() {
         },
         {
           path: "blog",
-          element: <Blog />,
+          element: (
+            <Suspense fallback={<EditorFallback />}>
+              <BlogPage />
+            </Suspense>
+          ),
         },
         // 新增人：fgz 新增时间：2026-12-05 16:35 新增内容：文章独立详情路由，便于分享与 SEO。
         {
@@ -93,7 +115,9 @@ export default function Route() {
           path: "creation",
           element: (
             <RequireAuth>
-              <Creation />
+              <Suspense fallback={<EditorFallback />}>
+                <CreationPage />
+              </Suspense>
             </RequireAuth>
           ),
         },
@@ -137,7 +161,19 @@ export default function Route() {
     },
     {
       path: "/login",
-      element: <Login />,
+      element: (
+        <Suspense fallback={<EditorFallback />}>
+          <LoginPage />
+        </Suspense>
+      ),
+    },
+    {
+      path: "/forgot-password",
+      element: (
+        <Suspense fallback={<EditorFallback />}>
+          <ForgotPasswordPage />
+        </Suspense>
+      ),
     },
     { path: "*", element: <NotFound /> },
   ]);

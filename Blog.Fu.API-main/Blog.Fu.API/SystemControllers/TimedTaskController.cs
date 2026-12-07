@@ -1,6 +1,7 @@
-﻿global using Blog.Fu.API.Utilities.AOPFilter.Filters;
+global using Blog.Fu.API.Utilities.AOPFilter.Filters;
 
 namespace Blog.Fu.API.SystemControllers;
+[NonController]
 
 /// <summary>
 /// Timing task

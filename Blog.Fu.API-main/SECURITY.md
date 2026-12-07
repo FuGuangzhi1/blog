@@ -13,7 +13,7 @@
 | QQ 邮箱 SMTP 授权码 | 原 `Mailbox:Password` | 在 QQ 邮箱后台停用旧授权码并重新生成，配置 `Mailbox__Password` |
 | 微信小程序 AppSecret | 原 `HondsomeMiniProgram:secret` | 在微信公众平台重置，配置 `HondsomeMiniProgram__secret` |
 | 企业微信机器人 key | 原 `WeChatService.Send` | 在群机器人设置中移除旧 key，配置 `WeChat__WorkRobotKey` |
-| 开发者应急密钥（原 `TheKey`） | 原 `appsettings.json` | 已废弃；如仍需要应急通道，配置 `Security__BossKey`（≥32 位随机值），否则留空即关闭 |
+| 开发者应急密钥（原 `TheKey` / `Security__BossKey`） | 原 `appsettings.json` | 已彻底移除；标准认证上线后不再提供任何万能 key，管理员操作必须使用真实“主角”账号登录 |
 
 如果 `123.207.251.112` 上的实例仍在运行，请先下线或立刻修改上述配置，再重新发布。
 
@@ -36,7 +36,7 @@ export Cors__AllowedOrigins__0="https://your-frontend.example.com"
 
 ## 三、本次已修复的问题
 
-- 删除 `AccessToken: fgz` 万能后门，`Boss` 只接受环境变量中的 ≥32 位密钥，并使用固定时间比较。
+- 删除 `AccessToken: fgz` 万能后门；2026-12-07 又移除了 `Boss` 应急通道，所有请求统一走 ASP.NET Core 标准认证与授权。
 - `appsettings.json` / `appsettings.Development.json` 中移除全部真实凭据，改为空值或占位符。
 - 删除匿名读取 `appsettings.json` 的 `HighConcurrencyTest` 接口。
 - `ShowTimeController` 六个任意 URL 请求接口不再匿名，并新增 SSRF 地址校验（拒绝回环、内网、链路本地、云元数据地址）。
@@ -65,3 +65,23 @@ export Cors__AllowedOrigins__0="https://your-frontend.example.com"
 - 上传表单字段值限制降到 64KB、分段头部限制降到 1MB；`FileSize`/`FileFormat` 过滤器修复为超限即返回，并支持文件数组与大小写扩展名。
 - React 前台改用 BrowserRouter，文章详情为 `/blog/:id`；RSS/Sitemap 输出真实文章路径。
 - React 构建从 CRA 迁移到 Vite，移除未使用的 markdown 高亮依赖；Angular 后台补充 404 修复、移动端抽屉菜单与管理员路由守卫。
+
+## 六、2026-12-07 认证与边界加固
+
+- 新增 `AccessTokenAuthenticationHandler`，把原 `CustomAuthonizationMiddleware` 的 token 解析迁到 ASP.NET Core 标准认证；保留 `AccessToken` 请求头与 SignalR `access_token` 查询参数兼容。
+- 启用 `AddAuthorization` + `FallbackPolicy`，匿名端点通过 `AnonymityAttribute : IAllowAnonymous` 显式放行；启动时不再有任何万能 key。
+- 删除 `Boss`、`SystemFilterAttribute`、`DynamicRoleAttribute`：代码生成与 ffmpeg 转换改为 `[Role("主角")]`，建库/删库控制器仅允许 Development/Test。
+- 启用 `UseForwardedHeaders`（仅信任 loopback 与 RFC1918 私网），nginx TLS 终止时 `Request.IsHttps` 与刷新 Cookie 的 `Secure` 正确生效；限流/黑名单也能拿到真实客户端 IP。
+- API 增加安全响应头（`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`、`Cross-Origin-Resource-Policy`）；nginx 网关、SPA、裸机 TLS 配置同步补齐，HTTPS 入口下发 HSTS。
+- 覆盖率门禁：`dotnet test` 使用 coverlet.msbuild，排除 EF 迁移后 line 覆盖率下限 50%；当前后端 143 个测试、Angular 50、React 23。
+
+
+## 七、2026-12-07 架构重写后的安全边界
+
+- 删除动态 API 与 `Boss` 应急通道；40 个业务服务改为 40 个薄控制器，路由由 `SwaggerContractTests` 锁定（298 个 operation）。
+- 36 处 `[Role("主角")]` 改为 ASP.NET Core `Admin` 授权策略；token 的 `role` claim 优先，旧 token 回退数据库查询。
+- JWT 改为标准 claim，默认不再携带完整 User JSON/PII；`Jwt:LegacyUserClaim` 仅为旧客户端保留回退开关。
+- 全局 IP 限流：登录/注册 60 次/分钟、AI/搜索 120 次/分钟、其余 600 次/分钟，超限 429。
+- API CSP 为 `default-src 'none'`（Scalar 文档页单独放行）；nginx 增加前端 CSP、HSTS 与基础安全头。
+- 账号找回：邮箱验证码 10 分钟有效，密码至少 8 位，重置成功后撤销该用户全部未撤销刷新令牌；发送接口不区分邮箱是否存在，避免账号枚举。
+- 删除演示端点 `TestTableService` 与 `ShowTimeController`，减少生产攻击面。

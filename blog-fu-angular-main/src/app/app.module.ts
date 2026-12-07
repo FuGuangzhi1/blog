@@ -1,7 +1,9 @@
 import { NgModule, inject, provideAppInitializer } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { TitleStrategy } from '@angular/router';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { AppTitleStrategy } from './app-title.strategy';
 import {
   HashLocationStrategy,
   LocationStrategy,
@@ -44,6 +46,7 @@ const trigger: NzConfig = {
   ],
   providers: [
     { provide: LocationStrategy, useClass: HashLocationStrategy },
+    { provide: TitleStrategy, useClass: AppTitleStrategy },
     { provide: NZ_I18N, useValue: zh_CN },
     { provide: NZ_CONFIG, useValue: trigger },
     { provide: HTTP_INTERCEPTORS, useClass: Interceptor, multi: true },

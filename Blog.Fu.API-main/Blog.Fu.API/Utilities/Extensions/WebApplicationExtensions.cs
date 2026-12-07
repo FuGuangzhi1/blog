@@ -5,7 +5,13 @@ using Blog.Fu.API.Utilities.Tus;
 using Blog.Fu.Common.Helper.Security;
 using Blog.Fu.Entities.DomainModels.Account;
 
+using Microsoft.AspNetCore.HttpOverrides;
+
 using Scalar.AspNetCore;
+
+using System.Net;
+
+using IPNetwork = System.Net.IPNetwork;
 
 using tusdotnet;
 using tusdotnet.Interfaces;
@@ -129,6 +135,25 @@ internal static class WebApplicationExtensions
         (this WebApplication app,
         IConfiguration configuration)
     {
+        // 新增人：fgz
+        // 新增时间：2026-12-07 09:27
+        // 新增内容：API 通常部署在 nginx 后面，TLS 在网关终止。启用 ForwardedHeaders 后
+        //           Request.IsHttps / RemoteIpAddress 才能反映真实协议与客户端 IP，
+        //           刷新 Cookie 的 Secure、限流和黑名单才能按真实来源工作。
+        //           只信任 loopback 与 RFC1918 私网，避免公网伪造 X-Forwarded-*。
+        _ = app.UseForwardedHeaders(new ForwardedHeadersOptions
+        {
+            ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+            KnownIPNetworks =
+            {
+                new IPNetwork(IPAddress.Loopback, 8),
+                new IPNetwork(IPAddress.IPv6Loopback, 128),
+                new IPNetwork(IPAddress.Parse("10.0.0.0"), 8),
+                new IPNetwork(IPAddress.Parse("172.16.0.0"), 12),
+                new IPNetwork(IPAddress.Parse("192.168.0.0"), 16)
+            }
+        });
+
         // 修改人：fgz
         // 修改时间：2026-12-03 17:32
         // 修改内容：1) 跨域改为只放行配置中的来源；2) Swagger 由 Swagger:Enabled 控制且开发环境默认开启，生产默认关闭；
@@ -223,7 +248,14 @@ internal static class WebApplicationExtensions
         _ = app.UsePerformanceLog();
         _ = app.UseCustomExceptionMiddleware();
         _ = app.UseCustomResultMiddleware();
-        _ = app.UseCustomAuthonizationMiddleware();
+        _ = app.UseSecurityHeaders();
+        // 修改人：fgz
+        // 修改时间：2026-12-07 09:30
+        // 修改内容：原来由 CustomAuthonizationMiddleware 手工解析 token 并拦截未登录请求；
+        //           现改为 ASP.NET Core 标准 AuthenticationHandler + FallbackPolicy，
+        //           匿名端点由 AnonymityAttribute(IAllowAnonymous) 放行，Boss 万能 key 已移除。
+        _ = app.UseAuthentication();
+        _ = app.UseAuthorization();
         // 新增人：fgz 新增时间：2026-12-05 09:20
         // 新增内容：AI SSE 对话端点（前台匿名限流 / 后台角色校验）。
         app.MapAiEndpoints();

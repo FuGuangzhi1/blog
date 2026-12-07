@@ -12,7 +12,7 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 import { useAuth } from "../auth/AuthContext";
-import { useI18n } from "../i18n/I18nContext";
+import { useI18n, type Lang } from "../i18n/I18nContext";
 import { useTheme } from "../theme/ThemeContext";
 import { useLayoutConfig } from "./LayoutContext";
 import "./layout.scss";
@@ -21,6 +21,17 @@ import "./layout.scss";
 // 新增时间：2026-12-04 11:29
 // 新增内容：导航右侧操作区：写文章、主题快捷切换、外观设置、登录/用户菜单。
 //           compact 模式用于窄屏与侧边栏顶部，隐藏写文章按钮和主题快捷按钮。
+
+const LANGUAGE_ORDER: Lang[] = ["zh", "en", "de", "ja"];
+const LANGUAGE_LABELS: Record<Lang, string> = { zh: "中文", en: "English", de: "Deutsch", ja: "日本語" };
+
+function nextLanguage(lang: Lang): Lang {
+  return LANGUAGE_ORDER[(LANGUAGE_ORDER.indexOf(lang) + 1) % LANGUAGE_ORDER.length];
+}
+
+function nextLanguageLabel(lang: Lang): string {
+  return LANGUAGE_LABELS[nextLanguage(lang)];
+}
 
 export function UserActions({ compact = false }: { compact?: boolean }) {
   const { t, lang, setLang } = useI18n();
@@ -65,13 +76,13 @@ export function UserActions({ compact = false }: { compact?: boolean }) {
           </Tooltip>
         ) : null}
         {!compact ? (
-          <Tooltip title={lang === "zh" ? "English" : "中文"}>
+          <Tooltip title={nextLanguageLabel(lang)}>
             <Button
               type="text"
               className="action-btn"
               icon={<TranslationOutlined />}
-              onClick={() => setLang(lang === "zh" ? "en" : "zh")}
-              aria-label={lang === "zh" ? "English" : "中文"}
+              onClick={() => setLang(nextLanguage(lang))}
+              aria-label={nextLanguageLabel(lang)}
             />
           </Tooltip>
         ) : null}

@@ -23,9 +23,17 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     /// </summary>
     public const string JwtSecret = "integration-test-secret-0123456789abcdef";
 
+    // 新增人：fgz
+    // 新增时间：2026-12-07 10:00
+    // 新增内容：即使显式配置了 32 位 BossKey，标准认证也不应再把它当成登录凭据；
+    //           保留该常量供回归测试使用。
+    public const string LegacyBossKey = "legacy-boss-key-should-never-authenticate-32";
+
     private readonly string _dbPath = Path.Combine(
         Path.GetTempPath(),
         $"blog-integration-{Guid.NewGuid():N}.db");
+
+    private readonly bool _enableSwagger;
 
     private static readonly string ApiProjectPath = Path.GetFullPath(
         Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "Blog.Fu.API"));
@@ -33,8 +41,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     /// <summary>
     /// 初始化测试宿主，切换到 API 项目目录以加载 wwwroot / Config 等相对路径资源
     /// </summary>
-    public ApiFactory()
+    /// <param name="enableSwagger">是否启用 Swagger，供路由契约测试使用</param>
+    public ApiFactory(bool enableSwagger = false)
     {
+        _enableSwagger = enableSwagger;
         if (Directory.Exists(ApiProjectPath))
         {
             Directory.SetCurrentDirectory(ApiProjectPath);
@@ -61,7 +71,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     public string CreateToken(Guid userId)
     {
         User user = new() { ID = userId };
-        IEnumerable<Claim> claims = [new Claim("User", JsonSerializer.Serialize(user))];
+        IEnumerable<Claim> claims =
+        [
+            new Claim("sub", userId.ToString()),
+            new Claim("unique_name", "test-user"),
+            new Claim("name", "测试用户"),
+            new Claim("User", JsonSerializer.Serialize(user))
+        ];
         // 使用宿主实际生效的 JWT 配置签名，避免配置文件覆盖顺序导致密钥不一致
         JWTTokenOptions options = this.Services.GetRequiredService<JWTTokenOptions>();
         JWTTokenHelper helper = new(options);
@@ -78,7 +94,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         BlogDBContext db = scope.ServiceProvider.GetRequiredService<BlogDBContext>();
         return db.Users
             .Where(x => x.Account == "1314520")
-            .Select(x => x.ID!.Value)
+            .Select(x => x.ID)
             .First();
     }
 
@@ -103,8 +119,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
                 ["ConnectionStrings:SQLite"] = $"Data Source={this._dbPath}",
                 ["ConnectionStrings:Default"] = $"Data Source={this._dbPath}",
                 ["JWTToken:Secret"] = JwtSecret,
+                ["Security:BossKey"] = LegacyBossKey,
                 ["IsCors"] = "false",
-                ["Swagger:Enabled"] = "false",
+                ["Swagger:Enabled"] = this._enableSwagger ? "true" : "false",
                 ["IsRedisRun"] = "false"
             });
         });

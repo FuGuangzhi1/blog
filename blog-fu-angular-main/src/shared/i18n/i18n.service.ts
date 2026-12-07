@@ -4,7 +4,7 @@ import { Injectable, signal } from '@angular/core';
 // 新增时间：2026-12-04 01:20
 // 新增内容：轻量前端国际化服务，内置中文/英文词典，语言选择保存在 localStorage。
 //           不引入额外依赖，模板通过 t 管道、TS 通过 i18n.t() 使用。
-export type Lang = 'zh' | 'en';
+export type Lang = 'zh' | 'en' | 'de' | 'ja';
 
 const DICTIONARY: Record<Lang, Record<string, string>> = {
   zh: {
@@ -17,6 +17,31 @@ const DICTIONARY: Record<Lang, Record<string, string>> = {
     'common.cancel': '取消',
     'common.actions': '操作',
     'common.createdAt': '创建时间',
+    'demo.title': '功能演示与开发规范',
+    'demo.desc': 'CRUD、分页、搜索、软删除、文件上传的标准写法；新增模块请参考 docs/development-guide.md。',
+    'demo.guide': '查看开发规范',
+    'demo.searchPlaceholder': '搜索标题或内容',
+    'demo.reset': '重置',
+    'demo.upload': '上传附件',
+    'demo.add': '新增演示数据',
+    'demo.fieldTitle': '标题',
+    'demo.fieldContent': '内容',
+    'demo.fieldStatus': '状态',
+    'demo.fieldAttachment': '附件',
+    'demo.fieldCreateTime': '创建时间',
+    'demo.enabled': '启用',
+    'demo.disabled': '停用',
+    'demo.attachment': '查看附件',
+    'demo.deleteConfirm': '确定删除这条演示数据吗？',
+    'demo.editTitle': '编辑演示数据',
+    'demo.addTitle': '新增演示数据',
+    'demo.titleRequired': '请输入标题',
+    'demo.removeAttachment': '移除附件',
+    'demo.created': '添加成功',
+    'demo.updated': '修改成功',
+    'demo.deleted': '删除成功',
+    'demo.uploaded': '上传成功',
+    'demo.fileTooLarge': '文件大小不能超过 5MB',
     'common.loading': '加载中...',
     'common.empty': '暂无数据',
     'common.deleteSuccess': '删除成功',
@@ -26,14 +51,19 @@ const DICTIONARY: Record<Lang, Record<string, string>> = {
     'layout.logout': '退出登录',
     'layout.expand': '点击展开',
     'layout.collapse': '点击缩进',
+    'layout.skipToContent': '跳到主要内容',
     'layout.themePlaceholder': '请输入主题颜色（英文或十六进制）',
     'common.ok': '确定',
+
+    'notFound.title': '页面不存在',
+    'notFound.back': '返回首页',
 
     'menu.welcome': '首页',
     'menu.chat': '聊天室',
     'menu.diary': '日记',
     'menu.dictionaryData': '字典表',
     'menu.log': '系统日志',
+    'menu.demo': '功能演示',
 
     'log.title': '系统日志',
     'log.subtitle': '记录登录、操作与异常信息，支持条件筛选',
@@ -334,6 +364,31 @@ const DICTIONARY: Record<Lang, Record<string, string>> = {
     'common.cancel': 'Cancel',
     'common.actions': 'Actions',
     'common.createdAt': 'Created At',
+    'demo.title': 'Feature Demo & Development Guide',
+    'demo.desc': 'Reference for CRUD, paging, search, soft delete and uploads. See docs/development-guide.md for new modules.',
+    'demo.guide': 'Read the guide',
+    'demo.searchPlaceholder': 'Search title or content',
+    'demo.reset': 'Reset',
+    'demo.upload': 'Upload attachment',
+    'demo.add': 'New demo item',
+    'demo.fieldTitle': 'Title',
+    'demo.fieldContent': 'Content',
+    'demo.fieldStatus': 'Status',
+    'demo.fieldAttachment': 'Attachment',
+    'demo.fieldCreateTime': 'Created At',
+    'demo.enabled': 'Enabled',
+    'demo.disabled': 'Disabled',
+    'demo.attachment': 'View attachment',
+    'demo.deleteConfirm': 'Delete this demo item?',
+    'demo.editTitle': 'Edit demo item',
+    'demo.addTitle': 'New demo item',
+    'demo.titleRequired': 'Please enter a title',
+    'demo.removeAttachment': 'Remove attachment',
+    'demo.created': 'Added',
+    'demo.updated': 'Updated',
+    'demo.deleted': 'Deleted',
+    'demo.uploaded': 'Uploaded',
+    'demo.fileTooLarge': 'File must be within 5 MB',
     'common.loading': 'Loading...',
     'common.empty': 'No data',
     'common.deleteSuccess': 'Deleted',
@@ -343,14 +398,19 @@ const DICTIONARY: Record<Lang, Record<string, string>> = {
     'layout.logout': 'Sign out',
     'layout.expand': 'Expand',
     'layout.collapse': 'Collapse',
+    'layout.skipToContent': 'Skip to main content',
     'layout.themePlaceholder': 'Theme color name or hex value',
     'common.ok': 'OK',
+
+    'notFound.title': 'Page not found',
+    'notFound.back': 'Back home',
 
     'menu.welcome': 'Dashboard',
     'menu.chat': 'Chat',
     'menu.diary': 'Diary',
     'menu.dictionaryData': 'Dictionaries',
     'menu.log': 'System Logs',
+    'menu.demo': 'Feature Demo',
 
     'log.title': 'System Logs',
     'log.subtitle': 'Login, operation and error records with filters',
@@ -632,6 +692,94 @@ const DICTIONARY: Record<Lang, Record<string, string>> = {
     'video.list': 'Videos',
     'video.empty': 'No videos yet',
     'video.count': 'videos'
+  },
+  de: {
+    'common.loading': 'Wird geladen...',
+    'common.ok': 'OK',
+    'common.cancel': 'Abbrechen',
+    'layout.logout': 'Abmelden',
+    'layout.expand': 'Ausklappen',
+    'layout.collapse': 'Einklappen',
+    'layout.skipToContent': 'Zum Inhalt springen',
+    'menu.welcome': 'Dashboard',
+    'menu.chat': 'Chat',
+    'menu.diary': 'Tagebuch',
+    'menu.dictionaryData': 'Wörterbücher',
+    'menu.log': 'Systemprotokolle',
+    'menu.demo': 'Funktionsdemo',
+    'settings.language': 'Sprache',
+    'settings.languageDesc': 'Sprache der Oberfläche',
+    'notFound.title': 'Seite nicht gefunden',
+    'notFound.back': 'Zur Startseite',
+    'demo.title': 'Funktionsdemo & Entwicklungsleitfaden',
+    'demo.desc': 'Referenz für CRUD, Paging, Suche, Soft-Delete und Upload. Siehe docs/development-guide.md.',
+    'demo.guide': 'Leitfaden öffnen',
+    'demo.searchPlaceholder': 'Titel oder Inhalt suchen',
+    'demo.reset': 'Zurücksetzen',
+    'demo.upload': 'Anhang hochladen',
+    'demo.add': 'Demo-Datensatz anlegen',
+    'demo.fieldTitle': 'Titel',
+    'demo.fieldContent': 'Inhalt',
+    'demo.fieldStatus': 'Status',
+    'demo.fieldAttachment': 'Anhang',
+    'demo.fieldCreateTime': 'Erstellt am',
+    'demo.enabled': 'Aktiv',
+    'demo.disabled': 'Inaktiv',
+    'demo.attachment': 'Anhang öffnen',
+    'demo.deleteConfirm': 'Diesen Datensatz löschen?',
+    'demo.editTitle': 'Demo-Datensatz bearbeiten',
+    'demo.addTitle': 'Demo-Datensatz anlegen',
+    'demo.titleRequired': 'Bitte Titel eingeben',
+    'demo.removeAttachment': 'Anhang entfernen',
+    'demo.created': 'Hinzugefügt',
+    'demo.updated': 'Aktualisiert',
+    'demo.deleted': 'Gelöscht',
+    'demo.uploaded': 'Hochgeladen',
+    'demo.fileTooLarge': 'Datei darf höchstens 5 MB groß sein'
+  },
+  ja: {
+    'common.loading': '読み込み中...',
+    'common.ok': 'OK',
+    'common.cancel': 'キャンセル',
+    'layout.logout': 'ログアウト',
+    'layout.expand': '展開',
+    'layout.collapse': '折りたたむ',
+    'layout.skipToContent': '本文へスキップ',
+    'menu.welcome': 'ダッシュボード',
+    'menu.chat': 'チャット',
+    'menu.diary': '日記',
+    'menu.dictionaryData': '辞書',
+    'menu.log': 'システムログ',
+    'menu.demo': '機能デモ',
+    'settings.language': '言語',
+    'settings.languageDesc': '画面の表示言語',
+    'notFound.title': 'ページが見つかりません',
+    'notFound.back': 'ホームに戻る',
+    'demo.title': '機能デモと開発ガイド',
+    'demo.desc': 'CRUD、ページング、検索、論理削除、アップロードの参考実装。docs/development-guide.md を参照してください。',
+    'demo.guide': '開発ガイドを開く',
+    'demo.searchPlaceholder': 'タイトルまたは内容を検索',
+    'demo.reset': 'リセット',
+    'demo.upload': '添付ファイルをアップロード',
+    'demo.add': 'デモデータを追加',
+    'demo.fieldTitle': 'タイトル',
+    'demo.fieldContent': '内容',
+    'demo.fieldStatus': '状態',
+    'demo.fieldAttachment': '添付ファイル',
+    'demo.fieldCreateTime': '作成日時',
+    'demo.enabled': '有効',
+    'demo.disabled': '無効',
+    'demo.attachment': '添付を表示',
+    'demo.deleteConfirm': 'このデモデータを削除しますか？',
+    'demo.editTitle': 'デモデータを編集',
+    'demo.addTitle': 'デモデータを追加',
+    'demo.titleRequired': 'タイトルを入力してください',
+    'demo.removeAttachment': '添付を削除',
+    'demo.created': '追加しました',
+    'demo.updated': '更新しました',
+    'demo.deleted': '削除しました',
+    'demo.uploaded': 'アップロードしました',
+    'demo.fileTooLarge': 'ファイルは5MB以内です'
   }
 };
 
@@ -657,7 +805,7 @@ export class I18nService {
       return cached;
     }
 
-    const value = DICTIONARY[current][key] ?? DICTIONARY.zh[key] ?? fallback ?? key;
+    const value = DICTIONARY[current][key] ?? (current === 'zh' ? undefined : DICTIONARY.en[key]) ?? DICTIONARY.zh[key] ?? fallback ?? key;
     this.translateCache.set(cacheKey, value);
     return value;
   }
@@ -669,10 +817,11 @@ export class I18nService {
   }
 
   private read(): Lang {
-    return window.localStorage.getItem('lang') === 'en' ? 'en' : 'zh';
+    const saved = window.localStorage.getItem('lang') as Lang | null;
+    return saved === 'en' || saved === 'de' || saved === 'ja' ? saved : 'zh';
   }
 
   private apply(lang: Lang): void {
-    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang === 'de' ? 'de-DE' : lang === 'ja' ? 'ja-JP' : 'en';
   }
 }

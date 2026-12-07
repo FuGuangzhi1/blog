@@ -17,7 +17,7 @@ dotnet test Blog.Fu.Test/Blog.Fu.Test.csproj
 默认管理员账号：`1314520`。开发/测试环境的种子密码仅用于本地调试，请勿在生产沿用。
 
 生产环境必须设置 `Security__InitialAdminPassword`（至少 8 位）；若数据库仍使用种子密码且未配置该变量，API 会拒绝启动。其余密钥请阅读 [SECURITY.md](SECURITY.md)，通过环境变量配置 JWT 密钥、数据库连接、邮箱等敏感配置。
-启动脚本不要再依赖 `TheKey` 后门，需要应急通道时设置 `Security__BossKey`。
+认证已迁移到 ASP.NET Core 标准 AuthenticationHandler + FallbackPolicy，不再提供 `TheKey` / `Security__BossKey` 等万能通道；管理员维护操作请使用真实“主角”账号登录。
 
 # 博客案例地址
 

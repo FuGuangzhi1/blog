@@ -1,4 +1,5 @@
-﻿namespace Blog.Fu.API.SystemControllers;
+namespace Blog.Fu.API.SystemControllers;
+[NonController]
 
 /// <summary>
 /// 

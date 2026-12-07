@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace Blog.Fu.Common.Extensions;
@@ -17,14 +17,6 @@ public static partial class Extensions
             _ = builder.Append(data[i].ToString("X2"));
         }
         return builder.ToString();
-    }
-    public static string? Md5ToString(this string @string)
-    {
-        var array = Enumerable.Range(0, int.MaxValue)
-               .Select(x => new { value = x.ToString().ToMD5(), key = x });
-        return array
-              ?.FirstOrDefault(x => x.value.Equals(@string))
-              ?.key.ToString();
     }
     /// <summary>
     /// Base64加密，采用utf8编码方式加密

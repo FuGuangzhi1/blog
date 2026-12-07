@@ -1,4 +1,4 @@
-﻿using Blog.Fu.Common.Helper.Excel;
+using Blog.Fu.Common.Helper.Excel;
 using Blog.Fu.Common.Helper.Excel.Extensions;
 using Blog.Fu.EFCore.Repository;
 using Blog.Fu.Entities.DomainModels;
@@ -17,15 +17,11 @@ namespace Blog.Fu.API.Services.Tool;
 /// </remarks>
 /// <param name="dBContext"></param>
 /// <param name="httpContextAccessor"></param>
-/// <param name="webHostEnvironment"></param>
 public abstract class BaseAutoService<TEntity>(BlogDBContext dBContext,
-    IHttpContextAccessor httpContextAccessor,
-    IWebHostEnvironment webHostEnvironment)
+    IHttpContextAccessor httpContextAccessor)
     : EFCoreRepository(dBContext), IAutoApi, IBaseAutoService<TEntity> where TEntity : BaseModel, new()
 {
     private HttpContext HttpContext { get; } = httpContextAccessor?.HttpContext ?? throw new ArgumentNullException(nameof(httpContextAccessor));
-    ///
-    protected string GetMeaasge(string key, string serviceName) => HttpContext.GetServiceMultilingualMessage(webHostEnvironment, serviceName, key);
 
     /// <summary>
     /// Add data in  table
@@ -33,7 +29,7 @@ public abstract class BaseAutoService<TEntity>(BlogDBContext dBContext,
     /// </summary>
     /// <param name="entity">T</param>
     /// <returns><see cref="AJAXResult"/> </returns>
-    public virtual async Task<IActionResult> AddAsync(TEntity entity)
+    public virtual async Task<IActionResult> AddAsync([FromBody]TEntity entity)
     {
         await base.AddAsync(entity);
         return IAutoApi.AddSuccessTip(id: entity.ID);
@@ -44,7 +40,7 @@ public abstract class BaseAutoService<TEntity>(BlogDBContext dBContext,
     /// </summary>
     /// <param name="entities">T list</param>
     /// <returns><see cref="AJAXResult"/> </returns>
-    public virtual async Task<IActionResult> AddRangeAsync(IEnumerable<TEntity> entities)
+    public virtual async Task<IActionResult> AddRangeAsync([FromBody]IEnumerable<TEntity> entities)
     {
         await base.AddRangeAsync(entities);
         return IAutoApi.AddSuccessTip(ids: entities.Select(e => e.ID));
@@ -66,7 +62,7 @@ public abstract class BaseAutoService<TEntity>(BlogDBContext dBContext,
     /// </summary>
     /// <param name="ids">Primary key lsit</param>
     /// <returns><see cref="AJAXResult"/> </returns>
-    public virtual async Task<IActionResult> RemoveRangeAsync(IEnumerable<Guid> ids)
+    public virtual async Task<IActionResult> RemoveRangeAsync([FromBody]IEnumerable<Guid> ids)
     {
         return IAutoApi.DeleteSuccessTip(ids: await base.SoftDeleteAsync<TEntity>(ids));
     }
@@ -88,7 +84,7 @@ public abstract class BaseAutoService<TEntity>(BlogDBContext dBContext,
     /// </summary>
     /// <param name="ids">Primary key list</param>
     /// <returns><see cref="AJAXResult"/> </returns>
-    public virtual async Task<IActionResult> RemoveRangeRealAsync(IEnumerable<Guid> ids)
+    public virtual async Task<IActionResult> RemoveRangeRealAsync([FromBody]IEnumerable<Guid> ids)
     {
         return IAutoApi.DeleteSuccessTip(ids: await base.RemoveAsync<TEntity>(ids));
     }
@@ -99,7 +95,7 @@ public abstract class BaseAutoService<TEntity>(BlogDBContext dBContext,
     /// </summary>
     /// <param name="entity">T</param>
     /// <returns><see cref="AJAXResult"/> </returns>
-    public virtual async Task<IActionResult> EditAsync(TEntity entity)
+    public virtual async Task<IActionResult> EditAsync([FromBody]TEntity entity)
     {
         await base.EditAsync(entity);
         return IAutoApi.EditSucceeTip(id: entity.ID);
@@ -110,7 +106,7 @@ public abstract class BaseAutoService<TEntity>(BlogDBContext dBContext,
     /// </summary>
     /// <param name="entities">T</param>
     /// <returns><see cref="AJAXResult"/> </returns>
-    public virtual async Task<IActionResult> EditRangeAsync(IEnumerable<TEntity> entities)
+    public virtual async Task<IActionResult> EditRangeAsync([FromBody]IEnumerable<TEntity> entities)
     {
         return IAutoApi.EditSucceeTip(ids: await base.EditAsync(entities));
     }

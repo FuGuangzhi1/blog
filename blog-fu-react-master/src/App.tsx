@@ -5,6 +5,8 @@ import { BrowserRouter, useNavigate } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import enUS from 'antd/locale/en_US';
+import deDE from 'antd/locale/de_DE';
+import jaJP from 'antd/locale/ja_JP';
 import RouteConfig from './route/Route';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
 import { AuthProvider } from './auth/AuthContext';
@@ -21,7 +23,13 @@ import { LayoutProvider } from './layout/LayoutContext';
 // 修改内容：接入 LayoutProvider，提供顶部/侧边/混合三种导航布局与宽度、圆角、密度等动态配置。
 function AntdLocaleProvider({ children }: { children: ReactNode }) {
   const { lang } = useI18n();
-  return <ConfigProvider locale={lang === 'zh' ? zhCN : enUS}>{children}</ConfigProvider>;
+  return (
+    <ConfigProvider
+      locale={lang === 'zh' ? zhCN : lang === 'de' ? deDE : lang === 'ja' ? jaJP : enUS}
+    >
+      {children}
+    </ConfigProvider>
+  );
 }
 
 // 新增人：fgz

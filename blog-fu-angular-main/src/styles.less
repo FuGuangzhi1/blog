@@ -1337,3 +1337,49 @@ html[data-theme='dark'] {
     background: #1c212b !important;
   }
 }
+
+/* 新增人：fgz 新增时间：2026-12-07 12:32
+   新增内容：无障碍跳过导航链接，键盘聚焦后才显示。 */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 9999;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--ant-primary-color, #1e88e5);
+  color: #fff;
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/* 新增人：fgz 新增时间：2026-12-07 12:45
+   新增内容：只保留项目实际使用的 line-scale 加载动画，移除 60KB 的 loaders.css 全量样式。 */
+@keyframes line-scale {
+  0% { transform: scaleY(1); }
+  50% { transform: scaleY(0.4); }
+  100% { transform: scaleY(1); }
+}
+
+.line-scale > div {
+  display: inline-block;
+  width: 4px;
+  height: 35px;
+  margin: 2px;
+  border-radius: 2px;
+  background-color: #fff;
+  animation: line-scale 1s infinite cubic-bezier(0.2, 0.68, 0.18, 1.08);
+  animation-fill-mode: both;
+}
+
+.line-scale > div:nth-child(1) { animation-delay: -0.4s; }
+.line-scale > div:nth-child(2) { animation-delay: -0.3s; }
+.line-scale > div:nth-child(3) { animation-delay: -0.2s; }
+.line-scale > div:nth-child(4) { animation-delay: -0.1s; }
+.line-scale > div:nth-child(5) { animation-delay: 0s; }
+
+

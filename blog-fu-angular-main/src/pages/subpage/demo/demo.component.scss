@@ -1,0 +1,74 @@
+.demo-page {
+  .page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .page-title {
+    margin: 0 0 4px;
+    font-size: 20px;
+  }
+
+  .page-desc {
+    margin: 0;
+    color: var(--app-text-secondary, #64748b);
+    font-size: 13px;
+  }
+
+  .guide-link {
+    white-space: nowrap;
+    font-size: 13px;
+  }
+
+  .demo-card {
+    border-radius: var(--radius-card, 12px);
+  }
+
+  .demo-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .demo-search,
+  .demo-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .demo-search input {
+    width: 240px;
+  }
+
+  .hidden-file {
+    display: none;
+  }
+
+  .demo-content {
+    max-width: 420px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--app-text-secondary, #64748b);
+  }
+
+  .demo-empty {
+    padding: 32px 0;
+    text-align: center;
+    color: var(--app-text-secondary, #94a3b8);
+  }
+
+  .demo-upload-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+}

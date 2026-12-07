@@ -19,6 +19,7 @@ RUN npm run build -- --configuration production --base-href "${BASE_HREF}"
 FROM nginx:1.27-alpine AS runtime
 
 COPY deploy/nginx/spa.conf /etc/nginx/conf.d/default.conf
+COPY deploy/nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /src/dist/blog-fu-angular/browser /usr/share/nginx/html
 
 EXPOSE 80

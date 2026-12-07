@@ -28,3 +28,13 @@ describe('I18nService', () => {
     expect(i18n.t('not.exists')).toBe('not.exists');
   });
 });
+
+
+it('德语/日语核心文案可用', () => {
+  const i18n = new I18nService();
+  i18n.setLang('de');
+  expect(i18n.t('common.loading')).toBe('Wird geladen...');
+  i18n.setLang('ja');
+  expect(i18n.t('common.loading')).toBe('読み込み中...');
+  i18n.setLang('zh');
+});
