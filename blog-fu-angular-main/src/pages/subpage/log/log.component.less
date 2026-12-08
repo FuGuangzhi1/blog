@@ -1,0 +1,137 @@
+// 修改人：fgz
+// 修改时间：2026-12-04 17:20
+// 修改内容：日志页改为筛选卡片 + 表格卡片布局，移除遗留的“条件查看”浮层样式。
+.log-page {
+  .page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .page-title {
+    margin-bottom: 6px;
+  }
+
+  .page-subtitle {
+    margin: 0;
+    color: var(--app-text-secondary, #8b93a5);
+    font-size: 13px;
+  }
+
+  .count-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    color: var(--ant-primary-color);
+    background: var(--ant-primary-1);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .filter-card {
+    margin-bottom: 16px;
+    padding: 18px;
+    border: 1px solid var(--app-border, #e9eef5);
+    border-radius: 16px;
+    background: var(--app-card-bg, #fff);
+    box-shadow: 0 4px 18px rgba(15, 35, 95, 0.04);
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .filter-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    label {
+      color: var(--app-text-secondary, #8b93a5);
+      font-size: 12px;
+    }
+
+    nz-select {
+      width: 190px;
+    }
+
+    &.filter-value input,
+    &.filter-value nz-date-picker {
+      width: 260px;
+    }
+  }
+
+  .filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--app-border, #eef1f6);
+
+    .chips-label {
+      color: var(--app-text-secondary, #94a3b8);
+      font-size: 12px;
+    }
+  }
+
+  .table-card {
+    padding: 4px 2px;
+    border: 1px solid var(--app-border, #e9eef5);
+    border-radius: 16px;
+    background: var(--app-card-bg, #fff);
+    overflow: hidden;
+  }
+
+  .log-time {
+    color: var(--app-text-secondary, #64748b);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .log-content {
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--app-text, #334155);
+  }
+
+  .pager {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+  }
+}
+
+@media (max-width: 900px) {
+  .log-page {
+    .filter-item nz-select,
+    .filter-item.filter-value input {
+      width: 100%;
+    }
+
+    .filter-item {
+      flex: 1 1 200px;
+    }
+
+    .filter-actions {
+      margin-left: 0;
+    }
+  }
+}

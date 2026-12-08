@@ -1,0 +1,116 @@
+﻿<!-- 修改人：fgz 修改时间：2026-12-04 17:18 修改内容：日志页重做：移除遗留“条件查看”浮层，改为筛选卡片 + 条件标签 + 表格卡片 -->
+<div class="page log-page">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">{{ 'log.title' | t }}</h2>
+      <p class="page-subtitle">{{ 'log.subtitle' | t }}</p>
+    </div>
+    <span class="count-pill">
+      <span nz-icon nzType="file-text" nzTheme="outline"></span>
+      {{ 'log.total' | t }} {{ total }}
+    </span>
+  </div>
+
+  <div class="filter-card">
+    <div class="filter-row">
+      <div class="filter-item">
+        <label for="log-field">{{ 'log.field' | t }}</label>
+        <nz-select
+          id="log-field"
+          nzShowSearch
+          nzAllowClear
+          [(ngModel)]="keyWhere"
+          [nzPlaceHolder]="'log.fieldPlaceholder' | t"
+          [nzLoading]="logSecice.fieldAndDescribe === null"
+        >
+          <nz-option
+            *ngFor="let selectData of logSecice.fieldAndDescribe"
+            [nzValue]="selectData.id"
+            [nzLabel]="selectData.value"
+          ></nz-option>
+        </nz-select>
+      </div>
+
+      <div class="filter-item">
+        <label for="log-operator">{{ 'log.operator' | t }}</label>
+        <nz-select id="log-operator" nzShowSearch [(ngModel)]="keyWhereType" [nzPlaceHolder]="'log.operatorPlaceholder' | t" [nzLoading]="jSONToLinqService.sQLWhereSelectData === null">
+          <nz-option
+            *ngFor="let selectData of jSONToLinqService.whereSelectData"
+            [nzValue]="selectData.id"
+            [nzLabel]="selectData.value"
+          ></nz-option>
+        </nz-select>
+      </div>
+
+      <div class="filter-item filter-value">
+        <label for="log-value">{{ 'log.value' | t }}</label>
+        <input id="log-value" *ngIf="type === 'text'" nz-input [(ngModel)]="value" (keyup.enter)="tableRefresh()" />
+        <nz-date-picker
+          id="log-value-date"
+          *ngIf="type === 'date'"
+          nzFormat="yyyy-MM-dd HH:mm:ss"
+          nzShowTime
+          [(ngModel)]="value"
+        ></nz-date-picker>
+      </div>
+
+      <div class="filter-actions">
+        <button nz-button (click)="addWhere('AND')">AND</button>
+        <button nz-button (click)="addWhere('OR')">OR</button>
+        <button nz-button nzType="primary" (click)="tableRefresh()">
+          <span nz-icon nzType="search"></span>
+          {{ 'common.search' | t }}
+        </button>
+      </div>
+    </div>
+
+    <div class="filter-chips" *ngIf="whereFormat.length > 0">
+      <span class="chips-label">{{ 'log.conditions' | t }}</span>
+      <nz-tag
+        *ngFor="let entity of whereFormat; let i = index"
+        nzMode="closeable"
+        (nzOnClose)="removeWhere(i)"
+      >
+        {{ entity.keyText }} {{ entity.operator }} {{ entity.value }}
+      </nz-tag>
+      <button nz-button nzType="link" nzSize="small" (click)="clearWhere()">
+        {{ 'log.clearConditions' | t }}
+      </button>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <nz-table #table [nzData]="dataTable" [nzFrontPagination]="false" [nzShowPagination]="false" [nzLoading]="isLoading">
+      <thead>
+        <tr>
+          <th nzWidth="190px">{{ 'log.time' | t }}</th>
+          <th nzWidth="110px">{{ 'log.type' | t }}</th>
+          <th>{{ 'log.content' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of table.data">
+          <td class="log-time">{{ (row.updateTime ?? row.createTime) | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
+          <td>
+            <nz-tag [nzColor]="getTypeColor(row.diaryRecordTypeID)">{{ getTypeName(row.diaryRecordTypeID) }}</nz-tag>
+          </td>
+          <td class="log-content" [title]="row.content || ''">{{ row.content || '-' }}</td>
+        </tr>
+      </tbody>
+    </nz-table>
+  </div>
+
+  <div class="pager">
+    <nz-pagination
+      [nzPageIndex]="logSecice.where.currentPage"
+      [nzPageSize]="logSecice.where.pageSize"
+      [nzTotal]="total"
+      nzShowSizeChanger
+      nzShowQuickJumper
+      [nzShowTotal]="totalTemplate"
+      (nzPageIndexChange)="onPageIndexChange($event)"
+      (nzPageSizeChange)="onPageSizeChange($event)"
+    ></nz-pagination>
+    <ng-template #totalTemplate let-total>{{ 'log.total' | t }} {{ total }}</ng-template>
+  </div>
+</div>
