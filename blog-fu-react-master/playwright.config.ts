@@ -12,6 +12,10 @@ export default defineConfig({
   // 修改内容：增加 HTML 报告，CI 失败重试 1 次，保证上传的 playwright-report 真实存在。
   reporter: [['list'], ['html', { open: 'never' }]],
   retries: process.env.CI ? 1 : 0,
+  // 修改人：fgz
+  // 修改时间：2026-12-08 14:10
+  // 修改内容：CI 单 worker 串行，避免多个项目同时访问 dev server 时的偶发语言/截图竞态。
+  workers: process.env.CI ? 1 : undefined,
   use: {
     // 本地默认用系统 Edge；CI 安装 Playwright Chromium 后通过环境变量切换。
     channel: process.env.PLAYWRIGHT_CHANNEL || (process.env.CI ? undefined : 'msedge'),

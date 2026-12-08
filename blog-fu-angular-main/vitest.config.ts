@@ -17,5 +17,20 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.spec.ts'],
     globals: false,
+    // 新增人：fgz
+    // 新增时间：2026-12-08 14:10
+    // 新增内容：前端覆盖率门槛。当前基线 lines/statements 约 32%、branches 约 31%、functions 约 21%，
+    //           门槛略低于基线，先建立回归护栏，后续补组件测试再逐步提高。
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary', 'lcov'],
+      reportsDirectory: './coverage',
+      thresholds: {
+        statements: 30,
+        branches: 30,
+        functions: 20,
+        lines: 30,
+      },
+    },
   },
 });

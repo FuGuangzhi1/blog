@@ -196,6 +196,22 @@ public sealed class ApiIntegrationTests
         Assert.IsTrue(json.Contains("集成测试评论"), json);
     }
 
+    // 新增人：fgz
+    // 新增时间：2026-12-08 14:25
+    // 新增内容：评论列表不传 articleId 时不再匿名返回全站评论；匿名 403，管理员 200。
+    [TestMethod]
+    public async Task CommentList_WithoutArticleId_RequiresAdmin()
+    {
+        (HttpStatusCode anonymousStatus, _) = await SendAsync(
+            _anonymous, HttpMethod.Get, "/api/comment/getCommentList?page=1&size=20");
+        Assert.AreEqual(HttpStatusCode.Forbidden, anonymousStatus);
+
+        using HttpClient adminClient = _factory.CreateClientWithToken(_factory.GetAdminId());
+        (HttpStatusCode adminStatus, _) = await SendAsync(
+            adminClient, HttpMethod.Get, "/api/comment/getCommentList?page=1&size=20");
+        Assert.AreEqual(HttpStatusCode.OK, adminStatus);
+    }
+
 
 
     // 新增人：fgz

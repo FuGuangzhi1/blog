@@ -10,7 +10,8 @@
     "start:test": "ng serve --configuration test --port 4201",
     "build:test": "ng build --configuration test",
     "lint": "ng lint",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "private": true,
   "dependencies": {
@@ -35,6 +36,7 @@
     "@angular/compiler-cli": "^21.2.27",
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^4.1.12",
     "angular-eslint": "21.4.0",
     "eslint": "^10.3.0",
     "jsdom": "^29.1.1",

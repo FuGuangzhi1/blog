@@ -17,5 +17,20 @@ export default defineConfig({
     // 修改内容：统一挂载 jsdom polyfill（matchMedia/ResizeObserver），antd 组件测试可正常渲染。
     setupFiles: ['./src/test/setup.ts'],
     globals: false,
+    // 新增人：fgz
+    // 新增时间：2026-12-08 14:10
+    // 新增内容：前端覆盖率门槛。当前基线 lines/statements 约 64%、branches/functions 约 50%，
+    //           门槛略低于基线，防止新增大量未测代码时悄悄拉低覆盖率。
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary', 'lcov'],
+      reportsDirectory: './coverage',
+      thresholds: {
+        statements: 60,
+        branches: 48,
+        functions: 48,
+        lines: 60,
+      },
+    },
   },
 });

@@ -49,7 +49,7 @@
 
 <!-- 修改人：fgz -->
 <!-- 修改时间：2026-12-08 10:30 -->
-<!-- 修改内容：CI 描述补上 Playwright E2E job，与 .github/workflows/ci.yml 的 api/angular/react/e2e 四个 job 一致。 -->
+<!-- 修改内容：CI 描述补上 Playwright E2E job，与 .github/workflows/ci.yml 的 api/angular/react/e2e/docker 五个 job 一致。 -->
 
 ```
 blog/
@@ -60,7 +60,7 @@ blog/
 ├─ docker-compose.yml       四容器一键启动（API / Angular / React / 网关）
 ├─ scripts/                 一键安装 / 启动 / 测试 / 清理脚本
 ├─ docs/                    架构说明与界面预览图
-├─ .github/workflows/       CI（API / Angular / React / Playwright E2E）
+├─ .github/workflows/       CI（API / Angular / React / Playwright E2E / Docker Images）
 ├─ README.md
 └─ .gitignore
 ```
@@ -429,7 +429,7 @@ cd blog-fu-react-master && npm run lint && npm test && npm run build
 - **匿名接口**：全局搜索改为数据库端分页并增加 IP 限流；上传字段值/分段头部上限收紧，`FileSize`/`FileFormat` 超限直接返回。
 - **Angular 后台**：修复 404 组件未声明；窄屏改为抽屉菜单；新增管理员路由守卫（权限/角色/用户/字典/日志/AI/数据页）；localStorage 脏数据安全解析；翻译缓存。
 - **React 前台**：CRA 5 迁移到 Vite 8；HashRouter 改为 BrowserRouter，文章详情独立为 `/blog/:id` 并补充 title/description/canonical/OG；修复编辑器切语言丢稿、列表请求竞态、彩蛋页进入首屏包的问题。
-- **工程化**：新增 `Directory.Build.props` 与 API 项目内 `.editorconfig` 规则（`Blog.Fu.API-main/.editorconfig`，仓库根目录没有该文件）；CI 增加后端覆盖率收集；测试增至后端 143、Angular 50、React 23。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 11:20 --> <!-- 修改内容：测试数量按当前实际用例数更新为后端 143、Angular 50、React 23。 -->
+- **工程化**：新增 `Directory.Build.props` 与 API 项目内 `.editorconfig` 规则（`Blog.Fu.API-main/.editorconfig`，仓库根目录没有该文件）；CI 增加后端覆盖率收集；测试增至后端 144、Angular 51、React 24。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 11:20 --> <!-- 修改内容：测试数量按当前实际用例数更新为后端 144、Angular 51、React 24。 -->
 - **部署要求**：React 使用 BrowserRouter，Nginx/IIS 需配置 SPA fallback（见上文“React 前端路由”）。
 
 ### 本轮验证结果
@@ -469,7 +469,7 @@ cd blog-fu-react-master && npm run lint && npm test && npm run build          # 
 
 ### 测试与覆盖率
 
-- 后端当前共 **143 个测试**：Article / Comment / Diary / Search 服务测试使用独立 SQLite 内存库覆盖分页、筛选、权限、评论树、归档、软删除与全局搜索。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 12:55 --> <!-- 修改内容：测试数量按当前实际值更新为 143。 -->
+- 后端当前共 **144 个测试**：Article / Comment / Diary / Search 服务测试使用独立 SQLite 内存库覆盖分页、筛选、权限、评论树、归档、软删除与全局搜索。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 12:55 --> <!-- 修改内容：测试数量按当前实际值更新为 144。 -->
 - Angular 当前 **50 个测试**、React 当前 **23 个测试**。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 12:55 --> <!-- 修改内容：按当前实际值更新 Angular/React 测试数。 -->
 - API CI 使用 coverlet.msbuild 覆盖率门禁（排除 EF 迁移，line 下限 50%），并上传 cobertura 产物。
 
@@ -483,7 +483,7 @@ cd blog-fu-react-master && npm run lint && npm test && npm run build          # 
 ### 本轮验证结果
 
 ```bash
-cd Blog.Fu.API-main && dotnet test                                          # 143 passed, line coverage 51.06% (gate 50%)
+cd Blog.Fu.API-main && dotnet test                                          # 144 passed, line coverage 51.06% (gate 50%)
 cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 51 passed / budget pass
 cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 24 passed
 ```
@@ -539,7 +539,7 @@ cd blog-fu-react-master && npm run lint && npm test && npm run build          # 
 ### E2E、视觉与性能
 
 - Playwright 新增 `visual.spec.ts`：桌面 1440 / 移动 390 视口检查首页无横向溢出，并保存全页截图验收产物。
-- CI 新增 `Playwright E2E` job：构建 API、临时 SQLite 建库并 seed、启动 API/React/Angular、安装 Chromium，执行 React 博客 + 视觉 + Angular 登录 E2E。
+- CI 新增 `Playwright E2E` job：构建 API、临时 SQLite 建库并 seed、启动 API/React/Angular、安装 Chromium，执行 React 博客 + 视觉 + Angular 登录 + 四语言切换 E2E。
 - 同一 job 使用生产 preview 跑 Lighthouse：script ≤1000KB、stylesheet ≤120KB、total ≤1600KB、第三方资源 0；性能/无障碍/SEO 断言为 warn（本地实测 78 / 89 / 100）。
 - 修复既有 E2E 选择器 `#app img` → `app-root img`，并让 Playwright 在 CI 用 Chromium、本地默认 Edge。
 
@@ -553,7 +553,7 @@ cd blog-fu-react-master && npm run lint && npm test && npm run build          # 
 E2E_API_PORT=1001 npx playwright test                                       # 5 passed（React + Angular + 视觉冒烟）
 ```
 
-当前自评 **100 / 100**：功能、架构、安全、测试、工程化、UX 六个维度均达到验收标准。E2E 与 Lighthouse 已在本地等价环境跑通；本次未推送远端，GitHub Actions 的首次流水线尚未实际触发。
+当前自评 **90 / 100**（2026-12-08 复核）：代码、测试、安全与工程化已收口，E2E 7 条用例在全新 API 环境通过；100 分还需要真实 CI 首次全绿、生产运行数据、Docker 实跑和德/日语母语审校等外部证据，不能只靠改代码承诺。
 
 > 维护提示：自动迁移路由时部分 XML 注释位置被打断，项目暂以 `NoWarn 1587/1591` 兜底；不影响运行与接口文档生成，后续可逐步补齐注释。
 
@@ -578,11 +578,13 @@ E2E_API_PORT=1001 npx playwright test                                       # 5 
 ### 本轮验证结果
 
 ```bash
-cd Blog.Fu.API-main && dotnet test                                          # 143 passed
-dotnet test ... -p:Threshold=50                                             # line coverage 51.06%
-cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 51 passed
-cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 24 passed
+cd Blog.Fu.API-main && dotnet test                                          # 144 passed, line coverage 51.06% (gate 50%)
+cd blog-fu-angular-main && npm run lint && npm run test:coverage && npm run build # 0 error / 51 passed / coverage gate 30%
+cd blog-fu-react-master && npm run typecheck && npm run lint && npm run test:coverage && npm run build # 0 error / 24 passed / coverage gate 60%
+E2E_API_PORT=1001 npx playwright test --workers=1                            # 7 passed（React + Angular + i18n + 视觉）
 ```
+
+CI 额外包含 `Docker Images` job：`docker compose config -q` + 实际构建 API/Angular/React 三个镜像。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 14:30 --> <!-- 修改内容：补充前端覆盖率门槛、E2E 7 条与 Docker CI job 的验证说明。 -->
 
 ## 许可证
 

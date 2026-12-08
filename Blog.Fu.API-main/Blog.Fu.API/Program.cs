@@ -25,6 +25,21 @@ builder.Logging.AddLog4Net(Path.Combine(Directory.GetCurrentDirectory(), "Config
 #endregion
 
 #region IServiceCollection
+// 新增人：fgz
+// 新增时间：2026-12-08 14:20
+// 新增内容：生产环境禁止沿用 appsettings.Development/Test 的固定 JWT 密钥；
+//           这两个值的公开目的是本地/集成测试，不能作为生产密钥使用。
+if (environment.IsProduction())
+{
+    string? configuredSecret = configuration.GetSection("JWTToken:Secret").Value;
+    if (configuredSecret?.StartsWith("dev-only-secret", StringComparison.Ordinal) == true
+        || configuredSecret?.StartsWith("test-only-secret", StringComparison.Ordinal) == true)
+    {
+        throw new InvalidOperationException(
+            "生产环境检测到开发/测试 JWT 密钥。请通过环境变量 JWTToken__Secret 配置随机长密钥。");
+    }
+}
+
 services.AddServices(configuration);
 #endregion
 
