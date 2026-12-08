@@ -1,20 +1,28 @@
 version: 2
 
-# 依赖自动更新：NuGet、两个前端 npm、GitHub Actions
+# 依赖自动更新策略：
+# - 安全更新优先且立即创建（Dependabot security updates）
+# - 普通版本更新按月执行，每个生态最多 3 个 PR
+# - patch/minor 自动分组，减少 PR 数量；major 不自动分组，需人工评估
 updates:
   - package-ecosystem: "nuget"
     directory: "/Blog.Fu.API-main"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
       day: "monday"
       time: "03:00"
       timezone: "Asia/Shanghai"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
     labels:
       - "dependencies"
       - "backend"
     groups:
-      nuget-minor-patch:
+      security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      minor-patch:
+        applies-to: version-updates
         patterns:
           - "*"
         update-types:
@@ -24,16 +32,21 @@ updates:
   - package-ecosystem: "npm"
     directory: "/blog-fu-angular-main"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
       day: "monday"
       time: "03:10"
       timezone: "Asia/Shanghai"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
     labels:
       - "dependencies"
       - "frontend"
     groups:
-      angular-minor-patch:
+      security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      minor-patch:
+        applies-to: version-updates
         patterns:
           - "*"
         update-types:
@@ -43,16 +56,21 @@ updates:
   - package-ecosystem: "npm"
     directory: "/blog-fu-react-master"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
       day: "monday"
       time: "03:20"
       timezone: "Asia/Shanghai"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
     labels:
       - "dependencies"
       - "frontend"
     groups:
-      react-minor-patch:
+      security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      minor-patch:
+        applies-to: version-updates
         patterns:
           - "*"
         update-types:
@@ -62,11 +80,16 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
       day: "monday"
       time: "03:30"
       timezone: "Asia/Shanghai"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 2
     labels:
       - "dependencies"
       - "ci"
+    # Actions 大版本（v4 -> v7）可能要求新 runner/Node 版本，统一人工升级
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
