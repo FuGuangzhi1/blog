@@ -1,81 +1,101 @@
-﻿using SixLabors.Fonts;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Drawing.Processing;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
-
-using System.Numerics;
+using SkiaSharp;
 
 namespace Blog.Fu.Common.Helper.VerificationCode;
 
+// 修改人：fgz
+// 修改时间：2026-12-08 14:50
+// 修改内容：ImageSharp.Drawing 3.x 改为商业授权包，验证码绘制改用项目已有的 SkiaSharp。
+//           保留原有 100x40、4 位字符、旋转/干扰线/干扰点效果，输出 PNG。
 public sealed class VerificationCodeHelper
 {
-    private static readonly Font _font;
-    //private const string _SEEDS = "2346789qwertyuiopasdfghjklxcvbnmABCDEFGHJKLMNPRTUVWXY";
-    static VerificationCodeHelper()
+    private static readonly Lazy<SKTypeface> Font = new(() =>
     {
-        FontCollection collection = new();
-        FontFamily family = collection.Add(@"./wwwroot/fonts/SIMKAI.TTF");
-        _font = family.CreateFont(25, FontStyle.Italic);
-    }
+        string basePath = Path.Combine(AppContext.BaseDirectory, "wwwroot", "fonts", "SIMKAI.TTF");
+        string currentPath = Path.Combine(Environment.CurrentDirectory, "wwwroot", "fonts", "SIMKAI.TTF");
+        string? fontPath = System.IO.File.Exists(basePath) ? basePath
+            : System.IO.File.Exists(currentPath) ? currentPath
+            : null;
+        return fontPath is null ? SKTypeface.Default : SKTypeface.FromFile(fontPath) ?? SKTypeface.Default;
+    });
+
     public static string Generate(Stream stream)
     {
         List<char> codes = [];
-        using Image<Rgba32> image = new(100, 40, Rgba32.ParseHex("#ede4e4"));
-        image.Mutate(x =>
+        using SKBitmap bitmap = new(100, 40);
+        using SKCanvas canvas = new(bitmap);
+        canvas.Clear(SKColor.Parse("#ede4e4"));
+
+        using SKPaint textPaint = new()
         {
-            int p = 28;
-            for (int i = 0; i < 4; i++)
+            Typeface = Font.Value,
+            TextSize = 25,
+            TextSkewX = -0.15f,
+            IsAntialias = true,
+        };
+
+        int x = 28;
+        for (int i = 0; i < 4; i++)
+        {
+            string code = RandCode();
+            codes.Add(code[0]);
+            textPaint.Color = RandColor();
+            float angle = RandRadian() * 180f / MathF.PI;
+            canvas.Save();
+            canvas.RotateDegrees(angle, x, 30);
+            canvas.DrawText(code, x, 30, textPaint);
+            canvas.Restore();
+            x += 15;
+        }
+
+        for (int i = 0; i < 30; i++)
+        {
+            using SKPaint linePaint = new()
             {
-                string code = RandCode();
-                codes.Add(code[0]);
-                Matrix3x2 matrix = Matrix3x2.CreateRotation(RandRadian(), new Vector2(p, 8));
-                _ = x.SetDrawingTransform(matrix);
-                //旋转随机弧度，绘制验证码
-                _ = x.DrawText(code, _font, RandCololr(), new PointF(p, 8));
-                p += 15;
-            }
-            for (int i = 0; i < 30; i++)
+                Color = RandColor(alpha: true),
+                StrokeWidth = 1,
+                IsAntialias = true,
+            };
+            canvas.DrawLine(RandPoint(), RandPoint(), linePaint);
+        }
+
+        for (int i = 0; i < 40; i++)
+        {
+            using SKPaint dotPaint = new()
             {
-                //绘制干扰线
-                _ = x.DrawLine(RandCololrA(), 1, RandPointF(), RandPointF());
-            }
-            for (int i = 0; i < 40; i++)
-            {
-                //绘制干扰点
-                _ = x.Draw(RandCololrA(), 2, new RectangleF(RandPointF(), new SizeF(2, 2)));
-            }
-        });
-        image.SaveAsPng(stream);
+                Color = RandColor(alpha: true),
+                IsAntialias = true,
+            };
+            SKPoint point = RandPoint();
+            canvas.DrawRect(point.X, point.Y, 2, 2, dotPaint);
+        }
+
+        using SKImage image = SKImage.FromBitmap(bitmap);
+        using SKData data = image.Encode(SKEncodedImageFormat.Png, 100);
+        data.SaveTo(stream);
 
         return string.Join(string.Empty, codes);
     }
-    private static Color RandCololr()
+
+    private static SKColor RandColor(bool alpha = false)
     {
         byte r = (byte)Random.Shared.Next(0, 256);
         byte g = (byte)Random.Shared.Next(0, 256);
         byte b = (byte)Random.Shared.Next(0, 256);
-        return Color.FromRgb(r, g, b);
+        byte a = alpha ? (byte)Random.Shared.Next(10, 80) : (byte)255;
+        return new SKColor(r, g, b, a);
     }
-    private static Color RandCololrA()
-    {
-        byte r = (byte)Random.Shared.Next(0, 256);
-        byte g = (byte)Random.Shared.Next(0, 256);
-        byte b = (byte)Random.Shared.Next(0, 256);
-        byte a = (byte)Random.Shared.Next(10, 80);
-        return Color.FromRgba(r, g, b, a);
-    }
+
     private static float RandRadian()
     {
         int radian = Random.Shared.Next(0, 50);
         return (float)(radian * Math.PI) / 180f;
     }
-    private static PointF RandPointF()
+
+    private static SKPoint RandPoint()
     {
-        int x = Random.Shared.Next(0, 100);
-        int y = Random.Shared.Next(0, 40);
-        return new PointF(x, y);
+        return new SKPoint(Random.Shared.Next(0, 100), Random.Shared.Next(0, 40));
     }
+
     public static string RandCode()
     {
         List<char> seeds = [];
@@ -90,6 +110,7 @@ public sealed class VerificationCodeHelper
         }
         return seeds[Random.Shared.Next(0, seeds.Count)].ToString();
     }
+
     public static string GetRandomHexColor()
     {
         return string.Concat("#", Guid.NewGuid().ToString().AsSpan(0, 6));

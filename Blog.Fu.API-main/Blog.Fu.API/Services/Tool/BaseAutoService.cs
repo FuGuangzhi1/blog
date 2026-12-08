@@ -155,7 +155,10 @@ public abstract class BaseAutoService<TEntity>(BlogDBContext dBContext,
         byte[] byteData = ExcelHelper.ListToExcel(
             dataList: data,
             sheetName: sheetName, isXls: isXls).ExeclTobyte();
-        return FileSuccee(byteData, isXls ? "xls" : "xlsx", Guid.NewGuid().ToString());
+        // 修改人：fgz
+        // 修改时间：2026-12-08 15:20
+        // 修改内容：ClosedXML 只输出 xlsx，isXls 保留参数兼容但返回 xlsx。
+        return FileSuccee(byteData, "xlsx", Guid.NewGuid().ToString());
     }
     /// <summary>
     /// ImportExcel 导入Excel

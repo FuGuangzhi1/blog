@@ -32,7 +32,10 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageReference Include="Oracle.EntityFrameworkCore" Version="10.23.26400" />
-    <PackageReference Include="System.Linq.Dynamic.Core" Version="1.4.8" />
+    <!-- 修改人：fgz -->
+    <!-- 修改时间：2026-12-08 14:45 -->
+    <!-- 修改内容：System.Linq.Dynamic.Core 1.4.8 有已知高危漏洞，升级到 1.8.0。 -->
+    <PackageReference Include="System.Linq.Dynamic.Core" Version="1.8.0" />
     <PackageReference Include="WeShare.PropertyWrapper" Version="1.0.1" />
   </ItemGroup>
 

@@ -1,9 +1,11 @@
+using System.Data;
 using System.Globalization;
+
+using Blog.Fu.Common.Helper.Excel;
 
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
-using NPOI.SS.UserModel;
 
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Content;
@@ -57,7 +59,8 @@ public static class OfficeConvertHelper
     /// <returns>DOCX 字节</returns>
     public static byte[] ExcelToWord(Stream excelStream)
     {
-        using IWorkbook workbook = WorkbookFactory.Create(excelStream);
+        IEnumerable<DataTable> tables = ExcelHelper.StreamToDataTableList(excelStream)
+            ?? throw new InvalidDataException("Excel 没有数据");
         using MemoryStream output = new();
         using (WordprocessingDocument document = WordprocessingDocument.Create(
                    output, WordprocessingDocumentType.Document))
@@ -66,26 +69,26 @@ public static class OfficeConvertHelper
             mainPart.Document = new Document(new Body());
             Body body = mainPart.Document.Body!;
 
-            for (int sheetIndex = 0; sheetIndex < workbook.NumberOfSheets; sheetIndex++)
+            foreach (DataTable dataTable in tables)
             {
-                ISheet sheet = workbook.GetSheetAt(sheetIndex);
-                body.AppendChild(CreateParagraph(sheet.SheetName, bold: true, size: 28));
+                body.AppendChild(CreateParagraph(dataTable.TableName, bold: true, size: 28));
 
                 W.Table table = CreateTable();
-                for (int rowIndex = 0; rowIndex <= sheet.LastRowNum; rowIndex++)
+                W.TableRow headerRow = new();
+                foreach (DataColumn column in dataTable.Columns)
                 {
-                    IRow? row = sheet.GetRow(rowIndex);
-                    if (row is null)
-                    {
-                        continue;
-                    }
+                    headerRow.AppendChild(new W.TableCell(
+                        CreateParagraph(column.ColumnName, bold: true, size: 20)));
+                }
+                table.AppendChild(headerRow);
 
+                foreach (DataRow row in dataTable.Rows)
+                {
                     W.TableRow tableRow = new();
-                    for (int cellIndex = 0; cellIndex < row.LastCellNum; cellIndex++)
+                    foreach (DataColumn column in dataTable.Columns)
                     {
-                        ICell? cell = row.GetCell(cellIndex);
                         tableRow.AppendChild(new W.TableCell(
-                            CreateParagraph(GetCellText(cell), bold: false, size: 20)));
+                            CreateParagraph(row[column]?.ToString(), bold: false, size: 20)));
                     }
                     table.AppendChild(tableRow);
                 }
@@ -150,29 +153,5 @@ public static class OfficeConvertHelper
                 new W.InsideHorizontalBorder { Val = W.BorderValues.Single, Size = 4 },
                 new W.InsideVerticalBorder { Val = W.BorderValues.Single, Size = 4 }));
         return new W.Table(properties);
-    }
-
-    private static string GetCellText(ICell? cell)
-    {
-        if (cell is null)
-        {
-            return string.Empty;
-        }
-        try
-        {
-            return cell.CellType switch
-            {
-                CellType.Numeric => cell.NumericCellValue.ToString("0.####", CultureInfo.InvariantCulture),
-                CellType.Boolean => cell.BooleanCellValue ? "TRUE" : "FALSE",
-                CellType.Formula => cell.CachedFormulaResultType == CellType.Numeric
-                    ? cell.NumericCellValue.ToString("0.####", CultureInfo.InvariantCulture)
-                    : cell.StringCellValue,
-                _ => cell.StringCellValue ?? string.Empty
-            };
-        }
-        catch (Exception)
-        {
-            return string.Empty;
-        }
     }
 }

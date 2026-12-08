@@ -1,15 +1,10 @@
-﻿using Blog.Fu.Common.Helper.PDF.PDFiumCore;
+﻿using PDFiumCore;
 
-using PDFiumCore;
-
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-
+using SkiaSharp;
 
 public unsafe class PdfImage : IDisposable
 {
     private readonly FpdfBitmapT _pdfBitmap;
-    private readonly UnmanagedMemoryManager<byte> _mgr;
 
     public int Width { get; }
 
@@ -17,7 +12,7 @@ public unsafe class PdfImage : IDisposable
 
     public int Stride { get; }
 
-    public Image<Bgra32> ImageData { get; }
+    public SKBitmap ImageData { get; }
 
     internal PdfImage(
         FpdfBitmapT pdfBitmap,
@@ -29,9 +24,17 @@ public unsafe class PdfImage : IDisposable
         Stride = fpdfview.FPDFBitmapGetStride(pdfBitmap);
         Height = height;
         Width = width;
-        _mgr = new UnmanagedMemoryManager<byte>((byte*)scan0, Stride * Height);
 
-        ImageData = Image.WrapMemory<Bgra32>(Configuration.Default, _mgr.Memory, width, height);
+        // 修改人：fgz
+        // 修改时间：2026-12-08 14:55
+        // 修改内容：ImageSharp 改为 SkiaSharp，直接包装 PDFium 的 BGRA 缓冲区，避免复制像素。
+        SKImageInfo info = new(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
+        ImageData = new SKBitmap();
+        if (!ImageData.InstallPixels(info, scan0, Stride))
+        {
+            ImageData.Dispose();
+            throw new InvalidOperationException("failed to wrap PDF bitmap");
+        }
     }
 
     public void Dispose()

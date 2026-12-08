@@ -16,7 +16,18 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="hyjiacan.pinyin4net" Version="4.1.1" />
-    <PackageReference Include="Magick.NET-Q16-AnyCPU" Version="14.0.0" />
+    <!-- 修改人：fgz -->
+    <!-- 修改时间：2026-12-08 14:40 -->
+    <!-- 修改内容：Magick.NET 14.0.0 在 .NET 10 NuGet 审计中有多个高危漏洞，升级到 14.x 最新补丁版。 -->
+    <PackageReference Include="Magick.NET-Q16-AnyCPU" Version="14.17.2" />
+    <!-- 修改人：fgz -->
+    <!-- 修改时间：2026-12-08 14:55 -->
+    <!-- 修改内容：ImageSharp 4.x 改为商业授权包，彻底移除；图片/PDF 转图改用 SkiaSharp。 -->
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <!-- 修改人：fgz -->
+    <!-- 修改时间：2026-12-08 14:40 -->
+    <!-- 修改内容：显式提升 System.Security.Cryptography.Pkcs，修复传递引用的 8.0.1 漏洞。 -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
     <!-- 修改人：fgz -->
     <!-- 修改时间：2026-12-04 10:40 -->
     <!-- 修改内容：删除 ASP.NET Core 6 的 Http.Features 包，改用 .NET 10 共享框架，避免类型重复。 -->
@@ -24,7 +35,16 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
     <!-- 修改人：fgz 修改时间：2026-12-04 10:42 -->
     <!-- 修改内容：Configuration.Json 与 DI.Abstractions 已由 Microsoft.AspNetCore.App 共享框架提供，删除显式包引用（NU1510）。 -->
-    <PackageReference Include="NPOI" Version="2.7.1" />
+    <!-- 修改人：fgz -->
+    <!-- 修改时间：2026-12-08 15:20 -->
+    <!-- 修改内容：NPOI 依赖 ImageSharp/OSMF EULA 且有漏洞，改用 MIT 的 ClosedXML + ExcelDataReader。 -->
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="ExcelDataReader" Version="3.9.0" />
+    <PackageReference Include="ExcelDataReader.DataSet" Version="3.9.0" />
+    <!-- 修改人：fgz -->
+    <!-- 修改时间：2026-12-08 15:25 -->
+    <!-- 修改内容：NPOI 移除后，FileHelper 直接依赖的 SharpZipLib 显式声明。 -->
+    <PackageReference Include="SharpZipLib" Version="1.4.2" />
     <PackageReference Include="PDFiumCore" Version="130.0.6693" />
     <!-- 修改人：fgz -->
     <!-- 修改时间：2026-12-08 13:10 -->
@@ -39,7 +59,13 @@
     <!-- 修改内容：QuestPDF 版本号 2202.8.2 为拼写错误，NuGet 上不存在，导致 restore 失败，改为 2022.8.2 -->
     <PackageReference Include="QuestPDF" Version="2022.8.2" />
     <PackageReference Include="SequentialGuid" Version="4.0.5" />
-    <PackageReference Include="SixLabors.ImageSharp.Drawing" Version="2.1.4" />
+    <!-- 修改人：fgz -->
+    <!-- 修改时间：2026-12-08 14:50 -->
+    <!-- 修改内容：ImageSharp.Drawing 3.x 为商业授权包，移除；验证码改用 SkiaSharp 绘制。 -->
+    <!-- 修改人：fgz -->
+    <!-- 修改时间：2026-12-08 14:50 -->
+    <!-- 修改内容：补 Linux 原生库，保证 GitHub Actions/Linux 容器里的验证码绘制可运行。 -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
     <PackageReference Include="SkiaSharp.Extended.Iconify" Version="1.60.0" />
     <PackageReference Include="SkiaSharp.QrCode" Version="0.7.0">
       <TreatAsUsed>true</TreatAsUsed>

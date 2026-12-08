@@ -3,43 +3,45 @@ using Blog.Fu.Primitives.Attributes;
 using Blog.Fu.Common.Helper.Excel.Dictionary;
 using Blog.Fu.Common.Helper.Linq;
 
-using NPOI.HSSF.UserModel;
-using NPOI.SS.UserModel;
-using NPOI.XSSF.UserModel;
+using ClosedXML.Excel;
+using ExcelDataReader;
 
 using System.Data;
+using System.Text;
 
 namespace Blog.Fu.Common.Helper.Excel;
 
+// 修改人：fgz
+// 修改时间：2026-12-08 15:20
+// 修改内容：NPOI 替换为 ClosedXML（写 xlsx）+ ExcelDataReader（读 xls/xlsx），
+//           移除 NPOI 传递的 ImageSharp 漏洞依赖与 OSMF EULA 要求。
 public static class ExcelHelper
 {
+    static ExcelHelper()
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+    }
+
     /// <summary>
-    /// The set creates excel
+    /// 创建 Excel（ClosedXML 仅输出 xlsx；isXls 参数保留兼容）
     /// </summary>
-    /// <typeparam name="T"></typeparam>
-    /// <param name="dataList"></param>
-    /// <param name="sheetName"></param>
-    /// <param name="isXls"></param>
-    ///  <param name="dateFormat"></param>
-    /// <returns></returns>
-    /// <exception cref="ArgumentNullException"></exception>
-    public static IWorkbook ListToExcel<T>(this IEnumerable<T>? dataList,
+    public static IXLWorkbook ListToExcel<T>(this IEnumerable<T>? dataList,
                                     string? sheetName = default,
                                     bool isXls = default,
                                     string dateFormat = "yyyy-MM-dd HH:mm:ss")
     {
+        _ = isXls;
         if (dataList is null)
         {
             throw new ArgumentNullException(nameof(dataList));
-            //    ArgumentNullException.ThrowIfNull(nameof(dataList));
-        };
-        IWorkbook workbook = isXls ? new XSSFWorkbook() : new HSSFWorkbook();
-        workbook.CreateFont().FontName = "黑体";
+        }
+
+        XLWorkbook workbook = new();
         Type type = typeof(T);
         System.Reflection.PropertyInfo[] properties = type.GetProperties();
-        ISheet sheet = workbook.CreateSheet(sheetName ?? type.Name);
-        int index = 0;
-        IRow row = sheet.CreateRow(index);
+        IXLWorksheet sheet = workbook.Worksheets.Add(sheetName ?? type.Name);
+        sheet.Style.Font.FontName = "黑体";
+
         SortSet sortSet = new();
         properties.MyForEach(property =>
         {
@@ -55,16 +57,19 @@ public static class ExcelHelper
 
             sortSet.Add(sortAttribute.Sort, titleAttribute.Title);
         });
+
+        int headerIndex = 1;
         sortSet.Get.MyForEach(value =>
         {
-            sheet.SetColumnWidth(index, (value.Contains("时间") || value.Contains("Time") ? 15 : value.Length) * 2 * 256);
-            CreateRow(index++, value, row);
+            sheet.Column(headerIndex).Width = (value.Contains("时间") || value.Contains("Time") ? 15 : value.Length) * 2;
+            WriteCell(sheet.Cell(1, headerIndex), value);
+            headerIndex++;
         });
+
         dataList!.MyForEach((dataRow, rowIndex) =>
         {
             sortSet.Clear();
-            index = 0;
-            IRow row = sheet.CreateRow(++rowIndex);
+            int columnIndex = 1;
             properties.MyForEach(property =>
             {
                 if (Attribute.GetCustomAttribute(property, typeof(SortAttribute), false) is not SortAttribute sortAttribute)
@@ -76,115 +81,98 @@ public static class ExcelHelper
                 bool isDate = DateTime.TryParse(value, out DateTime result);
                 sortSet.Add(sortAttribute.Sort, isDate ? result.ToString(dateFormat) : value);
             });
-            sortSet.Get.MyForEach(value => CreateRow(index++, value, row));
+            sortSet.Get.MyForEach(value => WriteCell(sheet.Cell(rowIndex + 2, columnIndex++), value));
         });
-        static void CreateRow(int index, string value, IRow row)
-        {
-            ICell cell = row.CreateCell(index);
-            cell.SetCellValue(value is "True" or "False" ? value == "True" ? "是" : "否" : value);
-            cell.CellStyle.Alignment = HorizontalAlignment.Center;
-            cell.CellStyle.VerticalAlignment = VerticalAlignment.Center;
-        }
+
         return workbook;
     }
+
     /// <summary>
     /// xls or xlsx file stream into DataTableList
     /// </summary>
-    /// <param name="stream"></param>
-    /// <param name="isXlsx"></param>
-    /// <param name="isShowColumns"></param>
-    /// <returns></returns>
     public static IEnumerable<DataTable>? StreamToDataTableList(this Stream stream, bool isShowColumns = default)
     {
-        IWorkbook workbook = WorkbookFactory.Create(stream);
-        int sheetIndexLength = workbook.ActiveSheetIndex;
-        for (int sheetIndex = 0; sheetIndex <= sheetIndexLength; sheetIndex++)
+        stream.Position = 0;
+        using IExcelDataReader reader = ExcelReaderFactory.CreateReader(stream);
+        DataSet dataSet = reader.AsDataSet(new ExcelDataSetConfiguration
         {
-            ISheet sheet = workbook.GetSheetAt(sheetIndex);
-            yield return SheetToDataTable(sheet ?? throw new Exception("Excel file not data"), isShowColumns);
+            ConfigureDataTable = _ => new ExcelDataTableConfiguration { UseHeaderRow = false }
+        });
+
+        foreach (DataTable rawTable in dataSet.Tables)
+        {
+            yield return ToDataTable(rawTable, isShowColumns);
         }
-    }
-    /// <summary>
-    /// xls or xlsx file stream into DataTableList
-    /// </summary>
-    /// <param name="stream"></param>
-    /// <param name="isXlsx"></param>
-    /// <param name="isShowColumns"></param>
-    /// <returns></returns>
-    public static DataTable ToDataTable(this Stream stream, bool isShowColumns = default)
-    {
-        IWorkbook workbook = WorkbookFactory.Create(stream);
-        ISheet sheet = workbook.GetSheetAt(0);
-        return SheetToDataTable(sheet ?? throw new Exception("Excel file not data"), isShowColumns);
     }
 
     /// <summary>
     /// xls or xlsx file stream into DataTable
     /// </summary>
-    /// <param name="sheet"></param>
-    /// <param name="isShowColumns"></param>
-    /// <returns></returns>
-    private static DataTable SheetToDataTable(ISheet? sheet, bool isShowColumns = default)
+    public static DataTable ToDataTable(this Stream stream, bool isShowColumns = default)
     {
-        if (sheet is null)
+        return StreamToDataTableList(stream, isShowColumns)?.FirstOrDefault()
+            ?? throw new Exception("Excel file not data");
+    }
+
+    private static DataTable ToDataTable(DataTable rawTable, bool isShowColumns)
+    {
+        DataTable table = new(rawTable.TableName);
+        if (rawTable.Rows.Count == 0)
         {
-            throw new ArgumentNullException(nameof(sheet));
-            // ArgumentNullException.ThrowIfNull(nameof(sheet));
+            return table;
         }
 
-        DataTable dataTable = new(sheet!.SheetName);
-        IRow header = sheet.GetRow(sheet.FirstRowNum);
-        int columns = 0;
-        for (int i = 0; i < header.LastCellNum; i++)
+        DataRow header = rawTable.Rows[0];
+        int columns = rawTable.Columns.Count;
+        for (int i = 0; i < columns; i++)
         {
-            string? @object = GetValueType(header.GetCell(i))?.ToString();
-            dataTable.Columns.Add(@object.IsNullOrEmpty()
-                ? new DataColumn(isShowColumns ? $"Columns{i}" : "")
-                : new DataColumn(@object));
-            columns++;
-        }
-        for (int i = sheet.FirstRowNum + 1; i <= sheet.LastRowNum; i++)
-        {
-            DataRow dataRow = dataTable.NewRow();
-            bool isHasValue = true;
-            Enumerable.Range(0, columns).MyForEach(column =>
-              {
-                  dataRow[column] = GetValueType(sheet.GetRow(i).GetCell(column));
-                  switch (dataRow[column])
-                  {
-                      case null:
-                      case "":
-                          isHasValue = false;
-                          break;
-                  }
-              });
-            if (isHasValue)
+            string name = header[i]?.ToString()?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(name))
             {
-                dataTable.Rows.Add(dataRow);
+                name = isShowColumns ? $"Columns{i}" : $"Column{i}";
+            }
+
+            string uniqueName = name;
+            int suffix = 1;
+            while (table.Columns.Contains(uniqueName))
+            {
+                uniqueName = $"{name}_{suffix++}";
+            }
+            table.Columns.Add(uniqueName);
+        }
+
+        for (int rowIndex = 1; rowIndex < rawTable.Rows.Count; rowIndex++)
+        {
+            DataRow source = rawTable.Rows[rowIndex];
+            DataRow target = table.NewRow();
+            bool hasValue = false;
+            for (int column = 0; column < columns; column++)
+            {
+                object? value = source[column];
+                if (value is DBNull)
+                {
+                    value = null;
+                }
+                target[column] = value ?? DBNull.Value;
+                if (value is not null && value.ToString()?.Length > 0)
+                {
+                    hasValue = true;
+                }
+            }
+
+            if (hasValue)
+            {
+                table.Rows.Add(target);
             }
         }
-        return dataTable;
-    }
-    /// <summary>
-    /// Gets the cell type
-    /// </summary>
-    /// <param name="cell"></param>
-    /// <returns></returns>
-    private static object? GetValueType(ICell? cell)
-    {
-        return cell is null
-            ? cell
-            : cell.CellType switch
-            {
-                CellType.Blank => null,
-                CellType.Boolean => cell.BooleanCellValue,
-                CellType.Numeric => cell.NumericCellValue,
-                CellType.String => cell.StringCellValue,
-                CellType.Error => cell.ErrorCellValue,
-                CellType.Unknown => throw new NotImplementedException(),
-                CellType.Formula => throw new NotImplementedException(),
-                _ => "=" + cell.CellFormula,
-            };
+
+        return table;
     }
 
+    private static void WriteCell(IXLCell cell, string value)
+    {
+        cell.Value = value is "True" or "False" ? value == "True" ? "是" : "否" : value;
+        cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        cell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+    }
 }

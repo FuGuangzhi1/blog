@@ -1,6 +1,6 @@
 ﻿using PDFiumCore;
 
-using SixLabors.ImageSharp;
+using SkiaSharp;
 
 using static PDFiumCore.fpdfview;
 
@@ -39,22 +39,17 @@ public static class PDFHelpe
                     FpdfPageT page = FPDF_LoadPage(document, index);
                     _ = FPDF_GetPageSizeByIndex(document, index, ref pageWidth, ref pageHeight);
 
-                    Rectangle viewport = new()
-                    {
-                        X = default,
-                        Y = default,
-                        Width = pageWidth,
-                        Height = pageHeight,
-                    };
+                    int viewportWidth = (int)pageWidth;
+                    int viewportHeight = (int)pageHeight;
                     FpdfBitmapT bitmap = FPDFBitmapCreateEx(
-                            (int)viewport.Width,
-                            (int)viewport.Height,
+                            viewportWidth,
+                            viewportHeight,
                             (int)FPDFBitmapFormat.BGRA,
                             nint.Zero,
                             default) ?? throw new Exception("failed to create a bitmap object");
 
                     // Leave out if you want to make the background transparent.
-                    FPDFBitmapFillRect(bitmap, default, default, (int)viewport.Width, (int)viewport.Height, color);
+                    FPDFBitmapFillRect(bitmap, default, default, viewportWidth, viewportHeight, color);
 
                     // |          | a b 0 |
                     // | matrix = | c d 0 |
@@ -66,23 +61,24 @@ public static class PDFHelpe
                     matrix.B = default;
                     matrix.C = default;
                     matrix.D = scale;
-                    matrix.E = (float)-viewport.X;
-                    matrix.F = (float)-viewport.Y;
+                    matrix.E = 0;
+                    matrix.F = 0;
 
                     clipping.Left = default;
-                    clipping.Right = (int)viewport.Width;
+                    clipping.Right = viewportWidth;
                     clipping.Bottom = default;
-                    clipping.Top = (float)viewport.Height;
+                    clipping.Top = viewportHeight;
 
                     FPDF_RenderPageBitmapWithMatrix(bitmap, page, matrix, clipping, (int)RenderFlags.RenderAnnotations);
 
-
-                    PdfImage image = new(
-                        bitmap,
-                        (int)pageWidth,
-                        (int)pageHeight);
+                    // 修改人：fgz
+                    // 修改时间：2026-12-08 14:55
+                    // 修改内容：ImageSharp 改为 SkiaSharp 编码 PNG，并补上 PdfImage 的 Dispose，避免 PDFium 位图泄漏。
+                    using PdfImage image = new(bitmap, viewportWidth, viewportHeight);
                     using MemoryStream ms1 = new();
-                    image.ImageData.SaveAsPng(ms1);
+                    using SKImage skImage = SKImage.FromBitmap(image.ImageData);
+                    using SKData data = skImage.Encode(SKEncodedImageFormat.Png, 100);
+                    data.SaveTo(ms1);
                     bytes[index] = ms1.ToArray();
                 }
                 return bytes;

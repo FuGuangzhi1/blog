@@ -1,4 +1,4 @@
-﻿using NPOI.SS.UserModel;
+﻿using ClosedXML.Excel;
 
 using System.Reflection;
 
@@ -8,11 +8,14 @@ public static class ExcelExension
 {
     private static BindingFlags BindingFlags { get; }
         = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public | BindingFlags.Static;
-    public static byte[] ExeclTobyte(this IWorkbook workBook)
+    // 修改人：fgz
+    // 修改时间：2026-12-08 15:20
+    // 修改内容：Excel 写入组件由 NPOI 换成 ClosedXML。
+    public static byte[] ExeclTobyte(this IXLWorkbook workBook)
     {
         using MemoryStream ms = new();
-        workBook.Write(ms, true);
-        return ms.GetBuffer();
+        workBook.SaveAs(ms);
+        return ms.ToArray();
     }
     /// <summary>
     /// circulation
