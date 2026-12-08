@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞 / Security
+    url: https://github.com/FuGuangzhi1/blog/security/policy
+    about: 请通过 GitHub Security Advisories 私下报告，不要公开提交漏洞细节。
+  - name: 使用与开发文档
+    url: https://github.com/FuGuangzhi1/blog#readme
+    about: 启动、部署、账号、数据库和常见问题先看 README。

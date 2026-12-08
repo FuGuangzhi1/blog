@@ -1,8 +1,16 @@
 # Blog.Fu 全栈博客
 
+[![CI](https://github.com/FuGuangzhi1/blog/actions/workflows/ci.yml/badge.svg)](https://github.com/FuGuangzhi1/blog/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/FuGuangzhi1/blog/actions/workflows/codeql.yml/badge.svg)](https://github.com/FuGuangzhi1/blog/actions/workflows/codeql.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/)
+[![Angular](https://img.shields.io/badge/Angular-21-DD0031)](https://angular.dev/)
+[![React](https://img.shields.io/badge/React-19-61DAFB)](https://react.dev/)
+
 个人博客全栈项目：.NET 10 API + Angular 21 后台 + React 19 前台。
 
 架构图与模块说明见 [docs/architecture.md](docs/architecture.md)，业务开发规范见 [docs/development-guide.md](docs/development-guide.md)。
+贡献流程见 [CONTRIBUTING.md](CONTRIBUTING.md)，安全策略见 [SECURITY.md](SECURITY.md)，变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 界面预览
 

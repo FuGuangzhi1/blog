@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Publish API
+        run: dotnet publish Blog.Fu.API-main/Blog.Fu.API/Blog.Fu.API.csproj --configuration Release --output release/api
+
+      - name: Build Angular
+        working-directory: blog-fu-angular-main
+        run: |
+          npm ci
+          npm run build -- --configuration production --base-href /admin/
+          mkdir -p ../release/angular
+          cp -r dist/blog-fu-angular/. ../release/angular/
+
+      - name: Build React
+        working-directory: blog-fu-react-master
+        run: |
+          npm ci
+          npm run build
+          mkdir -p ../release/react
+          cp -r build/. ../release/react/
+
+      - name: Package
+        run: |
+          cd release
+          zip -r "../Blog.Fu-${GITHUB_REF_NAME}.zip" .
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Blog.Fu-${{ github.ref_name }}.zip
+          generate_release_notes: true
+          draft: false
+          prerelease: false
