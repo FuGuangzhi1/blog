@@ -6,8 +6,6 @@ using QuestPDF.Elements.Table;
 using QuestPDF.Helpers;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
-using QuestPDF.Previewer;
-
 
 namespace Blog.Fu.Common.Helper.PDF;
 
@@ -25,7 +23,11 @@ public static class QuestPDFHelper
         uint rowCount = dataTable.Rows.Count.ToUint();
         uint columnCount = dataTable.Columns.Count.ToUint();
 
-        FontManager.RegisterFontWithCustomName("ChineseFont", System.IO.File.OpenRead("./wwwroot/fonts/SIMKAI.TTF"));
+        // 修改人：fgz
+        // 修改时间：2026-12-08 13:15
+        // 修改内容：字体流改为 using 释放，避免每次 Excel→PDF 转换泄漏一个文件句柄。
+        using FileStream fontStream = System.IO.File.OpenRead("./wwwroot/fonts/SIMKAI.TTF");
+        FontManager.RegisterFontWithCustomName("ChineseFont", fontStream);
         // code in your main method
         Document document = Document.Create(container =>
         {
@@ -89,7 +91,10 @@ public static class QuestPDFHelper
                         }
 
                     }
-                    Console.WriteLine(excelDataTables.ToJSONNoHtml());
+                    // 修改人：fgz
+                    // 修改时间：2026-12-08 12:10
+                    // 修改内容：删除服务端调试输出 document.ShowInPreviewer()/Console.WriteLine，
+                    //           避免转换接口在无桌面环境启动预览器或泄漏整表数据到日志。
                     excelDataTables.ForEach(collection =>
                     {
                         foreach (ExcelDataObject item in collection)
@@ -120,8 +125,6 @@ public static class QuestPDFHelper
                 });
             });
         });
-        // use the following invocation
-        document.ShowInPreviewer();
         static IContainer Block(IContainer container)
         {
             return container.Border(1).BorderColor(Colors.Black);

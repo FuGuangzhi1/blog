@@ -3,12 +3,30 @@ import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { NzUploadChangeParam } from 'ng-zorro-antd/upload';
+import { NzUploadChangeParam, NzUploadComponent } from 'ng-zorro-antd/upload';
 import { ResponseResult } from 'src/shared/uilts/entities';
 import { isError } from 'src/shared/uilts/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
 import { LoginService } from 'src/shared/services/login.service';
 import { resolveFileUrl } from 'src/shared/uilts/url';
+import { NzSpinComponent } from 'ng-zorro-antd/spin';
+import { NzRowDirective, NzColDirective } from 'ng-zorro-antd/grid';
+import { NzCardComponent } from 'ng-zorro-antd/card';
+import { NzAvatarComponent } from 'ng-zorro-antd/avatar';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NgIf, NgFor, DatePipe } from '@angular/common';
+import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { NzTagComponent } from 'ng-zorro-antd/tag';
+import { NzDividerComponent } from 'ng-zorro-antd/divider';
+import { FormsModule } from '@angular/forms';
+import { NzFormDirective, NzFormItemComponent, NzFormLabelComponent, NzFormControlComponent } from 'ng-zorro-antd/form';
+import { NzInputDirective } from 'ng-zorro-antd/input';
+import { NzSelectComponent, NzOptionComponent } from 'ng-zorro-antd/select';
+import { NzInputNumberComponent } from 'ng-zorro-antd/input-number';
+import { NzWaveDirective } from 'ng-zorro-antd/core/wave';
+import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 
 // 新增人：fgz
 // 新增时间：2026-12-04 11:35
@@ -34,10 +52,37 @@ interface UserProfile {
 }
 
 @Component({
-  standalone: false,
-  selector: 'app-personalInfo',
-  templateUrl: './personalInfo.component.html',
-  styleUrls: ['./personalInfo.component.scss'],
+    selector: 'app-personalInfo',
+    templateUrl: './personalInfo.component.html',
+    styleUrls: ['./personalInfo.component.scss'],
+    imports: [
+        NzSpinComponent,
+        NzRowDirective,
+        NzColDirective,
+        NzCardComponent,
+        NzAvatarComponent,
+        NzUploadComponent,
+        ɵNzTransitionPatchDirective,
+        NzIconDirective,
+        NgIf,
+        NzSpaceCompactItemDirective,
+        NzButtonComponent,
+        NgFor,
+        NzTagComponent,
+        NzDividerComponent,
+        FormsModule,
+        NzFormDirective,
+        NzFormItemComponent,
+        NzFormLabelComponent,
+        NzFormControlComponent,
+        NzInputDirective,
+        NzSelectComponent,
+        NzOptionComponent,
+        NzInputNumberComponent,
+        NzWaveDirective,
+        DatePipe,
+        TranslatePipe,
+    ],
 })
 export class PersonalInfoComponent implements OnInit {
   private readonly http = inject(HttpClient);

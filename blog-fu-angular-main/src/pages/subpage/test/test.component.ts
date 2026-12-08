@@ -10,10 +10,9 @@ interface TestMessage {
   name?: string;
 }
 @Component({
-  standalone: false,
-  selector: 'app-test',
-  templateUrl: './test.component.html',
-  styleUrls: ['./test.component.scss'],
+    selector: 'app-test',
+    templateUrl: './test.component.html',
+    styleUrls: ['./test.component.scss'],
 })
 export class TestComponent implements OnInit {
   private signalrService: SignalrService = inject(SignalrService)

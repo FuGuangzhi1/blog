@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using System.IO.Compression;
+using System.Threading.RateLimiting;
 
 using tusdotnet.Models.Expiration;
 using tusdotnet.Models;
@@ -151,13 +153,29 @@ internal static class ServiceExtensions
             //即使需要耗费很长的时间，也要使用压缩效果最好的方式
             //options.Level = CompressionLevel.Optimal;
         });
-        //.AddRateLimiter(_ => _.AddFixedWindowLimiter(policyName: "fixed", options =>
-        //{
-        //    options.PermitLimit = 4;
-        //    options.Window = TimeSpan.FromMilliseconds(1);
-        //    options.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-        //    options.QueueLimit = 2;
-        //}));
+        // 修改人：fgz
+        // 修改时间：2026-12-08 10:50
+        // 修改内容：恢复全局限流。原实现整段被注释，文档宣称的 600 次/分钟实际并不存在；
+        //           这里按客户端 IP 做固定窗口限流，可用 RateLimit:PermitLimit 覆盖上限。
+        int rateLimitPerMinute = int.TryParse(configuration.GetSection("RateLimit:PermitLimit").Value, out int configuredLimit)
+            && configuredLimit > 0
+            ? configuredLimit
+            : 600;
+        _ = services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+            {
+                string partitionKey = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                return RateLimitPartition.GetFixedWindowLimiter(partitionKey, _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = rateLimitPerMinute,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                    QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+                });
+            });
+        });
         services.AddSingleton<TusDiskStorageOptionHelper>();
 
         services.AddSingleton(CreateTusConfigurationForCleanupService);
@@ -174,7 +192,7 @@ internal static class ServiceExtensions
             return new DefaultTusConfiguration
             {
                 Store = new TusDiskStore(path),
-                Expiration = new AbsoluteExpiration(TimeSpan.FromMinutes(5))
+                Expiration = new AbsoluteExpiration(TimeSpan.FromMinutes(60))
             };
         }
         return services;

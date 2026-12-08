@@ -10,7 +10,10 @@ public sealed class HomeApiController(HomeService service) : ControllerBase
 [HttpGet("findMenuDataByID")]
 public Task<IActionResult> FindMenuDataByIDAsync() => service.FindMenuDataByIDAsync();
 
-[Anonymity]
+// 修改人：fgz
+// 修改时间：2026-12-08 11:40
+// 修改内容：getMenu 返回完整 Resource 菜单树，属于后台内部结构，不应匿名开放；改为仅管理员可读。
+[Role("主角")]
 [HttpGet("getMenu")]
 public Task<IActionResult> GetMenu() => service.GetMenu();
 

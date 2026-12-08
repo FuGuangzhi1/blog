@@ -1,7 +1,7 @@
-import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { Routes, RouterModule } from '@angular/router';
+// 修改人：fgz
+// 修改时间：2026-12-08 11:55
+// 修改内容：Angular standalone 迁移后路由表不再依赖 NgModule，懒加载从 loadChildren 改为 loadComponent。
+import { Routes } from '@angular/router';
 import { NotFoundComponent } from 'src/pages/commpots/notFound/notFound.component';
 import { IndexComponent } from 'src/pages/index/index.component';
 import { LayoutComponent } from 'src/pages/layout/layout.component';
@@ -28,10 +28,7 @@ export const routes: Routes = [
       },
       {
         path: 'welcome',
-        loadChildren: () =>
-          import('../pages/subpage/welcome/welcome.module').then(
-            (welcome) => welcome.WelcomeModule
-          ),
+        loadComponent: () => import('../pages/subpage/welcome/welcome.component').then((welcome) => welcome.WelcomeComponent),
         data: { animation: 'welcome' },
       },
       // 修改人：fgz
@@ -41,177 +38,117 @@ export const routes: Routes = [
       { path: 'chat', redirectTo: 'chatRoom', pathMatch: 'full' },
       {
         path: 'chatRoom',
-        loadChildren: () =>
-          import('../pages/subpage/chatRoom/chatRoom.module').then(
-            (chatRoom) => chatRoom.ChatRoomModule
-          ),
+        loadComponent: () => import('../pages/subpage/chatRoom/chatRoom.component').then((chatRoom) => chatRoom.ChatRoomComponent),
         data: { animation: 'chatRoom' },
       },
       {
         path: 'friendChat',
-        loadChildren: () =>
-          import('../pages/subpage/friendChat/friendChat.module').then(
-            (friendChat) => friendChat.FriendChatModule
-          ),
+        loadComponent: () => import('../pages/subpage/friendChat/friendChat.component').then((friendChat) => friendChat.FriendChatComponent),
         data: { animation: 'friendChat' },
       },
       {
         path: 'picture',
-        loadChildren: () =>
-          import('../pages/subpage/picture/picture.module').then(
-            (picture) => picture.PictureModule
-          ),
+        loadComponent: () => import('../pages/subpage/picture/picture.component').then((picture) => picture.PictureComponent),
         data: { animation: 'picture' },
       },
       {
         path: 'diary',
-        loadChildren: () =>
-          import('../pages/subpage/diary/diary.module').then(
-            (diary) => diary.DiaryModule
-          ),
+        loadComponent: () => import('../pages/subpage/diary/diary.component').then((diary) => diary.DiaryComponent),
         data: { animation: 'diary' },
       },
       {
         path: 'dictionaryData',
         canActivate: [AdminGuard],
-        loadChildren: () =>
-          import('../pages/subpage/dictionaryData/dictionaryData.module').then(
-            (dictionaryData) => dictionaryData.DictionaryDataModule
-          ),
+        loadComponent: () => import('../pages/subpage/dictionaryData/dictionaryData.component').then((dictionaryData) => dictionaryData.DictionaryDataComponent),
         data: { animation: 'dictionaryData' },
       },
       {
         path: 'log',
         canActivate: [AdminGuard],
-        loadChildren: () =>
-          import('../pages/subpage/log/log.module').then(
-            (log) => log.LogModule
-          ),
+        loadComponent: () => import('../pages/subpage/log/log.component').then((log) => log.LogComponent),
         data: { animation: 'log' },
       },
       // 新增人：fgz 新增时间：2026-12-04 00:24
       // 新增内容：文章管理、评论管理路由（对应数据库已有 Article/Comment 表）。
       {
         path: 'article',
-        loadChildren: () =>
-          import('../pages/subpage/article/article.module').then(
-            (article) => article.ArticleModule
-          ),
+        loadComponent: () => import('../pages/subpage/article/article.component').then((article) => article.ArticleComponent),
         data: { animation: 'article' },
       },
       {
         path: 'comment',
-        loadChildren: () =>
-          import('../pages/subpage/comment/comment.module').then(
-            (comment) => comment.CommentModule
-          ),
+        loadComponent: () => import('../pages/subpage/comment/comment.component').then((comment) => comment.CommentComponent),
         data: { animation: 'comment' },
       },
       // 新增人：fgz 新增时间：2026-12-04 11:30 新增内容：回收站路由
       {
         path: 'recycle',
         canActivate: [AdminGuard],
-        loadChildren: () =>
-          import('../pages/subpage/recycle/recycle.module').then(
-            (recycle) => recycle.RecycleModule
-          ),
+        loadComponent: () => import('../pages/subpage/recycle/recycle.component').then((recycle) => recycle.RecycleComponent),
         data: { animation: 'recycle' },
       },
       {
         path: 'permissions',
         canActivate: [AdminGuard],
-        loadChildren: () =>
-          import('../pages/subpage/permissions/permissions.module').then(
-            (permissions) => permissions.PermissionsModule
-          ),
+        loadComponent: () => import('../pages/subpage/permissions/permissions.component').then((permissions) => permissions.PermissionsComponent),
         data: { animation: 'permissions' },
       },
       {
         path: 'personalInfo',
-        loadChildren: () =>
-          import('../pages/subpage/personalInfo/personalInfo.module').then(
-            (personalInfo) => personalInfo.PersonalInfoModule
-          ),
+        loadComponent: () => import('../pages/subpage/personalInfo/personalInfo.component').then((personalInfo) => personalInfo.PersonalInfoComponent),
         data: { animation: 'personalInfo' },
       },
       {
         path: 'role',
         canActivate: [AdminGuard],
-        loadChildren: () =>
-          import('../pages/subpage/role/role.module').then(
-            (role) => role.RoleModule
-          ),
+        loadComponent: () => import('../pages/subpage/role/role.component').then((role) => role.RoleComponent),
         data: { animation: 'role' },
       },
       {
         path: 'study',
         canActivate: [AdminGuard],
-        loadChildren: () =>
-          import('../pages/subpage/study/study.module').then(
-            (study) => study.StudyModule
-          ),
+        loadComponent: () => import('../pages/subpage/study/study.component').then((study) => study.StudyComponent),
         data: { animation: 'study' },
       },
       {
         path: 'userManage',
         canActivate: [AdminGuard],
-        loadChildren: () =>
-          import('../pages/subpage/userManage/userManage.module').then(
-            (userManage) => userManage.UserManageModule
-          ),
+        loadComponent: () => import('../pages/subpage/userManage/userManage.component').then((userManage) => userManage.UserManageComponent),
         data: { animation: 'userManage' },
       },
       { path: 'baerVideo', redirectTo: 'video', pathMatch: 'full' },
       {
         path: 'video',
-        loadChildren: () =>
-          import('../pages/subpage/video/video.module').then(
-            (video) => video.VideoModule
-          ),
+        loadComponent: () => import('../pages/subpage/video/video.component').then((video) => video.VideoComponent),
         data: { animation: 'video' },
       },
       {
         path: 'aiSetting',
         canActivate: [AdminGuard],
-        loadChildren: () =>
-          import('../pages/subpage/aiSetting/aiSetting.module').then(
-            (aiSetting) => aiSetting.AiSettingModule
-          ),
+        loadComponent: () => import('../pages/subpage/aiSetting/aiSetting.component').then((aiSetting) => aiSetting.AiSettingComponent),
         data: { animation: 'aiSetting' },
       },
       {
         path: 'analytics',
         canActivate: [AdminGuard],
-        loadChildren: () =>
-          import('../pages/subpage/analytics/analytics.module').then(
-            (analytics) => analytics.AnalyticsModule
-          ),
+        loadComponent: () => import('../pages/subpage/analytics/analytics.component').then((analytics) => analytics.AnalyticsComponent),
         data: { animation: 'analytics' },
       },
       {
         path: 'dataLab',
         canActivate: [AdminGuard],
-        loadChildren: () =>
-          import('../pages/subpage/dataLab/dataLab.module').then(
-            (dataLab) => dataLab.DataLabModule
-          ),
+        loadComponent: () => import('../pages/subpage/dataLab/dataLab.component').then((dataLab) => dataLab.DataLabComponent),
         data: { animation: 'dataLab' },
       },
       {
         path: 'demo',
         canActivate: [AdminGuard],
-        loadChildren: () =>
-          import('../pages/subpage/demo/demo.module').then(
-            (demo) => demo.DemoModule
-          ),
+        loadComponent: () => import('../pages/subpage/demo/demo.component').then((demo) => demo.DemoComponent),
         data: { animation: 'demo' },
       },
       {
         path: 'test',
-        loadChildren: () =>
-          import('../pages/subpage/test/test.module').then(
-            (test) => test.TestModule
-          ),
+        loadComponent: () => import('../pages/subpage/test/test.component').then((test) => test.TestComponent),
         data: { animation: 'test' },
       },
     ],
@@ -223,12 +160,3 @@ export const routes: Routes = [
   },
 ];
 
-@NgModule({
-  imports: [
-    BrowserModule,
-    BrowserAnimationsModule,
-    RouterModule.forRoot(routes),
-  ],
-  exports: [RouterModule],
-})
-export class AppRoutingModule {}

@@ -5,6 +5,11 @@ using Blog.Fu.Entities.DtoModels.Ai;
 
 namespace Blog.Fu.API.Services.AI;
 [NonController]
+// 修改人：fgz
+// 修改时间：2026-12-08 11:15
+// 修改内容：移除本类上不会执行的 MVC 过滤器特性（Role/Anonymity/Throttle/FileSize/FileFormat）：
+//           这些特性只对控制器 Action 生效，标在 [NonController] 服务/SystemController 上无效，
+//           实际鉴权与限流由对应 *ApiController 上的特性承担。
 
 // 新增人：fgz
 // 新增时间：2026-12-05 09:20
@@ -18,7 +23,6 @@ namespace Blog.Fu.API.Services.AI;
 /// <param name="providerClient"></param>
 /// <param name="environment"></param>
 /// <param name="httpContextAccessor"></param>
-[Role("主角")]
 public sealed class AiSettingService(
     BlogDBContext dbContext,
     AiSecretProtector secretProtector,

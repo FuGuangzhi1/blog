@@ -1,3 +1,5 @@
+<!-- 修改人：fgz 修改时间：2026-12-08 13:30
+     修改内容：页签右键菜单、页脚开源链接与侧栏标题文案接入 i18n（纯机械替换，统一在此说明）。 -->
 <nz-layout [class.fixed-header]="globalConfig.config().fixedHeader">
 
   <!-- 新增人：fgz 新增时间：2026-12-07 12:28 新增内容：键盘用户跳过菜单直达内容区。 -->
@@ -7,7 +9,7 @@
        新增内容：侧栏菜单抽成模板，桌面端放进 nz-sider，移动端放进抽屉，避免两套菜单逻辑重复。 -->
   <ng-template #sideMenu>
     <div (click)="homeService.toWelcome(); closeMobileMenu()" class="logo" tabindex="0" (keydown.enter)="homeService.toWelcome(); closeMobileMenu()">
-      <span *ngIf="isMobile() || !homeService.isCollapsed">{{ i18n.lang() === 'zh' ? homeService.logo : ('layout.adminTitle' | t) }}</span>
+      <span *ngIf="isMobile() || !homeService.isCollapsed">{{ 'layout.adminTitle' | t }}</span>
       <img *ngIf="!isMobile() && homeService.isCollapsed" class="imgLogo" src="assets/ezgif.com-optimize.gif" alt="logo" />
     </div>
     <nz-spin nzSimple class="example" *ngIf="homeService.menuData.length < 1"></nz-spin>
@@ -88,7 +90,7 @@
         <ng-template ngFor let-tab [ngForOf]="homeService.tabs" let-i="index">
           <nz-tab [nzClosable]="tab.menuName !== '首页'" (nzClick)="homeService.navigationTip(tab)">
             <a *nzTabLink nz-tab-link [routerLink]="[tab.path]"
-              title="右键可批量关闭"
+              [title]="'layout.tabContextTip' | t"
               (contextmenu)="openTabMenu($event, tab)"
               (auxclick)="onTabAuxClick($event, tab)">
               {{ menuLabel(tab.path, tab.menuName) }}
@@ -105,20 +107,20 @@
         (click)="$event.stopPropagation()"
         (keydown.escape)="closeTabMenu()">
         <button type="button" (click)="runTabAction('current')">
-          <span nz-icon nzType="close" nzTheme="outline"></span>关闭当前
+          <span nz-icon nzType="close" nzTheme="outline"></span>{{ 'layout.closeCurrent' | t }}
         </button>
         <button type="button" [disabled]="!tabMenuCanOthers" (click)="runTabAction('others')">
-          <span nz-icon nzType="column-width" nzTheme="outline"></span>关闭其他
+          <span nz-icon nzType="column-width" nzTheme="outline"></span>{{ 'layout.closeOthers' | t }}
         </button>
         <button type="button" [disabled]="!tabMenuCanLeft" (click)="runTabAction('left')">
-          <span nz-icon nzType="arrow-left" nzTheme="outline"></span>关闭左侧
+          <span nz-icon nzType="arrow-left" nzTheme="outline"></span>{{ 'layout.closeLeft' | t }}
         </button>
         <button type="button" [disabled]="!tabMenuCanRight" (click)="runTabAction('right')">
-          <span nz-icon nzType="arrow-right" nzTheme="outline"></span>关闭右侧
+          <span nz-icon nzType="arrow-right" nzTheme="outline"></span>{{ 'layout.closeRight' | t }}
         </button>
         <div class="menu-sep"></div>
         <button type="button" class="danger" [disabled]="!tabMenuCanAll" (click)="runTabAction('all')">
-          <span nz-icon nzType="delete" nzTheme="outline"></span>全部关闭
+          <span nz-icon nzType="delete" nzTheme="outline"></span>{{ 'layout.closeAll' | t }}
         </button>
       </div>
       <!-- 修改人：fgz 修改时间：2026-12-04 17:45
@@ -134,7 +136,7 @@
       E-mail:FuGuangzhi1&#64;outlook.com |
       <i nz-icon nzType="github" nzTheme="outline"></i>
       <!-- 修改人：fgz 修改时间：2026-12-05 11:40 修改内容：GitHub 链接指向开源仓库 -->
-      <a href="https://github.com/FuGuangzhi1/blog" target="_blank" rel="noreferrer">Blog.Fu 开源仓库</a> |<i nz-icon nzType="twitter"
+      <a href="https://github.com/FuGuangzhi1/blog" target="_blank" rel="noreferrer">{{ 'layout.openSource' | t }}</a> |<i nz-icon nzType="twitter"
         nzTheme="outline"></i><strong>小付同学</strong> :&#64;Bec0meHero
     </nz-footer>
 

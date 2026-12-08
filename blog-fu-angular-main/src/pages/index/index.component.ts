@@ -1,20 +1,48 @@
 import { Component, OnInit, inject } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { LoginService } from 'src/shared/services/login.service';
 import { RegisterService } from 'src/shared/services/register.service';
 import { get } from 'src/shared/uilts/localStorage';
 import { MyValidators } from 'src/shared/uilts/myValidators';
+import { I18nService, Lang } from 'src/shared/i18n/i18n.service';
+import { GlobalConfigService } from 'src/shared/services/global-config.service';
+import { TranslatePipe } from 'src/shared/i18n/translate.pipe';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NgFor, NgIf } from '@angular/common';
+import { NzFormDirective, NzFormItemComponent, NzFormControlComponent } from 'ng-zorro-antd/form';
+import { NzRowDirective, NzColDirective } from 'ng-zorro-antd/grid';
+import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
+import { NzInputGroupComponent, NzInputGroupWhitSuffixOrPrefixDirective, NzInputDirective } from 'ng-zorro-antd/input';
+import { NzCheckboxComponent } from 'ng-zorro-antd/checkbox';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { NzWaveDirective } from 'ng-zorro-antd/core/wave';
 
 @Component({
-  standalone: false,
-  selector: 'app-index',
-  templateUrl: './index.component.html',
-  styleUrls: ['./index.component.scss'],
+    selector: 'app-index',
+    templateUrl: './index.component.html',
+    styleUrls: ['./index.component.scss'],
+    imports: [
+        ɵNzTransitionPatchDirective,
+        NzIconDirective,
+        NgIf,
+        NgFor,
+        FormsModule,
+        NzFormDirective,
+        ReactiveFormsModule,
+        NzRowDirective,
+        NzFormItemComponent,
+        NzColDirective,
+        NzFormControlComponent,
+        NzSpaceCompactItemDirective,
+        NzInputGroupComponent,
+        NzInputGroupWhitSuffixOrPrefixDirective,
+        NzInputDirective,
+        NzCheckboxComponent,
+        NzButtonComponent,
+        NzWaveDirective,
+        TranslatePipe,
+    ],
 })
 export class IndexComponent implements OnInit {
   public isLogin: boolean = true; //登录和注册区分
@@ -24,6 +52,24 @@ export class IndexComponent implements OnInit {
   protected formBuilder = inject(FormBuilder);
   protected loginService = inject(LoginService);
   protected registerService = inject(RegisterService);
+
+  // 新增人：fgz 新增时间：2026-12-08 13:30
+  // 新增内容：登录页支持中/英/德/日切换；语言标签使用各语言母语写法，避免切换后看不懂选项。
+  protected i18n = inject(I18nService);
+  private readonly globalConfig = inject(GlobalConfigService);
+  protected readonly languages: ReadonlyArray<{ code: Lang; label: string }> = [
+    { code: 'zh', label: '中文' },
+    { code: 'en', label: 'EN' },
+    { code: 'de', label: 'DE' },
+    { code: 'ja', label: '日本語' },
+  ];
+
+  public switchLang(lang: Lang): void {
+    this.i18n.setLang(lang);
+    // 新增人：fgz 新增时间：2026-12-08 13:30
+    // 新增内容：同步全局配置里的语言，避免进入后台后修改其他设置时被旧语言配置覆盖。
+    this.globalConfig.update({ lang });
+  }
   public ngOnInit(): void {
     this.loginForm = this.formBuilder.group({
       emailOrAccount: [

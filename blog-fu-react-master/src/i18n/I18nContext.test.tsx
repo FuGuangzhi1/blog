@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { I18nProvider, useI18n } from './I18nContext';
+import { I18nProvider, useI18n, DICTIONARY } from './I18nContext';
 
 // 新增人：fgz 新增时间：2026-12-04 21:00
 // 新增内容：国际化上下文单测，覆盖默认中文与切换英文。
@@ -49,4 +49,15 @@ it('支持德语和日语核心文案', async () => {
   expect(screen.getByText('Wird geladen...')).toBeTruthy();
   await userEvent.click(screen.getByRole('button', { name: 'ja' }));
   expect(screen.getByText('読み込み中...')).toBeTruthy();
+});
+
+// 新增人：fgz
+// 新增时间：2026-12-08 13:30
+// 新增内容：四种语言的词典键集合必须完全一致，防止后续新增文案漏补德/日语。
+it('zh/en/de/ja 词典键集合完全一致', () => {
+  const zhKeys = Object.keys(DICTIONARY.zh).sort();
+  expect(Object.keys(DICTIONARY.en).sort()).toEqual(zhKeys);
+  expect(Object.keys(DICTIONARY.de).sort()).toEqual(zhKeys);
+  expect(Object.keys(DICTIONARY.ja).sort()).toEqual(zhKeys);
+  expect(zhKeys.length).toBeGreaterThan(0);
 });

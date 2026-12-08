@@ -3,21 +3,51 @@ import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { NzUploadChangeParam } from 'ng-zorro-antd/upload';
+import { NzUploadChangeParam, NzUploadComponent } from 'ng-zorro-antd/upload';
 import { ResponseResult } from 'src/shared/uilts/entities';
 import { isError } from 'src/shared/uilts/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
 import { VideoRow, VideoService } from 'src/shared/services/video.service';
 import { saveBlob } from 'src/shared/uilts/url';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
+import { NzInputGroupComponent, NzInputGroupWhitSuffixOrPrefixDirective, NzInputDirective } from 'ng-zorro-antd/input';
+import { FormsModule } from '@angular/forms';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { NzWaveDirective } from 'ng-zorro-antd/core/wave';
+import { NzSpinComponent } from 'ng-zorro-antd/spin';
+import { NgIf, NgFor, DatePipe } from '@angular/common';
+import { NzPopconfirmDirective } from 'ng-zorro-antd/popconfirm';
+import { NzEmptyComponent } from 'ng-zorro-antd/empty';
+import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 
 // 修改人：fgz
 // 修改时间：2026-12-04 17:05
 // 修改内容：视频页体验升级：拖拽上传、搜索、播放信息栏、下载与删除。
 @Component({
-  standalone: false,
-  selector: 'app-video',
-  templateUrl: './video.component.html',
-  styleUrls: ['./video.component.scss'],
+    selector: 'app-video',
+    templateUrl: './video.component.html',
+    styleUrls: ['./video.component.scss'],
+    imports: [
+        ɵNzTransitionPatchDirective,
+        NzIconDirective,
+        NzSpaceCompactItemDirective,
+        NzInputGroupComponent,
+        NzInputGroupWhitSuffixOrPrefixDirective,
+        NzInputDirective,
+        FormsModule,
+        NzButtonComponent,
+        NzWaveDirective,
+        NzUploadComponent,
+        NzSpinComponent,
+        NgIf,
+        NzPopconfirmDirective,
+        NzEmptyComponent,
+        NgFor,
+        DatePipe,
+        TranslatePipe,
+    ],
 })
 export class VideoComponent implements OnInit {
   private readonly http = inject(HttpClient);
@@ -25,7 +55,13 @@ export class VideoComponent implements OnInit {
   private readonly i18n = inject(I18nService);
   protected readonly videoService = inject(VideoService);
 
-  public readonly headers = { AccessToken: getAuthToken() };
+  // 修改人：fgz
+  // 修改时间：2026-12-08 10:30
+  // 修改内容：改为 getter，上传时读取最新的内存令牌；原来在构造时快照，
+  //           401 自动续期后仍用旧 token，上传会再次 401。
+  public get headers(): { AccessToken: string } {
+    return { AccessToken: getAuthToken() };
+  }
   public selected: VideoRow | null = null;
   public keyword = '';
   public uploading = false;

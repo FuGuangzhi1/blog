@@ -10,7 +10,7 @@ flowchart LR
     R -->|HTTP / JSON| API[.NET 10 Web API :1000]
     G -->|HTTP / JSON| API
 
-    API --> DB[(SQL Server / SQLite)]
+    API --> DB[(SQLite 默认<br/>SQL Server 需独立迁移)]
     API --> CACHE[(MemoryCache / Redis 可选)]
     API --> FS[wwwroot 文件与视频]
     API --> EXT[SMTP / 微信 / 钉钉 等外部服务]
@@ -18,10 +18,14 @@ flowchart LR
 
 ## 2. 后端分层
 
+<!-- 修改人：fgz -->
+<!-- 修改时间：2026-12-08 10:30 -->
+<!-- 修改内容：动态 API（Service + IAutoApi）已删除，按代码现状改为 40 个薄控制器（含 BaseAutoApiController 泛型基类）。 -->
+
 ```mermaid
 flowchart TB
     subgraph API[Blog.Fu.API]
-        C[动态 API 控制器<br/>Service + IAutoApi]
+        C["薄控制器<br/>40 个 Controller（含 BaseAutoApiController 泛型基类）"]
         F[过滤器<br/>鉴权 / 角色 / 限流 / 黑名单]
         M[中间件<br/>异常 / 结果 / 认证 / 日志]
         S[业务服务<br/>Article / Comment / Chat / Exam ...]
@@ -36,7 +40,7 @@ flowchart TB
     end
 
     subgraph ENT[Blog.Fu.Entities]
-        E[实体 / DTO / 视图模型]
+        E[实体 / DTO]
     end
 
     subgraph PRI[Blog.Fu.Primitives]
@@ -57,6 +61,16 @@ flowchart TB
     ENT --> PRI
     COM --> PRI
 ```
+
+<!-- 修改人：fgz -->
+<!-- 修改时间：2026-12-08 12:55 -->
+<!-- 修改内容：记录领域层解耦、Angular standalone 与文档转换依赖替换，按当前代码现状更新架构约束。 -->
+
+当前分层约束：
+
+- `Blog.Fu.Entities`、`Blog.Fu.Common`、`Blog.Fu.EFCore` 不再引用 `Microsoft.AspNetCore.App`。`AJAXResult` 与 `IFormFile` 扩展已上移到 `Blog.Fu.API`；EF 审计拦截器通过 `IAuditUserContext` 抽象获取当前用户，Web 实现留在 API 层。
+- Angular 后台已完成 standalone 迁移：不再有 `AppModule`/feature `NgModule`，路由使用 `provideRouter` + `loadComponent` 懒加载。
+- PDF/Word/Excel 转换使用 PdfPig、QuestPDF、NPOI 与 OpenXML，不再依赖 Spire 商业组件。
 
 ## 3. 认证流程
 
@@ -114,7 +128,7 @@ erDiagram
 flowchart LR
     N[Nginx / IIS] -->|静态文件 + SPA fallback| WEB[Angular dist / React build]
     N -->|/api 反向代理| API[Blog.Fu.API]
-    API --> DB[(SQL Server)]
+    API --> DB[(SQLite 默认)]
     API --> FILE[上传目录 / wwwroot]
 ```
 

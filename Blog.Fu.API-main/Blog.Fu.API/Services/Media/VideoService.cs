@@ -2,11 +2,15 @@ using Blog.Fu.Entities.DomainModels.Account;
 
 namespace Blog.Fu.API.Services.API;
 [NonController]
+// 修改人：fgz
+// 修改时间：2026-12-08 11:15
+// 修改内容：移除本类上不会执行的 MVC 过滤器特性（Role/Anonymity/Throttle/FileSize/FileFormat）：
+//           这些特性只对控制器 Action 生效，标在 [NonController] 服务/SystemController 上无效，
+//           实际鉴权与限流由对应 *ApiController 上的特性承担。
 
 /// <summary>
 /// 视频模块
 /// </summary>
-[Role("主角")]
 [TypeFilter(type: typeof(WhiteListIPValidateAttribute))]
 public sealed class VideoService(IWebHostEnvironment hostingEnvironment, BlogDBContext dBContext) : IAutoApi, IVideoService
 {
@@ -117,7 +121,6 @@ public sealed class VideoService(IWebHostEnvironment hostingEnvironment, BlogDBC
     /// </summary>
     /// <param name="file"></param>
     /// <returns></returns>
-    [FileFormat("mp4")]
     public async Task<IActionResult> AddVideoAsync(IFormFile file)
     {
         string extension = Path.GetExtension(file.FileName);
@@ -141,7 +144,6 @@ public sealed class VideoService(IWebHostEnvironment hostingEnvironment, BlogDBC
     /// </summary>
     /// <param name="files"></param>
     /// <returns></returns>
-    [FileFormat("mp4")]
     public async Task<IActionResult> AddVideoList(IEnumerable<IFormFile> files)
     {
         if (!files.Any())

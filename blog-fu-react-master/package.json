@@ -25,7 +25,8 @@
   "scripts": {
     "start": "vite",
     "dev": "vite",
-    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build",
     "buildNoMap": "vite build",
     "preview": "vite preview",
     "test": "vitest run",

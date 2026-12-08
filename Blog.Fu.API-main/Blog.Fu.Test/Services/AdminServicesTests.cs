@@ -8,7 +8,7 @@ using Blog.Fu.Entities.DtoModels.Admin;
 using Blog.Fu.Entities.DtoModels.Ai;
 using Blog.Fu.Entities.DtoModels.Blog;
 using Blog.Fu.Test.Infrastructure;
-using static Blog.Fu.Entities.ViewModels.AJAXResult;
+using static Blog.Fu.API.ViewModels.AJAXResult;
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;

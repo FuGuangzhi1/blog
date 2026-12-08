@@ -4,6 +4,11 @@ using Blog.Fu.Entities.DtoModels.Blog;
 
 namespace Blog.Fu.API.Services.API;
 [NonController]
+// 修改人：fgz
+// 修改时间：2026-12-08 11:15
+// 修改内容：移除本类上不会执行的 MVC 过滤器特性（Role/Anonymity/Throttle/FileSize/FileFormat）：
+//           这些特性只对控制器 Action 生效，标在 [NonController] 服务/SystemController 上无效，
+//           实际鉴权与限流由对应 *ApiController 上的特性承担。
 
 // 新增人：fgz
 // 新增时间：2026-12-04 10:50
@@ -71,7 +76,6 @@ public sealed class PictureService(BlogDBContext dBContext,
     /// <param name="size">每页数量</param>
     /// <param name="keyword">文件名关键字</param>
     /// <returns></returns>
-    [Anonymity]
     public async Task<IActionResult> GetPublicPictureListAsync(int page = 1, int size = 24, string? keyword = null)
     {
         page = Math.Max(1, page);
@@ -109,8 +113,6 @@ public sealed class PictureService(BlogDBContext dBContext,
     /// </summary>
     /// <param name="file"></param>
     /// <returns></returns>
-    [Role("主角")]
-    [FileFormat("png,jpeg,jpg,gif,webp,bmp")]
     public async Task<IActionResult> UploadPictureAsync(IFormFile file)
     {
         string extension = Path.GetExtension(file.FileName).ToLowerInvariant();
@@ -193,7 +195,6 @@ public sealed class PictureService(BlogDBContext dBContext,
     /// </summary>
     /// <param name="id"></param>
     /// <returns></returns>
-    [Role("主角")]
     public async Task<IActionResult> RemovePictureAsync(Guid id)
     {
         FileData? fileData = await dBContext.FileDatas.AsTracking()

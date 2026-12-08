@@ -1,12 +1,12 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 using NPOI.SS.UserModel;
-using Spire.Pdf;
-using Spire.Pdf.Texts;
+
+using UglyToad.PdfPig;
+using UglyToad.PdfPig.Content;
 
 using W = DocumentFormat.OpenXml.Wordprocessing;
 
@@ -14,10 +14,12 @@ namespace Blog.Fu.API.Services.Tool;
 
 // 新增人：fgz
 // 新增时间：2026-12-05 11:10
-// 新增内容：不依赖商业 Word 组件的轻量转换：
-//           1) PDF 提取文本后用 OpenXML 生成 DOCX；
+// 新增内容：不依赖商业 Word/PDF 组件的轻量转换：
+//           1) 用 PdfPig 提取 PDF 文本，再用 OpenXML 生成 DOCX；
 //           2) Excel 读取单元格后生成带表格的 DOCX。
-//           避免 Spire.Doc 评估版水印。
+// 修改人：fgz
+// 修改时间：2026-12-08 12:10
+// 修改内容：移除 Spire.Pdf 文本提取与水印清理逻辑，改用 Apache-2.0 的 PdfPig。
 /// <summary>
 /// Office 文档转换辅助
 /// </summary>
@@ -30,28 +32,19 @@ public static class OfficeConvertHelper
     /// <returns>DOCX 字节</returns>
     public static byte[] PdfToWord(Stream pdfStream)
     {
-        Spire.Pdf.PdfDocument document = new();
-        document.LoadFromStream(pdfStream);
+        pdfStream.Position = 0;
+        using PdfDocument document = PdfDocument.Open(pdfStream);
         StringBuilder text = new();
-        foreach (PdfPageBase page in document.Pages)
+        foreach (Page page in document.GetPages())
         {
-            PdfTextExtractor extractor = new(page);
-            text.AppendLine(extractor.ExtractText(new PdfTextExtractOptions
-            {
-                IsExtractAllText = true
-            }));
+            text.AppendLine(page.Text);
             text.AppendLine();
         }
 
-        // 修改人：fgz 修改时间：2026-12-05 11:15
-        // 修改内容：Spire.PDF 评估版会把水印文本混进提取结果，只删除水印短语本身，
-        //           保留同一行里可能存在的正文。
-        string cleaned = Regex.Replace(
-            text.ToString().Replace("\r\n", "\n").Replace('\r', '\n'),
-            @"Evaluation Warning\s*:\s*The document was created with Spire\.PDF for \.NET\.",
-            string.Empty,
-            RegexOptions.IgnoreCase);
-        string[] lines = cleaned.Split('\n')
+        string[] lines = text.ToString()
+            .Replace("\r\n", "\n")
+            .Replace('\r', '\n')
+            .Split('\n')
             .Where(line => !string.IsNullOrWhiteSpace(line))
             .ToArray();
         return BuildDocxFromLines(lines);
@@ -107,55 +100,6 @@ public static class OfficeConvertHelper
         return output.ToArray();
     }
 
-
-    /// <summary>
-    /// 清理 Spire.PDF 评估版写入 Excel 的水印行
-    /// </summary>
-    /// <param name="xlsxBytes">原始 xlsx</param>
-    /// <returns>清理后的 xlsx</returns>
-    public static byte[] RemoveSpireWatermarkFromXlsx(byte[] xlsxBytes)
-    {
-        using MemoryStream input = new(xlsxBytes);
-        using IWorkbook workbook = WorkbookFactory.Create(input);
-        bool changed = false;
-        for (int sheetIndex = 0; sheetIndex < workbook.NumberOfSheets; sheetIndex++)
-        {
-            ISheet sheet = workbook.GetSheetAt(sheetIndex);
-            for (int rowIndex = sheet.LastRowNum; rowIndex >= 0; rowIndex--)
-            {
-                IRow? row = sheet.GetRow(rowIndex);
-                if (row is null)
-                {
-                    continue;
-                }
-                bool watermark = false;
-                for (int cellIndex = 0; cellIndex < row.LastCellNum; cellIndex++)
-                {
-                    ICell? cell = row.GetCell(cellIndex);
-                    if (cell is not null
-                        && cell.CellType == CellType.String
-                        && (cell.StringCellValue.Contains("Evaluation Warning", StringComparison.OrdinalIgnoreCase)
-                            || cell.StringCellValue.Contains("Spire.PDF", StringComparison.OrdinalIgnoreCase)))
-                    {
-                        watermark = true;
-                        break;
-                    }
-                }
-                if (watermark)
-                {
-                    sheet.RemoveRow(row);
-                    changed = true;
-                }
-            }
-        }
-        if (!changed)
-        {
-            return xlsxBytes;
-        }
-        using MemoryStream output = new();
-        workbook.Write(output);
-        return output.ToArray();
-    }
 
     private static byte[] BuildDocxFromLines(IEnumerable<string> lines)
     {

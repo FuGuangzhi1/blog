@@ -23,7 +23,7 @@ import {
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { Router } from '@angular/router';
 import { ResponseResult } from './entities';
-import { IS_ERROR, IS_LOADING, IS_MESSAGE, IS_RETRY } from './httpContextToken';
+import { IS_ERROR, IS_ERROR_SILENT, IS_LOADING, IS_MESSAGE, IS_RETRY } from './httpContextToken';
 import { GlobalService } from '../services/global.service';
 import { GlobalConfigService } from '../services/global-config.service';
 import { AuthService } from '../services/auth.service';
@@ -85,7 +85,10 @@ export class Interceptor implements HttpInterceptor {
     if (request.context.get(IS_ERROR) === true) {
       //是否统一错误处理
       requestResult = requestResult.pipe(
-        catchError(this.error) //统一错误处理
+        // 修改人：fgz
+        // 修改时间：2026-12-08 10:30
+        // 修改内容：把请求上下文传给错误处理，页面可用 isErrorSilent 关闭统一 toast。
+        catchError((errorInfo: HttpErrorResponse) => this.error(errorInfo, request))
       );
     }
     if (request.context.get(IS_LOADING) === true) {
@@ -116,35 +119,47 @@ export class Interceptor implements HttpInterceptor {
       }
     }
   };
+  // 修改人：fgz 修改时间：2026-12-08 13:30 修改内容：统一错误提示接入 i18n，跟随界面语言。
   //错误处理
+  // 修改人：fgz
+  // 修改时间：2026-12-08 10:30
+  // 修改内容：统一错误契约：每次失败只提示一次，并抛出带 message 的 Error（原来抛字符串，
+  //           页面按 Error 读取 error.message 只能得到 undefined）；页面自行展示错误时
+  //           可用 isErrorSilent 跳过这里的 toast，但仍会收到 Error。
   error = (
     errorInfo: HttpErrorResponse,
-    _cauht: Observable<HttpEvent<unknown>>
+    request: HttpRequest<unknown>
   ): ObservableInput<never> => {
     console.error(errorInfo);
     let result: ResponseResult<unknown> | null = null;
+    let errorMessage = errorInfo?.message ?? this.i18n.t('error.requestFailed');
+    const silent = request.context.get(IS_ERROR_SILENT) === true;
+    const notify = (text: string): void => {
+      if (!silent) {
+        this.message.error(text);
+      }
+    };
     // 处理下载文件错误
     if (errorInfo?.error && errorInfo?.error instanceof Blob) {
       const reader = new FileReader();
       reader.onload = () => {
         if (errorInfo?.error.size > 0) {
           result = JSON.parse(reader.result as string) as ResponseResult<unknown>;
-          if (result?.message) {
-            this.message.error(result?.message);
-          } else {
-            this.message.error(errorInfo?.message);
-          }
+          notify(result?.message ?? errorInfo?.message);
         } else {
-          this.message.error(errorInfo?.message);
+          notify(errorInfo?.message);
         }
       };
       reader.readAsText(errorInfo?.error);
     } else if (errorInfo instanceof TimeoutError) {
-      this.message.error('请求超时');
+      errorMessage = this.i18n.t('error.timeout');
+      notify(errorMessage);
     } else if (errorInfo.status === 0) {
-      this.message.error('网络故障，或者后台服务器崩溃');
+      errorMessage = this.i18n.t('error.network');
+      notify(errorMessage);
     } else if (errorInfo.status === 404) {
-      this.message.error('后端API地址迁移或者前端调用地址写错');
+      errorMessage = this.i18n.t('error.backendApi');
+      notify(errorMessage);
     } else {
       // 修改人：fgz
       // 修改时间：2026-12-03 20:22
@@ -155,22 +170,20 @@ export class Interceptor implements HttpInterceptor {
         ['token', 'refreshToken', 'userInfo'].forEach((key) =>
           window.localStorage.removeItem(key)
         );
-        this.message.error('登录已过期，请重新登录');
+        // 401 表示会话失效，即使页面自行处理错误也要提示
+        this.message.error(this.i18n.t('error.sessionExpired'));
         timer(0).subscribe(() => this.router.navigate(['/index']));
         // 修改人：fgz
         // 修改时间：2026-12-04 17:45
         // 修改内容：抛 Error 而不是字符串，订阅方的错误回调可以统一按 Error 处理。
-        throw new Error('登录已过期');
+        throw new Error(this.i18n.t('error.relogin'));
       }
 
       result = errorInfo.error as ResponseResult<unknown> | null;
-      if (result?.message) {
-        this.message.error(result?.message);
-      } else {
-        this.message.error(errorInfo?.message);
-      }
+      errorMessage = result?.message ?? errorInfo?.message ?? this.i18n.t('error.requestFailed');
+      notify(errorMessage);
     }
-    throw result?.message ?? errorInfo.message;
+    throw new Error(errorMessage);
   };
   //最后执行的函数
   finaliy = (): void => {

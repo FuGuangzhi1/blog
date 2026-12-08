@@ -86,9 +86,15 @@ export default function Login() {
     };
   }, [refreshCaptcha]);
 
+  // 修改人：fgz
+  // 修改时间：2026-12-08 10:30
+  // 修改内容：redirect 只接受以单个 "/" 开头的站内路径，拒绝 "//evil.com" 这类协议相对地址，
+  //           避免登录成功后被重定向到外部站点。
   const redirectPath = (() => {
     const redirect = searchParams.get("redirect") ?? "";
-    return redirect.startsWith("/") && !redirect.startsWith("/login") ? redirect : "/main";
+    const isInternalPath =
+      redirect.startsWith("/") && !redirect.startsWith("//") && !redirect.startsWith("/\\");
+    return isInternalPath && !redirect.startsWith("/login") ? redirect : "/main";
   })();
 
   const onFinish = async (values: LoginFormValues): Promise<void> => {
@@ -110,7 +116,14 @@ export default function Login() {
       } else {
         setRememberedAccount("");
       }
-      message.success(`${t("auth.success")}${user?.nickName ? `，${user.nickName}` : ""}`);
+      // 修改人：fgz
+      // 修改时间：2026-12-08 13:30
+      // 修改内容：登录成功提示带用户名时改用 i18n 占位符，避免硬编码中文逗号。
+      message.success(
+        user?.nickName
+          ? t("auth.successWithUser", undefined, { name: user.nickName })
+          : t("auth.success")
+      );
       navigate(redirectPath, { replace: true });
     } catch (error) {
       message.error(error instanceof Error ? error.message : t("blog.loadError"));

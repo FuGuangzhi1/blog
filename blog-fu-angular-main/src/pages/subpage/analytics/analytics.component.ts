@@ -17,6 +17,19 @@ import {
 } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import { AnalyticsOverview, AnalyticsService } from 'src/shared/services/analytics.service';
+import { I18nService } from 'src/shared/i18n/i18n.service';
+import { TranslatePipe } from 'src/shared/i18n/translate.pipe';
+import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
+import { NzSelectComponent, NzOptionComponent } from 'ng-zorro-antd/select';
+import { FormsModule } from '@angular/forms';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { NzWaveDirective } from 'ng-zorro-antd/core/wave';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { NzSpinComponent } from 'ng-zorro-antd/spin';
+import { NgFor, NgClass, NgIf } from '@angular/common';
+import { NzCardComponent } from 'ng-zorro-antd/card';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NzEmptyComponent } from 'ng-zorro-antd/empty';
 
 // 新增人：fgz
 // 新增时间：2026-12-07 12:18
@@ -36,13 +49,31 @@ echarts.use([
 // 新增时间：2026-12-05 10:00
 // 新增内容：数据洞察页。用 ECharts 展示真实文章/评论趋势、热度排行与类型分布。
 @Component({
-  standalone: false,
-  selector: 'app-analytics',
-  templateUrl: './analytics.component.html',
-  styleUrls: ['./analytics.component.scss'],
+    selector: 'app-analytics',
+    templateUrl: './analytics.component.html',
+    styleUrls: ['./analytics.component.scss'],
+    imports: [
+        NzSpaceCompactItemDirective,
+        NzSelectComponent,
+        FormsModule,
+        NzOptionComponent,
+        NzButtonComponent,
+        NzWaveDirective,
+        ɵNzTransitionPatchDirective,
+        NzSpinComponent,
+        NgFor,
+        NzCardComponent,
+        NgClass,
+        NzIconDirective,
+        NgIf,
+        NzEmptyComponent,
+        TranslatePipe,
+    ],
 })
 export class AnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly analyticsService = inject(AnalyticsService);
+  // 新增人：fgz 新增时间：2026-12-08 13:30 新增内容：图表图例与系列名按当前语言显示。
+  private readonly i18n = inject(I18nService);
 
   @ViewChild('trendChart') private trendChartEl?: ElementRef<HTMLElement>;
   @ViewChild('typeChart') private typeChartEl?: ElementRef<HTMLElement>;
@@ -114,7 +145,7 @@ export class AnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     const trend = this.overview?.trend ?? [];
     this.trendChart.setOption({
       tooltip: { trigger: 'axis' },
-      legend: { data: ['文章', '评论'], top: 0, textStyle: { color: '#8a97aa' } },
+      legend: { data: [this.i18n.t('analytics.chartArticles'), this.i18n.t('analytics.chartComments')], top: 0, textStyle: { color: '#8a97aa' } },
       grid: { left: 36, right: 16, top: 38, bottom: 28 },
       xAxis: {
         type: 'category',
@@ -130,7 +161,7 @@ export class AnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       series: [
         {
-          name: '文章',
+          name: this.i18n.t('analytics.chartArticles'),
           type: 'line',
           smooth: true,
           symbolSize: 6,
@@ -145,7 +176,7 @@ export class AnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
           },
         },
         {
-          name: '评论',
+          name: this.i18n.t('analytics.chartComments'),
           type: 'line',
           smooth: true,
           symbolSize: 6,

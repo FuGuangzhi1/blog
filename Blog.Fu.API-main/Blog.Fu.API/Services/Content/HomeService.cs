@@ -5,6 +5,11 @@ using Blog.Fu.Entities.ViewModels.Menu;
 
 namespace Blog.Fu.API.Services.API;
 [NonController]
+// 修改人：fgz
+// 修改时间：2026-12-08 11:15
+// 修改内容：移除本类上不会执行的 MVC 过滤器特性（Role/Anonymity/Throttle/FileSize/FileFormat）：
+//           这些特性只对控制器 Action 生效，标在 [NonController] 服务/SystemController 上无效，
+//           实际鉴权与限流由对应 *ApiController 上的特性承担。
 
 /// <remarks>
 ///  Home service 
@@ -46,7 +51,6 @@ public sealed class HomeService(
     /// Get all menu
     /// </summary>
     /// <returns></returns>
-    [Anonymity]
     public async Task<IActionResult> GetMenu()
     {
         return Succee(await dBContext.Resources.ToListAsync());
@@ -60,7 +64,6 @@ public sealed class HomeService(
     /// 获取全部用户-角色关系（管理员）
     /// </summary>
     /// <returns></returns>
-    [Role("主角")]
     public async Task<IActionResult> GetUserRoleAll()
     {
         var items = await (

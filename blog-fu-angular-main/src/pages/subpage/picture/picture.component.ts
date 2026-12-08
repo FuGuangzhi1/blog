@@ -3,12 +3,24 @@ import { HttpClient } from '@angular/common/http';
 import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { NzUploadChangeParam } from 'ng-zorro-antd/upload';
+import { NzUploadChangeParam, NzUploadComponent } from 'ng-zorro-antd/upload';
 import { ResponseResult } from 'src/shared/uilts/entities';
 import { isError } from 'src/shared/uilts/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
 import { resolveFileUrl, saveBlob } from 'src/shared/uilts/url';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
+import { NzInputGroupComponent, NzInputGroupWhitSuffixOrPrefixDirective, NzInputDirective } from 'ng-zorro-antd/input';
+import { FormsModule } from '@angular/forms';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { NzWaveDirective } from 'ng-zorro-antd/core/wave';
+import { NzSpinComponent } from 'ng-zorro-antd/spin';
+import { NgIf, NgFor, DatePipe } from '@angular/common';
+import { NzPopconfirmDirective } from 'ng-zorro-antd/popconfirm';
+import { NzPaginationComponent } from 'ng-zorro-antd/pagination';
+import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 
 // 修改人：fgz
 // 修改时间：2026-12-04 16:45
@@ -22,10 +34,28 @@ interface PictureRow {
 }
 
 @Component({
-  standalone: false,
-  selector: 'app-picture',
-  templateUrl: './picture.component.html',
-  styleUrls: ['./picture.component.scss'],
+    selector: 'app-picture',
+    templateUrl: './picture.component.html',
+    styleUrls: ['./picture.component.scss'],
+    imports: [
+        ɵNzTransitionPatchDirective,
+        NzIconDirective,
+        NzSpaceCompactItemDirective,
+        NzInputGroupComponent,
+        NzInputGroupWhitSuffixOrPrefixDirective,
+        NzInputDirective,
+        FormsModule,
+        NzButtonComponent,
+        NzWaveDirective,
+        NzUploadComponent,
+        NzSpinComponent,
+        NgIf,
+        NgFor,
+        NzPopconfirmDirective,
+        NzPaginationComponent,
+        DatePipe,
+        TranslatePipe,
+    ],
 })
 export class PictureComponent implements OnInit {
   private readonly http = inject(HttpClient);
@@ -33,7 +63,13 @@ export class PictureComponent implements OnInit {
   private readonly i18n = inject(I18nService);
   private readonly globalConfig = inject(GlobalConfigService);
 
-  public readonly headers = { AccessToken: getAuthToken() };
+  // 修改人：fgz
+  // 修改时间：2026-12-08 10:30
+  // 修改内容：改为 getter，上传时读取最新的内存令牌；原来在构造时快照，
+  //           401 自动续期后仍用旧 token，上传会再次 401。
+  public get headers(): { AccessToken: string } {
+    return { AccessToken: getAuthToken() };
+  }
   public readonly accept = 'image/png,image/jpeg,image/gif,image/webp,image/bmp';
   public loading = false;
   public uploading = false;

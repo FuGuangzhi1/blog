@@ -1,3 +1,4 @@
+using Blog.Fu.API.Utilities.Extensions;
 using Blog.Fu.Common.Extensions;
 using Blog.Fu.Common.Extensions.Attributes;
 using Blog.Fu.Common.Helper.Barcode;

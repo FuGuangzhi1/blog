@@ -31,13 +31,18 @@ internal static partial class Extensions
                        .AddScoped<Blog.Fu.API.Services.Demo.DemoItemService>()
                        .AddScoped<JwtTokenIssuer>()
                        .AddScoped<ICurrentUser, CurrentUser>()
+                       .AddSingleton<IAuditUserContext, HttpContextAuditUserContext>()
                        .AddSingleton<MailboxService>()
                        .AddSingleton<ISearcher>(new Searcher(CachePolicy.File, "./wwwroot/ipData/ip2region.xdb"))
 #if DEBUG
                        .AddSingleton<DBLogCommandInterceptor>()
 #endif
-                       .AddScoped<SaveAddIdentityInterceptor>()
-                       .AddScoped<EFCoreFactory>()
+                       // 修改人：fgz
+                       // 修改时间：2026-12-08 11:05
+                       // 修改内容：EFCoreFactory 内部缓存了 PooledDbContextFactory，改为单例复用；
+                       //           审计拦截器只依赖 IHttpContextAccessor，也改为单例。DbContext 仍按作用域创建。
+                       .AddSingleton<SaveAddIdentityInterceptor>()
+                       .AddSingleton<EFCoreFactory>()
                        .AddScoped(sp => sp.GetRequiredService<EFCoreFactory>().CreateDbContext<BlogDBContext>());
 
         // 新增人：fgz
@@ -246,30 +251,50 @@ internal static partial class Extensions
         httpContext.Response.Headers.Append("Charset", "utf-8");
         httpContext.Response.Headers.Append("Access-Control-Expose-Headers", "Content-Disposition");
         httpContext.Response.ContentLength = contentLength;
-        int hasRead = 0;
-        while (hasRead < contentLength)
+
+        // 修改人：fgz
+        // 修改时间：2026-12-08 11:05
+        // 修改内容：原实现在 while 循环内 await using Response.Body，第一轮就把响应流释放，
+        //           任何大于 bufferSize 的文件第二次写入即失败；同时每次循环都重新分配缓冲区、
+        //           int 计数器对 >2GB 文件会溢出。改为循环外分配一次缓冲区、long 计数、
+        //           ReadAsync 绑定 RequestAborted，并处理客户端取消。
+        long hasRead = 0;
+        byte[] buffer = new byte[Math.Max(bufferSize, 1)];
+        try
         {
-            await using (httpContext.Response.Body)
+            while (hasRead < contentLength)
             {
                 if (httpContext.RequestAborted.IsCancellationRequested)
                 {
                     //取消下载
-                    httpContext.Response.StatusCode = System.Net.HttpStatusCode.OK.ToInt32();
                     break;
                 }
-                byte[] buffer = new byte[bufferSize];
-                int currentRead = await fileStream.ReadAsync(buffer.AsMemory(0, bufferSize));
-                await httpContext.Response.Body.WriteAsync(buffer.AsMemory(0, currentRead));
-                await httpContext.Response.Body.FlushAsync();
+
+                int currentRead = await fileStream.ReadAsync(buffer.AsMemory(0, buffer.Length), httpContext.RequestAborted);
+                if (currentRead <= 0)
+                {
+                    break;
+                }
+
+                await httpContext.Response.Body.WriteAsync(buffer.AsMemory(0, currentRead), httpContext.RequestAborted);
+                await httpContext.Response.Body.FlushAsync(httpContext.RequestAborted);
                 hasRead += currentRead;
-                await Task.Delay(speed * 1000);
+
+                if (speed > 0)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(speed), httpContext.RequestAborted);
+                }
             }
         }
+        catch (OperationCanceledException) when (httpContext.RequestAborted.IsCancellationRequested)
+        {
+            // 客户端主动取消下载，无需再写响应。
+            return;
+        }
+
         if (hasRead == contentLength)  //下载完成
         {
-            //下载完成
             httpContext.Response.StatusCode = System.Net.HttpStatusCode.OK.ToInt32();
-            return;
         }
     }
     private static readonly ConcurrentDictionary<string, Lazy<IDictionary<string, string>>> LanguageDictionaries = new ConcurrentDictionary<string, Lazy<IDictionary<string, string>>>();

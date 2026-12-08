@@ -4,6 +4,10 @@ export const IS_LOADING = new HttpContextToken<boolean>(() => false);
 export const IS_MESSAGE = new HttpContextToken<boolean>(() => false);
 export const IS_ERROR = new HttpContextToken<boolean>(() => false);
 export const IS_RETRY = new HttpContextToken<boolean>(() => false);
+// 新增人：fgz
+// 新增时间：2026-12-08 10:30
+// 新增内容：页面自行展示错误时跳过拦截器的统一 toast，避免同一次失败提示两遍。
+export const IS_ERROR_SILENT = new HttpContextToken<boolean>(() => false);
 /**
  * HTTP request to add loading animation
  */
@@ -21,6 +25,12 @@ export const isMessage = {
  */
 export const isError = {
   context: new HttpContext().set(IS_ERROR, true),
+};
+// 新增人：fgz
+// 新增时间：2026-12-08 10:30
+// 新增内容：错误交给页面展示（仍抛 Error），拦截器不弹 toast。
+export const isErrorSilent = {
+  context: new HttpContext().set(IS_ERROR, true).set(IS_ERROR_SILENT, true),
 };
 /**
  * HTTP request to add loading animation and request message is displayed

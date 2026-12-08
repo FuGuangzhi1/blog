@@ -1,18 +1,63 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { DemoItem, DemoService } from 'src/shared/services/demo.service';
 import { I18nService } from 'src/shared/i18n/i18n.service';
+import { NzCardComponent } from 'ng-zorro-antd/card';
+import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
+import { NzInputDirective } from 'ng-zorro-antd/input';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { NzWaveDirective } from 'ng-zorro-antd/core/wave';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { NzTableComponent, NzTheadComponent, NzTrDirective, NzTableCellDirective, NzThMeasureDirective, NzTbodyComponent } from 'ng-zorro-antd/table';
+import { NgFor, NgIf, DatePipe } from '@angular/common';
+import { NzTagComponent } from 'ng-zorro-antd/tag';
+import { NzPopconfirmDirective } from 'ng-zorro-antd/popconfirm';
+import { NzModalComponent, NzModalContentDirective } from 'ng-zorro-antd/modal';
+import { NzFormDirective, NzFormItemComponent, NzFormLabelComponent, NzFormControlComponent } from 'ng-zorro-antd/form';
+import { NzRowDirective, NzColDirective } from 'ng-zorro-antd/grid';
+import { NzSwitchComponent } from 'ng-zorro-antd/switch';
+import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 
 // 新增人：fgz
 // 新增时间：2026-12-08 10:30
 // 新增内容：功能演示页。展示列表分页、搜索、新增/编辑弹窗、删除确认、文件上传，
 //           并与 docs/development-guide.md 的规范逐项对应。
 @Component({
-  standalone: false,
-  selector: 'app-demo',
-  templateUrl: './demo.component.html',
-  styleUrls: ['./demo.component.scss'],
+    selector: 'app-demo',
+    templateUrl: './demo.component.html',
+    styleUrls: ['./demo.component.scss'],
+    imports: [
+        NzCardComponent,
+        NzSpaceCompactItemDirective,
+        NzInputDirective,
+        FormsModule,
+        NzButtonComponent,
+        NzWaveDirective,
+        ɵNzTransitionPatchDirective,
+        NzTableComponent,
+        NzTheadComponent,
+        NzTrDirective,
+        NzTableCellDirective,
+        NzThMeasureDirective,
+        NzTbodyComponent,
+        NgFor,
+        NzTagComponent,
+        NgIf,
+        NzPopconfirmDirective,
+        NzModalComponent,
+        NzModalContentDirective,
+        NzFormDirective,
+        ReactiveFormsModule,
+        NzRowDirective,
+        NzFormItemComponent,
+        NzColDirective,
+        NzFormLabelComponent,
+        NzFormControlComponent,
+        NzSwitchComponent,
+        DatePipe,
+        TranslatePipe,
+    ],
 })
 export class DemoComponent implements OnInit {
   private readonly demoService = inject(DemoService);
@@ -51,9 +96,11 @@ export class DemoComponent implements OnInit {
         this.total = response.data?.total ?? 0;
         this.loading = false;
       },
-      error: (error: Error) => {
+      // 修改人：fgz
+      // 修改时间：2026-12-08 10:30
+      // 修改内容：失败提示由拦截器统一弹出，这里只恢复 loading，避免同一次失败弹两条。
+      error: () => {
         this.loading = false;
-        this.message.error(error.message);
       },
     });
   }
@@ -104,9 +151,11 @@ export class DemoComponent implements OnInit {
         this.message.success(this.i18n.t(this.editing ? 'demo.updated' : 'demo.created'));
         this.load();
       },
-      error: (error: Error) => {
+      // 修改人：fgz
+      // 修改时间：2026-12-08 10:30
+      // 修改内容：失败提示由拦截器统一弹出，这里只恢复 saving，避免重复提示。
+      error: () => {
         this.saving = false;
-        this.message.error(error.message);
       },
     });
   }
@@ -120,7 +169,10 @@ export class DemoComponent implements OnInit {
         }
         this.load();
       },
-      error: (error: Error) => this.message.error(error.message),
+      // 修改人：fgz
+      // 修改时间：2026-12-08 10:30
+      // 修改内容：失败提示由拦截器统一弹出，删除失败不再由页面重复提示。
+      error: () => undefined,
     });
   }
 
@@ -146,9 +198,11 @@ export class DemoComponent implements OnInit {
         });
         this.message.success(this.i18n.t('demo.uploaded'));
       },
-      error: (error: Error) => {
+      // 修改人：fgz
+      // 修改时间：2026-12-08 10:30
+      // 修改内容：失败提示由拦截器统一弹出，这里只恢复 uploading，避免同一次失败弹两条。
+      error: () => {
         this.uploading = false;
-        this.message.error(error.message);
       },
     });
   }

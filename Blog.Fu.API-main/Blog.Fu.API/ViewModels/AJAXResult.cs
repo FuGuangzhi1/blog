@@ -3,7 +3,11 @@
 using Microsoft.AspNetCore.Mvc;
 
 
-namespace Blog.Fu.Entities.ViewModels;
+// 修改人：fgz
+// 修改时间：2026-12-08 12:35
+// 修改内容：AJAXResult 依赖 ASP.NET Core 的 IActionResult/ObjectResult，从 Entities 领域层移到 API 层，
+//           使 Entities/Common 不再引用 Microsoft.AspNetCore.App。
+namespace Blog.Fu.API.ViewModels;
 public class AJAXResult
 {
     public string? Message { get; set; }

@@ -4,6 +4,16 @@ import { finalize } from 'rxjs';
 import { ResponseResult } from 'src/shared/uilts/entities';
 import { isError } from 'src/shared/uilts/httpContextToken';
 import { CurrentUser, getCurrentUser } from 'src/shared/uilts/auth';
+import { NzSpinComponent } from 'ng-zorro-antd/spin';
+import { NgFor, NgIf, DatePipe } from '@angular/common';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NzRowDirective, NzColDirective } from 'ng-zorro-antd/grid';
+import { NzCardComponent } from 'ng-zorro-antd/card';
+import { NzEmptyComponent } from 'ng-zorro-antd/empty';
+import { NzTagComponent } from 'ng-zorro-antd/tag';
+import { NzAvatarComponent } from 'ng-zorro-antd/avatar';
+import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 
 // 新增人：fgz
 // 新增时间：2026-12-04 11:25
@@ -28,10 +38,24 @@ interface StatCard {
 }
 
 @Component({
-  standalone: false,
-  selector: 'app-welcome',
-  templateUrl: './welcome.component.html',
-  styleUrls: ['./welcome.component.scss'],
+    selector: 'app-welcome',
+    templateUrl: './welcome.component.html',
+    styleUrls: ['./welcome.component.scss'],
+    imports: [
+        NzSpinComponent,
+        NgFor,
+        ɵNzTransitionPatchDirective,
+        NzIconDirective,
+        NzRowDirective,
+        NzColDirective,
+        NzCardComponent,
+        NgIf,
+        NzEmptyComponent,
+        NzTagComponent,
+        NzAvatarComponent,
+        DatePipe,
+        TranslatePipe,
+    ],
 })
 export class WelcomeComponent implements OnInit {
   private readonly http = inject(HttpClient);

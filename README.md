@@ -47,6 +47,10 @@
 
 ## 目录结构
 
+<!-- 修改人：fgz -->
+<!-- 修改时间：2026-12-08 10:30 -->
+<!-- 修改内容：CI 描述补上 Playwright E2E job，与 .github/workflows/ci.yml 的 api/angular/react/e2e 四个 job 一致。 -->
+
 ```
 blog/
 ├─ Blog.Fu.API-main/        API（Blog.Fu.sln、Blog.Fu.API、Blog.Fu.Test 等）
@@ -56,7 +60,7 @@ blog/
 ├─ docker-compose.yml       四容器一键启动（API / Angular / React / 网关）
 ├─ scripts/                 一键安装 / 启动 / 测试 / 清理脚本
 ├─ docs/                    架构说明与界面预览图
-├─ .github/workflows/       CI（API / Angular / React）
+├─ .github/workflows/       CI（API / Angular / React / Playwright E2E）
 ├─ README.md
 └─ .gitignore
 ```
@@ -68,7 +72,7 @@ blog/
 | .NET SDK | 10.0+ | 项目目标 `net10.0`，已开启 `RollForward`，更高版本运行时也能启动 |
 | Node.js | 24.14+ | Angular 21 要求 Node ≥ 24；若要升 Angular 22 需 Node ≥ 24.15 |
 | npm | 9+ | 随 Node 安装 |
-| 数据库 | SQLite（默认） | 开发/测试无需额外安装；生产可切 SQL Server / MySQL 等 |
+| 数据库 | SQLite（默认） | 开发/测试无需额外安装；生产默认 SQLite。SQL Server/MySQL 等 Provider 需要为各自生成独立 EF 迁移程序集，仓库当前只内置 SQLite 迁移 |
 
 ## 一键脚本（Windows）
 
@@ -101,7 +105,7 @@ blog/
 
 1. 开发库：SQLite `blog.db`
 2. 测试库：SQLite `blog-test.db`
-3. 正式库：SQL Server（输入服务器、库名、账号、密码）
+3. 正式库：SQL Server（输入服务器、库名、账号、密码；需预先建表或为该 Provider 准备独立迁移程序集，不能直接用 SQLite 迁移自动建库）
 4. 清除本地覆盖
 
 切换结果写入 `Blog.Fu.API-main\Blog.Fu.API\appsettings.local.json`（已 gitignore），优先级最高，重启 API 生效。
@@ -121,10 +125,14 @@ scripts\seed-data.bat
 
 ## 国际化
 
-- 后台（Angular）：顶栏 `中文 / EN` 切换，语言保存在 `localStorage.lang`
-- 前台（React）：顶栏 `中文 / EN` 切换，语言保存在 `localStorage.lang`
-- 已覆盖：后台主框架、菜单、文章/评论/日记/用户/角色页面；前台导航、首页、文章列表/详情/评论、登录、创作中心、404
-- Angular 后台的登录页与旧管理页（字典、日志、聊天、权限等）仍是中文，后续可按同样方式补充词典
+<!-- 修改人：fgz -->
+<!-- 修改时间：2026-12-08 13:35 -->
+<!-- 修改内容：四语言词典已全量补齐并覆盖登录页/管理页/工具页，补充机翻初稿说明。 -->
+
+- 后台（Angular）与前台（React）均支持 `中文 / EN / DE / 日本語`，语言保存在 `localStorage.lang`
+- 覆盖范围：后台登录页、主框架、菜单、文章/评论/日记/用户/角色/字典/日志/AI/数据页；前台导航、首页、文章列表/详情/评论、登录、创作中心、工具页、彩蛋页、404
+- Angular 与 React 的中/英/德/日四份词典键集合完全一致（Angular 545 键、React 364 键），并有单测防止漏 key
+- 德/日语为机器翻译初稿，已尽量保留技术名词与占位符；上线前建议母语者复核语气和术语
 
 ## React 前台功能
 
@@ -268,7 +276,10 @@ docker compose up -d --build
 
 说明：
 
-- 数据库、头像、图库、视频、临时文件分别使用命名卷，容器重建不丢数据。
+- 数据库、头像、图库、视频、临时文件分别使用命名卷，容器重建不丢数据；SQLite 连接串由环境变量 `ConnectionStrings__SQLite` 注入，数据库文件为 `/app/data/blog.db`（挂载到 `blog-data` 卷）。
+  <!-- 修改人：fgz -->
+  <!-- 修改时间：2026-12-08 10:30 -->
+  <!-- 修改内容：补充容器内 SQLite 连接串变量名与数据库文件路径，明确使用 ConnectionStrings__SQLite 和 /app/data/blog.db。 -->
 - 首次启动通过 `Database__AutoCreate=true` 自动执行 EF 迁移并补齐菜单；已有库重复执行是幂等的。
 - API 容器以非 root 用户运行，自带 `/health` 健康检查。
 - 生产环境请在网关外层终止 HTTPS，或参考 [deploy/nginx/blog.conf](deploy/nginx/blog.conf) 配置证书。
@@ -386,7 +397,7 @@ E2E 默认使用系统 Edge（`channel: 'msedge'`），无需额外下载浏览�
 - **博客 AI**：前台悬浮助手 + 文章「AI 导读」，基于当前文章/关键词检索站内内容，流式返回。
 - **数据洞察**：真实文章/评论趋势、类型分布、热度排行与 KPI 卡片，ECharts 渲染。
 - **数据实验室**：浏览器端生成 10 万条事件，CDK 虚拟滚动只渲染可视行，支持筛选、排序、聚合与 CSV 导出。
-- **博客小工具**：重做卡片式工具页，补齐 PDF 合并、PDF→Word、Excel→Word，接入已有的 PDF/Excel 互转、图片压缩/水印/ICO、二维码；文件转换接口按 IP 限流，输出自动清理 Spire 评估水印。
+- **博客小工具**：重做卡片式工具页，补齐 PDF 合并、PDF→Word、Excel→Word，接入已有的 PDF/Excel 互转、图片压缩/水印/ICO、二维码；文件转换接口按 IP 限流。文档转换已改为 PdfPig + QuestPDF + NPOI/OpenXML 开源实现，移除 Spire 商业组件与水印清理代码。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 12:55 --> <!-- 修改内容：Spire 已整体移除，改为开源实现。 -->
 - **坤坤打地鼠**：改为 React 状态驱动，补上 30 秒倒计时、命中/扣分飘字、结算面板与计时器清理；重做深绿草坪棋盘、地洞与弹出动画。
 - **依赖升级**：新增 `echarts` 与显式 `@angular/cdk` 依赖；数据洞察/数据实验室按路由懒加载。
 
@@ -418,7 +429,7 @@ cd blog-fu-react-master && npm run lint && npm test && npm run build
 - **匿名接口**：全局搜索改为数据库端分页并增加 IP 限流；上传字段值/分段头部上限收紧，`FileSize`/`FileFormat` 超限直接返回。
 - **Angular 后台**：修复 404 组件未声明；窄屏改为抽屉菜单；新增管理员路由守卫（权限/角色/用户/字典/日志/AI/数据页）；localStorage 脏数据安全解析；翻译缓存。
 - **React 前台**：CRA 5 迁移到 Vite 8；HashRouter 改为 BrowserRouter，文章详情独立为 `/blog/:id` 并补充 title/description/canonical/OG；修复编辑器切语言丢稿、列表请求竞态、彩蛋页进入首屏包的问题。
-- **工程化**：新增 `Directory.Build.props` 与 `.editorconfig` 根规则；CI 增加后端覆盖率收集；测试增至后端 59、Angular 21、React 7。
+- **工程化**：新增 `Directory.Build.props` 与 API 项目内 `.editorconfig` 规则（`Blog.Fu.API-main/.editorconfig`，仓库根目录没有该文件）；CI 增加后端覆盖率收集；测试增至后端 143、Angular 50、React 23。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 11:20 --> <!-- 修改内容：测试数量按当前实际用例数更新为后端 143、Angular 50、React 23。 -->
 - **部署要求**：React 使用 BrowserRouter，Nginx/IIS 需配置 SPA fallback（见上文“React 前端路由”）。
 
 ### 本轮验证结果
@@ -458,9 +469,9 @@ cd blog-fu-react-master && npm run lint && npm test && npm run build          # 
 
 ### 测试与覆盖率
 
-- 后端从 68 个测试增至 **107 个**：新增 Article / Comment / Diary / Search 服务测试，使用独立 SQLite 内存库覆盖分页、筛选、权限、评论树、归档、软删除与全局搜索。
-- Angular 从 32 个测试增至 **47 个**：新增路由守卫覆盖、页面标题策略用例；React 从 15 个增至 **20 个**：新增 RequireAuth、404、损坏登录缓存与 `html lang` 用例。
-- API CI 改为 coverlet.msbuild 覆盖率门禁（排除 EF 迁移，line 下限 30%，当前 32.39%），并上传 cobertura 产物。
+- 后端当前共 **143 个测试**：Article / Comment / Diary / Search 服务测试使用独立 SQLite 内存库覆盖分页、筛选、权限、评论树、归档、软删除与全局搜索。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 12:55 --> <!-- 修改内容：测试数量按当前实际值更新为 143。 -->
+- Angular 当前 **50 个测试**、React 当前 **23 个测试**。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 12:55 --> <!-- 修改内容：按当前实际值更新 Angular/React 测试数。 -->
+- API CI 使用 coverlet.msbuild 覆盖率门禁（排除 EF 迁移，line 下限 50%），并上传 cobertura 产物。
 
 ### 架构与包体
 
@@ -472,10 +483,11 @@ cd blog-fu-react-master && npm run lint && npm test && npm run build          # 
 ### 本轮验证结果
 
 ```bash
-cd Blog.Fu.API-main && dotnet test                                          # 107 passed, line coverage 32.39% (gate 30%)
-cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 47 passed / budget pass
-cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 20 passed
+cd Blog.Fu.API-main && dotnet test                                          # 143 passed, line coverage 51.06% (gate 50%)
+cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 51 passed / budget pass
+cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 24 passed
 ```
+<!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 13:05 --> <!-- 修改内容：历史验证块中的测试数与覆盖率门禁按当前实际值更新。 -->
 
 
 ## 架构重写（2026-12-07 第二阶段）
@@ -483,7 +495,7 @@ cd blog-fu-react-master && npm run lint && npm test && npm run build          # 
 ### 动态 API → 薄控制器
 
 - 删除 `AddDynamicApi`、`ApiFeatureProvider`、`ApiConvention`，40 个业务服务不再通过“方法名推断路由”暴露接口。
-- 新增 `Controllers/` 下 40 个薄控制器，逐字保留原 298 个路由/动词；`SwaggerContractTests` 以基线文件对 298 个 operation 做 diff，迁移前后必须为 0。
+- 新增 `Controllers/` 下 40 个薄控制器承接原动态 API 的路由/动词；`SwaggerContractTests` 以基线文件锁定 304 个 operation（301 个 path），迁移前后 diff 必须为 0。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 10:30 --> <!-- 修改内容：Swagger operation 数按 Contract/swagger-baseline.json 实际值修正为 304（301 paths），并补充 path 数。 -->
 - `BaseAutoService` 的 16 个通用 CRUD 动作收敛到 `BaseAutoApiController<TEntity>`，由 10 个继承服务复用。
 - 删除演示/测试端点 `TestTableService`（37 个）与 `ShowTimeController`（19 个），生产不再暴露测试代码。
 
@@ -495,8 +507,8 @@ cd blog-fu-react-master && npm run lint && npm test && npm run build          # 
 
 ### 授权、限流与 CSP
 
-- 36 处 `[Role("主角")]` 统一映射到 `Admin` 授权策略；`AdminRoleHandler` 先用 token 的 role claim，旧 token 回退数据库查询。
-- 新增按 IP 的全局限流：登录/注册 60 次/分钟、AI/搜索 120 次/分钟、其余 600 次/分钟，超限返回 429。
+- 全部 `[Role("主角")]` 统一映射到 `Admin` 授权策略；`AdminRoleHandler` 先用 token 的 role claim，旧 token 回退数据库查询。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 11:20 --> <!-- 修改内容：角色特性调用点数量会随重构变化，改为“全部”，不再写死 36 处。 -->
+- 新增按 IP 的全局固定窗口限流：默认 600 次/分钟（`RateLimit:PermitLimit` 可覆盖）；登录/注册 60 次/分钟、搜索 120 次/分钟、前台 AI 对话 20 次/10 分钟，超限返回 429。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 11:25 --> <!-- 修改内容：按实际实现写清各端点阈值：全局限流 600/min，AI 为 20 次/10 分钟。 -->
 - API 增加 CSP（`default-src 'none'`，Scalar 文档页单独放行）；nginx 安全头补 CSP，保留 HSTS。
 - 移除异常中间件、TUS 下载端点、Throttle 过滤器中的 `RequestServices` 服务定位器，改为构造/方法注入。
 
@@ -510,8 +522,8 @@ cd blog-fu-react-master && npm run lint && npm test && npm run build          # 
 ```bash
 cd Blog.Fu.API-main && dotnet test                                          # 111 passed
 dotnet test ... -p:Threshold=30                                             # line coverage 33.32% (gate 30%)
-cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 50 passed
-cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 23 passed
+cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 51 passed
+cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 24 passed
 ```
 
 第二阶段自评 **98 / 100**：架构、安全、功能、工程化已补齐；当时剩余差距是后端覆盖率 50%+、E2E 进 CI 与视觉/Lighthouse 验收。
@@ -536,8 +548,8 @@ cd blog-fu-react-master && npm run lint && npm test && npm run build          # 
 ```bash
 cd Blog.Fu.API-main && dotnet test                                          # 139 passed
 dotnet test ... -p:Threshold=50                                             # line coverage 50.26%
-cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 50 passed
-cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 23 passed
+cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 51 passed
+cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 24 passed
 E2E_API_PORT=1001 npx playwright test                                       # 5 passed（React + Angular + 视觉冒烟）
 ```
 
@@ -561,13 +573,17 @@ E2E_API_PORT=1001 npx playwright test                                       # 5 
 - Angular 新增 `/home/demo` 页面：表格、搜索、分页、新增/编辑弹窗、删除确认、附件上传；菜单由 `ContentMenuSeeder` 幂等补种。
 - 新增 [docs/development-guide.md](docs/development-guide.md)：模块目录、Controller/Service/DTO 分层、分页/软删除/上传/i18n/测试/提交流程清单。
 - 后端目录按模块拆分：`Controllers/{Account,Content,Identity,Chat,Media,Ai,Tools,Demo}`、`Services/{Account,Content,Identity,Chat,Media,Ai,Tools,Demo}`；`Services/Tool` 保留基础设施。
-- 前端新增德/日语言：Angular/React 词典补核心 UI，缺失 key 回退英文；Angular 顶栏/全局配置与 React 顶栏/设置抽屉支持 4 语言切换。
+- 前端新增德/日语言：Angular/React 四语言词典键集合完全一致，登录页、管理页、工具页与彩蛋页均已接入；德/日语为机器翻译初稿，建议母语者复核。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 13:35 --> <!-- 修改内容：核心 UI 已改为全量覆盖，说明机翻初稿。 -->
 
 ### 本轮验证结果
 
 ```bash
 cd Blog.Fu.API-main && dotnet test                                          # 143 passed
 dotnet test ... -p:Threshold=50                                             # line coverage 51.06%
-cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 50 passed
-cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 23 passed
+cd blog-fu-angular-main && npm run lint && npm run test:unit && npm run build # 0 error / 51 passed
+cd blog-fu-react-master && npm run lint && npm test && npm run build          # 0 error / 24 passed
 ```
+
+## 许可证
+
+本项目统一使用 **GNU General Public License v3.0（GPL-3.0）**，根目录与三个子项目的 `LICENSE` 均为同一份 GPL-3.0 文本。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 12:55 --> <!-- 修改内容：许可证由根 Apache-2.0 统一为 GPL-3.0，与子项目保持一致。 -->

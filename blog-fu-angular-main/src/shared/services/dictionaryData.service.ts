@@ -1,4 +1,4 @@
-﻿import { Injectable } from '@angular/core';
+﻿import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NzMessageService } from 'ng-zorro-antd/message';
@@ -19,23 +19,24 @@ import {
   isLoadingAndMessageAndError,
 } from 'src/shared/uilts/httpContextToken';
 import { MyValidators } from 'src/shared/uilts/myValidators';
+import { I18nService } from 'src/shared/i18n/i18n.service';
 import { Observable, map } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
 export class DictionaryDataService {
-  public autoTips: Record<string, Record<string, string>> = {
-    'zh-cn': {
-      required: '必填项',
-      checkNumber: '必须为数字',
-    },
-    en: {
-      required: 'Input is required',
-    },
-    default: {
-      email: '邮箱格式不正确/The input is not valid email',
-    },
-  };
+  // 修改人：fgz 修改时间：2026-12-08 13:30
+  // 修改内容：校验提示原来写死中英文，改为按当前界面语言返回。
+  public get autoTips(): Record<string, Record<string, string>> {
+    return {
+      default: {
+        required: this.i18n.t('dictionary.required'),
+        checkNumber: this.i18n.t('dictionary.number'),
+        email: this.i18n.t('dictionary.email'),
+      },
+    };
+  }
+  private readonly i18n = inject(I18nService);
   public form!: FormGroup;
   public searchValue = STRING_EMPTY;
   // 修改人：fgz 修改时间：2026-12-05 17:51
@@ -129,7 +130,7 @@ export class DictionaryDataService {
   };
   public batchDeleteData = (): void => {
     if (this.keys.length == 0) {
-      this.message.warning('请选择需要删除的数据');
+      this.message.warning(this.i18n.t('dictionary.selectToDelete'));
       return;
     }
     this.http
@@ -150,7 +151,7 @@ export class DictionaryDataService {
   };
   public copyID = (data: NzFormatEmitEvent): void => {
     copyText(data.node?.key ?? '');
-    this.message.success('复制ID成功');
+    this.message.success(this.i18n.t('dictionary.copySuccess'));
   };
   public queryDataDictionaryFindIDByName = (
     name: string

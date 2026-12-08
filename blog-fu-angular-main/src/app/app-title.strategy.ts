@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
+import { I18nService } from 'src/shared/i18n/i18n.service';
 
 // 新增人：fgz
 // 新增时间：2026-12-07 12:36
@@ -8,26 +9,32 @@ import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 //           这里按 URL 前缀生成“页面名 | Blog.Fu”，便于多标签页与浏览器历史识别。
 @Injectable({ providedIn: 'root' })
 export class AppTitleStrategy extends TitleStrategy {
+  // 修改人：fgz 修改时间：2026-12-08 13:30
+  // 修改内容：标题改为 i18n key，按当前界面语言生成，避免切换语言后标题仍是中文。
   private static readonly Titles: ReadonlyArray<readonly [string, string]> = [
-    ['/home/analytics', '数据洞察'],
-    ['/home/dataLab', '数据实验室'],
-    ['/home/demo', '功能演示'],
-    ['/home/aiSetting', 'AI 设置'],
-    ['/home/userManage', '用户管理'],
-    ['/home/permissions', '权限管理'],
-    ['/home/role', '角色管理'],
-    ['/home/article', '文章管理'],
-    ['/home/comment', '评论管理'],
-    ['/home/diary', '日记管理'],
-    ['/home/recycle', '回收站'],
-    ['/home/dictionaryData', '字典管理'],
-    ['/home/log', '系统日志'],
-    ['/home/welcome', '仪表盘'],
-    ['/home', '后台管理'],
-    ['/index', '登录'],
+    ['/home/analytics', 'menu.analytics'],
+    ['/home/dataLab', 'menu.dataLab'],
+    ['/home/demo', 'menu.demo'],
+    ['/home/aiSetting', 'menu.aiSetting'],
+    ['/home/userManage', 'menu.userManage'],
+    ['/home/permissions', 'menu.permissions'],
+    ['/home/role', 'menu.role'],
+    ['/home/article', 'menu.article'],
+    ['/home/comment', 'menu.comment'],
+    ['/home/diary', 'menu.diary'],
+    ['/home/recycle', 'menu.recycle'],
+    ['/home/dictionaryData', 'menu.dictionaryData'],
+    ['/home/log', 'menu.log'],
+    ['/home/welcome', 'menu.welcome'],
+    ['/home', 'appTitle.admin'],
+    ['/index', 'login.loginTab'],
   ];
 
-  public constructor(private readonly documentTitle: Title) {
+  public constructor(
+    private readonly documentTitle: Title,
+    // 修改人：fgz 修改时间：2026-12-08 13:30 修改内容：改为构造函数注入，便于单测直接实例化。
+    private readonly i18n: I18nService
+  ) {
     super();
   }
 
@@ -36,6 +43,7 @@ export class AppTitleStrategy extends TitleStrategy {
     const matched = AppTitleStrategy.Titles.find(
       ([prefix]) => path === prefix || path.startsWith(`${prefix}/`)
     );
-    this.documentTitle.setTitle(`${matched?.[1] ?? '后台管理'} | Blog.Fu`);
+    const pageTitle = this.i18n.t(matched?.[1] ?? 'appTitle.admin');
+    this.documentTitle.setTitle(`${pageTitle} | Blog.Fu`);
   }
 }

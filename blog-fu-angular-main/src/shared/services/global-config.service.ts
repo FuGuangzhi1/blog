@@ -227,7 +227,13 @@ export class GlobalConfigService {
       sidebarCollapsed: !!config.sidebarCollapsed,
       showBreadcrumb: !!config.showBreadcrumb,
       showTabs: !!config.showTabs,
-      lang: config.lang === 'en' ? 'en' : 'zh',
+      // 修改人：fgz
+      // 修改时间：2026-12-08 10:30
+      // 修改内容：语言校验改为完整白名单 zh/en/de/ja，仅非法值回退中文；
+      //           原来只放行 en，导致已保存配置时 de/ja 被重置为中文。
+      lang: (['zh', 'en', 'de', 'ja'] as Lang[]).includes(config.lang)
+        ? config.lang
+        : DEFAULT_GLOBAL_CONFIG.lang,
       pageSize: pageSizes.includes(Number(config.pageSize))
         ? Number(config.pageSize)
         : DEFAULT_GLOBAL_CONFIG.pageSize,

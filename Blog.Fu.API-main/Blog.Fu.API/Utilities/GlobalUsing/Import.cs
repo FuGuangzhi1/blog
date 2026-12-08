@@ -4,6 +4,7 @@ global using Blog.Fu.API.Services.Tool;
 global using Blog.Fu.API.Utilities.AutoApi;
 global using Blog.Fu.API.Utilities.Extensions;
 global using Blog.Fu.API.Utilities.Internal;
+global using Blog.Fu.API.ViewModels;
 global using Blog.Fu.Common.Extensions;
 global using Blog.Fu.Common.Helper.GuidTool;
 global using Blog.Fu.Common.Helper.Linq;
@@ -28,6 +29,6 @@ global using System.Text.Encodings.Web;
 global using System.Text.Json;
 global using System.Text.Unicode;
 
-global using static Blog.Fu.Entities.ViewModels.AJAXResult;
+global using static Blog.Fu.API.ViewModels.AJAXResult;
 
 global using Extensions = Blog.Fu.API.Utilities.Extensions.Extensions;

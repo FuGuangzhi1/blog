@@ -1,4 +1,5 @@
 import { BASE_URL } from "../config/APIURL";
+import { translate } from "../i18n/I18nContext";
 import { getAccessToken } from "./authStorage";
 import {
   HttpClient,
@@ -27,6 +28,9 @@ import { message } from "antd";
 // 修改时间：2026-12-05 17:51
 // 修改内容：拦截器参数由 any 改为 HttpRequest/HttpHandler 真实类型；
 //           同时把 clone 选项里的 Headers 修正为 headers，原来大写 H 不生效，上传请求实际没带 AccessToken。
+// 修改人：fgz
+// 修改时间：2026-12-08 13:30
+// 修改内容：超时、网络故障与 404 提示改用 i18n 文案。
 const authInterceptor: HttpInterceptor = {
   intercept(
     request: HttpRequest<unknown>,
@@ -90,11 +94,11 @@ const error = (
     };
     reader.readAsText(errorInfo?.error);
   } else if (errorInfo instanceof TimeoutError) {
-    message.error("请求超时");
+    message.error(translate("error.timeout"));
   } else if (errorInfo.status === 0) {
-    message.error("网络故障，或者后台服务器崩溃");
+    message.error(translate("error.networkDown"));
   } else if (errorInfo.status === 404) {
-    message.error("后端API地址迁移或者前端调用地址写错");
+    message.error(translate("error.apiPath"));
   } else {
     result = errorInfo.error as ResponseResult<unknown> | null;
     if (result?.message) {

@@ -18,12 +18,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- 修改人：fgz 修改时间：2026-12-04 10:40 -->
-    <!-- 修改内容：删除 ASP.NET Core 2.2 的 MVC 包，IActionResult/ObjectResult 改由 .NET 10 共享框架提供。 -->
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
-  </ItemGroup>
-
-  <ItemGroup>
     <!-- 修改人：fgz 修改时间：2026-12-07 11:10 修改内容：Entities 只依赖最低层 Primitives，删除对 Common 的反向依赖。 -->
     <ProjectReference Include="..\Blog.Fu.Primitives\Blog.Fu.Primitives.csproj" />
   </ItemGroup>

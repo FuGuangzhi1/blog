@@ -66,7 +66,11 @@ function StoryCard({
 }) {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const open = (): void => navigate(`/blog?articleId=${article.id}`);
+  // 修改人：fgz
+  // 修改时间：2026-12-08 10:30
+  // 修改内容：文章卡改为跳转独立详情路由 /blog/:id，与 Route.tsx 的 blog/:id 匹配，
+  //           原 /blog?articleId= 查询参数无法打开详情页。
+  const open = (): void => navigate(`/blog/${article.id}`);
 
   return (
     <article

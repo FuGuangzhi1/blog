@@ -7,12 +7,21 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   timeout: 30_000,
   expect: { timeout: 10_000 },
-  reporter: [['list']],
+  // 修改人：fgz
+  // 修改时间：2026-12-08 10:30
+  // 修改内容：增加 HTML 报告，CI 失败重试 1 次，保证上传的 playwright-report 真实存在。
+  reporter: [['list'], ['html', { open: 'never' }]],
+  retries: process.env.CI ? 1 : 0,
   use: {
     // 本地默认用系统 Edge；CI 安装 Playwright Chromium 后通过环境变量切换。
     channel: process.env.PLAYWRIGHT_CHANNEL || (process.env.CI ? undefined : 'msedge'),
     headless: true,
     ignoreHTTPSErrors: true,
+    // 修改人：fgz
+    // 修改时间：2026-12-08 10:30
+    // 修改内容：首次重试才记录 trace，截图只在失败时保留，减少 CI 产物体积。
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
   },
   projects: [
     {

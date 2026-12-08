@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-
-/// <summary>
+﻿/// <summary>
 /// 文件扩展
 /// </summary>
 /// 
@@ -104,17 +102,4 @@ public static partial class Extensions
         return Path.GetExtension(path);
     }
 
-    public static byte[] FileToBytes(this IFormFile fileData)
-    {
-        using Stream inputStream = fileData.OpenReadStream();
-        if (inputStream is not MemoryStream memoryStream)
-        {
-            memoryStream = new MemoryStream();
-            inputStream.CopyTo(memoryStream);
-        }
-        using (memoryStream)
-        {
-            return memoryStream.ToArray();
-        }
-    }
 }

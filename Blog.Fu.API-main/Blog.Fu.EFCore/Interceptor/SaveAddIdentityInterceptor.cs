@@ -2,27 +2,21 @@
 using Blog.Fu.Common.Helper.GuidTool;
 using Blog.Fu.Common.Helper.Linq;
 using Blog.Fu.Entities.DomainModels;
-using Blog.Fu.Entities.DomainModels.Account;
 
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-
-using System.Security.Claims;
 
 namespace Blog.Fu.EFCore.Interceptor;
 /// <summary>
 /// 保存过滤器
 /// </summary>
+// 修改人：fgz
+// 修改时间：2026-12-08 12:45
+// 修改内容：改为依赖 IAuditUserContext，移除对 Microsoft.AspNetCore.Http/IHttpContextAccessor
+//           的直接依赖，使 EFCore 基础设施层不再绑定 Web 框架。
 public class SaveAddIdentityInterceptor(
-    IHttpContextAccessor httpContextAccessor) : SaveChangesInterceptor
+    IAuditUserContext auditUserContext) : SaveChangesInterceptor
 {
-    // 修改人：fgz
-    // 修改时间：2026-12-04 11:38
-    // 修改内容：启动阶段/后台任务没有 HttpContext，原实现构造时直接抛 ArgumentNullException，
-    //           导致启动期种子数据无法落库；改为允许为空，按匿名用户记录。
-    private HttpContext? HttpContext => httpContextAccessor?.HttpContext;
-
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
                                                                           InterceptionResult<int> result,
                                                                           CancellationToken cancellationToken = default)
@@ -31,9 +25,18 @@ public class SaveAddIdentityInterceptor(
         return base.SavingChangesAsync(eventData, result, cancellationToken);
     }
 
-    public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
+    // 新增人：fgz
+    // 新增时间：2026-12-08 11:05
+    // 新增内容：补上同步 SaveChanges 的拦截；原实现只在 SavedChanges（已经落库之后）执行审计，
+    //           同步保存路径完全不会写入审计字段。
+    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
         ApplyAudit(eventData);
+        return base.SavingChanges(eventData, result);
+    }
+
+    public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
+    {
         return base.SavedChanges(eventData, result);
     }
 
@@ -43,9 +46,8 @@ public class SaveAddIdentityInterceptor(
     //           token 里不再默认携带完整 User JSON。
     private void ApplyAudit(DbContextEventData eventData)
     {
-        IEnumerable<Claim> claims = HttpContext?.User.Claims ?? [];
-        Guid? userId = GetUserId(claims);
-        string? userName = GetUserName(claims);
+        Guid? userId = auditUserContext.UserId;
+        string? userName = auditUserContext.UserName;
 
         eventData.Context!.ChangeTracker.Entries()
              .MyForEach(delegate (EntityEntry e)
@@ -75,25 +77,5 @@ public class SaveAddIdentityInterceptor(
                      }
                  }
              });
-    }
-
-    private static Guid? GetUserId(IEnumerable<Claim> claims)
-    {
-        string? subject = claims.FirstOrDefault(x => x.Type == "sub")?.Value
-            ?? claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier)?.Value;
-        if (Guid.TryParse(subject, out Guid id))
-        {
-            return id;
-        }
-
-        string? legacy = claims.FirstOrDefault(x => x.Type == "User")?.Value;
-        return legacy?.ToObject<User>()?.ID;
-    }
-
-    private static string? GetUserName(IEnumerable<Claim> claims)
-    {
-        return claims.FirstOrDefault(x => x.Type == "name")?.Value
-            ?? claims.FirstOrDefault(x => x.Type == ClaimTypes.Name)?.Value
-            ?? claims.FirstOrDefault(x => x.Type == "User")?.Value?.ToObject<User>()?.Name;
     }
 }

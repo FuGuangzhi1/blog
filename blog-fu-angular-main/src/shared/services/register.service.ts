@@ -1,14 +1,17 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { ResponseResult } from 'src/shared/uilts/entities';
 import { debounceTime, finalize } from 'rxjs';
 import { isError } from '../uilts/httpContextToken';
+import { I18nService } from '../i18n/i18n.service';
 @Injectable({
   providedIn: 'root',
 })
 export class RegisterService {
+  // 新增人：fgz 新增时间：2026-12-08 13:30 新增内容：注册提示按当前界面语言显示。
+  private readonly i18n = inject(I18nService);
   public isLoding: boolean = false;
   public constructor(
     private http: HttpClient,
@@ -23,9 +26,7 @@ export class RegisterService {
       })
       .pipe(finalize(() => (this.isLoding = false)))
       .subscribe(({ data }) => {
-        this.message.success(
-          `获得账号：${data.account},亲，也可以用邮箱登录哦`
-        );
+        this.message.success(this.i18n.t('register.created').replace('{0}', data.account));
       });
   };
   public getCode = (email: string) => {
@@ -44,7 +45,7 @@ export class RegisterService {
           this.message.success(message);
         });
     } else {
-      this.message.warning('请输入邮箱或者邮箱格式不正确');
+      this.message.warning(this.i18n.t('register.emailInvalid'));
     }
   };
 }

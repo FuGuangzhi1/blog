@@ -4,7 +4,8 @@ import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { ResponseResult } from '../uilts/entities';
 import { getAuthToken } from '../uilts/auth';
-import { isError } from '../uilts/httpContextToken';
+import { I18nService } from '../i18n/i18n.service';
+import { isErrorSilent } from '../uilts/httpContextToken';
 
 // 新增人：fgz
 // 新增时间：2026-12-05 09:40
@@ -54,20 +55,32 @@ export interface AiStreamOptions {
 @Injectable({ providedIn: 'root' })
 export class AiService {
   private readonly http = inject(HttpClient);
+  // 新增人：fgz 新增时间：2026-12-08 13:30 新增内容：流式对话失败提示接入 i18n。
+  private readonly i18n = inject(I18nService);
 
+  // 修改人：fgz
+  // 修改时间：2026-12-08 10:30
+  // 修改内容：AI 设置页用页面内 nz-alert 展示错误，这里改用 isErrorSilent，
+  //           避免拦截器 toast 与页面提示同一次失败出现两条。
   public getSetting(): Observable<ResponseResult<AiSettingView>> {
-    return this.http.get<ResponseResult<AiSettingView>>('aiSetting/getSetting', { ...isError });
+    return this.http.get<ResponseResult<AiSettingView>>('aiSetting/getSetting', { ...isErrorSilent });
   }
 
+  // 修改人：fgz
+  // 修改时间：2026-12-08 10:30
+  // 修改内容：同 getSetting，错误由页面内 nz-alert 展示，不再叠加拦截器 toast。
   public saveSetting(input: AiSettingInput): Observable<ResponseResult<boolean>> {
-    return this.http.post<ResponseResult<boolean>>('aiSetting/saveSetting', input, { ...isError });
+    return this.http.post<ResponseResult<boolean>>('aiSetting/saveSetting', input, { ...isErrorSilent });
   }
 
+  // 修改人：fgz
+  // 修改时间：2026-12-08 10:30
+  // 修改内容：同 getSetting，连接测试失败由页面内 nz-alert 展示，不再叠加拦截器 toast。
   public testConnection(): Observable<ResponseResult<{ latencyMs: number; reply: string }>> {
     return this.http.post<ResponseResult<{ latencyMs: number; reply: string }>>(
       'aiSetting/testConnection',
       {},
-      { ...isError }
+      { ...isErrorSilent }
     );
   }
 
@@ -96,7 +109,7 @@ export class AiService {
 
     if (!response.ok) {
       const text = await response.text().catch(() => '');
-      let message = `AI 请求失败（${response.status}）`;
+      let message = this.i18n.t('aiAssistant.statusFailed').replace('{0}', String(response.status));
       try {
         const parsed = JSON.parse(text) as { message?: string };
         if (parsed?.message) message = parsed.message;
@@ -109,7 +122,7 @@ export class AiService {
 
     const reader = response.body?.getReader();
     if (!reader) {
-      options.onError('浏览器不支持流式响应');
+      options.onError(this.i18n.t('aiAssistant.streamUnsupported'));
       return;
     }
 

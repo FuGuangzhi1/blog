@@ -11,10 +11,7 @@
 /**
  * To prevent a bubble
  */
-@Directive({
-  standalone: false,
-  selector: '[click.Stop]',
-})
+@Directive({ selector: '[click.Stop]', })
 export class ClickStopDirective implements OnInit, OnDestroy {
   constructor(private element: ElementRef, private renderer: Renderer2) {}
   @Output('click.Stop')

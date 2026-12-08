@@ -1,3 +1,8 @@
+import { translate } from "../i18n/I18nContext";
+
+// 修改人：fgz
+// 修改时间：2026-12-08 13:30
+// 修改内容：下载完成的返回值改用 i18n 文案。
 function dataURLtoBlob(dataurl: string) {
     const arr = dataurl.split(',')
     const mime = arr[0].match(/:(.*?);/)![1]
@@ -64,7 +69,7 @@ export const bolbUploadAsync = (content: BlobPart, fileName: string) =>
             a.download = fileName;
             a.click();
             window.URL.revokeObjectURL(url);
-            resolve('下载成功')
+            resolve(translate('file.downloadSuccess'))
         }
         catch (error) {
             reject(error)

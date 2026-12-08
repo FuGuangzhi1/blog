@@ -3,6 +3,11 @@ using Blog.Fu.Entities.DtoModels.Site;
 
 namespace Blog.Fu.API.Services.API;
 [NonController]
+// 修改人：fgz
+// 修改时间：2026-12-08 11:15
+// 修改内容：移除本类上不会执行的 MVC 过滤器特性（Role/Anonymity/Throttle/FileSize/FileFormat）：
+//           这些特性只对控制器 Action 生效，标在 [NonController] 服务/SystemController 上无效，
+//           实际鉴权与限流由对应 *ApiController 上的特性承担。
 
 // 新增人：fgz
 // 新增时间：2026-12-04 11:18
@@ -19,7 +24,6 @@ public sealed class AuthorService(BlogDBContext dBContext) : IAutoApi
     /// </summary>
     /// <param name="id">作者用户 ID</param>
     /// <returns></returns>
-    [Anonymity]
     public async Task<IActionResult> GetAuthorProfileAsync(Guid id)
     {
         if (id == Guid.Empty)
@@ -59,7 +63,6 @@ public sealed class AuthorService(BlogDBContext dBContext) : IAutoApi
     /// </summary>
     /// <param name="size">返回数量</param>
     /// <returns></returns>
-    [Anonymity]
     public async Task<IActionResult> GetAuthorListAsync(int size = 20)
     {
         size = Math.Clamp(size, 1, 50);

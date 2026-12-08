@@ -29,6 +29,7 @@ COPY --from=build /app/publish ./
 
 # 数据库、头像、图库、视频、临时文件目录统一创建并交给非 root 用户
 RUN mkdir -p /app/data \
+        /app/App_Data/tusfiles \
         /app/wwwroot/avatar \
         /app/wwwroot/picture \
         /app/wwwroot/video \

@@ -6,15 +6,46 @@ import {
   ThemeMode,
 } from 'src/shared/services/global-config.service';
 import { I18nService } from 'src/shared/i18n/i18n.service';
+import { NzDrawerComponent, NzDrawerContentDirective } from 'ng-zorro-antd/drawer';
+import { NgFor } from '@angular/common';
+import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { NzWaveDirective } from 'ng-zorro-antd/core/wave';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NzSwitchComponent } from 'ng-zorro-antd/switch';
+import { FormsModule } from '@angular/forms';
+import { NzDividerComponent } from 'ng-zorro-antd/divider';
+import { NzSelectComponent, NzOptionComponent } from 'ng-zorro-antd/select';
+import { NzInputNumberComponent } from 'ng-zorro-antd/input-number';
+import { NzPopconfirmDirective } from 'ng-zorro-antd/popconfirm';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 
 // 新增人：fgz
 // 新增时间：2026-12-04 14:20
 // 新增内容：全局配置抽屉。主题模式、主题色、紧凑模式、布局偏好、语言、分页、超时与配置导入导出。
 @Component({
-  standalone: false,
-  selector: 'app-global-config',
-  templateUrl: './global-config.component.html',
-  styleUrls: ['./global-config.component.scss'],
+    selector: 'app-global-config',
+    templateUrl: './global-config.component.html',
+    styleUrls: ['./global-config.component.scss'],
+    imports: [
+        NzDrawerComponent,
+        NzDrawerContentDirective,
+        NgFor,
+        NzSpaceCompactItemDirective,
+        NzButtonComponent,
+        NzWaveDirective,
+        ɵNzTransitionPatchDirective,
+        NzIconDirective,
+        NzSwitchComponent,
+        FormsModule,
+        NzDividerComponent,
+        NzSelectComponent,
+        NzOptionComponent,
+        NzInputNumberComponent,
+        NzPopconfirmDirective,
+        TranslatePipe,
+    ],
 })
 export class GlobalConfigComponent {
   public readonly globalConfig = inject(GlobalConfigService);

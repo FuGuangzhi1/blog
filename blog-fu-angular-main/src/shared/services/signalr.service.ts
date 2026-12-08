@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {
   HubConnection,
   HubConnectionBuilder,
@@ -6,12 +6,15 @@ import {
   LogLevel,
 } from '@microsoft/signalr';
 import { SignalROptions } from '../uilts/entities';
+import { I18nService } from '../i18n/i18n.service';
 
 
 @Injectable({
   providedIn: 'root',
 })
 export class SignalrService {
+  // 新增人：fgz 新增时间：2026-12-08 13:30 新增内容：抛给页面的错误按当前语言显示（控制台日志保持原文）。
+  private readonly i18n = inject(I18nService);
   private connection?: HubConnection;
 
   // 新增人：fgz
@@ -115,7 +118,7 @@ export class SignalrService {
   ): Promise<T | null> {
     if (!this.connection) {
       console.error('请先实例化SignalR');
-      throw new Error('请先实例化SignalR');
+      throw new Error(this.i18n.t('error.signalrNotReady'));
     }
     await this.start();
     return this.connection.invoke<T>(methodName, ...args);

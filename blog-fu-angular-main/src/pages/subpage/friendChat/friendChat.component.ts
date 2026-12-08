@@ -7,6 +7,19 @@ import { SignalrService } from 'src/shared/services/signalr.service';
 import { SignalROptions } from 'src/shared/uilts/entities';
 import { environment } from 'src/environments/environment';
 import { getAuthToken, getCurrentUser } from 'src/shared/uilts/auth';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
+import { NzInputGroupComponent, NzInputGroupWhitSuffixOrPrefixDirective, NzInputDirective } from 'ng-zorro-antd/input';
+import { FormsModule } from '@angular/forms';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NzSpinComponent } from 'ng-zorro-antd/spin';
+import { NgFor, NgIf, DatePipe } from '@angular/common';
+import { NzAvatarComponent } from 'ng-zorro-antd/avatar';
+import { NzBadgeComponent } from 'ng-zorro-antd/badge';
+import { NzEmptyComponent } from 'ng-zorro-antd/empty';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { NzWaveDirective } from 'ng-zorro-antd/core/wave';
+import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 
 // 新增人：fgz
 // 新增时间：2026-12-04 12:06
@@ -34,10 +47,28 @@ interface PrivateMessage {
 }
 
 @Component({
-  standalone: false,
-  selector: 'app-friendChat',
-  templateUrl: './friendChat.component.html',
-  styleUrls: ['./friendChat.component.scss'],
+    selector: 'app-friendChat',
+    templateUrl: './friendChat.component.html',
+    styleUrls: ['./friendChat.component.scss'],
+    imports: [
+        ɵNzTransitionPatchDirective,
+        NzSpaceCompactItemDirective,
+        NzInputGroupComponent,
+        NzInputGroupWhitSuffixOrPrefixDirective,
+        NzInputDirective,
+        FormsModule,
+        NzIconDirective,
+        NzSpinComponent,
+        NgFor,
+        NzAvatarComponent,
+        NgIf,
+        NzBadgeComponent,
+        NzEmptyComponent,
+        NzButtonComponent,
+        NzWaveDirective,
+        DatePipe,
+        TranslatePipe,
+    ],
 })
 export class FriendChatComponent implements OnInit, OnDestroy {
   @ViewChild('messageList') private messageList?: ElementRef<HTMLElement>;
@@ -45,6 +76,10 @@ export class FriendChatComponent implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly signalr = inject(SignalrService);
   private readonly zone = inject(NgZone);
+  // 新增人：fgz
+  // 新增时间：2026-12-08 10:30
+  // 新增内容：消息请求序号，只采用最新一次请求的响应，避免快速切换会话时旧响应覆盖新数据。
+  private messagesSeq = 0;
 
   public readonly currentUser = getCurrentUser();
   public users: ChatUser[] = [];
@@ -125,19 +160,40 @@ export class FriendChatComponent implements OnInit, OnDestroy {
     if (!this.selectedUserId) {
       return;
     }
+    // 修改人：fgz
+    // 修改时间：2026-12-08 10:30
+    // 修改内容：记录本次会话目标与递增序号，响应回来时只应用仍属于当前会话的最新请求。
+    const userId = this.selectedUserId;
+    const seq = ++this.messagesSeq;
     this.loading = true;
     this.http
       .get<ResponseResult<PrivateMessage[]>>('chat/getPrivateMessages', {
         params: { userID: this.selectedUserId, page: 1, size: 100 },
         ...isError,
       })
-      .pipe(finalize(() => (this.loading = false)))
+      .pipe(
+        finalize(() => {
+          // 旧请求结束时不能关闭新请求的 loading
+          if (seq === this.messagesSeq) {
+            this.loading = false;
+          }
+        })
+      )
       .subscribe({
         next: ({ data }) => {
+          // 已切换到其他会话或已有更新的请求，直接丢弃旧响应
+          if (seq !== this.messagesSeq || userId !== this.selectedUserId) {
+            return;
+          }
           this.messages = data ?? [];
           this.scrollToBottom();
         },
-        error: () => (this.messages = []),
+        error: () => {
+          if (seq !== this.messagesSeq || userId !== this.selectedUserId) {
+            return;
+          }
+          this.messages = [];
+        },
       });
   }
 

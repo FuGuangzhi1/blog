@@ -16,8 +16,7 @@ npm start
 npm run startProxy
 ```
 
-接口地址在 `src/environments/environment*.ts` 中配置，默认指向 `http://localhost:1000/api/`。
-生产构建请改为 HTTPS 地址，并把后端 `Cors__AllowedOrigins__0` 配成前端域名。
+接口地址在 `src/environments/environment*.ts` 中配置：开发环境指向 `http://localhost:1000/api/`，生产环境（`environment.prod.ts`）使用同源 `/api/`，由 Nginx/IIS 把 `/api` 反向代理到 API；如需独立 API 域名，再改为 HTTPS 地址，并把后端 `Cors__AllowedOrigins__0` 配成前端域名。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 10:30 --> <!-- 修改内容：原文要求生产构建改为 HTTPS 地址，实际 environment.prod.ts 已使用同源 /api/，改为同源说明。 -->
 
 # 博客案例地址
 

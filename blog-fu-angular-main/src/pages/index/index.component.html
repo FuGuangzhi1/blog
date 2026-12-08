@@ -1,6 +1,5 @@
-<!-- 修改人：fgz 修改时间：2026-12-04 18:10
-     修改内容：登录页重做。左侧深色品牌区 + 右侧浅色玻璃卡片，补充响应式与移动端品牌头；
-     保留原有登录/注册表单校验、验证码刷新、记住账号等全部逻辑。 -->
+<!-- 修改人：fgz 修改时间：2026-12-08 13:30
+     修改内容：登录页全部硬编码中文接入 i18n，并新增中/英/德/日语言切换（未登录可用）。 -->
 <div id="app">
   <div class="auth-shell">
     <aside class="brand-panel">
@@ -16,45 +15,54 @@
 
       <div class="brand-copy">
         <span class="eyebrow"><i></i> PERSONAL PUBLISHING SYSTEM</span>
-        <h1>把灵感，<br /><em>沉淀成作品。</em></h1>
-        <p>
-          文章、评论、日记与影像，收拢在一处安静而高效的后台。
-          专注创作，其余交给系统。
-        </p>
+        <h1>{{ 'login.heroTitleA' | t }}<br /><em>{{ 'login.heroTitleB' | t }}</em></h1>
+        <p>{{ 'login.heroDesc' | t }}</p>
       </div>
 
       <ul class="feature-list">
         <li>
           <span class="feature-icon"><span nz-icon nzType="file-text" nzTheme="outline"></span></span>
           <span class="feature-copy">
-            <strong>内容管理</strong>
-            <small>文章 · 日记 · 分类归档</small>
+            <strong>{{ 'login.featureContentTitle' | t }}</strong>
+            <small>{{ 'login.featureContentDesc' | t }}</small>
           </span>
         </li>
         <li>
           <span class="feature-icon"><span nz-icon nzType="message" nzTheme="outline"></span></span>
           <span class="feature-copy">
-            <strong>互动与社区</strong>
-            <small>评论 · 私信 · 用户角色</small>
+            <strong>{{ 'login.featureSocialTitle' | t }}</strong>
+            <small>{{ 'login.featureSocialDesc' | t }}</small>
           </span>
         </li>
         <li>
           <span class="feature-icon"><span nz-icon nzType="picture" nzTheme="outline"></span></span>
           <span class="feature-copy">
-            <strong>素材与数据</strong>
-            <small>图库 · 视频 · 内容看板</small>
+            <strong>{{ 'login.featureMediaTitle' | t }}</strong>
+            <small>{{ 'login.featureMediaDesc' | t }}</small>
           </span>
         </li>
       </ul>
 
       <footer class="brand-foot">
-        <span class="status"><i></i> 系统运行正常</span>
-        <span class="brand-quote">“写下去，时间会给出答案。”</span>
+        <span class="status"><i></i> {{ 'login.statusOk' | t }}</span>
+        <span class="brand-quote">{{ 'login.quote' | t }}</span>
       </footer>
     </aside>
 
     <main class="form-panel">
       <div class="form-wrap">
+        <!-- 新增人：fgz 新增时间：2026-12-08 13:30 新增内容：登录页语言切换，未登录也可切换界面语言 -->
+        <div class="login-lang" role="group" [attr.aria-label]="'login.switchLanguage' | t">
+          <button
+            *ngFor="let item of languages"
+            type="button"
+            [class.active]="i18n.lang() === item.code"
+            [attr.aria-pressed]="i18n.lang() === item.code"
+            (click)="switchLang(item.code)">
+            {{ item.label }}
+          </button>
+        </div>
+
         <div class="mobile-brand">
           <span class="brand-mark">F<span class="brand-dot"></span></span>
           <span class="brand-text">
@@ -66,22 +74,20 @@
         <section class="auth-card">
           <div class="auth-head">
             <span class="auth-kicker"><i></i> ADMIN CONSOLE</span>
-            <h2>{{ isLogin ? '欢迎回来' : '创建你的账号' }}</h2>
+            <h2>{{ (isLogin ? 'login.welcomeBack' : 'login.createAccount') | t }}</h2>
             <p>
-              {{ isLogin
-                ? '登录后继续管理你的内容与世界。'
-                : '注册后即可开始记录、发布与分享。' }}
+              {{ (isLogin ? 'login.welcomeBackDesc' : 'login.createAccountDesc') | t }}
             </p>
           </div>
 
-          <div class="mode-switch" role="tablist" aria-label="登录或注册">
+          <div class="mode-switch" role="tablist" [attr.aria-label]="'login.tabListAria' | t">
             <button
               type="button"
               role="tab"
               [attr.aria-selected]="isLogin"
               [class.is-active]="isLogin"
               (click)="isLogin = true">
-              登录
+              {{ 'login.loginTab' | t }}
             </button>
             <button
               type="button"
@@ -89,7 +95,7 @@
               [attr.aria-selected]="!isLogin"
               [class.is-active]="!isLogin"
               (click)="isLogin = false">
-              注册
+              {{ 'login.registerTab' | t }}
             </button>
           </div>
 
@@ -109,18 +115,18 @@
                     type="text"
                     nz-input
                     autocomplete="username"
-                    placeholder="账号 / 邮箱"
+                    [placeholder]="'login.accountPlaceholder' | t"
                     formControlName="emailOrAccount" />
                 </nz-input-group>
                 <ng-template #prefixUser>
                   <span nz-icon nzType="user" nzTheme="outline"></span>
                 </ng-template>
                 <ng-template #emailOrAccountErrorTpl let-control>
-                  <ng-container *ngIf="control.hasError('required')">请输入账号/邮箱</ng-container>
-                  <ng-container *ngIf="control.hasError('checkBlank')">邮箱或账号不能有空格</ng-container>
-                  <ng-container *ngIf="control.hasError('minlength')">邮箱或账号太短了</ng-container>
-                  <ng-container *ngIf="control.hasError('maxlength')">邮箱或账号太长了</ng-container>
-                  <ng-container *ngIf="control.hasError('checkEmailOrAccount')">邮箱格式或账号不对</ng-container>
+                  <ng-container *ngIf="control.hasError('required')">{{ 'login.accountRequired' | t }}</ng-container>
+                  <ng-container *ngIf="control.hasError('checkBlank')">{{ 'login.accountBlank' | t }}</ng-container>
+                  <ng-container *ngIf="control.hasError('minlength')">{{ 'login.accountTooShort' | t }}</ng-container>
+                  <ng-container *ngIf="control.hasError('maxlength')">{{ 'login.accountTooLong' | t }}</ng-container>
+                  <ng-container *ngIf="control.hasError('checkEmailOrAccount')">{{ 'login.accountInvalid' | t }}</ng-container>
                 </ng-template>
               </nz-form-control>
             </nz-form-item>
@@ -135,7 +141,7 @@
                     [type]="loginService.passwordVisible ? 'text' : 'password'"
                     nz-input
                     autocomplete="current-password"
-                    placeholder="密码"
+                    [placeholder]="'login.passwordPlaceholder' | t"
                     formControlName="password" />
                 </nz-input-group>
                 <ng-template #prefixLock>
@@ -152,10 +158,10 @@
                     (keydown.enter)="loginService.passwordVisible = !loginService.passwordVisible"></span>
                 </ng-template>
                 <ng-template #passwordErrorTpl let-control>
-                  <ng-container *ngIf="control.hasError('required')">请输入密码</ng-container>
-                  <ng-container *ngIf="control.hasError('checkBlank')">密码不能有空格</ng-container>
+                  <ng-container *ngIf="control.hasError('required')">{{ 'login.passwordRequired' | t }}</ng-container>
+                  <ng-container *ngIf="control.hasError('checkBlank')">{{ 'login.passwordBlank' | t }}</ng-container>
                   <ng-container *ngIf="control.hasError('checkPassword')">
-                    必须包含大小写字母和数字的组合，可使用特殊字符，长度 6-18 位
+                    {{ 'login.passwordRule' | t }}
                   </ng-container>
                 </ng-template>
               </nz-form-control>
@@ -170,26 +176,26 @@
                       nz-input
                       autocomplete="off"
                       formControlName="verificationCode"
-                      placeholder="请输入右侧验证码" />
+                      [placeholder]="'login.captchaPlaceholder' | t" />
                   </nz-input-group>
                   <button
                     type="button"
                     class="captcha-box"
-                    title="点击刷新验证码"
+                    [title]="'login.captchaRefresh' | t"
                     (click)="getImgCode()">
                     <img
                       *ngIf="loginService.imgData()"
                       [src]="loginService.imgData()"
-                      alt="验证码" />
-                    <span *ngIf="!loginService.imgData()">获取验证码</span>
+                      [alt]="'login.captchaAlt' | t" />
+                    <span *ngIf="!loginService.imgData()">{{ 'login.captchaGet' | t }}</span>
                   </button>
                 </div>
                 <ng-template #prefixShield>
                   <span nz-icon nzType="safety-certificate" nzTheme="outline"></span>
                 </ng-template>
                 <ng-template #verificationCodeErrorTpl let-control>
-                  <ng-container *ngIf="control.hasError('checkBlank')">验证码不能有空格</ng-container>
-                  <ng-container *ngIf="control.hasError('required')">请输入验证码</ng-container>
+                  <ng-container *ngIf="control.hasError('checkBlank')">{{ 'login.captchaBlank' | t }}</ng-container>
+                  <ng-container *ngIf="control.hasError('required')">{{ 'login.captchaRequired' | t }}</ng-container>
                 </ng-template>
               </nz-form-control>
             </nz-form-item>
@@ -199,8 +205,8 @@
                    修改内容：nz-checkbox 的宿主 label 本身会渲染复选框，模板里没有独立 input，
                    规则无法识别这种组件用法，这里显式豁免并说明原因。 -->
               <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
-              <label nz-checkbox formControlName="rememberMe">记住账号</label>
-              <a class="link-muted" title="请联系管理员重置密码">忘记密码？</a>
+              <label nz-checkbox formControlName="rememberMe">{{ 'login.rememberMe' | t }}</label>
+              <a class="link-muted" [title]="'login.forgotTip' | t">{{ 'login.forgot' | t }}</a>
             </div>
 
             <button
@@ -210,15 +216,15 @@
               class="submit-btn"
               [disabled]="!loginForm.valid"
               [nzLoading]="loginService.isLoginOK">
-              <span>进入后台</span>
+              <span>{{ 'login.submit' | t }}</span>
               <span *ngIf="!loginService.isLoginOK" nz-icon nzType="arrow-right" nzTheme="outline"></span>
             </button>
 
             <div class="auth-switch">
-              还没有账号？
+              {{ 'login.noAccount' | t }}
               <a role="button" tabindex="0"
                 (click)="isLogin = false"
-                (keydown.enter)="isLogin = false">立即创建</a>
+                (keydown.enter)="isLogin = false">{{ 'login.createNow' | t }}</a>
             </div>
           </form>
 
@@ -235,7 +241,7 @@
                     nzSize="large"
                     nz-input
                     formControlName="email"
-                    placeholder="邮箱"
+                    [placeholder]="'login.emailPlaceholder' | t"
                     type="email"
                     autocomplete="email" />
                 </nz-input-group>
@@ -243,9 +249,9 @@
                   <span nz-icon nzType="mail" nzTheme="outline"></span>
                 </ng-template>
                 <ng-template #emailErrorTpl let-control>
-                  <ng-container *ngIf="control.hasError('email')">邮箱格式不对</ng-container>
-                  <ng-container *ngIf="control.hasError('checkBlank')">邮箱不能有空格</ng-container>
-                  <ng-container *ngIf="control.hasError('required')">请输入邮箱</ng-container>
+                  <ng-container *ngIf="control.hasError('email')">{{ 'login.emailInvalid' | t }}</ng-container>
+                  <ng-container *ngIf="control.hasError('checkBlank')">{{ 'login.emailBlank' | t }}</ng-container>
+                  <ng-container *ngIf="control.hasError('required')">{{ 'login.emailRequired' | t }}</ng-container>
                 </ng-template>
               </nz-form-control>
             </nz-form-item>
@@ -259,7 +265,7 @@
                       type="text"
                       nz-input
                       formControlName="verificationCode"
-                      placeholder="邮箱验证码"
+                      [placeholder]="'login.emailCodePlaceholder' | t"
                       autocomplete="one-time-code" />
                   </nz-input-group>
                   <button
@@ -267,15 +273,15 @@
                     nz-button
                     class="code-btn"
                     (click)="getEmailCode($event)">
-                    获取验证码
+                    {{ 'login.captchaGet' | t }}
                   </button>
                 </div>
                 <ng-template #prefixCode>
                   <span nz-icon nzType="safety-certificate" nzTheme="outline"></span>
                 </ng-template>
                 <ng-template #registerCodeErrorTpl let-control>
-                  <ng-container *ngIf="control.hasError('checkBlank')">验证码不能有空格</ng-container>
-                  <ng-container *ngIf="control.hasError('required')">请输入邮箱验证码</ng-container>
+                  <ng-container *ngIf="control.hasError('checkBlank')">{{ 'login.captchaBlank' | t }}</ng-container>
+                  <ng-container *ngIf="control.hasError('required')">{{ 'login.emailCodeRequired' | t }}</ng-container>
                 </ng-template>
               </nz-form-control>
             </nz-form-item>
@@ -287,7 +293,7 @@
                     nzSize="large"
                     nz-input
                     type="password"
-                    placeholder="密码"
+                    [placeholder]="'login.passwordPlaceholder' | t"
                     formControlName="password"
                     autocomplete="new-password" />
                 </nz-input-group>
@@ -295,12 +301,12 @@
                   <span nz-icon nzType="lock" nzTheme="outline"></span>
                 </ng-template>
                 <ng-template #registerPasswordErrorTpl let-control>
-                  <ng-container *ngIf="control.hasError('required')">请输入密码</ng-container>
-                  <ng-container *ngIf="control.hasError('checkBlank')">密码不能有空格</ng-container>
-                  <ng-container *ngIf="control.hasError('minlength')">密码太短</ng-container>
-                  <ng-container *ngIf="control.hasError('maxlength')">密码太长</ng-container>
+                  <ng-container *ngIf="control.hasError('required')">{{ 'login.passwordRequired' | t }}</ng-container>
+                  <ng-container *ngIf="control.hasError('checkBlank')">{{ 'login.passwordBlank' | t }}</ng-container>
+                  <ng-container *ngIf="control.hasError('minlength')">{{ 'login.registerPasswordTooShort' | t }}</ng-container>
+                  <ng-container *ngIf="control.hasError('maxlength')">{{ 'login.registerPasswordTooLong' | t }}</ng-container>
                   <ng-container *ngIf="control.hasError('checkPassword')">
-                    必须包含大小写字母和数字的组合，可使用特殊字符，长度 6-18 位
+                    {{ 'login.passwordRule' | t }}
                   </ng-container>
                 </ng-template>
               </nz-form-control>
@@ -314,15 +320,15 @@
                     nz-input
                     type="password"
                     formControlName="confirmPassword"
-                    placeholder="再次输入密码"
+                    [placeholder]="'login.confirmPlaceholder' | t"
                     autocomplete="new-password" />
                 </nz-input-group>
                 <ng-template #prefixConfirm>
                   <span nz-icon nzType="lock" nzTheme="outline"></span>
                 </ng-template>
                 <ng-template #confirmPasswordErrorTpl let-control>
-                  <ng-container *ngIf="control.hasError('required')">请再次输入密码</ng-container>
-                  <ng-container *ngIf="control.hasError('confirm')">两次密码不一样</ng-container>
+                  <ng-container *ngIf="control.hasError('required')">{{ 'login.confirmRequired' | t }}</ng-container>
+                  <ng-container *ngIf="control.hasError('confirm')">{{ 'login.confirmMismatch' | t }}</ng-container>
                 </ng-template>
               </nz-form-control>
             </nz-form-item>
@@ -334,23 +340,23 @@
               class="submit-btn"
               [disabled]="!registerForm.valid"
               [nzLoading]="registerService.isLoding">
-              <span>创建账号</span>
+              <span>{{ 'login.createAccountBtn' | t }}</span>
               <span *ngIf="!registerService.isLoding" nz-icon nzType="arrow-right" nzTheme="outline"></span>
             </button>
 
             <div class="auth-switch">
-              已经有账号？
+              {{ 'login.haveAccount' | t }}
               <a role="button" tabindex="0"
                 (click)="isLogin = true"
-                (keydown.enter)="isLogin = true">返回登录</a>
+                (keydown.enter)="isLogin = true">{{ 'login.backToLogin' | t }}</a>
             </div>
           </form>
         </section>
 
         <footer class="form-foot">
-          <span>© 2022 — 2026 付少的博客</span>
+          <span>{{ 'login.copyright' | t }}</span>
           <span class="legal">
-            <a>隐私政策</a><i></i><a>使用协议</a>
+            <a>{{ 'login.privacy' | t }}</a><i></i><a>{{ 'login.terms' | t }}</a>
           </span>
         </footer>
       </div>

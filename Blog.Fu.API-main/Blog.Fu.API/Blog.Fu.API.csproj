@@ -47,12 +47,8 @@
 		<CheckForOverflowUnderflow>True</CheckForOverflowUnderflow>
 	</PropertyGroup>
 	<ItemGroup>
-		<PackageReference Include="Castle.Core" Version="5.1.1" />
-		<PackageReference Include="CliWrap" Version="3.6.7" />
 		<PackageReference Include="DocumentFormat.OpenXml" Version="3.1.1" />
-		<PackageReference Include="Flurl.Http" Version="4.0.2" />
 		<PackageReference Include="IP2Region.Net" Version="2.0.2" />
-		<PackageReference Include="Microsoft.AspNet.WebApi.Client" Version="6.0.0" />
 		<!-- 修改人：fgz -->
 		<!-- 修改时间：2026-12-04 10:40 -->
 		<!-- 修改内容：移除未使用的 Microsoft.AspNetCore.OpenApi 9 RC，避免与 Swashbuckle 的 Microsoft.OpenApi 版本冲突。 -->
@@ -65,6 +61,10 @@
 		  <PrivateAssets>all</PrivateAssets>
 		</PackageReference>
 		<PackageReference Include="Microsoft.Extensions.Logging.Log4Net.AspNetCore" Version="10.0.0" />
+		<!-- 修改人：fgz -->
+		<!-- 修改时间：2026-12-08 12:15 -->
+		<!-- 修改内容：移除过时的 Microsoft.AspNet.WebApi.Client 后，显式声明代码实际使用的 Newtonsoft.Json。 -->
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
 		<PackageReference Include="RestSharp" Version="112.1.0" />
 		<PackageReference Include="Scalar.AspNetCore" Version="3.4.2" />
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />

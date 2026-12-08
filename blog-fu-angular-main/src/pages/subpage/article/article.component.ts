@@ -3,12 +3,27 @@ import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { NzUploadChangeParam } from 'ng-zorro-antd/upload';
+import { NzUploadChangeParam, NzUploadComponent } from 'ng-zorro-antd/upload';
 import { ResponseResult } from 'src/shared/uilts/entities';
 import { isError } from 'src/shared/uilts/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
 import { resolveFileUrl } from 'src/shared/uilts/url';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
+import { NzInputGroupComponent, NzInputGroupWhitSuffixOrPrefixDirective, NzInputDirective, NzAutosizeDirective } from 'ng-zorro-antd/input';
+import { FormsModule } from '@angular/forms';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { NzWaveDirective } from 'ng-zorro-antd/core/wave';
+import { NzTableComponent, NzTheadComponent, NzTrDirective, NzTableCellDirective, NzThMeasureDirective, NzTbodyComponent } from 'ng-zorro-antd/table';
+import { NgFor, NgIf, DatePipe } from '@angular/common';
+import { NzPopconfirmDirective } from 'ng-zorro-antd/popconfirm';
+import { NzModalComponent, NzModalContentDirective } from 'ng-zorro-antd/modal';
+import { NzRowDirective, NzColDirective } from 'ng-zorro-antd/grid';
+import { NzFormItemComponent, NzFormLabelComponent, NzFormControlComponent } from 'ng-zorro-antd/form';
+import { NzSelectComponent, NzOptionComponent } from 'ng-zorro-antd/select';
+import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 
 // 新增人：fgz
 // 新增时间：2026-12-04 00:05
@@ -39,16 +54,52 @@ interface ArticleDetail {
 }
 
 @Component({
-  standalone: false,
-  selector: 'app-article',
-  templateUrl: './article.component.html',
-  styleUrls: ['./article.component.scss'],
+    selector: 'app-article',
+    templateUrl: './article.component.html',
+    styleUrls: ['./article.component.scss'],
+    imports: [
+        ɵNzTransitionPatchDirective,
+        NzSpaceCompactItemDirective,
+        NzInputGroupComponent,
+        NzInputGroupWhitSuffixOrPrefixDirective,
+        NzInputDirective,
+        FormsModule,
+        NzIconDirective,
+        NzButtonComponent,
+        NzWaveDirective,
+        NzTableComponent,
+        NzTheadComponent,
+        NzTrDirective,
+        NzTableCellDirective,
+        NzThMeasureDirective,
+        NzTbodyComponent,
+        NgFor,
+        NzPopconfirmDirective,
+        NzModalComponent,
+        NzModalContentDirective,
+        NzRowDirective,
+        NzFormItemComponent,
+        NzColDirective,
+        NzFormLabelComponent,
+        NzFormControlComponent,
+        NzSelectComponent,
+        NzOptionComponent,
+        NgIf,
+        NzUploadComponent,
+        NzAutosizeDirective,
+        DatePipe,
+        TranslatePipe,
+    ],
 })
 export class ArticleComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
   protected readonly globalConfig = inject(GlobalConfigService);
+  // 新增人：fgz
+  // 新增时间：2026-12-08 10:30
+  // 新增内容：列表请求序号，只采用最新一次请求的响应，避免快速翻页时旧响应覆盖新数据。
+  private loadSeq = 0;
 
   public loading = false;
   public saving = false;
@@ -84,6 +135,10 @@ export class ArticleComponent implements OnInit {
   }
 
   public load(page = this.page): void {
+    // 修改人：fgz
+    // 修改时间：2026-12-08 10:30
+    // 修改内容：为每次列表请求分配递增序号，响应回来时只应用最新序号的数据。
+    const seq = ++this.loadSeq;
     this.page = page;
     this.loading = true;
     this.http
@@ -98,13 +153,27 @@ export class ArticleComponent implements OnInit {
           ...isError,
         }
       )
-      .pipe(finalize(() => (this.loading = false)))
+      .pipe(
+        finalize(() => {
+          // 旧请求结束时不能关闭新请求的 loading
+          if (seq === this.loadSeq) {
+            this.loading = false;
+          }
+        })
+      )
       .subscribe({
         next: ({ data }) => {
+          // 旧响应直接丢弃
+          if (seq !== this.loadSeq) {
+            return;
+          }
           this.articles = data?.items ?? [];
           this.total = data?.total ?? 0;
         },
         error: () => {
+          if (seq !== this.loadSeq) {
+            return;
+          }
           this.articles = [];
           this.total = 0;
         },

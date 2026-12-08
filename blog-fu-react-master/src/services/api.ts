@@ -1,4 +1,5 @@
 import { BASE_URL } from "../config/APIURL";
+import { translate } from "../i18n/I18nContext";
 import { ResponseResult } from "../types/blog";
 import { clearAuth, getAccessToken, getLanguageTag, setAccessToken } from "../utils/authStorage";
 
@@ -6,6 +7,9 @@ import { clearAuth, getAccessToken, getLanguageTag, setAccessToken } from "../ut
 // 新增时间：2026-12-04 10:20
 // 新增内容：统一的 fetch 请求层。自动携带 AccessToken / RefreshToken，后端续期时回写新的 token，
 //           401 统一清理登录态并通知外层跳转登录页。
+// 修改人：fgz
+// 修改时间：2026-12-08 13:30
+// 修改内容：网络、登录过期、验证码与请求失败提示改用 i18n 文案，随当前语言展示。
 
 export class ApiError extends Error {
   status: number;
@@ -47,12 +51,12 @@ export async function refreshAccessToken(): Promise<string> {
     })
       .then(async (response) => {
         if (!response.ok) {
-          throw new ApiError("登录已过期，请重新登录", 401);
+          throw new ApiError(translate("error.sessionExpired"), 401);
         }
         const body = (await response.json()) as ResponseResult<{ accessToken: string }>;
         const token = body.data?.accessToken ?? "";
         if (!token) {
-          throw new ApiError("登录已过期，请重新登录", 401);
+          throw new ApiError(translate("error.sessionExpired"), 401);
         }
         setAccessToken(token);
         return token;
@@ -118,7 +122,7 @@ export async function apiRequest<T>(
     if (error instanceof DOMException && error.name === "AbortError") {
       throw error;
     }
-    throw new ApiError("网络异常，请确认 API 是否已启动", 0);
+    throw new ApiError(translate("error.network"), 0);
   }
 
   // 后端用 RefreshToken 续期时会把新的 AccessToken 放在响应头里
@@ -130,7 +134,7 @@ export async function apiRequest<T>(
   if (response.status === 401) {
     clearAuth();
     unauthorizedHandler?.();
-    throw new ApiError("登录已过期，请重新登录", 401);
+    throw new ApiError(translate("error.sessionExpired"), 401);
   }
 
   const contentType = response.headers.get("Content-Type") ?? "";
@@ -140,7 +144,10 @@ export async function apiRequest<T>(
   }
 
   if (!response.ok) {
-    throw new ApiError(body?.message ?? `请求失败（${response.status}）`, response.status);
+    throw new ApiError(
+      body?.message ?? translate("error.requestFailed", undefined, { status: response.status }),
+      response.status
+    );
   }
 
   return body ?? {};
@@ -156,10 +163,10 @@ export async function getCaptchaImage(): Promise<{ imageUrl: string; codeKey: st
       cache: "no-store",
     });
   } catch {
-    throw new ApiError("验证码加载失败，请确认 API 是否已启动", 0);
+    throw new ApiError(translate("error.captchaLoad"), 0);
   }
   if (!response.ok) {
-    throw new ApiError("验证码加载失败", response.status);
+    throw new ApiError(translate("error.captchaLoadShort"), response.status);
   }
   const codeKey = response.headers.get("codeKey") ?? "";
   const blob = await response.blob();

@@ -1,6 +1,6 @@
 import '@angular/compiler';
 import { describe, expect, it } from 'vitest';
-import { routes } from './app-routing.module';
+import { routes } from './app.routes';
 import { AdminGuard } from 'src/shared/uilts/adminGuard';
 import { LoginGuard } from 'src/shared/uilts/loginGuard';
 
@@ -33,7 +33,7 @@ describe('app routing', () => {
 
     expect(route).toBeTruthy();
     expect(route?.canActivate).toContain(AdminGuard);
-    expect(typeof route?.loadChildren).toBe('function');
+    expect(typeof route?.loadComponent).toBe('function');
   });
 
   it('未知路径落到 404 组件', () => {

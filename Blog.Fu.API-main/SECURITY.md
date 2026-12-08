@@ -15,7 +15,11 @@
 | 企业微信机器人 key | 原 `WeChatService.Send` | 在群机器人设置中移除旧 key，配置 `WeChat__WorkRobotKey` |
 | 开发者应急密钥（原 `TheKey` / `Security__BossKey`） | 原 `appsettings.json` | 已彻底移除；标准认证上线后不再提供任何万能 key，管理员操作必须使用真实“主角”账号登录 |
 
-如果 `123.207.251.112` 上的实例仍在运行，请先下线或立刻修改上述配置，再重新发布。
+<!-- 修改人：fgz -->
+<!-- 修改时间：2026-12-08 10:30 -->
+<!-- 修改内容：删除历史公网 IP 地址，改为“原公网部署主机”文字描述，避免仓库继续包含公网 IP。 -->
+
+如果原公网部署主机上的实例仍在运行，请先下线或立刻修改上述配置，再重新发布。
 
 ## 二、启动配置
 
@@ -51,7 +55,7 @@ export Cors__AllowedOrigins__0="https://your-frontend.example.com"
 ## 四、仍未处理（建议后续跟进）
 
 - ~~数据库没有任何 EF 迁移文件~~ 已引入 EF Core 迁移（`Blog.Fu.EFCore/Migrations`），开发/测试启动自动迁移，生产可执行 `scripts\db-migrate.bat`。
-- 实体没有导航属性与显式索引，关联查询需要手写 Join。
+- 实体已定义导航属性，`BlogDBContext.ModelCreating.cs` 中配置了外键关系（`HasOne` / `WithMany` / `HasForeignKey`）与显式索引（`HasIndex`），关联查询不再需要全部手写 Join。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 10:30 --> <!-- 修改内容：原“实体没有导航属性与显式索引”已过期，按当前 EF 模型配置改为存在外键关系与显式索引。 -->
 - 读写分离的危险实现已移除；如需读写分离，建议使用独立只读 DbContext，而不是在命令拦截器里切换连接。
 - SignalR 鉴权已支持 `access_token` 查询参数回退（浏览器 WebSocket 无法携带自定义头）；反向代理需避免把查询字符串写入访问日志。
 - 前端访问令牌已改为内存存储、刷新令牌使用 HttpOnly Cookie 并支持撤销/轮换；生产仍需 HTTPS。
@@ -78,10 +82,10 @@ export Cors__AllowedOrigins__0="https://your-frontend.example.com"
 
 ## 七、2026-12-07 架构重写后的安全边界
 
-- 删除动态 API 与 `Boss` 应急通道；40 个业务服务改为 40 个薄控制器，路由由 `SwaggerContractTests` 锁定（298 个 operation）。
-- 36 处 `[Role("主角")]` 改为 ASP.NET Core `Admin` 授权策略；token 的 `role` claim 优先，旧 token 回退数据库查询。
+- 删除动态 API 与 `Boss` 应急通道；40 个业务服务改为 40 个薄控制器，路由由 `SwaggerContractTests` 锁定（基线 304 个 operation、301 个 path）。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 10:30 --> <!-- 修改内容：operation 数按 Contract/swagger-baseline.json 实际值统一为 304（301 paths）。 -->
+- 全部 `[Role("主角")]` 改为 ASP.NET Core `Admin` 授权策略；token 的 `role` claim 优先，旧 token 回退数据库查询。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 11:20 --> <!-- 修改内容：角色特性调用点数量会随重构变化，改为“全部”，不再写死 36 处。 -->
 - JWT 改为标准 claim，默认不再携带完整 User JSON/PII；`Jwt:LegacyUserClaim` 仅为旧客户端保留回退开关。
-- 全局 IP 限流：登录/注册 60 次/分钟、AI/搜索 120 次/分钟、其余 600 次/分钟，超限 429。
+- 全局 IP 固定窗口限流：默认 600 次/分钟（`RateLimit:PermitLimit` 可覆盖）；登录/注册 60 次/分钟、搜索 120 次/分钟、前台 AI 对话 20 次/10 分钟，超限 429。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 11:25 --> <!-- 修改内容：按实际实现写清各端点阈值：全局限流 600/min，AI 为 20 次/10 分钟。 -->
 - API CSP 为 `default-src 'none'`（Scalar 文档页单独放行）；nginx 增加前端 CSP、HSTS 与基础安全头。
 - 账号找回：邮箱验证码 10 分钟有效，密码至少 8 位，重置成功后撤销该用户全部未撤销刷新令牌；发送接口不区分邮箱是否存在，避免账号枚举。
 - 删除演示端点 `TestTableService` 与 `ShowTimeController`，减少生产攻击面。

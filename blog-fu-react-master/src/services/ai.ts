@@ -1,9 +1,17 @@
 import { BASE_URL } from "../config/APIURL";
+import { translate } from "../i18n/I18nContext";
+// 修改人：fgz
+// 修改时间：2026-12-08 10:30
+// 修改内容：补充 getLanguageTag 导入，修复 AI 助手/导读请求时抛 ReferenceError。
+import { getLanguageTag } from "../utils/authStorage";
 
 // 新增人：fgz
 // 新增时间：2026-12-05 10:30
 // 新增内容：博客前台 AI 流式请求。走后端 /api/ai/chat，逐段读取 SSE，
 //           支持携带当前文章 ID 作为上下文。
+// 修改人：fgz
+// 修改时间：2026-12-08 13:30
+// 修改内容：请求失败与浏览器不支持的提示改用 i18n 文案。
 export interface AiMessage {
   role: "user" | "assistant";
   content: string;
@@ -32,7 +40,7 @@ export async function streamAiChat(options: AiStreamOptions): Promise<void> {
 
   if (!response.ok) {
     const text = await response.text().catch(() => "");
-    let message = `AI 请求失败（${response.status}）`;
+    let message = translate("ai.requestFailedStatus", undefined, { status: response.status });
     try {
       const parsed = JSON.parse(text) as { message?: string };
       if (parsed?.message) {
@@ -49,7 +57,7 @@ export async function streamAiChat(options: AiStreamOptions): Promise<void> {
 
   const reader = response.body?.getReader();
   if (!reader) {
-    options.onError("浏览器不支持流式响应");
+    options.onError(translate("ai.noStream"));
     return;
   }
 

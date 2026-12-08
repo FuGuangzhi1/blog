@@ -1,6 +1,4 @@
 ﻿
-using JWT.Exceptions;
-
 using Microsoft.IdentityModel.Tokens;
 
 using System.IdentityModel.Tokens.Jwt;
@@ -80,11 +78,15 @@ public sealed class JWTTokenHelper(JWTTokenOptions tokenOptions)
         {
             tokenError = TokenError.NoToken;
         }
-        catch (TokenExpiredException)
+        // 修改人：fgz
+        // 修改时间：2026-12-08 12:05
+        // 修改内容：用 Microsoft.IdentityModel.Tokens 的标准异常替换 JWT 预览包的
+        //           TokenExpiredException / SignatureVerificationException，移除 11.0.0-beta3 依赖。
+        catch (SecurityTokenExpiredException)
         {
             tokenError = TokenError.ExpiresIn;
         }
-        catch (SignatureVerificationException)
+        catch (SecurityTokenInvalidSignatureException)
         {
             tokenError = TokenError.TokenError;
         }

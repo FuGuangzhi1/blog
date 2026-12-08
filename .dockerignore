@@ -23,6 +23,16 @@
 **/*.db
 **/*.db-shm
 **/*.db-wal
+# 修改人：fgz
+# 修改时间：2026-12-08 10:40
+# 修改内容：补齐 sqlite 备份附属文件与测试/覆盖率产物，避免进入构建上下文。
+**/*.db.bak-*
+**/TestResults
+**/coverage*.xml
+**/test-results
+**/playwright-report
+**/.tools
+.zcode
 
 # 日志、备份与归档
 **/*.log

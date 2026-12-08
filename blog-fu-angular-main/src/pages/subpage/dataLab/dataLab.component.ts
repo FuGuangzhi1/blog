@@ -1,5 +1,17 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { saveBlob } from 'src/shared/uilts/url';
+import { I18nService } from 'src/shared/i18n/i18n.service';
+import { TranslatePipe } from 'src/shared/i18n/translate.pipe';
+import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { NzWaveDirective } from 'ng-zorro-antd/core/wave';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { NzCardComponent } from 'ng-zorro-antd/card';
+import { NzInputDirective } from 'ng-zorro-antd/input';
+import { FormsModule } from '@angular/forms';
+import { NzSelectComponent, NzOptionComponent } from 'ng-zorro-antd/select';
+import { NgFor, DecimalPipe, DatePipe } from '@angular/common';
+import { CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf } from '@angular/cdk/scrolling';
 
 interface DataEvent {
   id: number;
@@ -22,18 +34,61 @@ interface Bucket {
 // 新增内容：数据实验室。浏览器端生成 10 万条模拟访问事件，演示虚拟滚动、
 //           实时筛选/排序、聚合统计与 CSV 导出，作为“大数据操作”示例。
 @Component({
-  standalone: false,
-  selector: 'app-data-lab',
-  templateUrl: './dataLab.component.html',
-  styleUrls: ['./dataLab.component.scss'],
+    selector: 'app-data-lab',
+    templateUrl: './dataLab.component.html',
+    styleUrls: ['./dataLab.component.scss'],
+    imports: [
+        NzSpaceCompactItemDirective,
+        NzButtonComponent,
+        NzWaveDirective,
+        ɵNzTransitionPatchDirective,
+        NzCardComponent,
+        NzInputDirective,
+        FormsModule,
+        NzSelectComponent,
+        NgFor,
+        NzOptionComponent,
+        CdkVirtualScrollViewport,
+        CdkFixedSizeVirtualScroll,
+        CdkVirtualForOf,
+        DecimalPipe,
+        DatePipe,
+        TranslatePipe,
+    ],
 })
 export class DataLabComponent implements OnInit {
+  private readonly i18n = inject(I18nService);
   private seed = 20261205;
-  private readonly regions = ['华东', '华北', '华南', '西南', '海外'];
-  private readonly channels = ['搜索引擎', '直接访问', '社交媒体', '邮件订阅', '外链'];
+  // 修改人：fgz 修改时间：2026-12-08 13:30
+  // 修改内容：模板需要遍历选项并翻译显示，regions/channels 改为 public；
+  //           内部仍用中文值做筛选与导出，仅显示层翻译。
+  public readonly regions = ['华东', '华北', '华南', '西南', '海外'];
+  public readonly channels = ['搜索引擎', '直接访问', '社交媒体', '邮件订阅', '外链'];
   private readonly devices = ['桌面端', '移动端', '平板'];
   private readonly actions = ['阅读文章', '查看评论', '搜索内容', '打开图库', '订阅 RSS'];
   private readonly statuses = [200, 200, 200, 200, 201, 301, 404, 500];
+  // 新增人：fgz 新增时间：2026-12-08 13:30
+  // 新增内容：模拟数据的中文取值到 i18n key 的映射，界面上按当前语言显示。
+  private readonly labelKeys: Record<string, string> = {
+    华东: 'dataLab.region.east',
+    华北: 'dataLab.region.north',
+    华南: 'dataLab.region.south',
+    西南: 'dataLab.region.southwest',
+    海外: 'dataLab.region.overseas',
+    搜索引擎: 'dataLab.channel.search',
+    直接访问: 'dataLab.channel.direct',
+    社交媒体: 'dataLab.channel.social',
+    邮件订阅: 'dataLab.channel.email',
+    外链: 'dataLab.channel.backlink',
+    桌面端: 'dataLab.device.desktop',
+    移动端: 'dataLab.device.mobile',
+    平板: 'dataLab.device.tablet',
+    阅读文章: 'dataLab.action.readArticle',
+    查看评论: 'dataLab.action.viewComment',
+    搜索内容: 'dataLab.action.searchContent',
+    打开图库: 'dataLab.action.openGallery',
+    '订阅 RSS': 'dataLab.action.subscribeRss',
+  };
 
   public rows: DataEvent[] = [];
   public filtered: DataEvent[] = [];
@@ -86,11 +141,17 @@ export class DataLabComponent implements OnInit {
       if (this.region && row.region !== this.region) return false;
       if (this.channel && row.channel !== this.channel) return false;
       if (!keyword) return true;
+      // 修改人：fgz 修改时间：2026-12-08 13:30
+      // 修改内容：除原始中文值外也匹配当前语言显示文案，切换语言后搜索仍然可用。
       return (
         row.action.toLowerCase().includes(keyword) ||
+        this.valueLabel(row.action).toLowerCase().includes(keyword) ||
         row.region.toLowerCase().includes(keyword) ||
+        this.valueLabel(row.region).toLowerCase().includes(keyword) ||
         row.channel.toLowerCase().includes(keyword) ||
+        this.valueLabel(row.channel).toLowerCase().includes(keyword) ||
         row.device.toLowerCase().includes(keyword) ||
+        this.valueLabel(row.device).toLowerCase().includes(keyword) ||
         String(row.status).includes(keyword)
       );
     });
@@ -133,6 +194,13 @@ export class DataLabComponent implements OnInit {
   }
 
   public trackById = (_index: number, row: DataEvent): number => row.id;
+
+  // 新增人：fgz 新增时间：2026-12-08 13:30
+  // 新增内容：把模拟数据里的中文取值翻译为当前语言，找不到映射时原样返回。
+  public valueLabel(value: string): string {
+    const key = this.labelKeys[value];
+    return key ? this.i18n.t(key, value) : value;
+  }
 
   public maxBucket(buckets: Bucket[]): number {
     return Math.max(...buckets.map((x) => x.count), 1);

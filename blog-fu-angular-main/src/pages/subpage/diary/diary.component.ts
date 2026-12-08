@@ -6,6 +6,19 @@ import { ResponseResult } from 'src/shared/uilts/entities';
 import { isError } from 'src/shared/uilts/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
+import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { NzWaveDirective } from 'ng-zorro-antd/core/wave';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { NzTableComponent, NzTheadComponent, NzTrDirective, NzTableCellDirective, NzThMeasureDirective, NzTbodyComponent } from 'ng-zorro-antd/table';
+import { NgFor, DatePipe } from '@angular/common';
+import { NzPopconfirmDirective } from 'ng-zorro-antd/popconfirm';
+import { NzModalComponent, NzModalContentDirective } from 'ng-zorro-antd/modal';
+import { NzRowDirective, NzColDirective } from 'ng-zorro-antd/grid';
+import { NzFormItemComponent, NzFormLabelComponent, NzFormControlComponent } from 'ng-zorro-antd/form';
+import { NzInputDirective, NzAutosizeDirective } from 'ng-zorro-antd/input';
+import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 
 // 新增人：fgz
 // 新增时间：2026-12-04 00:18
@@ -20,10 +33,35 @@ interface DiaryRow {
 }
 
 @Component({
-  standalone: false,
-  selector: 'app-diary',
-  templateUrl: './diary.component.html',
-  styleUrls: ['./diary.component.scss'],
+    selector: 'app-diary',
+    templateUrl: './diary.component.html',
+    styleUrls: ['./diary.component.scss'],
+    imports: [
+        NzSpaceCompactItemDirective,
+        NzButtonComponent,
+        NzWaveDirective,
+        ɵNzTransitionPatchDirective,
+        NzTableComponent,
+        NzTheadComponent,
+        NzTrDirective,
+        NzTableCellDirective,
+        NzThMeasureDirective,
+        NzTbodyComponent,
+        NgFor,
+        NzPopconfirmDirective,
+        NzModalComponent,
+        NzModalContentDirective,
+        NzRowDirective,
+        NzFormItemComponent,
+        NzColDirective,
+        NzFormLabelComponent,
+        NzFormControlComponent,
+        NzInputDirective,
+        FormsModule,
+        NzAutosizeDirective,
+        DatePipe,
+        TranslatePipe,
+    ],
 })
 export class DiaryComponent implements OnInit {
   private readonly http = inject(HttpClient);

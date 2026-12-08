@@ -6,6 +6,17 @@ import { ResponseResult } from 'src/shared/uilts/entities';
 import { isError } from 'src/shared/uilts/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
+import { NzInputGroupComponent, NzInputGroupWhitSuffixOrPrefixDirective, NzInputDirective } from 'ng-zorro-antd/input';
+import { FormsModule } from '@angular/forms';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { NzWaveDirective } from 'ng-zorro-antd/core/wave';
+import { NzTableComponent, NzTheadComponent, NzTrDirective, NzTableCellDirective, NzThMeasureDirective, NzTbodyComponent } from 'ng-zorro-antd/table';
+import { NgFor, DatePipe } from '@angular/common';
+import { NzPopconfirmDirective } from 'ng-zorro-antd/popconfirm';
+import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 
 // 新增人：fgz
 // 新增时间：2026-12-03 21:00
@@ -23,10 +34,30 @@ interface UserRow {
 }
 
 @Component({
-  standalone: false,
-  selector: 'app-userManage',
-  templateUrl: './userManage.component.html',
-  styleUrls: ['./userManage.component.scss'],
+    selector: 'app-userManage',
+    templateUrl: './userManage.component.html',
+    styleUrls: ['./userManage.component.scss'],
+    imports: [
+        ɵNzTransitionPatchDirective,
+        NzSpaceCompactItemDirective,
+        NzInputGroupComponent,
+        NzInputGroupWhitSuffixOrPrefixDirective,
+        NzInputDirective,
+        FormsModule,
+        NzIconDirective,
+        NzButtonComponent,
+        NzWaveDirective,
+        NzTableComponent,
+        NzTheadComponent,
+        NzTrDirective,
+        NzTableCellDirective,
+        NzThMeasureDirective,
+        NzTbodyComponent,
+        NgFor,
+        NzPopconfirmDirective,
+        DatePipe,
+        TranslatePipe,
+    ],
 })
 export class UserManageComponent implements OnInit {
   private readonly http = inject(HttpClient);

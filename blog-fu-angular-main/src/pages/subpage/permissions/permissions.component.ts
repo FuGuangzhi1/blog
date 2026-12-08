@@ -6,6 +6,24 @@ import { NzFormatEmitEvent, NzTreeComponent, NzTreeNodeOptions } from 'ng-zorro-
 import { ResponseResult } from 'src/shared/uilts/entities';
 import { isError } from 'src/shared/uilts/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
+import { NzTabsComponent, NzTabComponent } from 'ng-zorro-antd/tabs';
+import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { NzWaveDirective } from 'ng-zorro-antd/core/wave';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NzSpinComponent } from 'ng-zorro-antd/spin';
+import { NgIf, NgFor } from '@angular/common';
+import { NzPopconfirmDirective } from 'ng-zorro-antd/popconfirm';
+import { NzEmptyComponent } from 'ng-zorro-antd/empty';
+import { NzSelectComponent, NzOptionComponent } from 'ng-zorro-antd/select';
+import { FormsModule } from '@angular/forms';
+import { NzModalComponent, NzModalContentDirective } from 'ng-zorro-antd/modal';
+import { NzRowDirective, NzColDirective } from 'ng-zorro-antd/grid';
+import { NzFormItemComponent, NzFormLabelComponent, NzFormControlComponent } from 'ng-zorro-antd/form';
+import { NzInputDirective } from 'ng-zorro-antd/input';
+import { NzInputNumberComponent } from 'ng-zorro-antd/input-number';
+import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 
 // 新增人：fgz
 // 新增时间：2026-12-04 11:45
@@ -29,10 +47,37 @@ interface RoleRow {
 }
 
 @Component({
-  standalone: false,
-  selector: 'app-permissions',
-  templateUrl: './permissions.component.html',
-  styleUrls: ['./permissions.component.scss'],
+    selector: 'app-permissions',
+    templateUrl: './permissions.component.html',
+    styleUrls: ['./permissions.component.scss'],
+    imports: [
+        NzTabsComponent,
+        NzTabComponent,
+        NzSpaceCompactItemDirective,
+        NzButtonComponent,
+        NzWaveDirective,
+        ɵNzTransitionPatchDirective,
+        NzIconDirective,
+        NzSpinComponent,
+        NzTreeComponent,
+        NgIf,
+        NzPopconfirmDirective,
+        NzEmptyComponent,
+        NzSelectComponent,
+        FormsModule,
+        NgFor,
+        NzOptionComponent,
+        NzModalComponent,
+        NzModalContentDirective,
+        NzRowDirective,
+        NzFormItemComponent,
+        NzColDirective,
+        NzFormLabelComponent,
+        NzFormControlComponent,
+        NzInputDirective,
+        NzInputNumberComponent,
+        TranslatePipe,
+    ],
 })
 export class PermissionsComponent implements OnInit {
   @ViewChild('roleTree') private roleTree?: NzTreeComponent;

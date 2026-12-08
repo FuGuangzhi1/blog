@@ -55,7 +55,10 @@ echo   启动完成，访问地址：
 echo   React 前台     http://localhost:3000
 echo   Angular 后台   http://localhost:4200
 echo   API Scalar     http://localhost:1000/scalar/v1
-echo   默认账号       1314520 / Fgz123456
+rem 修改人：fgz
+rem 修改时间：2026-12-08 10:40
+rem 修改内容：不再在脚本里打印默认管理员明文密码；账号见 README，密码仅本地调试使用。
+echo   默认账号       1314520（密码仅本地调试使用）
 echo ============================================================
 echo 首次使用如未初始化数据库：scripts\init-db.bat
 echo 停止所有服务：scripts\stop.bat

@@ -1,4 +1,5 @@
 ﻿using Blog.Fu.API.Utilities.Data;
+using Blog.Fu.API.Utilities.Auth;
 using Blog.Fu.API.Utilities.Hubs;
 using Blog.Fu.API.Utilities.Middleware;
 using Blog.Fu.API.Utilities.Tus;
@@ -6,6 +7,7 @@ using Blog.Fu.Common.Helper.Security;
 using Blog.Fu.Entities.DomainModels.Account;
 
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
 
 using Scalar.AspNetCore;
 
@@ -27,6 +29,12 @@ namespace Blog.Fu.API.Utilities.Extensions;
 // 新增时间：2026-12-05 15:18
 // 新增内容：专用的启动阻断异常，外层种子初始化 catch 会放行该异常，确保生产默认口令问题不会被吞掉。
 internal sealed class InitialAdminPasswordNotConfiguredException(string message) : Exception(message);
+
+// 新增人：fgz
+// 新增时间：2026-12-08 12:55
+// 新增内容：数据库 Provider 与内置迁移不匹配时阻断启动，避免 MigrateAsync 抛出的底层异常被外层
+//           种子初始化 catch 吞掉，最终表现为“服务启动了但表不存在”。
+internal sealed class UnsupportedDatabaseProviderException(string message) : Exception(message);
 
 internal static class WebApplicationExtensions
 {
@@ -52,6 +60,18 @@ internal static class WebApplicationExtensions
                 || configuration.GetSection("Database:AutoCreate").Value.ToBool();
             if (autoMigrate)
             {
+                // 修改人：fgz
+                // 修改时间：2026-12-08 12:55
+                // 修改内容：当前仓库只内置 SQLite 迁移。其他 Provider 需要独立迁移程序集，
+                //           这里快速失败并给出提示，不再让 MigrateAsync 在启动时抛底层错误。
+                string provider = configuration.GetSection("UseSQL").Value ?? "SQLite";
+                if (!string.Equals(provider, "SQLite", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new UnsupportedDatabaseProviderException(
+                        $"当前仓库只内置 SQLite 的 EF 迁移，UseSQL={provider} 无法自动迁移。" +
+                        "请为该 Provider 生成独立迁移程序集，或关闭 Database:AutoCreate 并预先建表。");
+                }
+
                 await dbContext.Database.MigrateAsync();
             }
             await ContentMenuSeeder.SeedAsync(dbContext);
@@ -64,7 +84,8 @@ internal static class WebApplicationExtensions
             // 修改内容：生产/非测试环境若仍未覆盖默认密码，改为抛出阻断启动的专用异常；开发/测试保留警告。
             await EnsureInitialAdminPasswordAsync(dbContext, configuration, app.Logger, app.Environment);
         }
-        catch (Exception ex) when (ex is not InitialAdminPasswordNotConfiguredException)
+        catch (Exception ex) when (ex is not InitialAdminPasswordNotConfiguredException
+                                       and not UnsupportedDatabaseProviderException)
         {
             app.Logger.LogWarning(ex, "菜单种子初始化失败，可稍后调用 /dev/database/init 重试");
         }
@@ -185,7 +206,13 @@ internal static class WebApplicationExtensions
             _ = app.MapGet("/swagger", () => Results.Redirect("/scalar/v1"))
                 .WithMetadata(new AnonymityAttribute());
         }
-        //app.UseRateLimiter(); // 限流
+        // 修改人：fgz
+        // 修改时间：2026-12-08 10:50
+        // 修改内容：恢复全局限流中间件；Test 环境跳过，避免集成测试共用回环 IP 触发 429。
+        if (!app.Environment.IsEnvironment("Test"))
+        {
+            _ = app.UseRateLimiter();
+        }
 
         _ = app.UseResponseCompression();//响应压缩
         // _ = app.UseTus(httpContext => Task.FromResult(httpContext.RequestServices.GetService<DefaultTusConfiguration>()));
@@ -212,10 +239,12 @@ internal static class WebApplicationExtensions
             })
             .WithMetadata(new AnonymityAttribute());
 
-        // Handle downloads (must be set before MapTus)
-        app.MapGet(pattern: "/files/{fileId}", DownloadFileEndpoint.HandleRoute);
+        // 修改人：fgz
+        // 修改时间：2026-12-08 10:55
+        // 修改内容：下载与 Tus 端点显式要求登录，避免仅依赖 FallbackPolicy 的隐式行为。
+        app.MapGet(pattern: "/files/{fileId}", DownloadFileEndpoint.HandleRoute).RequireAuthorization();
 
-        app.MapTus("/files", TusConfigurationFactory);//大文件上传 断点续传
+        app.MapTus("/files", TusConfigurationFactory).RequireAuthorization();//大文件上传 断点续传
 
         // 新增人：fgz
         // 新增时间：2026-12-03 20:05
@@ -306,6 +335,27 @@ internal static class WebApplicationExtensions
             {
                 OnAuthorizeAsync = ctx =>
                 {
+                    // 修改人：fgz
+                    // 修改时间：2026-12-08 10:55
+                    // 修改内容：显式校验登录状态；原实现六个分支全部为空，实际只靠端点授权兜底。
+                    if (ctx.HttpContext.User.Identity?.IsAuthenticated != true)
+                    {
+                        ctx.FailRequest(HttpStatusCode.Unauthorized, "Authentication required");
+                        return Task.CompletedTask;
+                    }
+
+                    // 修改人：fgz
+                    // 修改时间：2026-12-08 12:25
+                    // 修改内容：除创建/获取配置/合并外，写入、删除、查询信息都必须校验文件归属；
+                    //           原实现只校验登录，任意登录用户可操作任意 fileId。
+                    bool requiresOwnership = ctx.Intent is not (
+                        IntentType.CreateFile or IntentType.GetOptions or IntentType.ConcatenateFiles);
+                    if (requiresOwnership && !TusOwnership.IsAllowed(ctx.HttpContext, diskStorePath, ctx.FileId))
+                    {
+                        ctx.FailRequest(HttpStatusCode.Forbidden, "无权访问该文件");
+                        return Task.CompletedTask;
+                    }
+
                     // Note: This event is called even if RequireAuthorization is called on the endpoint.
                     // In that case this event is not required but can be used as fine-grained authorization control.
                     // This event can also be used as a "on request started" event to prefetch data or similar.
@@ -378,16 +428,34 @@ internal static class WebApplicationExtensions
                 OnCreateCompleteAsync = ctx =>
                 {
                     logger.LogInformation("Created file {ctx.FileId} using {ctx.Store.GetType().FullName}", ctx.FileId, ctx.Store.GetType().FullName);
+                    // 修改人：fgz
+                    // 修改时间：2026-12-08 12:25
+                    // 修改内容：记录上传者，后续按文件归属鉴权。
+                    Guid userId = ctx.HttpContext.User.GetUserId();
+                    if (userId != Guid.Empty && !string.IsNullOrEmpty(ctx.FileId))
+                    {
+                        TusOwnership.SaveOwner(diskStorePath, ctx.FileId, userId);
+                    }
                     return Task.CompletedTask;
                 },
                 OnBeforeDeleteAsync = ctx =>
                 {
-                    // Can the file be deleted? If not call ctx.FailRequest(<message>);
+                    // 修改人：fgz
+                    // 修改时间：2026-12-08 12:25
+                    // 修改内容：删除前再次校验归属，避免绕过 OnAuthorize 的路径。
+                    if (!TusOwnership.IsAllowed(ctx.HttpContext, diskStorePath, ctx.FileId))
+                    {
+                        ctx.FailRequest(HttpStatusCode.Forbidden, "无权删除该文件");
+                    }
                     return Task.CompletedTask;
                 },
                 OnDeleteCompleteAsync = ctx =>
                 {
                     logger.LogInformation("Deleted file {ctx.FileId} using {ctx.Store.GetType().FullName}", ctx.FileId, ctx.Store.GetType().FullName);
+                    // 修改人：fgz
+                    // 修改时间：2026-12-08 12:25
+                    // 修改内容：删除文件后清理归属记录。
+                    TusOwnership.DeleteOwner(diskStorePath, ctx.FileId);
                     return Task.CompletedTask;
                 },
                 OnFileCompleteAsync = async ctx =>
@@ -412,7 +480,10 @@ internal static class WebApplicationExtensions
             // This value can either be absolute or sliding.
             // Absolute expiration will be saved per file on create
             // Sliding expiration will be saved per file on create and updated on each patch/update.
-            Expiration = new AbsoluteExpiration(TimeSpan.FromMinutes(5))
+            // 修改人：fgz
+            // 修改时间：2026-12-08 10:55
+            // 修改内容：5 分钟对慢网大文件过于紧张，放宽到 60 分钟；清理服务同步使用同一时长。
+            Expiration = new AbsoluteExpiration(TimeSpan.FromMinutes(60))
         };
 
         return Task.FromResult(config);

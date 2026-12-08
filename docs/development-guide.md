@@ -102,19 +102,18 @@ public sealed class DemoItemController(DemoItemService service) : ControllerBase
 
 ```text
 src/pages/subpage/<module>/
-├─ <module>.component.ts
+├─ <module>.component.ts   # standalone 组件，imports 自己需要的 NgZorro/Cdk 模块
 ├─ <module>.component.html
-├─ <module>.component.scss
-├─ <module>.module.ts
-└─ <module>.routing.ts
+└─ <module>.component.scss
 src/shared/services/<module>.service.ts
 ```
 
-- 路由挂到 `/home/<module>`，管理员页面加 `AdminGuard`；菜单由 `ContentMenuSeeder` 幂等补种。
+- 路由挂到 `/home/<module>`，管理员页面加 `AdminGuard`；菜单由 `ContentMenuSeeder` 幂等补种。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 12:55 --> <!-- 修改内容：Angular 已完成 standalone 迁移，删除 module.ts/routing.ts 模板，改为 loadComponent。 -->
+- 路由使用 `loadComponent: () => import(...)` 懒加载，不再创建 feature `NgModule`。
 - Service 使用 `@angular/common/http`，返回 `ResponseResult<T>`，统一加 `{ ...isError }`。
 - 表格使用 `nz-table` 服务端分页；表单使用 Reactive Forms；上传用 `FormData`。
 - 文案统一走 `| t` / `i18n.t()`，不要在模板里硬编码中文。
-- 新增语言：在 `shared/i18n/i18n.service.ts` 补 `Lang` 和词典；未覆盖的 key 自动回退英文。
+- 新增语言：在 `shared/i18n/i18n.service.ts` 补 `Lang` 和词典；四语言键集合需保持一致，单测会校验漏 key。德/日语当前为机器翻译初稿，改文案时请同步四份词典。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 13:35 --> <!-- 修改内容：四语言已全量覆盖并有键覆盖测试，补充机翻复核提示。 -->
 
 ## 5. 测试
 

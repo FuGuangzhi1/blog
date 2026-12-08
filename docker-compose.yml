@@ -16,7 +16,11 @@ services:
       ASPNETCORE_URLS: http://+:8080
       TZ: Asia/Shanghai
       UseSQL: SQLite
-      ConnectionStrings__Default: Data Source=/app/data/blog.db
+      # 修改人：fgz
+      # 修改时间：2026-12-08 10:40
+      # 修改内容：运行时读取的是 ConnectionStrings:{UseSQL}（即 SQLite），原来的 Default 键不会被使用，
+      #           数据库会写到容器可写层，重建即丢数据。改为 SQLite 键，让 /app/data/blog.db 真正落到命名卷。
+      ConnectionStrings__SQLite: Data Source=/app/data/blog.db
       # 首次启动自动执行 EF 迁移；已有库重复执行是幂等的
       Database__AutoCreate: "true"
       JWTToken__Secret: ${JWT_TOKEN_SECRET:?JWT_TOKEN_SECRET is required}
@@ -31,6 +35,10 @@ services:
       Mailbox__Port: ${MAILBOX_PORT:-587}
     volumes:
       - blog-data:/app/data
+      # 修改人：fgz
+      # 修改时间：2026-12-08 11:35
+      # 修改内容：Tus 中间文件已移出 wwwroot，补一个命名卷，避免容器重建丢上传中的文件。
+      - blog-tus:/app/App_Data/tusfiles
       - blog-avatar:/app/wwwroot/avatar
       - blog-picture:/app/wwwroot/picture
       - blog-video:/app/wwwroot/video
@@ -82,3 +90,4 @@ volumes:
   blog-picture:
   blog-video:
   blog-file:
+  blog-tus:

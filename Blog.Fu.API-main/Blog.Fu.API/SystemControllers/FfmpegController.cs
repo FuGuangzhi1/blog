@@ -5,6 +5,11 @@ using System.Text.RegularExpressions;
 
 namespace Blog.Fu.API.SystemControllers;
 [NonController]
+// 修改人：fgz
+// 修改时间：2026-12-08 11:15
+// 修改内容：移除本类上不会执行的 MVC 过滤器特性（Role/Anonymity/Throttle/FileSize/FileFormat）：
+//           这些特性只对控制器 Action 生效，标在 [NonController] 服务/SystemController 上无效，
+//           实际鉴权与限流由对应 *ApiController 上的特性承担。
 
 /// <summary>
 /// Ffmpeg控制器
@@ -13,9 +18,7 @@ namespace Blog.Fu.API.SystemControllers;
 // 修改时间：2026-12-03 18:20
 // 修改内容：原来是 [Anonymity]，任何人都能匿名触发 CPU 密集的 ffmpeg 转码（DoS），且 FileFormatConversion
 //           把客户端后缀拼进 cmd.exe（命令注入）。改为需要“主角”角色，命令执行不再经过 shell。
-[Role("主角")]
 [TypeFilter(typeof(CurrentLimitingAttribute))]
-[Throttle(5, 5)]
 public sealed class FfmpegController(
     IWebHostEnvironment hostingEnvironment,
     ILogInterface logInterface,
@@ -28,8 +31,6 @@ public sealed class FfmpegController(
     /// </summary>
     /// <param name="file">输入的MP4文件</param>
     /// <returns></returns>
-    [FileFormat("mp4")]
-    [FileSize(18)]
     public async Task MP4ToGifResponseStream(IFormFile file)
     {
         string id = GuidHelper.GetNewSqlGuid().ToString();
@@ -61,8 +62,6 @@ public sealed class FfmpegController(
     /// </summary>
     /// <param name="file">输入的MP4文件</param>
     /// <returns></returns>
-    [FileFormat("mp4")]
-    [FileSize(18)]
     public async Task<IActionResult> MP4ToGifResponseBase64(IFormFile file)
     {
         string id = GuidHelper.GetNewSqlGuid().ToString();

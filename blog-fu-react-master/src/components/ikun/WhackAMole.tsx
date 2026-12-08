@@ -1,5 +1,6 @@
 import { Button } from "antd";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useI18n, type Translate } from "../../i18n/I18nContext";
 import kKImgUrl from "../../static/images/kk.jpg";
 import badKKImgUrl from "../../static/images/bad.jpg";
 import "./whackAMole.scss";
@@ -24,15 +25,19 @@ interface HitFeedback {
   key: number;
 }
 
-function rankFor(score: number): string {
-  if (score >= 15) return "坤坤真爱粉，实锤了";
-  if (score >= 8) return "资深爱坤，手速在线";
-  if (score >= 3) return "路过的真爱粉";
-  if (score > 0) return "刚路过的吃瓜群众";
-  return "小黑子，我家哥哥下蛋你别吃";
+// 修改人：fgz
+// 修改时间：2026-12-08 13:30
+// 修改内容：游戏标题、HUD、按钮、无障碍标签与结算称号全部接入 i18n。
+function rankFor(score: number, t: Translate): string {
+  if (score >= 15) return t("game.rank1");
+  if (score >= 8) return t("game.rank2");
+  if (score >= 3) return t("game.rank3");
+  if (score > 0) return t("game.rank4");
+  return t("game.rank5");
 }
 
 export default function WhackAMole() {
+  const { t } = useI18n();
   const holes = useMemo(
     () => Array.from({ length: HOLE_COUNT }, (_, index) => index),
     []
@@ -42,7 +47,7 @@ export default function WhackAMole() {
   const [timeLeft, setTimeLeft] = useState(GAME_SECONDS);
   const [moles, setMoles] = useState<Record<number, Mole>>({});
   const [feedback, setFeedback] = useState<HitFeedback | null>(null);
-  const [result, setResult] = useState<{ score: number; rank: string } | null>(null);
+  const [result, setResult] = useState<number | null>(null);
 
   const scoreRef = useRef(0);
   const moleSeq = useRef(0);
@@ -146,7 +151,7 @@ export default function WhackAMole() {
     if (running && timeLeft <= 0) {
       setRunning(false);
       setMoles({});
-      setResult({ score: scoreRef.current, rank: rankFor(scoreRef.current) });
+      setResult(scoreRef.current);
     }
   }, [running, timeLeft]);
 
@@ -160,21 +165,21 @@ export default function WhackAMole() {
         <aside className="whack-side">
           <header className="whack-hero">
             <span className="whack-kicker">MINI GAME · 30 SECONDS</span>
-            <h1>坤坤打地鼠</h1>
-            <p>点击冒头的坤坤得分，点错扣分。30 秒后看看你是真爱粉还是小黑子。</p>
+            <h1>{t("game.title")}</h1>
+            <p>{t("game.subtitle")}</p>
           </header>
 
           <div className="whack-hud">
             <div className="hud-card score-card">
-              <span>当前得分</span>
+              <span>{t("game.score")}</span>
               <strong>{score}</strong>
             </div>
             <div className="hud-card time-card">
-              <span>剩余时间</span>
+              <span>{t("game.timeLeft")}</span>
               <strong>{timeLeft}s</strong>
             </div>
             <div className="hud-progress">
-              <span>时间进度</span>
+              <span>{t("game.timeProgress")}</span>
               <div className="hud-track">
                 <i style={{ width: `${timePercent}%` }} />
               </div>
@@ -183,14 +188,14 @@ export default function WhackAMole() {
 
           <div className="whack-actions">
             <Button type="primary" size="large" onClick={startGame} disabled={running}>
-              {running ? "游戏进行中…" : result ? "重新开始" : "开始游戏"}
+              {running ? t("game.running") : result !== null ? t("game.restart") : t("game.start")}
             </Button>
-            <span className="whack-tip">红色目标是陷阱，点中坤坤 +1 分</span>
+            <span className="whack-tip">{t("game.tip")}</span>
           </div>
         </aside>
 
         <div className="whack-stage">
-          <div className="whack-board" aria-label="打地鼠棋盘">
+          <div className="whack-board" aria-label={t("game.boardLabel")}>
             {holes.map((index) => {
               const mole = moles[index];
               const hitFeedback = feedback?.index === index ? feedback : null;
@@ -201,13 +206,13 @@ export default function WhackAMole() {
                   className={`whack-hole ${mole ? "is-up" : ""} ${mole?.bad ? "is-bad" : ""}`}
                   onClick={() => hit(index)}
                   disabled={!running}
-                  aria-label={mole ? (mole.bad ? "错误目标" : "坤坤") : "空地洞"}
+                  aria-label={mole ? (mole.bad ? t("game.badTarget") : t("game.mole")) : t("game.emptyHole")}
                 >
                   <span className="hole-rim" />
                   <span className="mole">
                     <img
                       src={mole?.bad ? badKKImgUrl : kKImgUrl}
-                      alt={mole?.bad ? "错误目标" : "坤坤"}
+                      alt={mole?.bad ? t("game.badTarget") : t("game.mole")}
                       draggable={false}
                     />
                   </span>
@@ -225,13 +230,13 @@ export default function WhackAMole() {
             })}
           </div>
 
-          {result ? (
+          {result !== null ? (
             <div className="whack-result">
               <span>GAME OVER</span>
-              <strong>{result.score}</strong>
-              <p>{result.rank}</p>
+              <strong>{result}</strong>
+              <p>{rankFor(result, t)}</p>
               <Button type="primary" size="large" onClick={startGame}>
-                再来一局
+                {t("game.playAgain")}
               </Button>
             </div>
           ) : null}

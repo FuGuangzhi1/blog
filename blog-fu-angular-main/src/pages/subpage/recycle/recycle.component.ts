@@ -6,6 +6,14 @@ import { ResponseResult } from 'src/shared/uilts/entities';
 import { isError } from 'src/shared/uilts/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
+import { NzTabsComponent, NzTabComponent } from 'ng-zorro-antd/tabs';
+import { NzTableComponent, NzTheadComponent, NzTrDirective, NzTableCellDirective, NzThMeasureDirective, NzTbodyComponent } from 'ng-zorro-antd/table';
+import { NgFor, DatePipe } from '@angular/common';
+import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { NzPopconfirmDirective } from 'ng-zorro-antd/popconfirm';
+import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 
 // 新增人：fgz
 // 新增时间：2026-12-04 11:30
@@ -36,10 +44,26 @@ interface DeletedDiary {
 }
 
 @Component({
-  standalone: false,
-  selector: 'app-recycle',
-  templateUrl: './recycle.component.html',
-  styleUrls: ['./recycle.component.scss'],
+    selector: 'app-recycle',
+    templateUrl: './recycle.component.html',
+    styleUrls: ['./recycle.component.scss'],
+    imports: [
+        NzTabsComponent,
+        NzTabComponent,
+        NzTableComponent,
+        NzTheadComponent,
+        NzTrDirective,
+        NzTableCellDirective,
+        NzThMeasureDirective,
+        NzTbodyComponent,
+        NgFor,
+        NzSpaceCompactItemDirective,
+        NzButtonComponent,
+        ɵNzTransitionPatchDirective,
+        NzPopconfirmDirective,
+        DatePipe,
+        TranslatePipe,
+    ],
 })
 export class RecycleComponent implements OnInit {
   private readonly http = inject(HttpClient);

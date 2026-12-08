@@ -34,6 +34,16 @@ export function AiAssistant() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<AbortController | null>(null);
 
+  // 修改人：fgz
+  // 修改时间：2026-12-08 10:30
+  // 修改内容：组件卸载时中止进行中的流式请求，避免请求泄漏和卸载后继续更新状态。
+  useEffect(() => {
+    return () => {
+      controllerRef.current?.abort();
+      controllerRef.current = null;
+    };
+  }, []);
+
   useEffect(() => {
     if (open) {
       requestAnimationFrame(() => {

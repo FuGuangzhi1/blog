@@ -2,13 +2,16 @@ using Blog.Fu.Common.Helper.Barcode;
 
 namespace Blog.Fu.API.SystemControllers;
 [NonController]
+// 修改人：fgz
+// 修改时间：2026-12-08 11:15
+// 修改内容：移除本类上不会执行的 MVC 过滤器特性（Role/Anonymity/Throttle/FileSize/FileFormat）：
+//           这些特性只对控制器 Action 生效，标在 [NonController] 服务/SystemController 上无效，
+//           实际鉴权与限流由对应 *ApiController 上的特性承担。
 
 /// <summary>
 /// QR code Controller
 /// </summary>
 [TypeFilter(typeof(CurrentLimitingAttribute))]
-[Throttle(5, 5)]
-[Anonymity]
 public sealed class QRCodeController : IAutoApi
 {
     /// <summary>

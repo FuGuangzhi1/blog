@@ -1,8 +1,12 @@
 import { HttpEvent, HttpEventType, HttpResponse } from "@ngify/http";
 import { Button, Input, message, Modal, Progress, Tag } from "antd";
-import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { finalize, tap } from "rxjs";
+import { useI18n, type Translate } from "../../i18n/I18nContext";
+// 修改人：fgz
+// 修改时间：2026-12-08 10:30
+// 修改内容：补充 Subscription 类型导入，用于保存并取消上传请求订阅。
+import { finalize, tap, type Subscription } from "rxjs";
 import {
   CompressOutlined,
   FileExcelOutlined,
@@ -27,6 +31,9 @@ import "./eggs.scss";
 // 新增时间：2026-12-05 10:50
 // 新增内容：重做博客小工具页。把后端已有的文件转换能力接入统一卡片式界面，
 //           并补齐 PDF 合并、PDF→Word、Excel→Word；移除“开发中”占位按钮。
+// 修改人：fgz
+// 修改时间：2026-12-08 13:30
+// 修改内容：工具区块、按钮、弹窗与提示文案全部接入 i18n，下载文件名也按语言生成。
 
 interface ToolDef {
   id: string;
@@ -41,6 +48,7 @@ interface ToolDef {
   fixedName?: string;
   extra?: Record<string, string>;
   tag?: string;
+  tagColor?: "orange" | "blue";
   kind?: "upload" | "qr" | "mole";
 }
 
@@ -50,129 +58,135 @@ interface ToolSection {
   tools: ToolDef[];
 }
 
-const SECTIONS: ToolSection[] = [
-  {
-    title: "文档转换",
-    hint: "PDF / Excel / Word 互转与合并，单个文件不超过 20MB",
-    tools: [
-      {
-        id: "mergePdf",
-        title: "PDF 合并",
-        desc: "多个 PDF 按选择顺序合并为一个文件",
-        icon: <MergeCellsOutlined />,
-        accept: ".pdf",
-        multiple: true,
-        endpoint: "File/MergePdf",
-        field: "files",
-        output: "pdf",
-        fixedName: "合并文件.pdf",
-        tag: "多文件",
-      },
-      {
-        id: "pdfToWord",
-        title: "PDF 转 Word",
-        desc: "把 PDF 内容提取为可编辑的 Word 文档",
-        icon: <FileWordOutlined />,
-        accept: ".pdf",
-        endpoint: "File/PdfToWord",
-        output: "docx",
-      },
-      {
-        id: "pdfToExcel",
-        title: "PDF 转 Excel",
-        desc: "提取 PDF 表格与文本到 XLSX",
-        icon: <FileExcelOutlined />,
-        accept: ".pdf",
-        endpoint: "File/PDFToExcel",
-        output: "xlsx",
-      },
-      {
-        id: "excelToPdf",
-        title: "Excel 转 PDF",
-        desc: "把工作簿导出为便于分享的 PDF",
-        icon: <FilePdfOutlined />,
-        accept: ".xls,.xlsx",
-        endpoint: "File/ExcelToPDF",
-        output: "pdf",
-      },
-      {
-        id: "excelToWord",
-        title: "Excel 转 Word",
-        desc: "把表格内容转换为 Word 文档",
-        icon: <FileWordOutlined />,
-        accept: ".xls,.xlsx",
-        endpoint: "File/ExcelToWord",
-        output: "docx",
-      },
-    ],
-  },
-  {
-    title: "图片处理",
-    hint: "处理后的文件直接下载，不在服务器保存",
-    tools: [
-      {
-        id: "compress",
-        title: "图片压缩",
-        desc: "体积更小，画质仍然在线",
-        icon: <CompressOutlined />,
-        accept: ".png,.jpg,.jpeg",
-        endpoint: "File/CompressImage",
-        output: "jpg",
-        extra: { quality: "72" },
-      },
-      {
-        id: "watermark",
-        title: "图片加水印",
-        desc: "给图片加上文字水印",
-        icon: <HighlightOutlined />,
-        accept: ".png,.jpg,.jpeg",
-        endpoint: "File/AddImgWatermark",
-        output: "jpg",
-        extra: { watermarkText: "Blog.Fu", x: "10", y: "10" },
-      },
-      {
-        id: "icon",
-        title: "图片转 ICO",
-        desc: "生成 64×64 的站点图标",
-        icon: <PictureOutlined />,
-        accept: ".png,.jpg,.jpeg",
-        endpoint: "File/ConvertToIcon",
-        output: "ico",
-      },
-    ],
-  },
-  {
-    title: "媒体与趣味",
-    hint: "GIF 转换需要管理员身份；其余工具对访客开放",
-    tools: [
-      {
-        id: "mp4ToGif",
-        title: "MP4 转 GIF",
-        desc: "截取前 8 秒生成动图，最大 18MB",
-        icon: <VideoCameraOutlined />,
-        accept: ".mp4",
-        endpoint: "Ffmpeg/MP4ToGifResponseStream",
-        output: "gif",
-        tag: "管理员",
-      },
-      {
-        id: "qr",
-        title: "二维码生成",
-        desc: "文字、链接转二维码，可加 Logo",
-        icon: <QrcodeOutlined />,
-        kind: "qr",
-      },
-      {
-        id: "mole",
-        title: "坤坤打地鼠",
-        desc: "写代码累了，来放松一下",
-        icon: <SmileOutlined />,
-        kind: "mole",
-        tag: "小游戏",
-      },
-    ],
-  },
-];
+// 修改人：fgz
+// 修改时间：2026-12-08 13:30
+// 修改内容：工具页所有用户可见中文改由 i18n 词典提供，区块与工具文案按当前语言生成。
+function buildSections(t: Translate): ToolSection[] {
+  return [
+    {
+      title: t("eggs.sectionDocs"),
+      hint: t("eggs.sectionDocsHint"),
+      tools: [
+        {
+          id: "mergePdf",
+          title: t("eggs.mergePdf.title"),
+          desc: t("eggs.mergePdf.desc"),
+          icon: <MergeCellsOutlined />,
+          accept: ".pdf",
+          multiple: true,
+          endpoint: "File/MergePdf",
+          field: "files",
+          output: "pdf",
+          fixedName: t("eggs.mergeOutputName"),
+          tag: t("eggs.mergePdf.tag"),
+        },
+        {
+          id: "pdfToWord",
+          title: t("eggs.pdfToWord.title"),
+          desc: t("eggs.pdfToWord.desc"),
+          icon: <FileWordOutlined />,
+          accept: ".pdf",
+          endpoint: "File/PdfToWord",
+          output: "docx",
+        },
+        {
+          id: "pdfToExcel",
+          title: t("eggs.pdfToExcel.title"),
+          desc: t("eggs.pdfToExcel.desc"),
+          icon: <FileExcelOutlined />,
+          accept: ".pdf",
+          endpoint: "File/PDFToExcel",
+          output: "xlsx",
+        },
+        {
+          id: "excelToPdf",
+          title: t("eggs.excelToPdf.title"),
+          desc: t("eggs.excelToPdf.desc"),
+          icon: <FilePdfOutlined />,
+          accept: ".xls,.xlsx",
+          endpoint: "File/ExcelToPDF",
+          output: "pdf",
+        },
+        {
+          id: "excelToWord",
+          title: t("eggs.excelToWord.title"),
+          desc: t("eggs.excelToWord.desc"),
+          icon: <FileWordOutlined />,
+          accept: ".xls,.xlsx",
+          endpoint: "File/ExcelToWord",
+          output: "docx",
+        },
+      ],
+    },
+    {
+      title: t("eggs.sectionImages"),
+      hint: t("eggs.sectionImagesHint"),
+      tools: [
+        {
+          id: "compress",
+          title: t("eggs.compress.title"),
+          desc: t("eggs.compress.desc"),
+          icon: <CompressOutlined />,
+          accept: ".png,.jpg,.jpeg",
+          endpoint: "File/CompressImage",
+          output: "jpg",
+          extra: { quality: "72" },
+        },
+        {
+          id: "watermark",
+          title: t("eggs.watermark.title"),
+          desc: t("eggs.watermark.desc"),
+          icon: <HighlightOutlined />,
+          accept: ".png,.jpg,.jpeg",
+          endpoint: "File/AddImgWatermark",
+          output: "jpg",
+          extra: { watermarkText: "Blog.Fu", x: "10", y: "10" },
+        },
+        {
+          id: "icon",
+          title: t("eggs.icon.title"),
+          desc: t("eggs.icon.desc"),
+          icon: <PictureOutlined />,
+          accept: ".png,.jpg,.jpeg",
+          endpoint: "File/ConvertToIcon",
+          output: "ico",
+        },
+      ],
+    },
+    {
+      title: t("eggs.sectionMedia"),
+      hint: t("eggs.sectionMediaHint"),
+      tools: [
+        {
+          id: "mp4ToGif",
+          title: t("eggs.mp4ToGif.title"),
+          desc: t("eggs.mp4ToGif.desc"),
+          icon: <VideoCameraOutlined />,
+          accept: ".mp4",
+          endpoint: "Ffmpeg/MP4ToGifResponseStream",
+          output: "gif",
+          tag: t("eggs.mp4ToGif.tag"),
+          tagColor: "orange",
+        },
+        {
+          id: "qr",
+          title: t("eggs.qr.title"),
+          desc: t("eggs.qr.desc"),
+          icon: <QrcodeOutlined />,
+          kind: "qr",
+        },
+        {
+          id: "mole",
+          title: t("eggs.mole.title"),
+          desc: t("eggs.mole.desc"),
+          icon: <SmileOutlined />,
+          kind: "mole",
+          tag: t("eggs.mole.tag"),
+        },
+      ],
+    },
+  ];
+}
 
 function outputName(file: File, output: string): string {
   const index = file.name.lastIndexOf(".");
@@ -181,14 +195,20 @@ function outputName(file: File, output: string): string {
 }
 
 export default function Eggs() {
+  const { t } = useI18n();
   const navigate = useNavigate();
+  const sections = useMemo(() => buildSections(t), [t]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const qrContainerRef = useRef<HTMLDivElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
+  // 修改人：fgz
+  // 修改时间：2026-12-08 10:30
+  // 修改内容：保存当前上传请求的订阅句柄，组件卸载或发起新请求时可取消。
+  const subscriptionRef = useRef<Subscription | null>(null);
   const [activeTool, setActiveTool] = useState<ToolDef | null>(null);
   const [busy, setBusy] = useState(false);
   const [percent, setPercent] = useState(0);
-  const [busyText, setBusyText] = useState("正在处理…");
+  const [busyText, setBusyText] = useState(() => t("eggs.processing"));
 
   const [qrOpen, setQrOpen] = useState(false);
   const [qrText, setQrText] = useState(OPEN_SOURCE_URL);
@@ -196,6 +216,16 @@ export default function Eggs() {
   const [qrLogoSize, setQrLogoSize] = useState(34);
   const [qrColor, setQrColor] = useState("#1e88e5");
   const [qrLogo, setQrLogo] = useState("");
+
+  // 修改人：fgz
+  // 修改时间：2026-12-08 10:30
+  // 修改内容：组件卸载时取消未完成的上传订阅，避免离开页面后继续处理并更新状态。
+  useEffect(() => {
+    return () => {
+      subscriptionRef.current?.unsubscribe();
+      subscriptionRef.current = null;
+    };
+  }, []);
 
   const pickFile = (tool: ToolDef): void => {
     if (tool.kind === "qr") {
@@ -234,9 +264,17 @@ export default function Eggs() {
   };
 
   const upload = (tool: ToolDef, files: File[], formData: FormData): void => {
+    // 修改人：fgz
+    // 修改时间：2026-12-08 10:30
+    // 修改内容：发起新上传前取消上一次订阅，避免多个请求并发写进度。
+    subscriptionRef.current?.unsubscribe();
     setBusy(true);
     setPercent(0);
-    setBusyText(`正在处理 ${files.length > 1 ? `${files.length} 个文件` : files[0].name}`);
+    setBusyText(
+      files.length > 1
+        ? t("eggs.processingFiles", undefined, { count: files.length })
+        : t("eggs.processingFile", undefined, { name: files[0].name })
+    );
 
     const request$ = httpClient
       .post(tool.endpoint!, formData, {
@@ -255,7 +293,10 @@ export default function Eggs() {
         finalize(() => setBusy(false))
       );
 
-    request$.subscribe({
+    // 修改人：fgz
+    // 修改时间：2026-12-08 10:30
+    // 修改内容：保存订阅句柄，供组件卸载时统一取消。
+    subscriptionRef.current = request$.subscribe({
       // 修改人：fgz 修改时间：2026-12-05 17:51
       // 修改内容：事件参数由 any 改为 HttpEvent<Blob>，与 post 的响应类型保持一致。
       next: async (event: HttpEvent<Blob>) => {
@@ -265,7 +306,7 @@ export default function Eggs() {
         }
         if (response.body.type.includes("application/json")) {
           const text = await response.body.text();
-          let errorMessage = "处理失败";
+          let errorMessage = t("eggs.processFailed");
           try {
             errorMessage = (JSON.parse(text) as { message?: string }).message ?? errorMessage;
           } catch {
@@ -277,7 +318,7 @@ export default function Eggs() {
 
         const name = tool.fixedName ?? outputName(files[0], tool.output ?? "bin");
         await bolbUploadAsync(response.body, name);
-        message.success(files.length > 1 ? "文件已合并" : "文件已处理");
+        message.success(files.length > 1 ? t("eggs.mergeSuccess") : t("eggs.processSuccess"));
       },
       error: () => {
         // httpClient 拦截器已经统一提示错误，这里只结束 loading。
@@ -288,11 +329,11 @@ export default function Eggs() {
   const downloadQrCode = (): void => {
     const canvas = qrContainerRef.current?.querySelector("canvas");
     if (!canvas) {
-      message.warning("请先生成二维码");
+      message.warning(t("eggs.qrMissing"));
       return;
     }
     const anchor = document.createElement("a");
-    anchor.download = "二维码.png";
+    anchor.download = t("eggs.qrFileName");
     anchor.href = canvas.toDataURL("image/png");
     document.body.appendChild(anchor);
     anchor.click();
@@ -312,16 +353,16 @@ export default function Eggs() {
     <div id="eggs" className="tools-page page">
       <header className="tools-hero">
         <span className="tools-kicker">TOOLBOX</span>
-        <h1>小工具</h1>
-        <p>文件转换、图片处理、二维码生成。上传即处理，文件不会留在服务器。</p>
+        <h1>{t("eggs.title")}</h1>
+        <p>{t("eggs.subtitle")}</p>
         <div className="tools-meta">
-          <span><ThunderboltOutlined /> 11 个实用工具</span>
-          <span>单文件 ≤ 20MB</span>
-          <span>访客可用</span>
+          <span><ThunderboltOutlined /> {t("eggs.metaTools")}</span>
+          <span>{t("eggs.metaSize")}</span>
+          <span>{t("eggs.metaGuest")}</span>
         </div>
       </header>
 
-      {SECTIONS.map((section) => (
+      {sections.map((section) => (
         <section className="tools-section" key={section.title}>
           <div className="tools-section-head">
             <h2>{section.title}</h2>
@@ -339,7 +380,7 @@ export default function Eggs() {
                 <span className="tool-copy">
                   <span className="tool-title">
                     {tool.title}
-                    {tool.tag ? <Tag color={tool.tag === "管理员" ? "orange" : "blue"}>{tool.tag}</Tag> : null}
+                    {tool.tag ? <Tag color={tool.tagColor ?? "blue"}>{tool.tag}</Tag> : null}
                   </span>
                   <span className="tool-desc">{tool.desc}</span>
                 </span>
@@ -369,7 +410,7 @@ export default function Eggs() {
         <div className="tool-progress">
           <Progress percent={percent} status="active" />
           <span>
-            <FileImageOutlined /> 正在上传并处理，请勿关闭页面
+            <FileImageOutlined /> {t("eggs.uploadingHint")}
           </span>
         </div>
       </Modal>
@@ -378,19 +419,19 @@ export default function Eggs() {
         open={qrOpen}
         onCancel={() => setQrOpen(false)}
         onOk={downloadQrCode}
-        okText="下载二维码"
-        cancelText="关闭"
-        title="二维码生成"
+        okText={t("eggs.qrDownload")}
+        cancelText={t("eggs.close")}
+        title={t("eggs.qrTitle")}
         width={460}
       >
         <div className="qr-form">
           <label>
-            内容
+            {t("eggs.qrContent")}
             <Input value={qrText} onChange={(event) => setQrText(event.target.value)} />
           </label>
           <div className="qr-row">
             <label>
-              尺寸
+              {t("eggs.qrSize")}
               <Input
                 type="number"
                 value={qrSize}
@@ -398,7 +439,7 @@ export default function Eggs() {
               />
             </label>
             <label>
-              Logo 尺寸
+              {t("eggs.qrLogoSize")}
               <Input
                 type="number"
                 value={qrLogoSize}
@@ -406,7 +447,7 @@ export default function Eggs() {
               />
             </label>
             <label>
-              颜色
+              {t("eggs.qrColor")}
               <input
                 className="qr-color"
                 type="color"
@@ -416,10 +457,10 @@ export default function Eggs() {
             </label>
           </div>
           <div className="qr-actions">
-            <Button onClick={() => logoInputRef.current?.click()}>上传 Logo</Button>
+            <Button onClick={() => logoInputRef.current?.click()}>{t("eggs.qrUploadLogo")}</Button>
             {qrLogo ? (
               <Button type="text" danger onClick={() => setQrLogo("")}>
-                移除 Logo
+                {t("eggs.qrRemoveLogo")}
               </Button>
             ) : null}
             <input
@@ -445,7 +486,7 @@ export default function Eggs() {
                 }
               />
             ) : (
-              <span className="qr-empty">输入内容后生成二维码</span>
+              <span className="qr-empty">{t("eggs.qrEmpty")}</span>
             )}
           </div>
         </div>

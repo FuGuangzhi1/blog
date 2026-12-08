@@ -2,6 +2,11 @@ using Blog.Fu.Entities.DtoModels.Blog;
 
 namespace Blog.Fu.API.Services.API;
 [NonController]
+// 修改人：fgz
+// 修改时间：2026-12-08 11:15
+// 修改内容：移除本类上不会执行的 MVC 过滤器特性（Role/Anonymity/Throttle/FileSize/FileFormat）：
+//           这些特性只对控制器 Action 生效，标在 [NonController] 服务/SystemController 上无效，
+//           实际鉴权与限流由对应 *ApiController 上的特性承担。
 
 // 新增人：fgz
 // 新增时间：2026-12-04 10:32
@@ -23,8 +28,6 @@ public sealed class SearchService(BlogDBContext dBContext) : IAutoApi
     /// <param name="page">页码</param>
     /// <param name="size">每页数量</param>
     /// <returns></returns>
-    [Anonymity]
-    [Throttle(20, 10)]
     public async Task<IActionResult> QueryGlobalSearchAsync(string? keyword, int page = 1, int size = 10)
     {
         if (string.IsNullOrWhiteSpace(keyword))

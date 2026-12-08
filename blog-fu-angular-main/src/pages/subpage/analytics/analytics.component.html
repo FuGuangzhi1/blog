@@ -1,37 +1,37 @@
-<!-- 新增人：fgz 新增时间：2026-12-05 10:00 新增内容：数据洞察页 -->
+<!-- 修改人：fgz 修改时间：2026-12-08 13:30 修改内容：数据洞察页全部文案接入 i18n -->
 <div class="page analytics-page">
   <div class="page-head">
     <div>
-      <h2 class="page-title">数据洞察</h2>
-      <p class="page-subtitle">基于真实文章、评论与用户数据聚合，不依赖外部统计服务。</p>
+      <h2 class="page-title">{{ 'analytics.title' | t }}</h2>
+      <p class="page-subtitle">{{ 'analytics.subtitle' | t }}</p>
     </div>
     <div class="head-actions">
       <nz-select [(ngModel)]="days" class="range-select" (ngModelChange)="load($event)">
-        <nz-option [nzValue]="7" nzLabel="近 7 天"></nz-option>
-        <nz-option [nzValue]="14" nzLabel="近 14 天"></nz-option>
-        <nz-option [nzValue]="30" nzLabel="近 30 天"></nz-option>
-        <nz-option [nzValue]="90" nzLabel="近 90 天"></nz-option>
+        <nz-option [nzValue]="7" [nzLabel]="'analytics.last7' | t"></nz-option>
+        <nz-option [nzValue]="14" [nzLabel]="'analytics.last14' | t"></nz-option>
+        <nz-option [nzValue]="30" [nzLabel]="'analytics.last30' | t"></nz-option>
+        <nz-option [nzValue]="90" [nzLabel]="'analytics.last90' | t"></nz-option>
       </nz-select>
-      <button nz-button nzType="primary" [nzLoading]="loading" (click)="load()">刷新数据</button>
+      <button nz-button nzType="primary" [nzLoading]="loading" (click)="load()">{{ 'analytics.refresh' | t }}</button>
     </div>
   </div>
 
   <nz-spin [nzSpinning]="loading">
     <div class="kpi-grid">
       <nz-card class="kpi-card" *ngFor="let item of [
-        { label: '文章', value: overview?.kpis?.articles, icon: 'file-text', tone: 'blue' },
-        { label: '评论', value: overview?.kpis?.comments, icon: 'message', tone: 'cyan' },
-        { label: '日记', value: overview?.kpis?.diaries, icon: 'book', tone: 'amber' },
-        { label: '用户', value: overview?.kpis?.users, icon: 'team', tone: 'violet' },
-        { label: '总热度', value: overview?.kpis?.totalHeat, icon: 'fire', tone: 'rose' },
-        { label: '近 7 天评论', value: overview?.kpis?.weekComments, icon: 'rise', tone: 'green' }
+        { label: 'analytics.articles', value: overview?.kpis?.articles, icon: 'file-text', tone: 'blue' },
+        { label: 'analytics.comments', value: overview?.kpis?.comments, icon: 'message', tone: 'cyan' },
+        { label: 'analytics.diaries', value: overview?.kpis?.diaries, icon: 'book', tone: 'amber' },
+        { label: 'analytics.users', value: overview?.kpis?.users, icon: 'team', tone: 'violet' },
+        { label: 'analytics.totalHeat', value: overview?.kpis?.totalHeat, icon: 'fire', tone: 'rose' },
+        { label: 'analytics.weekComments', value: overview?.kpis?.weekComments, icon: 'rise', tone: 'green' }
       ]">
         <div class="kpi-body">
           <span class="kpi-icon" [ngClass]="item.tone">
             <span nz-icon [nzType]="item.icon" nzTheme="outline"></span>
           </span>
           <div>
-            <span class="kpi-label">{{ item.label }}</span>
+            <span class="kpi-label">{{ item.label | t }}</span>
             <strong class="kpi-value">{{ item.value ?? 0 }}</strong>
           </div>
         </div>
@@ -39,22 +39,22 @@
     </div>
 
     <div class="chart-grid">
-      <nz-card class="chart-card trend-card" nzTitle="内容趋势">
-        <span class="card-hint">文章与评论按天新增</span>
+      <nz-card class="chart-card trend-card" [nzTitle]="'analytics.contentTrend' | t">
+        <span class="card-hint">{{ 'analytics.trendHint' | t }}</span>
         <div #trendChart class="chart"></div>
       </nz-card>
 
-      <nz-card class="chart-card type-card" nzTitle="文章类型分布">
-        <span class="card-hint">按文章类型统计</span>
+      <nz-card class="chart-card type-card" [nzTitle]="'analytics.typeDistribution' | t">
+        <span class="card-hint">{{ 'analytics.typeHint' | t }}</span>
         <div #typeChart class="chart"></div>
       </nz-card>
 
-      <nz-card class="chart-card top-card" nzTitle="热度排行">
-        <span class="card-hint">OpenAI 兼容模型可直接被本页数据作为上下文</span>
+      <nz-card class="chart-card top-card" [nzTitle]="'analytics.heatRanking' | t">
+        <span class="card-hint">{{ 'analytics.heatHint' | t }}</span>
         <div #topChart class="chart top-chart"></div>
       </nz-card>
 
-      <nz-card class="chart-card type-list-card" nzTitle="类型明细">
+      <nz-card class="chart-card type-list-card" [nzTitle]="'analytics.typeDetail' | t">
         <div class="type-list">
           <div *ngFor="let type of overview?.types" class="type-row">
             <span>{{ type.name }}</span>

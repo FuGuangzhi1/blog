@@ -13,13 +13,19 @@ echo.
 echo [检查] 运行环境
 where dotnet >nul 2>nul
 if errorlevel 1 (
-  echo   [错误] 未找到 dotnet，请先安装 .NET 9 SDK：
-  echo          https://dotnet.microsoft.com/download/dotnet/9.0
+  rem 修改人：fgz
+  rem 修改时间：2026-12-08 10:30
+  rem 修改内容：从 .NET 9 改为 .NET 10（项目目标 net10.0）
+  echo   [错误] 未找到 dotnet，请先安装 .NET 10 SDK：
+  echo          https://dotnet.microsoft.com/download/dotnet/10.0
   goto :fail
 )
 where node >nul 2>nul
 if errorlevel 1 (
-  echo   [错误] 未找到 node，请先安装 Node.js 18/20：
+  rem 修改人：fgz
+  rem 修改时间：2026-12-08 10:30
+  rem 修改内容：从 Node 18/20 改为 Node 24（Angular 21 要求 Node 24 或更高）
+  echo   [错误] 未找到 node，请先安装 Node.js 24：
   echo          https://nodejs.org/
   goto :fail
 )

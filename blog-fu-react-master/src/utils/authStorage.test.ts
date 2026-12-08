@@ -32,7 +32,15 @@ describe("authStorage", () => {
       User: JSON.stringify({ ID: "u1", Account: "fgz", NickName: "Fu" }),
     });
 
-    const user = saveAuth({ accessToken: token });
+    // 修改人：fgz
+    // 修改时间：2026-12-08 10:30
+    // 修改内容：补齐 TokenResult 必填字段，满足 tsc --noEmit 的严格类型检查。
+    const user = saveAuth({
+      accessToken: token,
+      refreshToken: "",
+      expiresIn: 0,
+      longExpiresIn: 0,
+    });
 
     expect(user).toMatchObject({ id: "u1", account: "fgz", nickName: "Fu" });
     expect(getAccessToken()).toBe(token);
@@ -42,7 +50,15 @@ describe("authStorage", () => {
   });
 
   it("clearAuth 同时清理内存令牌与本地用户信息", () => {
-    saveAuth({ accessToken: fakeJwt({ User: JSON.stringify({ ID: "u1" }) }) });
+    // 修改人：fgz
+    // 修改时间：2026-12-08 10:30
+    // 修改内容：补齐 TokenResult 必填字段，满足 tsc --noEmit 的严格类型检查。
+    saveAuth({
+      accessToken: fakeJwt({ User: JSON.stringify({ ID: "u1" }) }),
+      refreshToken: "",
+      expiresIn: 0,
+      longExpiresIn: 0,
+    });
     setRememberedAccount("fgz");
 
     clearAuth();

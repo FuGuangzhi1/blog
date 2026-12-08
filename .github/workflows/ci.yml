@@ -86,6 +86,11 @@ jobs:
         run: npm run lint
       - name: Unit tests
         run: npm test
+      # 修改人：fgz
+      # 修改时间：2026-12-08 10:40
+      # 修改内容：单独执行类型检查，避免 build 脚本再次被改回纯 vite build 时类型错误漏过。
+      - name: Typecheck
+        run: npm run typecheck
       - name: Build
         run: npm run build
 
@@ -111,7 +116,14 @@ jobs:
         env:
           ASPNETCORE_ENVIRONMENT: Development
           UseSQL: SQLite
-          ConnectionStrings__Default: Data Source=${{ github.workspace }}/e2e.db
+          # 修改人：fgz
+          # 修改时间：2026-12-08 10:40
+          # 修改内容：API 只读取 ConnectionStrings:SQLite，原来的 Default 键在 E2E 中并未生效。
+          ConnectionStrings__SQLite: Data Source=${{ github.workspace }}/e2e.db
+          # 修改人：fgz
+          # 修改时间：2026-12-08 11:20
+          # 修改内容：E2E 与 Lighthouse 共用回环 IP，放宽全局限流阈值，避免测试自身触发 429。
+          RateLimit__PermitLimit: "10000"
           Database__AutoCreate: "true"
         run: |
           dotnet run --project Blog.Fu.API --no-build --configuration Release --no-launch-profile --urls http://localhost:1000 > /tmp/api.log 2>&1 &

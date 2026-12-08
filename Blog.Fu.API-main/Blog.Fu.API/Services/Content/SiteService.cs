@@ -4,6 +4,11 @@ using Blog.Fu.Entities.DtoModels.Site;
 
 namespace Blog.Fu.API.Services.API;
 [NonController]
+// 修改人：fgz
+// 修改时间：2026-12-08 11:15
+// 修改内容：移除本类上不会执行的 MVC 过滤器特性（Role/Anonymity/Throttle/FileSize/FileFormat）：
+//           这些特性只对控制器 Action 生效，标在 [NonController] 服务/SystemController 上无效，
+//           实际鉴权与限流由对应 *ApiController 上的特性承担。
 
 // 新增人：fgz
 // 新增时间：2026-12-04 11:18
@@ -23,7 +28,6 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
     /// 站点公开信息（含统计、分类与公告）
     /// </summary>
     /// <returns></returns>
-    [Anonymity]
     public async Task<IActionResult> GetSiteInfoAsync()
     {
         SiteStatsDto stats = await GetStatsInternalAsync();
@@ -60,7 +64,6 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
     /// 站点统计（公开）
     /// </summary>
     /// <returns></returns>
-    [Anonymity]
     public async Task<IActionResult> GetSiteStatsAsync()
     {
         SiteStatsDto stats = await GetStatsInternalAsync();
@@ -71,7 +74,6 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
     /// 站点公告（公开，读取数据字典“站点公告”的子项）
     /// </summary>
     /// <returns></returns>
-    [Anonymity]
     public async Task<IActionResult> GetAnnouncementsAsync()
     {
         List<AnnouncementDto> items = await GetAnnouncementsInternalAsync();
@@ -82,7 +84,6 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
     /// RSS 2.0 订阅（公开）
     /// </summary>
     /// <returns></returns>
-    [Anonymity]
     public async Task<IActionResult> GetRssAsync()
     {
         string baseUrl = GetBaseUrl();
@@ -130,7 +131,6 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
     /// Sitemap（公开）
     /// </summary>
     /// <returns></returns>
-    [Anonymity]
     public async Task<IActionResult> GetSitemapAsync()
     {
         string baseUrl = GetBaseUrl();

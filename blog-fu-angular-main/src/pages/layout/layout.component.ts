@@ -9,13 +9,63 @@ import { CacheService } from 'src/shared/services/cache.service';
 import { LoginService } from 'src/shared/services/login.service';
 import { I18nService, Lang } from 'src/shared/i18n/i18n.service';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
+import { NzLayoutComponent, NzSiderComponent, NzHeaderComponent, NzContentComponent, NzFooterComponent } from 'ng-zorro-antd/layout';
+import { NgIf, NgFor, NgTemplateOutlet } from '@angular/common';
+import { NzSpinComponent } from 'ng-zorro-antd/spin';
+import { NzMenuDirective, NzSubMenuComponent, NzMenuItemComponent } from 'ng-zorro-antd/menu';
+import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
+import { RouterLinkActive, RouterLink, RouterOutlet } from '@angular/router';
+import { NzDrawerComponent, NzDrawerContentDirective } from 'ng-zorro-antd/drawer';
+import { NzIconDirective } from 'ng-zorro-antd/icon';
+import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { NzAvatarComponent } from 'ng-zorro-antd/avatar';
+import { NzBreadCrumbComponent, NzBreadCrumbItemComponent } from 'ng-zorro-antd/breadcrumb';
+import { NzTabsComponent, NzTabComponent, NzTabLinkTemplateDirective, NzTabLinkDirective } from 'ng-zorro-antd/tabs';
+import { GlobalConfigComponent } from '../../shared/components/global-config/global-config.component';
+import { AiAssistantComponent } from '../../shared/components/ai-assistant/ai-assistant.component';
+import { LoadingComponent } from '../commpots/loading/loading.component';
+import { TranslatePipe } from '../../shared/i18n/translate.pipe';
 
 @Component({
-  standalone: false,
-  selector: 'app-layout',
-  templateUrl: './layout.component.html',
-  styleUrls: ['./layout.component.scss'],
-  animations: [AnimationHomeRoute],
+    selector: 'app-layout',
+    templateUrl: './layout.component.html',
+    styleUrls: ['./layout.component.scss'],
+    animations: [AnimationHomeRoute],
+    imports: [
+        NzLayoutComponent,
+        NgIf,
+        NzSpinComponent,
+        NzMenuDirective,
+        NgFor,
+        ɵNzTransitionPatchDirective,
+        NzSubMenuComponent,
+        NzMenuItemComponent,
+        RouterLinkActive,
+        RouterLink,
+        NzSiderComponent,
+        NgTemplateOutlet,
+        NzDrawerComponent,
+        NzDrawerContentDirective,
+        NzHeaderComponent,
+        NzIconDirective,
+        NzSpaceCompactItemDirective,
+        NzButtonComponent,
+        NzAvatarComponent,
+        NzContentComponent,
+        NzBreadCrumbComponent,
+        NzBreadCrumbItemComponent,
+        NzTabsComponent,
+        NzTabComponent,
+        NzTabLinkTemplateDirective,
+        NzTabLinkDirective,
+        RouterOutlet,
+        NzFooterComponent,
+        GlobalConfigComponent,
+        AiAssistantComponent,
+        LoadingComponent,
+        TranslatePipe,
+    ],
 })
 export class LayoutComponent implements OnInit {
   protected homeService = inject(HomeService);
