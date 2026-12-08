@@ -147,11 +147,24 @@ jobs:
           Database__AutoCreate: "true"
         run: |
           dotnet run --project Blog.Fu.API --no-build --configuration Release --no-launch-profile --urls http://localhost:1000 > /tmp/api.log 2>&1 &
+          ready=0
           for i in $(seq 1 60); do
-            if curl -sf http://localhost:1000/health > /dev/null; then break; fi
+            if curl -sf http://localhost:1000/health > /dev/null; then ready=1; break; fi
             sleep 2
           done
-          curl -sf -X POST http://localhost:1000/dev/database/init
+          # 新增人：fgz
+          # 新增时间：2026-12-08 15:45
+          # 新增内容：API 启动失败时把日志打出来，避免只看到 curl exit 7 无法定位。
+          if [ "$ready" != "1" ]; then
+            echo "API failed to start; log follows:"
+            cat /tmp/api.log
+            exit 1
+          fi
+          curl -sf -X POST http://localhost:1000/dev/database/init || {
+            echo "API database init failed; log follows:"
+            cat /tmp/api.log
+            exit 1
+          }
       - name: Install React/Angular deps
         run: |
           (cd blog-fu-react-master && npm ci)
