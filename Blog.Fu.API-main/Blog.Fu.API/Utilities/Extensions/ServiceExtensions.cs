@@ -41,9 +41,20 @@ internal static class ServiceExtensions
                .AddSwaggerGen(options =>
                {
                    string? basePath = Path.GetDirectoryName(typeof(Program).Assembly.Location);
-                   string commentsFileName = typeof(Program).Assembly.GetName().Name + ".XML";
+                   // 修改人：fgz
+                   // 修改时间：2026-12-08 15:40
+                   // 修改内容：Linux 区分大小写，生成的是 Blog.Fu.API.xml；原来写死 .XML 会让 CI 启动失败。
+                   //           先找小写，再兼容旧的大写输出；文件不存在时跳过 XML 注释而不是崩溃。
+                   string commentsFileName = typeof(Program).Assembly.GetName().Name + ".xml";
                    string xmlPath = Path.Combine(basePath!, commentsFileName);
-                   options.IncludeXmlComments(xmlPath);
+                   if (!File.Exists(xmlPath))
+                   {
+                       xmlPath = Path.Combine(basePath!, typeof(Program).Assembly.GetName().Name + ".XML");
+                   }
+                   if (File.Exists(xmlPath))
+                   {
+                       options.IncludeXmlComments(xmlPath);
+                   }
                    options.DocInclusionPredicate((docName, description) => true);
                    // 新增人：fgz
                    // 新增时间：2026-12-04 10:22
