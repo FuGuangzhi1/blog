@@ -15,6 +15,7 @@
     <LangVersion>preview</LangVersion>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
     <PackageReference Include="hyjiacan.pinyin4net" Version="4.1.1" />
     <!-- 修改人：fgz -->
     <!-- 修改时间：2026-12-08 14:40 -->
@@ -31,8 +32,8 @@
     <!-- 修改人：fgz -->
     <!-- 修改时间：2026-12-04 10:40 -->
     <!-- 修改内容：删除 ASP.NET Core 6 的 Http.Features 包，改用 .NET 10 共享框架，避免类型重复。 -->
-    <PackageReference Include="Microsoft.CodeAnalysis" Version="5.0.0" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis" Version="5.12.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <!-- 修改人：fgz 修改时间：2026-12-04 10:42 -->
     <!-- 修改内容：Configuration.Json 与 DI.Abstractions 已由 Microsoft.AspNetCore.App 共享框架提供，删除显式包引用（NU1510）。 -->
     <!-- 修改人：fgz -->
@@ -49,7 +50,7 @@
     <!-- 修改人：fgz -->
     <!-- 修改时间：2026-12-08 13:10 -->
     <!-- 修改内容：PDFsharp 从 6.2.0-preview-1 升级到稳定版 6.2.4，移除预览依赖。 -->
-    <PackageReference Include="PDFsharp" Version="6.2.4" />
+    <PackageReference Include="PDFsharp" Version="6.5.0" />
     <!-- 修改人：fgz -->
     <!-- 修改时间：2026-12-08 12:05 -->
     <!-- 修改内容：用 PdfPig（Apache-2.0）替换 Spire 的 PDF 文本/表格提取能力。 -->
@@ -57,8 +58,8 @@
     <!-- 修改人：fgz -->
     <!-- 修改时间：2026-12-03 17:21 -->
     <!-- 修改内容：QuestPDF 版本号 2202.8.2 为拼写错误，NuGet 上不存在，导致 restore 失败，改为 2022.8.2 -->
-    <PackageReference Include="QuestPDF" Version="2022.8.2" />
-    <PackageReference Include="SequentialGuid" Version="4.0.5" />
+    <PackageReference Include="QuestPDF" Version="2022.12.15" />
+    <PackageReference Include="SequentialGuid" Version="4.0.6" />
     <!-- 修改人：fgz -->
     <!-- 修改时间：2026-12-08 14:50 -->
     <!-- 修改内容：ImageSharp.Drawing 3.x 为商业授权包，移除；验证码改用 SkiaSharp 绘制。 -->
@@ -67,13 +68,13 @@
     <!-- 修改内容：补 Linux 原生库，保证 GitHub Actions/Linux 容器里的验证码绘制可运行。 -->
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
     <PackageReference Include="SkiaSharp.Extended.Iconify" Version="1.60.0" />
-    <PackageReference Include="SkiaSharp.QrCode" Version="0.7.0">
+    <PackageReference Include="SkiaSharp.QrCode" Version="0.12.0">
       <TreatAsUsed>true</TreatAsUsed>
     </PackageReference>
-    <PackageReference Include="StackExchange.Redis" Version="2.8.16" />
-    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.2.0" />
+    <PackageReference Include="StackExchange.Redis" Version="2.13.23" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
     <PackageReference Include="Tesseract" Version="5.2.0" />
-    <PackageReference Include="ZXing.Net" Version="0.16.9" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
   </ItemGroup>
   <ItemGroup>
     <!-- 修改人：fgz 修改时间：2026-12-07 11:10 修改内容：Excel 特性与 MIME 映射迁到最低层 Primitives。 -->
