@@ -146,10 +146,10 @@ jobs:
           RateLimit__PermitLimit: "10000"
           Database__AutoCreate: "true"
         run: |
-          dotnet run --project Blog.Fu.API --no-build --configuration Release --no-launch-profile --urls http://localhost:1000 > /tmp/api.log 2>&1 &
+          dotnet run --project Blog.Fu.API --no-build --configuration Release --no-launch-profile --urls http://localhost:5100 > /tmp/api.log 2>&1 &
           ready=0
           for i in $(seq 1 60); do
-            if curl -sf http://localhost:1000/health > /dev/null; then ready=1; break; fi
+            if curl -sf http://localhost:5100/health > /dev/null; then ready=1; break; fi
             sleep 2
           done
           # 新增人：fgz
@@ -160,7 +160,7 @@ jobs:
             cat /tmp/api.log
             exit 1
           fi
-          curl -sf -X POST http://localhost:1000/dev/database/init || {
+          curl -sf -X POST http://localhost:5100/dev/database/init || {
             echo "API database init failed; log follows:"
             cat /tmp/api.log
             exit 1
@@ -171,6 +171,9 @@ jobs:
           (cd blog-fu-angular-main && npm ci)
       - name: Start React
         working-directory: blog-fu-react-master
+        env:
+          VITE_API_BASE_URL: http://localhost:5100/api/
+          VITE_IMG_BASE_URL: http://localhost:5100/
         run: |
           npm start > /tmp/react.log 2>&1 &
           for i in $(seq 1 60); do
@@ -192,6 +195,10 @@ jobs:
         working-directory: blog-fu-react-master
         env:
           PLAYWRIGHT_CHANNEL: chromium
+          # 修改人：fgz
+          # 修改时间：2026-12-08 15:50
+          # 修改内容：GitHub runner 非 root，不能绑定 1000 特权端口；Playwright 将 1000 请求重写到 5100。
+          E2E_API_PORT: "5100"
         run: npx playwright test
       - name: Build React for Lighthouse
         working-directory: blog-fu-react-master
