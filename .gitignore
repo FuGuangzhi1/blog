@@ -63,3 +63,8 @@ Desktop.ini
 _archive_scaffolding/
 test-results/
 playwright-report/
+
+# 备份/测试产物
+backups/
+**/TestResults/
+**/coverage/

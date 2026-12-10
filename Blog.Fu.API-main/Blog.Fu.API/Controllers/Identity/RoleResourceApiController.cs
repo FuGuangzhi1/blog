@@ -1,6 +1,6 @@
 using Blog.Fu.Entities.DomainModels.Jurisdiction;
 using Blog.Fu.Entities.DtoModels.Blog;
-using Blog.Fu.API.Services.API;
+using Blog.Fu.API.Services;
 
 namespace Blog.Fu.API.Controllers;
 

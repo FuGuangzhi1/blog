@@ -1,7 +1,7 @@
 using Blog.Fu.Entities.DomainModels;
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DomainModels.CommentsSection;
-using Blog.Fu.EFCore.Data.DefautDataConfig;
+using Blog.Fu.EFCore.Data.DefaultDataConfig;
 
 namespace Blog.Fu.API.Utilities.Data;
 
@@ -38,10 +38,10 @@ internal static class ContentDataSeeder
             _ = await dbContext.SaveChangesAsync();
         }
 
-        if (await dbContext.Diarys.CountAsync(x => !x.IsDeleted) < 3)
+        if (await dbContext.Diaries.CountAsync(x => !x.IsDeleted) < 3)
         {
             List<Diary> diaries = BuildDiaries();
-            await dbContext.Diarys.AddRangeAsync(diaries);
+            await dbContext.Diaries.AddRangeAsync(diaries);
             _ = await dbContext.SaveChangesAsync();
         }
 

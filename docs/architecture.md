@@ -136,13 +136,13 @@ flowchart LR
 
 - HTTPS 终止在 Nginx/IIS；API 最先启用 ForwardedHeaders（仅信任 loopback 与 RFC1918 私网），确保 `Request.IsHttps`、客户端 IP 与刷新 Cookie 的 `Secure` 正确
 - API 与 nginx 统一输出 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`、`Cross-Origin-Resource-Policy`；HTTPS 入口加 HSTS
-- 环境变量注入 `JWTToken__Secret`、`JWTToken__Issuer`、`JWTToken__Audience`、`ConnectionStrings__Default`、`Mailbox__*`、`Security__InitialAdminPassword` 等
+- 环境变量注入 `JWTToken__Secret`、`JWTToken__Issuer`、`JWTToken__Audience`、`ConnectionStrings__SQLite` 或 `ConnectionStrings__SQLServer`、`Mailbox__*`、`Security__InitialAdminPassword` 等
 - React 前台使用 BrowserRouter，静态服务器需把非文件请求回退到 `index.html`
 - 启动前执行 `scripts\db-migrate.bat` 或由发布流程执行迁移
 
 ## 6. 模块目录与国际化
 
-- 后端按模块分目录：`Controllers/{Account,Content,Identity,Chat,Media,Ai,Tools,Demo}`、`Services/{Account,Content,Identity,Chat,Media,Ai,Tools,Demo}`；`Services/Tool` 放基础设施。
+- 后端按模块分目录：`Controllers/{Account,Content,Identity,Chat,Media,Ai,Tools,Demo}`、`Services/{Account,Content,Identity,Chat,Media,Ai,Tools,Demo}`；`Services/Infrastructure` 放基础设施。
 - 新业务参考 `Controllers/Demo/DemoItemController.cs` + `Services/Demo/DemoItemService.cs` + `DtoModels/Demo`，详细规范见 `docs/development-guide.md`。
 - 后端多语言由 `LanguageResolver` + `MessageLocalizationFilter` 处理：`language` 头/Accept-Language → `zh_CN` / `en_GB` / `de_DE` / `ja_JP`，资源在 `wwwroot/language`；缺省回退英文、中文。
 - 前端 Angular/React 均支持中/英/德/日切换，未翻译 key 回退英文。

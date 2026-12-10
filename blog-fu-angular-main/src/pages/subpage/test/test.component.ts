@@ -1,8 +1,8 @@
-﻿import { getAuthToken } from 'src/shared/uilts/auth';
+import { getAuthToken } from 'src/shared/utils/auth';
 import { Component, inject, OnInit } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { SignalrService } from 'src/shared/services/signalr.service';
-import { SignalROptions } from 'src/shared/uilts/entities';
+import { SignalROptions } from 'src/shared/utils/entities';
 // 新增人：fgz
 // 新增时间：2026-12-05 17:51
 // 新增内容：SignalR 测试消息结构，替代 any[] 后模板里的 item.name 仍有明确类型。

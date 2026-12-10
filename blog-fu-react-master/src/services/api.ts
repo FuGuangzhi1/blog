@@ -92,12 +92,17 @@ export async function apiRequest<T>(
   }
 
   const requestUrl = `${BASE_URL}${path.replace(/^\//, "")}`;
-  const doFetch = () => fetch(requestUrl, { ...options, headers });
+  // 修改人：fgz
+  // 修改时间：2026-12-10 17:35
+  // 修改内容：跨域开发环境也要携带刷新 Cookie；登录/刷新/登出等 account 接口不再触发 401 重试，
+  //           避免密码错误时被当成会话过期并清空已有登录态。
+  const doFetch = () => fetch(requestUrl, { ...options, headers, credentials: "include" });
+  const isAccountEndpoint = path.replace(/^\//, "").startsWith("account/");
 
   let response: Response;
   try {
     response = await doFetch();
-    if (response.status === 401 && !path.includes("account/refreshToken")) {
+    if (response.status === 401 && !isAccountEndpoint) {
       // 修改人：fgz 修改时间：2026-12-04 22:28
       // 修改内容：访问令牌过期时用 Cookie 刷新一次并重试，失败再由统一 401 逻辑清理登录态。
       try {

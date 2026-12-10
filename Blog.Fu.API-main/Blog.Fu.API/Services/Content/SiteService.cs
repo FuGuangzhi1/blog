@@ -2,7 +2,7 @@ using Blog.Fu.Entities.DomainModels;
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Site;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 // 修改人：fgz
 // 修改时间：2026-12-08 11:15
@@ -57,7 +57,7 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
             Announcements = announcements
         };
 
-        return Succee(data: info);
+        return Success(data: info);
     }
 
     /// <summary>
@@ -67,7 +67,7 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
     public async Task<IActionResult> GetSiteStatsAsync()
     {
         SiteStatsDto stats = await GetStatsInternalAsync();
-        return Succee(data: stats);
+        return Success(data: stats);
     }
 
     /// <summary>
@@ -77,7 +77,7 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
     public async Task<IActionResult> GetAnnouncementsAsync()
     {
         List<AnnouncementDto> items = await GetAnnouncementsInternalAsync();
-        return Succee(data: items, total: items.Count);
+        return Success(data: items, total: items.Count);
     }
 
     /// <summary>
@@ -191,7 +191,7 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
         {
             ArticleCount = await dBContext.Articles.CountAsync(x => !x.IsDeleted),
             CommentCount = await dBContext.Comments.CountAsync(x => !x.IsDeleted),
-            DiaryCount = await dBContext.Diarys.CountAsync(x => !x.IsDeleted),
+            DiaryCount = await dBContext.Diaries.CountAsync(x => !x.IsDeleted),
             PictureCount = pictureCount,
             UserCount = await dBContext.Users.CountAsync(x => !x.IsDeleted),
             CategoryCount = categoryCount,
@@ -208,7 +208,7 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
                 .OrderByDescending(x => x.CreateTime)
                 .Select(x => (DateTime?)x.CreateTime)
                 .FirstOrDefaultAsync(),
-            LastDiaryTime = await dBContext.Diarys
+            LastDiaryTime = await dBContext.Diaries
                 .Where(x => !x.IsDeleted)
                 .OrderByDescending(x => x.CreateTime)
                 .Select(x => (DateTime?)x.CreateTime)

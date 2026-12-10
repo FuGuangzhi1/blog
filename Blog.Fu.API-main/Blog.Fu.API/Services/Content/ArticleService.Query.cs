@@ -1,7 +1,7 @@
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Blog;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 
 public sealed partial class ArticleService
 {
@@ -59,7 +59,7 @@ public sealed partial class ArticleService
             .ToListAsync();
 
         await FillArticleListExtraAsync(items);
-        return Succee(data: new { total, items }, total: total);
+        return Success(data: new { total, items }, total: total);
     }
 
 
@@ -71,18 +71,27 @@ public sealed partial class ArticleService
     [Anonymity]
     public async Task<IActionResult> GetArticleDetailAsync(Guid id, bool increaseHeat = true)
     {
+        // 修改人：fgz
+        // 修改时间：2026-12-10 17:10
+        // 修改内容：热度改为 SQL 原子自增，不再 AsTracking 读取整行后 SaveChanges，
+        //           避免正文大字段被加载、审计字段被改名以及并发丢计数。
+        if (increaseHeat)
+        {
+            int affected = await dBContext.Articles
+                .Where(x => x.ID == id && !x.IsDeleted)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.Heat, x => x.Heat + 1));
+            if (affected == 0)
+            {
+                return Error(message: "文章不存在或已删除", state: 404);
+            }
+        }
+
         Article? article = await dBContext.Articles
-            .AsTracking()
+            .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == id && !x.IsDeleted);
         if (article is null)
         {
             return Error(message: "文章不存在或已删除", state: 404);
-        }
-
-        if (increaseHeat)
-        {
-            article.Heat += 1;
-            _ = await dBContext.SaveChangesAsync();
         }
 
         string? typeName = await dBContext.DataDictionaries
@@ -99,7 +108,7 @@ public sealed partial class ArticleService
         int commentCount = await dBContext.Comments
             .CountAsync(x => x.Article == article.ID && !x.IsDeleted);
 
-        return Succee(data: new ArticleDetailDto
+        return Success(data: new ArticleDetailDto
         {
             ID = article.ID,
             Title = article.Title,
@@ -126,7 +135,7 @@ public sealed partial class ArticleService
             .FirstOrDefaultAsync();
         if (parentId is null)
         {
-            return Succee(data: Array.Empty<object>());
+            return Success(data: Array.Empty<object>());
         }
 
         var items = await dBContext.DataDictionaries
@@ -134,7 +143,7 @@ public sealed partial class ArticleService
             .OrderBy(x => x.Sort)
             .Select(x => new { id = x.ID, name = x.Value })
             .ToListAsync();
-        return Succee(data: items);
+        return Success(data: items);
     }
 
 
@@ -161,7 +170,7 @@ public sealed partial class ArticleService
             .ToListAsync();
 
         await FillArticleListExtraAsync(items);
-        return Succee(data: items);
+        return Success(data: items);
     }
 
 
@@ -172,14 +181,13 @@ public sealed partial class ArticleService
     [Anonymity]
     public async Task<IActionResult> GetArticleArchiveAsync()
     {
-        List<DateTime> createTimes = await dBContext.Articles
+        // 修改人：fgz
+        // 修改时间：2026-12-10 17:10
+        // 修改内容：归档统计改为数据库 GROUP BY，不再把全部 CreateTime 拉到内存后分组。
+        List<ArchiveDto> items = await dBContext.Articles
             .AsNoTracking()
             .Where(x => !x.IsDeleted)
-            .Select(x => x.CreateTime)
-            .ToListAsync();
-
-        List<ArchiveDto> items = createTimes
-            .GroupBy(x => new { x.Year, x.Month })
+            .GroupBy(x => new { x.CreateTime.Year, x.CreateTime.Month })
             .Select(x => new ArchiveDto
             {
                 Year = x.Key.Year,
@@ -188,9 +196,9 @@ public sealed partial class ArticleService
             })
             .OrderByDescending(x => x.Year)
             .ThenByDescending(x => x.Month)
-            .ToList();
+            .ToListAsync();
 
-        return Succee(data: items, total: items.Count);
+        return Success(data: items, total: items.Count);
     }
 
 
@@ -234,7 +242,7 @@ public sealed partial class ArticleService
             })
             .FirstOrDefaultAsync();
 
-        return Succee(data: new { previous, next });
+        return Success(data: new { previous, next });
     }
 
 
@@ -279,7 +287,7 @@ public sealed partial class ArticleService
         }
 
         await FillArticleListExtraAsync(items);
-        return Succee(data: items, total: items.Count);
+        return Success(data: items, total: items.Count);
     }
 
 }

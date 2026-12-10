@@ -2,6 +2,8 @@
 
 本文件记录 2026-12-03 的安全整改内容，以及部署前**必须由你手动完成**的密钥轮换。
 
+> 2026-12-10 安全更新：旧提交中曾包含钉钉测试应用凭据，相关废弃集成代码已删除。若该应用曾上线或仍在使用，请立即在钉钉后台轮换 token/AES Key/corpId，并清理旧提交对应的部署环境。
+
 ## 一、上线前必须做的密钥轮换
 
 仓库历史里曾经提交过以下真实凭据，仅从代码中删除**不等于**失效，必须到对应平台重新生成：
@@ -9,9 +11,9 @@
 | 凭据 | 位置 | 处理方式 |
 |---|---|---|
 | JWT Secret | 原 `appsettings.json` | 生成 32 字节以上随机值，配置到环境变量 `JWTToken__Secret` |
-| SQL Server `sa` 密码 | 原连接字符串 | 修改数据库密码，配置 `ConnectionStrings__Default` |
+| SQL Server `sa` 密码 | 原连接字符串 | 修改数据库密码，配置 `ConnectionStrings__SQLServer` |
 | QQ 邮箱 SMTP 授权码 | 原 `Mailbox:Password` | 在 QQ 邮箱后台停用旧授权码并重新生成，配置 `Mailbox__Password` |
-| 微信小程序 AppSecret | 原 `HondsomeMiniProgram:secret` | 在微信公众平台重置，配置 `HondsomeMiniProgram__secret` |
+| 微信小程序 AppSecret | 原 `HandsomeMiniProgram:secret` | 在微信公众平台重置，配置 `HandsomeMiniProgram__secret` |
 | 企业微信机器人 key | 原 `WeChatService.Send` | 在群机器人设置中移除旧 key，配置 `WeChat__WorkRobotKey` |
 | 开发者应急密钥（原 `TheKey` / `Security__BossKey`） | 原 `appsettings.json` | 已彻底移除；标准认证上线后不再提供任何万能 key，管理员操作必须使用真实“主角”账号登录 |
 
@@ -27,11 +29,11 @@
 
 ```bash
 export JWTToken__Secret="$(openssl rand -base64 48)"
-export ConnectionStrings__Default="Data Source=...;User ID=...;Password=..."
+export ConnectionStrings__SQLServer="Data Source=...;User ID=...;Password=..."
 export Mailbox__SendAddress="you@example.com"
 export Mailbox__Password="smtp-auth-code"
-export HondsomeMiniProgram__appid="..."
-export HondsomeMiniProgram__secret="..."
+export HandsomeMiniProgram__appid="..."
+export HandsomeMiniProgram__secret="..."
 export Swagger__Enabled="false"
 export Cors__AllowedOrigins__0="https://your-frontend.example.com"
 ```
@@ -77,12 +79,12 @@ export Cors__AllowedOrigins__0="https://your-frontend.example.com"
 - 删除 `Boss`、`SystemFilterAttribute`、`DynamicRoleAttribute`：代码生成与 ffmpeg 转换改为 `[Role("主角")]`，建库/删库控制器仅允许 Development/Test。
 - 启用 `UseForwardedHeaders`（仅信任 loopback 与 RFC1918 私网），nginx TLS 终止时 `Request.IsHttps` 与刷新 Cookie 的 `Secure` 正确生效；限流/黑名单也能拿到真实客户端 IP。
 - API 增加安全响应头（`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`、`Cross-Origin-Resource-Policy`）；nginx 网关、SPA、裸机 TLS 配置同步补齐，HTTPS 入口下发 HSTS。
-- 覆盖率门禁：`dotnet test` 使用 coverlet.msbuild，排除 EF 迁移后 line 覆盖率下限 50%；当前后端 143 个测试、Angular 50、React 23。
+- 覆盖率门禁：`dotnet test` 使用 coverlet.msbuild，排除 EF 迁移后 line 覆盖率下限 60%、branch 40%；当前后端 160+ 个测试、Angular 74、React 36。
 
 
 ## 七、2026-12-07 架构重写后的安全边界
 
-- 删除动态 API 与 `Boss` 应急通道；40 个业务服务改为 40 个薄控制器，路由由 `SwaggerContractTests` 锁定（基线 304 个 operation、301 个 path）。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 10:30 --> <!-- 修改内容：operation 数按 Contract/swagger-baseline.json 实际值统一为 304（301 paths）。 -->
+- 删除动态 API 与 `Boss` 应急通道；40 个业务服务改为 40 个薄控制器，路由由 `SwaggerContractTests` 锁定（基线 292 个 operation；删除废弃/测试路由后基线已更新）。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 10:30 --> <!-- 修改内容：operation 数按 Contract/swagger-baseline.json 实际值统一为 304（301 paths）。 -->
 - 全部 `[Role("主角")]` 改为 ASP.NET Core `Admin` 授权策略；token 的 `role` claim 优先，旧 token 回退数据库查询。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 11:20 --> <!-- 修改内容：角色特性调用点数量会随重构变化，改为“全部”，不再写死 36 处。 -->
 - JWT 改为标准 claim，默认不再携带完整 User JSON/PII；`Jwt:LegacyUserClaim` 仅为旧客户端保留回退开关。
 - 全局 IP 固定窗口限流：默认 600 次/分钟（`RateLimit:PermitLimit` 可覆盖）；登录/注册 60 次/分钟、搜索 120 次/分钟、前台 AI 对话 20 次/10 分钟，超限 429。 <!-- 修改人：fgz --> <!-- 修改时间：2026-12-08 11:25 --> <!-- 修改内容：按实际实现写清各端点阈值：全局限流 600/min，AI 为 20 次/10 分钟。 -->

@@ -1,7 +1,5 @@
 import {
-  Announcement,
   ArchiveItem,
-  AuthorProfile,
   AuthorSummary,
   DiaryItem,
   DiaryOptions,
@@ -22,12 +20,6 @@ export function getSiteInfo(): Promise<SiteInfo | undefined> {
 
 export function getSiteStats(): Promise<SiteStats | undefined> {
   return apiRequest<SiteStats>("site/getSiteStats").then((result) => result.data);
-}
-
-export function getAnnouncements(): Promise<Announcement[]> {
-  return apiRequest<Announcement[]>("site/getAnnouncements").then(
-    (result) => result.data ?? []
-  );
 }
 
 export function getDiaryList(params: {
@@ -76,12 +68,6 @@ export function getPictures(params: {
   return apiRequest<PagedResult<PictureItem>>(
     `picture/getPublicPictureList${buildQuery(params)}`
   ).then((result) => result.data ?? { total: 0, items: [] });
-}
-
-export function getAuthorProfile(id: string): Promise<AuthorProfile | undefined> {
-  return apiRequest<AuthorProfile>(
-    `author/getAuthorProfile${buildQuery({ id })}`
-  ).then((result) => result.data);
 }
 
 export function getAuthorList(size = 20): Promise<AuthorSummary[]> {

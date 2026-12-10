@@ -2,10 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { ResponseResult } from '../uilts/entities';
-import { getAuthToken } from '../uilts/auth';
+import { ResponseResult } from '../utils/entities';
+import { getAuthToken } from '../utils/auth';
 import { I18nService } from '../i18n/i18n.service';
-import { isErrorSilent } from '../uilts/httpContextToken';
+import { isErrorSilent } from '../utils/httpContextToken';
 
 // 新增人：fgz
 // 新增时间：2026-12-05 09:40

@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { DictionaryItem, ResponseResult } from '../uilts/entities';
+import { DictionaryItem, ResponseResult } from '../utils/entities';
 import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs';
-import { isError } from '../uilts/httpContextToken';
-import { formatData } from '../uilts';
+import { isError } from '../utils/httpContextToken';
+import { formatData } from '../utils';
 
 @Injectable({
   providedIn: 'root',

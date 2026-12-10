@@ -41,3 +41,7 @@ _archive_scaffolding
 
 # 文档与演示资源不参与镜像构建
 docs
+
+# 测试与覆盖率产物
+**/coverage/
+**/TestResults/

@@ -16,7 +16,15 @@ public sealed class AiSecretProtector(IConfiguration configuration)
 
     private static byte[] BuildKey(IConfiguration configuration)
     {
-        string secret = configuration["JWTToken:Secret"] ?? "blog-fu-ai-fallback-secret";
+        // 修改人：fgz
+        // 修改时间：2026-12-10 17:18
+        // 修改内容：移除公开的 fallback 密钥；JWT 密钥缺失时直接失败，避免 AI Key 用可预测密钥加密。
+        string secret = configuration["JWTToken:Secret"] ?? string.Empty;
+        if (secret.Length < 32)
+        {
+            throw new InvalidOperationException("JWTToken:Secret 缺失或长度不足 32，无法安全加密 AI Key");
+        }
+
         return SHA256.HashData(Encoding.UTF8.GetBytes(secret));
     }
 

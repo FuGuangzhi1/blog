@@ -1,22 +1,10 @@
-﻿using hyjiacan.py4n;
-
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace Blog.Fu.Common.Extensions;
 
 public static partial class Extensions
 {
-    /// <summary>
-    /// 汉字转拼音
-    /// </summary>
-    /// <param name="string"></param>
-    /// <returns></returns>
-    public static string ToPinYin(this string @string)
-    {
-        return Pinyin4Net.GetPinyin(@string, PinyinFormat.WITH_TONE_MARK);
-    }
-
     public static string ToStringByArray(this IEnumerable<char> c)
     {
         return string.Join("", c);

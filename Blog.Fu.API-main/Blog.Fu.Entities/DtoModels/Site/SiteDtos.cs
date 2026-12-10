@@ -74,7 +74,6 @@ public sealed class AnnouncementDto
 public sealed class AuthorProfileDto
 {
     public Guid ID { get; set; }
-    public string? Account { get; set; }
     public string? Name { get; set; }
     public string? NickName { get; set; }
     public string? AvatarUrl { get; set; }

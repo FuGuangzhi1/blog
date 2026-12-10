@@ -213,7 +213,7 @@ internal sealed class ServiceTestDb : IDisposable
             CreateTime = createTime ?? DateTime.Now,
             IsDeleted = isDeleted
         };
-        Context.Diarys.Add(diary);
+        Context.Diaries.Add(diary);
         _ = Context.SaveChanges();
         return diary;
     }

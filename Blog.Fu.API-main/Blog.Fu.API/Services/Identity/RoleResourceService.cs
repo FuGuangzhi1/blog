@@ -1,8 +1,8 @@
-using Blog.Fu.EFCore.Data.DefautDataConfig;
+using Blog.Fu.EFCore.Data.DefaultDataConfig;
 using Blog.Fu.Entities.DomainModels.Jurisdiction;
 using Blog.Fu.Entities.DtoModels.Blog;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 // 修改人：fgz
 // 修改时间：2026-12-08 11:15
@@ -32,7 +32,7 @@ public sealed class RoleResourceService(BlogDBContext dBContext) : IAutoApi
             .Select(x => x.ResourceID!.Value)
             .ToListAsync();
 
-        return Succee(data: resourceIDs);
+        return Success(data: resourceIDs);
     }
 
     /// <summary>
@@ -97,7 +97,7 @@ public sealed class RoleResourceService(BlogDBContext dBContext) : IAutoApi
             _ = await dBContext.SaveChangesAsync();
         }
 
-        return Succee(message: "权限保存成功", data: new
+        return Success(message: "权限保存成功", data: new
         {
             roleID = dto.RoleID,
             count = resourceIDs.Count,

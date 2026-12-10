@@ -87,8 +87,8 @@
 
 	<ItemGroup>
 		<None Include="wwwroot\fonts\SIMKAI.TTF" />
-		<None Include="wwwroot\template\ITemplateInterface.txt" />
-		<None Include="wwwroot\template\TemplateService.txt" />
+		<None Include="wwwroot\Template\ITemplateInterface.txt" />
+		<None Include="wwwroot\Template\TemplateService.txt" />
 	</ItemGroup>
 
 	<ItemGroup>

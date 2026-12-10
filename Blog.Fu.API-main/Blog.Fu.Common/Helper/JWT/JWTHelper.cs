@@ -48,9 +48,20 @@ public sealed class JWTTokenHelper(JWTTokenOptions tokenOptions)
             // 修改内容：签发用 UTF8、验签用 ASCII，密钥含非 ASCII 字符时会全部验签失败；统一为 UTF8。
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(tokenOptions.Secret ?? "")),
             //获取或设置一个System.String，它表示将使用的有效发行者检查代币的发行者。 
-            ValidIssuer = tokenOptions.Issuer,
+            // 修改人：fgz
+            // 修改时间：2026-12-10 17:26
+            // 修改内容：Issuer/Audience 修正拼写后，仍接受历史值 FuGaungZhi，避免升级瞬间所有旧 token 失效。
+            ValidIssuers = new[] { tokenOptions.Issuer, "FuGaungZhi" }
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x!)
+                .Distinct(StringComparer.Ordinal)
+                .ToArray(),
             //获取或设置一个字符串，该字符串表示将用于检查的有效受众反对令牌的观众。
-            ValidAudience = tokenOptions.Audience,
+            ValidAudiences = new[] { tokenOptions.Audience, "FuGaungZhi" }
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x!)
+                .Distinct(StringComparer.Ordinal)
+                .ToArray(),
             // 修改人：fgz
             // 修改时间：2026-12-05 15:10
             // 修改内容：签发时已写入 Issuer/Audience，这里改为开启校验，防止其他系统签发的同密钥 token 被误用。

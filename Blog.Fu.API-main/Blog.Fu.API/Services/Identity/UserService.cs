@@ -2,9 +2,9 @@ using Blog.Fu.Common.Helper.Security;
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DomainModels.Jurisdiction;
 using Blog.Fu.Entities.DtoModels.Account;
-using Blog.Fu.EFCore.Data.DefautDataConfig;
+using Blog.Fu.EFCore.Data.DefaultDataConfig;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 // 修改人：fgz
 // 修改时间：2026-12-08 11:15
@@ -75,7 +75,7 @@ public sealed class UserService(BlogDBContext dBContext,
             .ToListAsync();
 
         await FillRolesAsync(items);
-        return Succee(data: new { total, items }, total: total);
+        return Success(data: new { total, items }, total: total);
     }
 
     /// <summary>
@@ -109,7 +109,7 @@ public sealed class UserService(BlogDBContext dBContext,
             LastLoginDate = user.LastLoginDate
         };
         await FillRolesAsync([item]);
-        return Succee(data: item);
+        return Success(data: item);
     }
 
     /// <summary>
@@ -126,19 +126,19 @@ public sealed class UserService(BlogDBContext dBContext,
             return Error(message: "用户不存在", state: 404);
         }
 
-        PassWord? password = await dBContext.PassWords
+        Password? password = await dBContext.Passwords
             .AsTracking()
             .FirstOrDefaultAsync(x => x.UserID == id);
         if (password is null)
         {
-            password = new PassWord
+            password = new Password
             {
                 ID = GuidHelper.GetNewSqlGuid(),
                 UserID = id,
                 NewPassWord = PasswordHasher.Hash(dto.NewPassword)
             };
             password.InitDomainEntity();
-            _ = await dBContext.PassWords.AddAsync(password);
+            _ = await dBContext.Passwords.AddAsync(password);
         }
         else
         {
@@ -147,7 +147,7 @@ public sealed class UserService(BlogDBContext dBContext,
         }
 
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "密码重置成功", data: new { id });
+        return Success(message: "密码重置成功", data: new { id });
     }
 
     /// <summary>
@@ -169,7 +169,7 @@ public sealed class UserService(BlogDBContext dBContext,
         user.IsVerified = isVerified;
         user.UpdateTime = DateTime.Now;
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "修改成功", data: new { id, isVerified });
+        return Success(message: "修改成功", data: new { id, isVerified });
     }
 
     /// <summary>
@@ -196,7 +196,7 @@ public sealed class UserService(BlogDBContext dBContext,
                 RoleDescribe = role.RoleDescribe
             }).ToListAsync();
 
-        return Succee(data: roles, total: roles.Count);
+        return Success(data: roles, total: roles.Count);
     }
 
     /// <summary>
@@ -246,7 +246,7 @@ public sealed class UserService(BlogDBContext dBContext,
         }
 
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "角色设置成功", data: new { userId = dto.UserId, roleIds });
+        return Success(message: "角色设置成功", data: new { userId = dto.UserId, roleIds });
     }
 
     private async Task FillRolesAsync(List<UserListDto> items)

@@ -922,3 +922,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+// 修改人：fgz 修改时间：2026-12-10 22:28 修改内容：空态说明文字提高对比度，满足 WCAG AA。
+.home-empty .ant-empty-description {
+  color: #595959;
+}

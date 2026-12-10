@@ -1,5 +1,5 @@
 import { beforeAll, expect, test, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Blog } from './Blog';
 import { I18nProvider } from '../../i18n/I18nContext';
 import { AuthProvider } from '../../auth/AuthContext';
@@ -56,5 +56,57 @@ test('加载并展示文章标题', async () => {
   );
 
   expect(await screen.findByText('单元测试文章')).toBeTruthy();
+  fetchMock.mockRestore();
+});
+
+test('搜索、归档与分页交互', async () => {
+  const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
+    const url = String(input);
+    let body: unknown = { data: { total: 0, items: [] } };
+    if (url.includes('getArticleTypes')) {
+      body = { data: [{ id: 't1', name: '技术' }] };
+    } else if (url.includes('getArticleArchive')) {
+      body = { data: [{ year: 2026, month: 1, count: 2 }] };
+    } else if (url.includes('getArticleList')) {
+      body = {
+        data: {
+          total: 20,
+          items: [
+            { id: 'a1', title: '交互文章', heat: 1, articleTypeName: '技术', createTime: '2026-01-01T00:00:00' },
+          ],
+        },
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'Content-Type': 'application/json' }),
+      json: async () => body,
+      text: async () => JSON.stringify(body),
+      blob: async () => new Blob([JSON.stringify(body)]),
+    } as Response;
+  });
+
+  const { container } = render(
+    <I18nProvider>
+      <AuthProvider>
+        <MemoryRouter>
+          <Blog />
+        </MemoryRouter>
+      </AuthProvider>
+    </I18nProvider>
+  );
+
+  expect(await screen.findByText('交互文章')).toBeTruthy();
+  const search = container.querySelector('.blog-search input') as HTMLInputElement;
+  fireEvent.change(search, { target: { value: '交互' } });
+  fireEvent.keyDown(search, { key: 'Enter', code: 'Enter', keyCode: 13 });
+
+  fireEvent.click(screen.getByText(/归档/));
+  expect(await screen.findByText('2026-01')).toBeTruthy();
+  fireEvent.click(screen.getByText('2026-01'));
+
+  const pageButton = container.querySelector('.ant-pagination-item-2') as HTMLElement;
+  fireEvent.click(pageButton);
   fetchMock.mockRestore();
 });

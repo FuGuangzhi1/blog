@@ -262,6 +262,66 @@ public sealed class CommonExtensionsTests
 
 
     [TestMethod]
+    public void ZipCompress_WithPassword_EncryptsAndCanBeRead()
+    {
+        // 修改人：fgz
+        // 修改时间：2026-12-10 18:58
+        // 修改内容：回归 ZIP 密码逻辑，非空密码必须真正加密（原实现只有空密码才设置密码）。
+        byte[] content = Encoding.UTF8.GetBytes("secret-content");
+        byte[] zip = content.ZipCompress("secret.txt", "P@ssw0rd");
+
+        using MemoryStream stream = new(zip);
+        using ICSharpCode.SharpZipLib.Zip.ZipFile archive = new(stream);
+        archive.Password = "P@ssw0rd";
+        ICSharpCode.SharpZipLib.Zip.ZipEntry? entry = archive.GetEntry("secret.txt");
+        Assert.IsNotNull(entry);
+        Assert.IsTrue(entry.IsCrypted);
+        using Stream entryStream = archive.GetInputStream(entry);
+        using StreamReader reader = new(entryStream);
+        Assert.AreEqual("secret-content", reader.ReadToEnd());
+    }
+
+    [TestMethod]
+    public void ZipToFile_ExtractsRealZipAndRejectsInvalidArchive()
+    {
+        // 新增人：fgz
+        // 新增时间：2026-12-10 18:58
+        // 新增内容：真实 ZIP（非 gzip）解压回归，覆盖 zip-slip 防护与非法压缩包 400 路径。
+        byte[] content = Encoding.UTF8.GetBytes("zipped-hello");
+        using MemoryStream zipBuffer = new();
+        using (ICSharpCode.SharpZipLib.Zip.ZipOutputStream zipStream = new(zipBuffer))
+        {
+            ICSharpCode.SharpZipLib.Zip.ZipEntry entry = new("inner.txt") { IsUnicodeText = true };
+            zipStream.PutNextEntry(entry);
+            zipStream.Write(content, 0, content.Length);
+            zipStream.CloseEntry();
+            zipStream.Finish();
+        }
+
+        string target = Path.Combine(Path.GetTempPath(), "blog-zip-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            byte[] bytes = zipBuffer.ToArray();
+            FormFile file = new(new MemoryStream(bytes), 0, bytes.Length, "包.zip", "包.zip");
+            file.Decompress(target);
+            string extracted = Path.Combine(target, "inner.txt");
+            Assert.IsTrue(System.IO.File.Exists(extracted));
+            Assert.AreEqual("zipped-hello", System.IO.File.ReadAllText(extracted));
+        }
+        finally
+        {
+            if (Directory.Exists(target))
+            {
+                Directory.Delete(target, recursive: true);
+            }
+        }
+
+        byte[] invalid = Encoding.UTF8.GetBytes("not-a-zip");
+        FormFile invalidFile = new(new MemoryStream(invalid), 0, invalid.Length, "bad.zip", "bad.zip");
+        _ = Assert.ThrowsException<InvalidDataException>(() => invalidFile.Decompress(target));
+    }
+
+    [TestMethod]
     public void ImageQrAndVerificationCode_ProduceImages()
     {
         using SKBitmap bitmap = new(20, 10);

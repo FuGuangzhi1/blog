@@ -51,7 +51,10 @@ public sealed class SwaggerContractTests
         HashSet<string> expected = ExtractOperations(baseline);
         HashSet<string> actual = ExtractOperations(current);
 
-        Assert.AreEqual(304, expected.Count, "基线 operation 数量变化，请确认是否有意增删接口");
+        // 修改人：fgz
+        // 修改时间：2026-12-10 17:31
+        // 修改内容：删除钉钉回调、通用 batchUpdate、测试用 testDL 与 getHandsomeBoy 后，基线 operation 数为 292。
+        Assert.AreEqual(294, expected.Count, "基线 operation 数量变化，请确认是否有意增删接口");
         List<string> missing = expected.Except(actual).OrderBy(x => x).ToList();
         List<string> added = actual.Except(expected).OrderBy(x => x).ToList();
 

@@ -27,7 +27,7 @@ public partial class BlogDBContext : DbContext
     /// <summary>
     /// 用户密码表
     /// </summary>
-    public virtual DbSet<PassWord> PassWords => base.Set<PassWord>();
+    public virtual DbSet<Password> Passwords => base.Set<Password>();
 
     /// <summary>
     /// 刷新令牌表
@@ -84,7 +84,7 @@ public partial class BlogDBContext : DbContext
     /// <summary>
     /// 日记表
     /// </summary>
-    public virtual DbSet<Diary> Diarys => base.Set<Diary>();
+    public virtual DbSet<Diary> Diaries => base.Set<Diary>();
     /// <summary>   
     /// IP管理
     /// </summary>

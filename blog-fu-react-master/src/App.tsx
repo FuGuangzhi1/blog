@@ -12,6 +12,7 @@ import { I18nProvider, useI18n } from './i18n/I18nContext';
 import { AuthProvider } from './auth/AuthContext';
 import { ThemeProvider } from './theme/ThemeContext';
 import { LayoutProvider } from './layout/LayoutContext';
+import { ErrorBoundary } from './components/error/ErrorBoundary';
 
 // 修改人：fgz 修改时间：2026-12-04 02:04
 // 修改内容：应用根部包一层 I18nProvider，全站可切换中英文。
@@ -67,7 +68,9 @@ export default function App() {
             <AuthProvider>
               <BrowserRouter>
                 <LegacyHashRedirect />
-                <RouteConfig />
+                <ErrorBoundary>
+                  <RouteConfig />
+                </ErrorBoundary>
               </BrowserRouter>
             </AuthProvider>
           </AntdLocaleProvider>

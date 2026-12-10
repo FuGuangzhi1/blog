@@ -3,7 +3,7 @@ using Blog.Fu.API.SystemControllers;
 namespace Blog.Fu.API.Controllers;
 
 [Controller]
-[Route("api/linqToXML")]
+[Route("api/linqToXml")]
 [Anonymity]
 public sealed class LinqToXMLApiController(LinqToXMLController service) : ControllerBase
 {

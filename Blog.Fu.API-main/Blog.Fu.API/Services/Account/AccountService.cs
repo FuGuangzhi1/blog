@@ -2,7 +2,7 @@ using Blog.Fu.API.Utilities.Auth;
 using Blog.Fu.Common.Helper.JWT;
 using Blog.Fu.Common.Helper.Snowflake;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 // 修改人：fgz
 // 修改时间：2026-12-08 11:15
@@ -27,17 +27,25 @@ public sealed partial class AccountService(BlogDBContext dBContext,
     RefreshTokenService refreshTokenService,
     IMemoryCache memoryCache,
     IHttpContextAccessor httpContextAccessor,
-    ILogInterface logInterface
+    ILogInterface logInterface,
+    IWebHostEnvironment environment
     ) : IAutoApi, IAccountInterface
 {
     private HttpContext HttpContext { get; } = httpContextAccessor?.HttpContext ?? throw new ArgumentNullException(nameof(httpContextAccessor));
+
+    // 修改人：fgz
+    // 修改时间：2026-12-10 16:57
+    // 修改内容：非开发/测试环境强制 Secure，避免反向代理未正确传递 X-Forwarded-Proto 时刷新 Cookie 走 HTTP。
+    private bool RefreshCookieSecure
+        => HttpContext.Request.IsHttps
+            || (!environment.IsDevelopment() && !environment.IsEnvironment("Test"));
 
     private void SetRefreshCookie(string token, DateTime expiresAt)
     {
         HttpContext.Response.Cookies.Append("refresh_token", token, new CookieOptions
         {
             HttpOnly = true,
-            Secure = HttpContext.Request.IsHttps,
+            Secure = RefreshCookieSecure,
             SameSite = SameSiteMode.Lax,
             Path = "/api/account",
             Expires = expiresAt
@@ -49,7 +57,7 @@ public sealed partial class AccountService(BlogDBContext dBContext,
         HttpContext.Response.Cookies.Delete("refresh_token", new CookieOptions
         {
             Path = "/api/account",
-            Secure = HttpContext.Request.IsHttps,
+            Secure = RefreshCookieSecure,
             SameSite = SameSiteMode.Lax
         });
     }

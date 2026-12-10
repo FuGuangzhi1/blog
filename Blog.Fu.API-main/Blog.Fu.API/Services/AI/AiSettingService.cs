@@ -1,5 +1,5 @@
 using Blog.Fu.Common.Helper.Net;
-using Blog.Fu.EFCore.Data.DefautDataConfig;
+using Blog.Fu.EFCore.Data.DefaultDataConfig;
 using Blog.Fu.Entities.DomainModels.Ai;
 using Blog.Fu.Entities.DtoModels.Ai;
 
@@ -42,7 +42,7 @@ public sealed class AiSettingService(
             .FirstOrDefaultAsync();
 
         string key = secretProtector.Unprotect(setting?.ApiKeyCipher);
-        return Succee(data: new
+        return Success(data: new
         {
             configured = setting is not null,
             provider = setting?.Provider ?? "openai-compatible",
@@ -134,7 +134,7 @@ public sealed class AiSettingService(
 
         setting.UpdateTime = DateTime.Now;
         _ = await dbContext.SaveChangesAsync();
-        return Succee(message: "AI 配置已保存");
+        return Success(message: "AI 配置已保存");
     }
 
     /// <summary>
@@ -156,7 +156,7 @@ public sealed class AiSettingService(
         (bool ok, string message, int latency) = await providerClient.TestAsync(
             setting, apiKey, HttpContext.RequestAborted);
         return ok
-            ? Succee(message: "连接成功", data: new { latencyMs = latency, reply = message })
+            ? Success(message: "连接成功", data: new { latencyMs = latency, reply = message })
             : Error(message: $"连接失败：{message}", state: 400);
     }
 

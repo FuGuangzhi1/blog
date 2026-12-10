@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-using Blog.Fu.API.Services.API;
+using Blog.Fu.API.Services;
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Blog;
 using Blog.Fu.Test.Infrastructure;
@@ -142,7 +142,7 @@ public sealed class DiaryServiceTests
             Weather = "晴"
         });
         Assert.AreEqual(200, ActionResultReader.StatusCode(addResult));
-        Diary saved = _db.Context.Diarys.Single(x => x.Title == " 新日记 ");
+        Diary saved = _db.Context.Diaries.Single(x => x.Title == " 新日记 ");
         Assert.AreEqual("内容", saved.Content);
 
         IActionResult editResult = await CreateService().EditDiaryAsync(new DiarySaveDto
@@ -154,7 +154,7 @@ public sealed class DiaryServiceTests
             Weather = "雨"
         });
         Assert.AreEqual(200, ActionResultReader.StatusCode(editResult));
-        Assert.AreEqual("修改后的日记", _db.Context.Diarys.Single(x => x.ID == saved.ID).Title);
+        Assert.AreEqual("修改后的日记", _db.Context.Diaries.Single(x => x.ID == saved.ID).Title);
     }
 
     [TestMethod]
@@ -172,10 +172,10 @@ public sealed class DiaryServiceTests
 
         IActionResult removeResult = await CreateService().RemoveDiaryAsync(diary.ID);
         Assert.AreEqual(200, ActionResultReader.StatusCode(removeResult));
-        Assert.IsTrue(_db.Context.Diarys.IgnoreQueryFilters().Single(x => x.ID == diary.ID).IsDeleted);
+        Assert.IsTrue(_db.Context.Diaries.IgnoreQueryFilters().Single(x => x.ID == diary.ID).IsDeleted);
 
         IActionResult restoreResult = await CreateService().RestoreDiaryAsync(diary.ID);
         Assert.AreEqual(200, ActionResultReader.StatusCode(restoreResult));
-        Assert.IsFalse(_db.Context.Diarys.IgnoreQueryFilters().Single(x => x.ID == diary.ID).IsDeleted);
+        Assert.IsFalse(_db.Context.Diaries.IgnoreQueryFilters().Single(x => x.ID == diary.ID).IsDeleted);
     }
 }

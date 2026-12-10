@@ -2,7 +2,6 @@ using Blog.Fu.API.Utilities.Auth;
 using Blog.Fu.API.Utilities.Localization;
 using Blog.Fu.Common.Helper.JWT;
 using Blog.Fu.Common.Helper.Mail;
-using Blog.Fu.Common.Helper.Redis;
 using Blog.Fu.EFCore.Interceptor;
 
 using IP2Region.Net.Abstractions;
@@ -67,14 +66,9 @@ internal static partial class Extensions
         _ = services.AddMvc(options =>
         {
             _ = options.Filters.Add(typeof(BlacklistAttribute));
-            //options.Filters.Add(typeof(CustomActionFilterAttribute));
-            //options.Filters.Add(typeof(CustomExceptionFilterAttribute));
-            //options.Filters.Add(typeof(CustomResultFilterAttribute));
-            // options.Filters.Add(typeof(CustomResourceFilterAttribute));
             _ = options.Filters.Add(typeof(ValidateModelAttribute));
             // 新增人：fgz 新增时间：2026-12-08 09:10 新增内容：统一按 language 头翻译 AJAXResult.Message。
             _ = options.Filters.Add(typeof(MessageLocalizationFilter));
-            //options.Filters.Add(new AuthorizeFilter());
 
         });
 
@@ -182,25 +176,6 @@ internal static partial class Extensions
         _ = services.Configure<MailboxConfig>(mailboxValue);
         configuration.Bind("Mailbox", mailboxConfig);
         _ = services.AddSingleton(mailboxConfig).AddScoped<MailboxService>();
-        return services;
-    }
-    /// <summary>
-    /// 注入redis
-    /// </summary>
-    /// <param name="services"></param>
-    /// <param name="configuration"></param>
-    /// <returns></returns>
-    public static IServiceCollection AddRedis(this IServiceCollection services, IConfiguration configuration)
-    {
-        if (configuration.GetSection("IsRedisRun").Value.ToBool())
-        {
-            CustomRedisConfig customRedisConfig = new();
-            IConfigurationSection redisconfig = configuration.GetSection("Redis");
-            IConfigurationSection defaultRedis = redisconfig.GetSection("Default");
-            _ = services.Configure<CustomRedisConfig>(defaultRedis);
-            configuration.Bind("Redis:Default", customRedisConfig);
-            _ = services.AddSingleton(typeof(RedisClient));
-        }
         return services;
     }
     /// <summary>

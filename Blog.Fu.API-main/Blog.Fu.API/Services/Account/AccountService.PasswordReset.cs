@@ -5,7 +5,7 @@ using Blog.Fu.Entities.DtoModels.Account;
 
 using static Blog.Fu.API.Interfaces.ILogInterface;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 
 // 新增人：fgz
 // 新增时间：2026-12-07 17:02
@@ -57,7 +57,7 @@ public sealed partial class AccountService
             }
         }
 
-        return Succee(message: "如果邮箱已注册，验证码已发送");
+        return Success(message: "如果邮箱已注册，验证码已发送");
     }
 
     /// <summary>
@@ -90,9 +90,9 @@ public sealed partial class AccountService
         User? user = await dBContext.Users
             .AsTracking()
             .FirstOrDefaultAsync(x => x.Email == dto.Email && !x.IsDeleted);
-        PassWord? password = user is null
+        Password? password = user is null
             ? null
-            : await dBContext.PassWords
+            : await dBContext.Passwords
                 .AsTracking()
                 .FirstOrDefaultAsync(x => x.UserID == user.ID && !x.IsDeleted);
         if (user is null || password is null)
@@ -112,7 +112,7 @@ public sealed partial class AccountService
         _ = await dBContext.SaveChangesAsync();
         memoryCache.Remove(ResetCodeKey(dto.Email));
         _ = await logInterface.WriteLogAsync(LogType.Info, $"账号 {user.Account} 已通过邮箱重置密码");
-        return Succee(message: "密码已重置，请使用新密码登录");
+        return Success(message: "密码已重置，请使用新密码登录");
     }
 
     private static string ResetCodeKey(string email) => $"pwdreset:{email.Trim().ToLowerInvariant()}";

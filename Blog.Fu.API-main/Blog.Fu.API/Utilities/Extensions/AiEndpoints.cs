@@ -35,7 +35,13 @@ public static class AiEndpoints
                     return Results.Json(new { message = "AI 助手请求过于频繁，请稍后再试" }, statusCode: StatusCodes.Status429TooManyRequests);
                 }
 
-                AiChatRequestDto? request = await ReadRequestAsync(context);
+                AiChatRequestDto? request;
+                bool tooLarge;
+                (request, tooLarge) = await ReadRequestAsync(context);
+                if (tooLarge)
+                {
+                    return Results.Json(new { message = "请求内容过大" }, statusCode: StatusCodes.Status413PayloadTooLarge);
+                }
                 if (request is null)
                 {
                     return Results.BadRequest(new { message = "请求格式不正确" });
@@ -56,7 +62,13 @@ public static class AiEndpoints
                     return Results.Json(new { message = "无权访问" }, statusCode: StatusCodes.Status403Forbidden);
                 }
 
-                AiChatRequestDto? request = await ReadRequestAsync(context);
+                AiChatRequestDto? request;
+                bool tooLarge;
+                (request, tooLarge) = await ReadRequestAsync(context);
+                if (tooLarge)
+                {
+                    return Results.Json(new { message = "请求内容过大" }, statusCode: StatusCodes.Status413PayloadTooLarge);
+                }
                 if (request is null)
                 {
                     return Results.BadRequest(new { message = "请求格式不正确" });
@@ -67,29 +79,45 @@ public static class AiEndpoints
             });
     }
 
-    private static async Task<AiChatRequestDto?> ReadRequestAsync(HttpContext context)
+    private static async Task<(AiChatRequestDto? Request, bool TooLarge)> ReadRequestAsync(HttpContext context)
     {
+        const int maxBodyBytes = 64_000;
         try
         {
-            // 修改人：fgz 修改时间：2026-12-05 10:20
-            // 修改内容：显式按 Web 默认（camelCase、大小写不敏感）反序列化，
-            //           避免最小 API 与项目全局 JsonOptions 组合时绑定失败。
-            string body = await new StreamReader(context.Request.Body, Encoding.UTF8)
-                .ReadToEndAsync(context.RequestAborted);
+            // 修改人：fgz
+            // 修改时间：2026-12-10 17:17
+            // 修改内容：原实现只检查 Content-Length，chunked 请求可绕过；改为按流读取并在 64KB 处中止。
+            using MemoryStream buffer = new();
+            byte[] chunk = new byte[8192];
+            int total = 0;
+            int read;
+            while ((read = await context.Request.Body.ReadAsync(chunk, context.RequestAborted)) > 0)
+            {
+                total += read;
+                if (total > maxBodyBytes)
+                {
+                    return (null, true);
+                }
+
+                buffer.Write(chunk, 0, read);
+            }
+
+            string body = Encoding.UTF8.GetString(buffer.ToArray());
             if (string.IsNullOrWhiteSpace(body))
             {
-                return null;
+                return (null, false);
             }
-            return JsonSerializer.Deserialize<AiChatRequestDto>(
-                body, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+
+            return (JsonSerializer.Deserialize<AiChatRequestDto>(
+                body, new JsonSerializerOptions(JsonSerializerDefaults.Web)), false);
         }
         catch (JsonException)
         {
-            return null;
+            return (null, false);
         }
         catch (IOException)
         {
-            return null;
+            return (null, false);
         }
     }
 

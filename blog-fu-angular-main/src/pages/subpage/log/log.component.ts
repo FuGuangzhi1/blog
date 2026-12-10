@@ -1,9 +1,9 @@
-﻿import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { CacheService } from 'src/shared/services/cache.service';
 import { JSONToLinqService } from 'src/shared/services/jSONToLinq.service';
 import { LogService } from 'src/shared/services/log.service';
-import { DictionaryItem, LogRow, STRING_EMPTY } from 'src/shared/uilts/entities';
+import { DictionaryItem, LogRow, STRING_EMPTY } from 'src/shared/utils/entities';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
 import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
 import { NzIconDirective } from 'ng-zorro-antd/icon';

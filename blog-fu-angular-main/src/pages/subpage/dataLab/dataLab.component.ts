@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { saveBlob } from 'src/shared/uilts/url';
+import { saveBlob } from 'src/shared/utils/url';
 import { I18nService } from 'src/shared/i18n/i18n.service';
 import { TranslatePipe } from 'src/shared/i18n/translate.pipe';
 import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';

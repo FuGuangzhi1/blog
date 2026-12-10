@@ -1,8 +1,8 @@
 using Blog.Fu.Entities.DomainModels.CommentsSection;
 using Blog.Fu.Entities.DtoModels.Blog;
-using Blog.Fu.EFCore.Data.DefautDataConfig;
+using Blog.Fu.EFCore.Data.DefaultDataConfig;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 
 public sealed partial class CommentService
 {
@@ -57,7 +57,7 @@ public sealed partial class CommentService
 
         _ = await dBContext.Comments.AddAsync(comment);
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "添加成功", data: new { id = comment.ID });
+        return Success(message: "添加成功", data: new { id = comment.ID });
     }
 
 
@@ -78,7 +78,7 @@ public sealed partial class CommentService
         comment.IsDeleted = true;
         comment.UpdateTime = DateTime.Now;
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "删除成功", data: new { id = id });
+        return Success(message: "删除成功", data: new { id = id });
     }
 
 
@@ -102,7 +102,7 @@ public sealed partial class CommentService
         comment.IsDeleted = false;
         comment.UpdateTime = DateTime.Now;
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "恢复成功", data: new { id });
+        return Success(message: "恢复成功", data: new { id });
     }
 
 }

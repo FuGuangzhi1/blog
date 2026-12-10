@@ -7,15 +7,15 @@ import { AppTitleStrategy } from './app/app-title.strategy';
 import { NZ_I18N, zh_CN } from 'ng-zorro-antd/i18n';
 import { NZ_CONFIG, NzConfig } from 'ng-zorro-antd/core/config';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-import { Interceptor } from 'src/shared/uilts/baseService';
+import { Interceptor } from 'src/shared/utils/baseService';
 import { provideAppInitializer, inject } from '@angular/core';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
-import { provideAnimations } from '@angular/platform-browser/animations';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
 
 const trigger: NzConfig = {
-  theme: { primaryColor: '#1e88e5' },
+  theme: { primaryColor: '#1565c0' },
 };
 
 
@@ -30,7 +30,8 @@ const trigger: NzConfig = {
 bootstrapApplication(AppComponent, {
     providers: [
         provideRouter(routes),
-        provideAnimations(),
+        // 修改人：fgz 修改时间：2026-12-10 17:44 修改内容：provideAnimations 在 Angular 20.2+ 已废弃，改用异步提供者。
+        provideAnimationsAsync(),
         { provide: LocationStrategy, useClass: HashLocationStrategy },
         { provide: TitleStrategy, useClass: AppTitleStrategy },
         { provide: NZ_I18N, useValue: zh_CN },

@@ -35,7 +35,8 @@ jobs:
           npm ci
           npm run build -- --configuration production --base-href /admin/
           mkdir -p ../release/angular
-          cp -r dist/blog-fu-angular/. ../release/angular/
+          # 修改人：fgz 修改时间：2026-12-10 21:45 修改内容：Angular 21 application builder 输出在 browser/ 子目录，发布包取该目录内容。
+          cp -r dist/blog-fu-angular/browser/. ../release/angular/
 
       - name: Build React
         working-directory: blog-fu-react-master
@@ -47,13 +48,20 @@ jobs:
 
       - name: Package
         run: |
+          mkdir -p release/deploy
+          cp -r deploy/. release/deploy/
+          cp docker-compose.yml README.md SECURITY.md CHANGELOG.md release/
           cd release
           zip -r "../Blog.Fu-${GITHUB_REF_NAME}.zip" .
+          cd ..
+          sha256sum "Blog.Fu-${GITHUB_REF_NAME}.zip" > "Blog.Fu-${GITHUB_REF_NAME}.zip.sha256"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: Blog.Fu-${{ github.ref_name }}.zip
+          files: |
+            Blog.Fu-${{ github.ref_name }}.zip
+            Blog.Fu-${{ github.ref_name }}.zip.sha256
           generate_release_notes: true
           draft: false
           prerelease: false

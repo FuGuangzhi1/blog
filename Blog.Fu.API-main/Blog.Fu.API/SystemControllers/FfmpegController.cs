@@ -85,7 +85,7 @@ public sealed class FfmpegController(
         ];
         fileArray.MyForEach(x => x.DeleteFile());
 
-        return Succee(
+        return Success(
             data: new
             {
                 dataBase64 = "data:image/gif;base64," + fileGif.ToBase64(),

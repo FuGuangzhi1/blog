@@ -43,8 +43,17 @@ services:
       - blog-picture:/app/wwwroot/picture
       - blog-video:/app/wwwroot/video
       - blog-file:/app/wwwroot/file
+      - blog-log:/app/Log
     expose:
       - "8080"
+    # 修改人：fgz 修改时间：2026-12-10 21:52 修改内容：日志轮转与 no-new-privileges，避免容器日志无限增长/提权。
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
 
   angular:
@@ -56,7 +65,14 @@ services:
         BASE_HREF: /admin/
     image: blog-fu-angular:latest
     expose:
-      - "80"
+      - "8080"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
 
   react:
@@ -65,7 +81,14 @@ services:
       dockerfile: blog-fu-react-master/Dockerfile
     image: blog-fu-react:latest
     expose:
-      - "80"
+      - "8080"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
 
   gateway:
@@ -79,9 +102,21 @@ services:
       api:
         condition: service_healthy
       angular:
-        condition: service_started
+        condition: service_healthy
       react:
-        condition: service_started
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
 
 volumes:
@@ -91,3 +126,4 @@ volumes:
   blog-video:
   blog-file:
   blog-tus:
+  blog-log:

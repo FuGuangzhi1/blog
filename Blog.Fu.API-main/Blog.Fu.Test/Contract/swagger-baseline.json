@@ -717,29 +717,6 @@
         }
       }
     },
-    "/api/answer/batchUpdate": {
-      "post": {
-        "tags": [
-          "AnswerService"
-        ],
-        "summary": "BatchUpdate 批量修改",
-        "parameters": [
-          {
-            "name": "jsonWhere",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "deprecated": true
-      }
-    },
     "/api/article/getArticleList": {
       "get": {
         "tags": [
@@ -2362,29 +2339,6 @@
         }
       }
     },
-    "/api/dataDictionary/batchUpdate": {
-      "post": {
-        "tags": [
-          "DataDictionaryService"
-        ],
-        "summary": "BatchUpdate 批量修改",
-        "parameters": [
-          {
-            "name": "jsonWhere",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "deprecated": true
-      }
-    },
     "/api/diaryRecord/add": {
       "post": {
         "tags": [
@@ -2837,29 +2791,6 @@
         }
       }
     },
-    "/api/diaryRecord/batchUpdate": {
-      "post": {
-        "tags": [
-          "DiaryRecordService"
-        ],
-        "summary": "BatchUpdate 批量修改",
-        "parameters": [
-          {
-            "name": "jsonWhere",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "deprecated": true
-      }
-    },
     "/api/diary/getDiaryList": {
       "get": {
         "tags": [
@@ -3143,75 +3074,6 @@
             "description": "OK"
           }
         }
-      }
-    },
-    "/api/dingDing/callBack": {
-      "post": {
-        "tags": [
-          "DingDingService"
-        ],
-        "summary": "钉钉注册的回调地址",
-        "parameters": [
-          {
-            "name": "msg_signature",
-            "in": "query",
-            "description": "",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "timestamp",
-            "in": "query",
-            "description": "",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "nonce",
-            "in": "query",
-            "description": "",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "description": "",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": {
-                  "$ref": "#/components/schemas/JToken"
-                }
-              }
-            },
-            "text/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": {
-                  "$ref": "#/components/schemas/JToken"
-                }
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": {
-                  "$ref": "#/components/schemas/JToken"
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "deprecated": true
       }
     },
     "/api/examQuestion/getExamQuestionByQuestionLibraryID": {
@@ -3690,30 +3552,7 @@
         }
       }
     },
-    "/api/examQuestion/batchUpdate": {
-      "post": {
-        "tags": [
-          "ExamQuestionService"
-        ],
-        "summary": "BatchUpdate 批量修改",
-        "parameters": [
-          {
-            "name": "jsonWhere",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "deprecated": true
-      }
-    },
-    "/api/ffmpeg/mP4ToGifResponseStream": {
+    "/api/ffmpeg/mp4ToGifResponseStream": {
       "post": {
         "tags": [
           "Ffmpeg"
@@ -3747,7 +3586,7 @@
         }
       }
     },
-    "/api/ffmpeg/mP4ToGifResponseBase64": {
+    "/api/ffmpeg/mp4ToGifResponseBase64": {
       "post": {
         "tags": [
           "Ffmpeg"
@@ -4118,7 +3957,7 @@
         }
       }
     },
-    "/api/file/pDFToExcel": {
+    "/api/file/pdfToExcel": {
       "post": {
         "tags": [
           "File"
@@ -4341,19 +4180,6 @@
         }
       }
     },
-    "/api/file/getHandsomeBoy": {
-      "get": {
-        "tags": [
-          "File"
-        ],
-        "summary": "获取一张帅哥图片",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
     "/api/file/fileDownload": {
       "get": {
         "tags": [
@@ -4558,7 +4384,7 @@
         }
       }
     },
-    "/api/jSONToLinq/getSQLWhere": {
+    "/api/jsonToLinq/getSQLWhere": {
       "get": {
         "tags": [
           "JSONToLinq"
@@ -4571,7 +4397,7 @@
         }
       }
     },
-    "/api/linqToXML/getSet": {
+    "/api/linqToXml/getSet": {
       "get": {
         "tags": [
           "LinqToXML"
@@ -4584,7 +4410,7 @@
         }
       }
     },
-    "/api/linqToXML/getXml": {
+    "/api/linqToXml/getXml": {
       "get": {
         "tags": [
           "LinqToXML"
@@ -5081,29 +4907,6 @@
         }
       }
     },
-    "/api/managementIP/batchUpdate": {
-      "post": {
-        "tags": [
-          "ManagementIPService"
-        ],
-        "summary": "BatchUpdate 批量修改",
-        "parameters": [
-          {
-            "name": "jsonWhere",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "deprecated": true
-      }
-    },
     "/api/personal/getProfile": {
       "get": {
         "tags": [
@@ -5385,7 +5188,7 @@
         }
       }
     },
-    "/api/qRCode/getQRCode": {
+    "/api/qrCode/getQRCode": {
       "get": {
         "tags": [
           "QRCode"
@@ -5423,7 +5226,7 @@
         }
       }
     },
-    "/api/qRCode/postLogoGetQRCode": {
+    "/api/qrCode/postLogoGetQRCode": {
       "post": {
         "tags": [
           "QRCode"
@@ -5481,7 +5284,7 @@
         }
       }
     },
-    "/api/qRCode/postQRCodeTwoPointFive": {
+    "/api/qrCode/postQRCodeTwoPointFive": {
       "post": {
         "tags": [
           "QRCode"
@@ -6018,29 +5821,6 @@
         }
       }
     },
-    "/api/questionLibrary/batchUpdate": {
-      "post": {
-        "tags": [
-          "QuestionLibraryService"
-        ],
-        "summary": "BatchUpdate 批量修改",
-        "parameters": [
-          {
-            "name": "jsonWhere",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "deprecated": true
-      }
-    },
     "/api/resource/getResourceTree": {
       "get": {
         "tags": [
@@ -6517,29 +6297,6 @@
             "description": "OK"
           }
         }
-      }
-    },
-    "/api/resource/batchUpdate": {
-      "post": {
-        "tags": [
-          "ResourceService"
-        ],
-        "summary": "BatchUpdate 批量修改",
-        "parameters": [
-          {
-            "name": "jsonWhere",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "deprecated": true
       }
     },
     "/api/roleResource/getRoleResourceIds": {
@@ -7145,29 +6902,6 @@
         }
       }
     },
-    "/api/role/batchUpdate": {
-      "post": {
-        "tags": [
-          "RoleService"
-        ],
-        "summary": "BatchUpdate 批量修改",
-        "parameters": [
-          {
-            "name": "jsonWhere",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "deprecated": true
-      }
-    },
     "/api/search/queryGlobalSearch": {
       "get": {
         "tags": [
@@ -7276,7 +7010,7 @@
         }
       }
     },
-    "/api/sQLTemplate/getSQL": {
+    "/api/sqlTemplate/getSQL": {
       "get": {
         "tags": [
           "SQLTemplate"
@@ -7340,36 +7074,6 @@
             }
           }
         ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/string/testDL": {
-      "post": {
-        "tags": [
-          "String"
-        ],
-        "summary": "",
         "responses": {
           "200": {
             "description": "OK",
@@ -8214,29 +7918,6 @@
         }
       }
     },
-    "/api/user/batchUpdate": {
-      "post": {
-        "tags": [
-          "UserService"
-        ],
-        "summary": "BatchUpdate 批量修改",
-        "parameters": [
-          {
-            "name": "jsonWhere",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "deprecated": true
-      }
-    },
     "/api/video/getVideoUrl": {
       "get": {
         "tags": [
@@ -8455,6 +8136,30 @@
     },
     "/api/demo/items/upload": {
       "post": {}
+    },
+    "/health/live": {
+      "get": {
+        "tags": [
+          "Blog.Fu.API"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "Blog.Fu.API"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {

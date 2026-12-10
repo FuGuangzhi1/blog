@@ -28,7 +28,7 @@ public sealed class LinqToXMLController : IAutoApi
             name = item.Descendants("name").Select(x => x.Value).FirstOrDefault(),
             sex = item.Descendants("sex").Select(x => x.Value).FirstOrDefault()
         });
-        return Succee(set);
+        return Success(set);
     }
     /// <summary>
     /// 
@@ -36,10 +36,10 @@ public sealed class LinqToXMLController : IAutoApi
     /// <returns></returns>
     public IActionResult GetXml()
     {
-        string filename = "/wwwroot/XML/XMLFile.xml";
+        string filename = "/wwwroot/xml/XMLFile.xml";
         string currentDirectory = Directory.GetCurrentDirectory();
         string purchaseOrderFilepath = currentDirectory + filename;
         XElement xml = XElement.Load(purchaseOrderFilepath);
-        return Succee(xml.ToString());
+        return Success(xml.ToString());
     }
 }

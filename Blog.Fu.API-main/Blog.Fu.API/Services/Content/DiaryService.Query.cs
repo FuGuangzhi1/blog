@@ -1,7 +1,7 @@
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Blog;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 
 public sealed partial class DiaryService
 {
@@ -24,7 +24,7 @@ public sealed partial class DiaryService
         page = Math.Max(1, page);
         size = Math.Clamp(size, 1, 50);
 
-        IQueryable<Diary> query = dBContext.Diarys.AsNoTracking().Where(x => !x.IsDeleted);
+        IQueryable<Diary> query = dBContext.Diaries.AsNoTracking().Where(x => !x.IsDeleted);
         // 新增人：fgz
         // 新增时间：2026-12-04 10:30
         // 新增内容：列表增加关键字、心情、天气筛选，便于前台按条件翻阅日记。
@@ -72,7 +72,7 @@ public sealed partial class DiaryService
                 CreateTime = x.CreateTime
             })
             .ToListAsync();
-        return Succee(data: new { total, items }, total: total);
+        return Success(data: new { total, items }, total: total);
     }
 
 
@@ -82,7 +82,7 @@ public sealed partial class DiaryService
     [Anonymity]
     public async Task<IActionResult> GetDiaryDetailAsync(Guid id)
     {
-        Diary? diary = await dBContext.Diarys
+        Diary? diary = await dBContext.Diaries
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == id && !x.IsDeleted);
         if (diary is null)
@@ -90,7 +90,7 @@ public sealed partial class DiaryService
             return Error(message: "日记不存在或已删除", state: 404);
         }
 
-        return Succee(data: new DiaryListDto
+        return Success(data: new DiaryListDto
         {
             ID = diary.ID,
             Title = diary.Title,
@@ -112,14 +112,13 @@ public sealed partial class DiaryService
     [Anonymity]
     public async Task<IActionResult> GetDiaryArchiveAsync()
     {
-        List<DateTime> createTimes = await dBContext.Diarys
+        // 修改人：fgz
+        // 修改时间：2026-12-10 17:12
+        // 修改内容：归档统计改为数据库 GROUP BY，避免全表 CreateTime 拉到内存。
+        List<ArchiveDto> items = await dBContext.Diaries
             .AsNoTracking()
             .Where(x => !x.IsDeleted)
-            .Select(x => x.CreateTime)
-            .ToListAsync();
-
-        List<ArchiveDto> items = createTimes
-            .GroupBy(x => new { x.Year, x.Month })
+            .GroupBy(x => new { x.CreateTime.Year, x.CreateTime.Month })
             .Select(x => new ArchiveDto
             {
                 Year = x.Key.Year,
@@ -128,9 +127,9 @@ public sealed partial class DiaryService
             })
             .OrderByDescending(x => x.Year)
             .ThenByDescending(x => x.Month)
-            .ToList();
+            .ToListAsync();
 
-        return Succee(data: items, total: items.Count);
+        return Success(data: items, total: items.Count);
     }
 
 
@@ -141,20 +140,20 @@ public sealed partial class DiaryService
     [Anonymity]
     public async Task<IActionResult> GetDiaryOptionsAsync()
     {
-        List<string> moods = await dBContext.Diarys
+        List<string> moods = await dBContext.Diaries
             .AsNoTracking()
             .Where(x => !x.IsDeleted && x.Mood != null && x.Mood != "")
             .Select(x => x.Mood!)
             .Distinct()
             .ToListAsync();
-        List<string> weathers = await dBContext.Diarys
+        List<string> weathers = await dBContext.Diaries
             .AsNoTracking()
             .Where(x => !x.IsDeleted && x.Weather != null && x.Weather != "")
             .Select(x => x.Weather!)
             .Distinct()
             .ToListAsync();
 
-        return Succee(data: new { moods, weathers });
+        return Success(data: new { moods, weathers });
     }
 
 
@@ -165,14 +164,14 @@ public sealed partial class DiaryService
     [Anonymity]
     public async Task<IActionResult> GetRandomDiaryAsync()
     {
-        int count = await dBContext.Diarys.CountAsync(x => !x.IsDeleted);
+        int count = await dBContext.Diaries.CountAsync(x => !x.IsDeleted);
         if (count == 0)
         {
-            return Succee(message: "暂无日记", data: null);
+            return Success(message: "暂无日记", data: null);
         }
 
         int skip = Random.Shared.Next(count);
-        Diary? diary = await dBContext.Diarys
+        Diary? diary = await dBContext.Diaries
             .AsNoTracking()
             .Where(x => !x.IsDeleted)
             .OrderByDescending(x => x.CreateTime)
@@ -180,7 +179,7 @@ public sealed partial class DiaryService
             .Take(1)
             .FirstOrDefaultAsync();
 
-        return Succee(data: diary is null ? null : new DiaryListDto
+        return Success(data: diary is null ? null : new DiaryListDto
         {
             ID = diary.ID,
             Title = diary.Title,
@@ -207,7 +206,7 @@ public sealed partial class DiaryService
         page = Math.Max(1, page);
         size = Math.Clamp(size, 1, 100);
 
-        IQueryable<Diary> query = dBContext.Diarys
+        IQueryable<Diary> query = dBContext.Diaries
             .IgnoreQueryFilters()
             .AsNoTracking()
             .Where(x => x.IsDeleted);
@@ -227,7 +226,7 @@ public sealed partial class DiaryService
             })
             .ToListAsync();
 
-        return Succee(data: new { total, items }, total: total);
+        return Success(data: new { total, items }, total: total);
     }
 
 }

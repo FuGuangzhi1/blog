@@ -54,7 +54,7 @@ public IActionResult ZipToFile(IFormFile file) => service.ZipToFile(file);
 [Throttle(5, 10)]
 [FileSize(20)]
 [FileFormat("pdf")]
-[HttpPost("pDFToExcel")]
+[HttpPost("pdfToExcel")]
 public IActionResult PDFToExcel(IFormFile file) => service.PDFToExcel(file);
 
 [Anonymity]
@@ -82,10 +82,6 @@ public string? FileToBase64(IFormFile file) => service.FileToBase64(file);
 
 [HttpPost("base64ToFile")]
 public IActionResult? Base64ToFile([FromBody]FileController.FileString fileString) => service.Base64ToFile(fileString);
-
-[Anonymity]
-[HttpGet("getHandsomeBoy")]
-public IActionResult? GetHandsomeBoy() => service.GetHandsomeBoy();
 
 [Anonymity]
 [TypeFilter(typeof(CurrentLimitingAttribute))]

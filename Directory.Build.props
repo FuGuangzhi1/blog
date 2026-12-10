@@ -8,5 +8,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>preview</LangVersion>
     <RollForward>LatestMajor</RollForward>
+    <!-- 修改人：fgz -->
+    <!-- 修改时间：2026-12-10 18:00 -->
+    <!-- 修改内容：编译器告警在全部 C# 项目中按错误处理，避免 Common/EFCore 的过时 API 告警被忽略。 -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningLevel>9999</WarningLevel>
   </PropertyGroup>
 </Project>

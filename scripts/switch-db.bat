@@ -60,7 +60,7 @@ set "DB_SERVER=%dbServer%"
 set "DB_NAME=%dbName%"
 set "DB_USER=%dbUser%"
 set "DB_PASSWORD=%dbPassword%"
-powershell -NoProfile -Command "$cs = 'Data Source=' + $env:DB_SERVER + ';Initial Catalog=' + $env:DB_NAME + ';User ID=' + $env:DB_USER + ';Password=' + $env:DB_PASSWORD + ';TrustServerCertificate=true'; $obj = [ordered]@{ UseSQL='SQLSever'; IsReadWriteSeparation=$false; ConnectionStrings=[ordered]@{ Default=$cs; SQLSever=$cs } }; $json = $obj | ConvertTo-Json -Depth 5; [System.IO.File]::WriteAllText('%CONFIG%', $json, (New-Object System.Text.UTF8Encoding($false)))"
+powershell -NoProfile -Command "$cs = 'Data Source=' + $env:DB_SERVER + ';Initial Catalog=' + $env:DB_NAME + ';User ID=' + $env:DB_USER + ';Password=' + $env:DB_PASSWORD + ';TrustServerCertificate=true'; $obj = [ordered]@{ UseSQL='SQLServer'; IsReadWriteSeparation=$false; ConnectionStrings=[ordered]@{ Default=$cs; SQLServer=$cs } }; $json = $obj | ConvertTo-Json -Depth 5; [System.IO.File]::WriteAllText('%CONFIG%', $json, (New-Object System.Text.UTF8Encoding($false)))"
 if errorlevel 1 (
   echo [ ß∞‹] –¥»Î≈‰÷√ ß∞‹°£
 ) else (

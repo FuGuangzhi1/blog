@@ -113,7 +113,7 @@ public sealed class AiContextBuilder(BlogDBContext dbContext, IConfiguration con
     {
         int articleCount = await dbContext.Articles.CountAsync(x => !x.IsDeleted, cancellationToken);
         int commentCount = await dbContext.Comments.CountAsync(x => !x.IsDeleted, cancellationToken);
-        int diaryCount = await dbContext.Diarys.CountAsync(x => !x.IsDeleted, cancellationToken);
+        int diaryCount = await dbContext.Diaries.CountAsync(x => !x.IsDeleted, cancellationToken);
         int userCount = await dbContext.Users.CountAsync(x => !x.IsDeleted, cancellationToken);
         int pictureCount = await dbContext.FileDatas.CountAsync(x => !x.IsDeleted, cancellationToken);
         DateTime since = DateTime.Now.AddDays(-7);
@@ -134,7 +134,7 @@ public sealed class AiContextBuilder(BlogDBContext dbContext, IConfiguration con
             .Take(5)
             .ToListAsync(cancellationToken);
 
-        List<Diary> latestDiaries = await dbContext.Diarys
+        List<Diary> latestDiaries = await dbContext.Diaries
             .AsNoTracking()
             .Where(x => !x.IsDeleted)
             .OrderByDescending(x => x.CreateTime)

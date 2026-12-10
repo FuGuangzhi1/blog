@@ -59,7 +59,7 @@ public interface IAutoApi
     /// <returns><see cref="AJAXResult"/></returns>
     protected static IActionResult AddSuccessTip(Guid id)
     {
-        return Succee(message: ADD_SUCCESS_TIP, data: new { id });
+        return Success(message: ADD_SUCCESS_TIP, data: new { id });
     }
 
     /// <summary>
@@ -69,7 +69,7 @@ public interface IAutoApi
     /// <returns><see cref="AJAXResult"/></returns>
     protected static IActionResult AddSuccessTip(IEnumerable<Guid> ids)
     {
-        return Succee(message: ADD_SUCCESS_TIP, data: new { ids });
+        return Success(message: ADD_SUCCESS_TIP, data: new { ids });
     }
 
     /// <summary>
@@ -79,7 +79,7 @@ public interface IAutoApi
     /// <returns><see cref="AJAXResult"/></returns>
     protected static IActionResult DeleteSuccessTip(Guid id)
     {
-        return Succee(message: DELETE_SUCCESS_TIP, data: new { id });
+        return Success(message: DELETE_SUCCESS_TIP, data: new { id });
     }
 
     /// <summary>
@@ -89,7 +89,7 @@ public interface IAutoApi
     /// <returns><see cref="AJAXResult"/></returns>
     protected static IActionResult DeleteSuccessTip(IEnumerable<Guid> ids)
     {
-        return Succee(message: DELETE_SUCCESS_TIP, data: new { ids });
+        return Success(message: DELETE_SUCCESS_TIP, data: new { ids });
     }
 
     /// <summary>
@@ -99,7 +99,7 @@ public interface IAutoApi
     /// <returns><see cref="AJAXResult"/></returns>
     protected static IActionResult DeleteSuccessTip(IEnumerable<Guid?> ids)
     {
-        return Succee(message: DELETE_SUCCESS_TIP, data: new { ids });
+        return Success(message: DELETE_SUCCESS_TIP, data: new { ids });
     }
 
     /// <summary>
@@ -127,9 +127,9 @@ public interface IAutoApi
     /// </summary>
     /// <param name="id">Primary key</param>
     /// <returns><see cref="AJAXResult"/></returns>
-    protected static IActionResult EditSucceeTip(Guid? id)
+    protected static IActionResult EditSuccessTip(Guid? id)
     {
-        return Succee(message: UPDATE_SUCCESS_TIP, data: new { id });
+        return Success(message: UPDATE_SUCCESS_TIP, data: new { id });
     }
 
     /// <summary>
@@ -137,9 +137,9 @@ public interface IAutoApi
     /// </summary>
     /// <param name="ids">Primary key list</param>
     /// <returns><see cref="AJAXResult"/></returns>
-    protected static IActionResult EditSucceeTip(IEnumerable<Guid> ids)
+    protected static IActionResult EditSuccessTip(IEnumerable<Guid> ids)
     {
-        return Succee(message: UPDATE_SUCCESS_TIP, data: new { ids });
+        return Success(message: UPDATE_SUCCESS_TIP, data: new { ids });
     }
 
     /// <summary>
@@ -149,7 +149,7 @@ public interface IAutoApi
     /// <returns><see cref="AJAXResult"/></returns>
     protected static IActionResult EditFailedTip(Guid id)
     {
-        return Succee(message: UPDATE_FAILED_TIP, data: new { id });
+        return Success(message: UPDATE_FAILED_TIP, data: new { id });
     }
 
     /// <summary>
@@ -159,7 +159,7 @@ public interface IAutoApi
     /// <returns><see cref="AJAXResult"/></returns>
     protected static IActionResult EditFailedTip(IEnumerable<Guid> ids)
     {
-        return Succee(message: UPDATE_FAILED_TIP, data: new { ids });
+        return Success(message: UPDATE_FAILED_TIP, data: new { ids });
     }
 
     /// <summary>
@@ -168,7 +168,7 @@ public interface IAutoApi
     /// <returns><see cref="AJAXResult"/></returns>
     protected static IActionResult QuerySuccessTip(dynamic? data, long count)
     {
-        return Succee(data: data, total: count, message: SELECT_SUCCESS_TIP);
+        return Success(data: data, total: count, message: SELECT_SUCCESS_TIP);
     }
 }
 

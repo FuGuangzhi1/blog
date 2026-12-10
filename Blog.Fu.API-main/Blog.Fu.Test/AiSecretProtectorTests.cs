@@ -36,8 +36,11 @@ public sealed class AiSecretProtectorTests
     [TestMethod]
     public void Unprotect_WithDifferentSecret_ReturnsEmpty()
     {
+        // 修改人：fgz
+        // 修改时间：2026-12-10 17:29
+        // 修改内容：AiSecretProtector 现在要求密钥至少 32 位，测试密钥补足长度。
         AiSecretProtector first = CreateProtector("unit-test-secret-0123456789abcdef");
-        AiSecretProtector second = CreateProtector("another-secret-0123456789abcdef");
+        AiSecretProtector second = CreateProtector("another-secret-0123456789abcdef-x");
         string cipher = first.Protect("sk-secret");
 
         Assert.AreEqual(string.Empty, second.Unprotect(cipher));

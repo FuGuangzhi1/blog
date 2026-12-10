@@ -16,20 +16,28 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.spec.ts'],
+    setupFiles: ['./src/test/setup.ts'],
     globals: false,
     // 新增人：fgz
     // 新增时间：2026-12-08 14:10
-    // 新增内容：前端覆盖率门槛。当前基线 lines/statements 约 32%、branches 约 31%、functions 约 21%，
-    //           门槛略低于基线，先建立回归护栏，后续补组件测试再逐步提高。
+    // 修改人：fgz
+    // 修改时间：2026-12-10 22:40
+    // 修改内容：门槛按加入全部源码后的实测基线设置（当前 lines 48%+、branches 35%+、functions 40%+），
+    //           后续补组件测试再逐级提高。
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'lcov'],
       reportsDirectory: './coverage',
+      // 修改人：fgz
+      // 修改时间：2026-12-10 18:35
+      // 修改内容：覆盖率统计包含所有源码文件，避免只统计被测试加载的文件导致虚高。
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.spec.ts', 'src/**/*.d.ts', 'src/test/**', 'src/environments/**'],
       thresholds: {
-        statements: 30,
-        branches: 30,
-        functions: 20,
-        lines: 30,
+        statements: 45,
+        branches: 34,
+        functions: 38,
+        lines: 45,
       },
     },
   },

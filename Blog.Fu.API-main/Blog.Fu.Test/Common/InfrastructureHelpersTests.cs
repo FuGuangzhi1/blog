@@ -1,4 +1,3 @@
-using Blog.Fu.API.Utilities.DingDing;
 using Blog.Fu.EFCore.Extension;
 using Blog.Fu.Entities.DomainModels;
 using Blog.Fu.Entities.DomainModels.Account;
@@ -7,13 +6,11 @@ using Blog.Fu.Test.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-using System.Text;
-
 namespace Blog.Fu.Test.Common;
 
 // 新增人：fgz
 // 新增时间：2026-12-07 19:05
-// 新增内容：EF Core 查询扩展、软删除、DingTalk 加解密等基础设施测试。
+// 新增内容：EF Core 查询扩展、软删除等基础设施测试。
 [TestClass]
 public sealed class InfrastructureHelpersTests
 {
@@ -56,20 +53,4 @@ public sealed class InfrastructureHelpersTests
         Assert.IsTrue(saved.IsDeleted);
     }
 
-    [TestMethod]
-    public void DingTalkEncryptor_RoundTripsMessage()
-    {
-#pragma warning disable CS0612, CS0618
-        string key = Convert.ToBase64String(Encoding.UTF8.GetBytes("0123456789abcdef0123456789abcdef")).TrimEnd('=');
-        DingTalkEncryptor encryptor = new("token", key, "corp-id");
-        Dictionary<string, string> encrypted = encryptor.getEncryptedMap("hello 钉钉", 1700000000000);
-        string decrypted = encryptor.getDecryptMsg(
-            encrypted["msg_signature"],
-            encrypted["timeStamp"],
-            encrypted["nonce"],
-            encrypted["encrypt"]);
-        Assert.AreEqual("hello 钉钉", decrypted);
-        Assert.AreEqual(1700000000000L.ToString(), encrypted["timeStamp"]);
-#pragma warning restore CS0612, CS0618
-    }
 }

@@ -16,7 +16,7 @@ if "%JWTToken__Secret%"=="" (
   echo        正式环境不会使用仓库里的默认密钥，请先按 SECURITY.md 配置环境变量：
   echo.
   echo        set JWTToken__Secret=你的随机长密钥
-  echo        set ConnectionStrings__Default=Data Source=...
+  echo        set ConnectionStrings__SQLite=Data Source=...
   echo.
   echo        配置完成后重新运行本脚本。
   pause

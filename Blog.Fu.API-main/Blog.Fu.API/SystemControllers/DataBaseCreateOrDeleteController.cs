@@ -43,7 +43,7 @@ public sealed class DataBaseCreateOrDeleteController(BlogDBContext dBContext,
         // 修改内容：改用 EF 迁移（MigrateAsync），已有库会执行未应用的迁移。
         await DBContext.Database.MigrateAsync();
         await Blog.Fu.API.Utilities.Data.ContentMenuSeeder.SeedAsync(DBContext);
-        return Succee(message: "迁移成功");
+        return Success(message: "迁移成功");
     }
 
     /// <summary>
@@ -58,7 +58,7 @@ public sealed class DataBaseCreateOrDeleteController(BlogDBContext dBContext,
         }
 
         return await DBContext.Database.EnsureDeletedAsync() ?
-            Succee(message: "删除成功") : Warning(message: "删除失败");
+            Success(message: "删除成功") : Warning(message: "删除失败");
     }
 
     /// <summary>
@@ -95,7 +95,7 @@ public sealed class DataBaseCreateOrDeleteController(BlogDBContext dBContext,
         // 修改内容：原来 AddRangeAsync 没有 await，actionNames 也永远是空字符串；改为正确等待并返回写入数量。
         await DBContext.AddRangeAsync(controls);
         _ = await DBContext.SaveChangesAsync();
-        return Succee(data: controls.Count);
+        return Success(data: controls.Count);
     }
     // 修改人：fgz
     // 修改时间：2026-12-03 19:57

@@ -1,4 +1,4 @@
-using Blog.Fu.EFCore.Data.DefautDataConfig;
+using Blog.Fu.EFCore.Data.DefaultDataConfig;
 using Blog.Fu.Entities.DomainModels.Jurisdiction;
 
 namespace Blog.Fu.API.Utilities.Data;

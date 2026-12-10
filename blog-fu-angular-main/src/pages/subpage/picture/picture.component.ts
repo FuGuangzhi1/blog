@@ -1,14 +1,14 @@
-﻿import { getAuthToken } from 'src/shared/uilts/auth';
+import { getAuthToken } from 'src/shared/utils/auth';
 import { HttpClient } from '@angular/common/http';
 import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzUploadChangeParam, NzUploadComponent } from 'ng-zorro-antd/upload';
-import { ResponseResult } from 'src/shared/uilts/entities';
-import { isError } from 'src/shared/uilts/httpContextToken';
+import { ResponseResult } from 'src/shared/utils/entities';
+import { isError } from 'src/shared/utils/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
-import { resolveFileUrl, saveBlob } from 'src/shared/uilts/url';
+import { resolveFileUrl, saveBlob } from 'src/shared/utils/url';
 import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
 import { NzIconDirective } from 'ng-zorro-antd/icon';
 import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';

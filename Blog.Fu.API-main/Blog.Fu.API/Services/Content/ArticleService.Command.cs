@@ -1,8 +1,8 @@
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Blog;
-using Blog.Fu.EFCore.Data.DefautDataConfig;
+using Blog.Fu.EFCore.Data.DefaultDataConfig;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 
 public sealed partial class ArticleService
 {
@@ -46,7 +46,7 @@ public sealed partial class ArticleService
 
         _ = await dBContext.Articles.AddAsync(article);
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "添加成功", data: new { id = article.ID });
+        return Success(message: "添加成功", data: new { id = article.ID });
     }
 
 
@@ -91,7 +91,7 @@ public sealed partial class ArticleService
         article.UpdateTime = DateTime.Now;
 
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "修改成功", data: new { id = article.ID });
+        return Success(message: "修改成功", data: new { id = article.ID });
     }
 
 
@@ -118,7 +118,7 @@ public sealed partial class ArticleService
         article.IsDeleted = true;
         article.UpdateTime = DateTime.Now;
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "删除成功", data: new { id = id });
+        return Success(message: "删除成功", data: new { id = id });
     }
 
 
@@ -142,7 +142,7 @@ public sealed partial class ArticleService
         article.IsDeleted = false;
         article.UpdateTime = DateTime.Now;
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "恢复成功", data: new { id });
+        return Success(message: "恢复成功", data: new { id });
     }
 
 }

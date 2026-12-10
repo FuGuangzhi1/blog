@@ -2,11 +2,11 @@
 // 修改时间：2026-12-08 11:55
 // 修改内容：Angular standalone 迁移后路由表不再依赖 NgModule，懒加载从 loadChildren 改为 loadComponent。
 import { Routes } from '@angular/router';
-import { NotFoundComponent } from 'src/pages/commpots/notFound/notFound.component';
+import { NotFoundComponent } from 'src/pages/components/notFound/notFound.component';
 import { IndexComponent } from 'src/pages/index/index.component';
 import { LayoutComponent } from 'src/pages/layout/layout.component';
-import { LoginGuard } from 'src/shared/uilts/loginGuard';
-import { AdminGuard } from 'src/shared/uilts/adminGuard';
+import { LoginGuard } from 'src/shared/utils/loginGuard';
+import { AdminGuard } from 'src/shared/utils/adminGuard';
 
 // 修改人：fgz 修改时间：2026-12-07 12:50 修改内容：导出路由表，供单测校验懒加载与管理员守卫覆盖。
 export const routes: Routes = [

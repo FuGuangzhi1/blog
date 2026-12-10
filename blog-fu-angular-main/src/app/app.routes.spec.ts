@@ -1,8 +1,8 @@
 import '@angular/compiler';
 import { describe, expect, it } from 'vitest';
 import { routes } from './app.routes';
-import { AdminGuard } from 'src/shared/uilts/adminGuard';
-import { LoginGuard } from 'src/shared/uilts/loginGuard';
+import { AdminGuard } from 'src/shared/utils/adminGuard';
+import { LoginGuard } from 'src/shared/utils/loginGuard';
 
 // 新增人：fgz
 // 新增时间：2026-12-07 12:54

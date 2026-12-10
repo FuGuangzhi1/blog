@@ -1,12 +1,12 @@
-﻿import { HttpClient } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { finalize } from 'rxjs';
-import { ResponseResult } from 'src/shared/uilts/entities';
-import { isError } from 'src/shared/uilts/httpContextToken';
+import { ResponseResult } from 'src/shared/utils/entities';
+import { isError } from 'src/shared/utils/httpContextToken';
 import { SignalrService } from 'src/shared/services/signalr.service';
-import { SignalROptions } from 'src/shared/uilts/entities';
+import { SignalROptions } from 'src/shared/utils/entities';
 import { environment } from 'src/environments/environment';
-import { getAuthToken, getCurrentUser } from 'src/shared/uilts/auth';
+import { getAuthToken, getCurrentUser } from 'src/shared/utils/auth';
 import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
 import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
 import { NzInputGroupComponent, NzInputGroupWhitSuffixOrPrefixDirective, NzInputDirective } from 'ng-zorro-antd/input';

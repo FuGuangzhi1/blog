@@ -10,8 +10,4 @@ public sealed class StringApiController(StringController service) : ControllerBa
 [HttpPost("addZeroWightString")]
 public string AddZeroWightString(string name) => service.AddZeroWightString(name);
 
-[Anonymity]
-[HttpPost("testDL")]
-public string? TestDL() => service.TestDL();
-
 }

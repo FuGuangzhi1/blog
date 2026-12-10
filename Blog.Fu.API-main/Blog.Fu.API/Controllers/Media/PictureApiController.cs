@@ -1,4 +1,4 @@
-using Blog.Fu.API.Services.API;
+using Blog.Fu.API.Services;
 
 namespace Blog.Fu.API.Controllers;
 

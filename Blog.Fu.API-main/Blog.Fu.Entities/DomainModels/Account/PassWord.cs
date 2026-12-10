@@ -1,7 +1,7 @@
-﻿namespace Blog.Fu.Entities.DomainModels.Account;
+namespace Blog.Fu.Entities.DomainModels.Account;
 
 [Table("PassWord")]
-public class PassWord : BaseModel
+public class Password : BaseModel
 {
     [MaxLength(length: 500)]
     public string NewPassWord { get; set; } = null!;

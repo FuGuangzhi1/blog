@@ -1,6 +1,6 @@
 using Blog.Fu.Entities.DtoModels.Account;
 using System.ComponentModel.DataAnnotations;
-using Blog.Fu.API.Services.API;
+using Blog.Fu.API.Services;
 
 namespace Blog.Fu.API.Controllers;
 

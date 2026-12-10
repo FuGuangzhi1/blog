@@ -1,7 +1,7 @@
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Site;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 // 修改人：fgz
 // 修改时间：2026-12-08 11:15
@@ -39,10 +39,9 @@ public sealed class AuthorService(BlogDBContext dBContext) : IAutoApi
             return Error(message: "作者不存在", state: 404);
         }
 
-        return Succee(data: new AuthorProfileDto
+        return Success(data: new AuthorProfileDto
         {
             ID = user.ID,
-            Account = user.Account,
             Name = user.Name,
             NickName = user.NickName,
             AvatarUrl = user.AvatarUrl,
@@ -102,6 +101,6 @@ public sealed class AuthorService(BlogDBContext dBContext) : IAutoApi
             });
         }
 
-        return Succee(data: items, total: items.Count);
+        return Success(data: items, total: items.Count);
     }
 }

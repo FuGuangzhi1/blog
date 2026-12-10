@@ -2,7 +2,7 @@ using Blog.Fu.Common.Helper.Security;
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Blog;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 
 // 修改人：fgz
@@ -58,7 +58,7 @@ public sealed class PersonalService(BlogDBContext dBContext,
                 (_, role) => role.RoleName)
             .ToListAsync();
 
-        return Succee(data: new UserProfileDto
+        return Success(data: new UserProfileDto
         {
             ID = user.ID,
             Account = user.Account,
@@ -132,7 +132,7 @@ public sealed class PersonalService(BlogDBContext dBContext,
         user.UpdateTime = DateTime.Now;
         _ = await dBContext.SaveChangesAsync();
 
-        return Succee(message: "头像上传成功", data: new { url = user.AvatarUrl });
+        return Success(message: "头像上传成功", data: new { url = user.AvatarUrl });
     }
 
     /// <summary>
@@ -168,7 +168,7 @@ public sealed class PersonalService(BlogDBContext dBContext,
         user.AvatarUrl = dto.AvatarUrl;
         user.UpdateTime = DateTime.Now;
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "资料已更新", data: new { id = user.ID });
+        return Success(message: "资料已更新", data: new { id = user.ID });
     }
 
     /// <summary>
@@ -192,7 +192,7 @@ public sealed class PersonalService(BlogDBContext dBContext,
             return Error(message: "新密码长度不能小于 6 位", state: 400);
         }
 
-        PassWord? password = await dBContext.PassWords
+        Password? password = await dBContext.Passwords
             .AsTracking()
             .FirstOrDefaultAsync(x => x.UserID == userId && !x.IsDeleted);
         if (password is null)
@@ -207,7 +207,7 @@ public sealed class PersonalService(BlogDBContext dBContext,
         password.NewPassWord = PasswordHasher.Hash(dto.NewPassword);
         password.UpdateTime = DateTime.Now;
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "密码已修改");
+        return Success(message: "密码已修改");
     }
 
     private Guid GetCurrentUserID() => HttpContext.GetUserId();

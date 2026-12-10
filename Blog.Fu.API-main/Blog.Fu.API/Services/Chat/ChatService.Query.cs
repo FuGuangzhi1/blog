@@ -1,8 +1,8 @@
-using Blog.Fu.EFCore.Data.DefautDataConfig;
+using Blog.Fu.EFCore.Data.DefaultDataConfig;
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Blog;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 
 public sealed partial class ChatService
 {
@@ -57,7 +57,7 @@ public sealed partial class ChatService
             };
         }).ToList();
 
-        return Succee(data: result);
+        return Success(data: result);
     }
 
 
@@ -90,7 +90,7 @@ public sealed partial class ChatService
 
         Dictionary<Guid, string> userNames = await GetUserNamesAsync(messages.Select(x => x.SendUserID).ToList());
         List<ChatMessageDto> items = messages.Select(x => ToChatMessageDto(x, userNames)).ToList();
-        return Succee(data: items);
+        return Success(data: items);
     }
 
 
@@ -128,7 +128,7 @@ public sealed partial class ChatService
             })
             .ToListAsync();
 
-        return Succee(data: users);
+        return Success(data: users);
     }
 
 
@@ -177,7 +177,7 @@ public sealed partial class ChatService
             CreateTime = x.CreateTime
         }).ToList();
 
-        return Succee(data: items);
+        return Success(data: items);
     }
 
 
@@ -190,7 +190,7 @@ public sealed partial class ChatService
         Guid currentUserID = GetCurrentUserID();
         if (currentUserID == Guid.Empty)
         {
-            return Succee(data: Array.Empty<object>());
+            return Success(data: Array.Empty<object>());
         }
 
         var items = await dBContext.Chats.AsNoTracking()
@@ -199,7 +199,7 @@ public sealed partial class ChatService
             .Select(x => new { userID = x.Key, count = x.Count() })
             .ToListAsync();
 
-        return Succee(data: items);
+        return Success(data: items);
     }
 
 }

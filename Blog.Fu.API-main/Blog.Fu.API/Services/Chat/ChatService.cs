@@ -4,7 +4,7 @@ using Blog.Fu.Entities.DtoModels.Blog;
 
 using Microsoft.AspNetCore.SignalR;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 
 // 新增人：fgz

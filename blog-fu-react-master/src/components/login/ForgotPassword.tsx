@@ -30,7 +30,15 @@ export default function ForgotPassword() {
   const [resetForm] = Form.useForm<ResetForm>();
 
   const sendCode = async (): Promise<void> => {
-    const value = await emailForm.validateFields();
+    // 修改人：fgz
+    // 修改时间：2026-12-10 17:35
+    // 修改内容：validateFields 校验失败会 reject，先捕获并直接返回，避免未处理的 Promise rejection。
+    let value: EmailForm;
+    try {
+      value = await emailForm.validateFields();
+    } catch {
+      return;
+    }
     setSending(true);
     try {
       await apiRequest(`account/sendPasswordResetCode?email=${encodeURIComponent(value.email.trim())}`, {
@@ -47,7 +55,15 @@ export default function ForgotPassword() {
   };
 
   const resetPassword = async (): Promise<void> => {
-    const value = await resetForm.validateFields();
+    // 修改人：fgz
+    // 修改时间：2026-12-10 17:35
+    // 修改内容：同上，校验失败时静默返回，由表单展示字段错误。
+    let value: ResetForm;
+    try {
+      value = await resetForm.validateFields();
+    } catch {
+      return;
+    }
     if (value.password !== value.confirm) {
       message.warning(t("forgot.passwordMismatch"));
       return;

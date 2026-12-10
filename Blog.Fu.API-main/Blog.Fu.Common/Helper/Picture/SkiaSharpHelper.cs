@@ -27,17 +27,19 @@ public static class SkiaSharpHelper
         using SKCanvas canvas = new(bitmap);
 
         // 设置字体，颜色和文本布局
+        // 修改人：fgz
+        // 修改时间：2026-12-10 17:55
+        // 修改内容：SkiaSharp 3 的 SKPaint 字体属性已过时，改用 SKFont + DrawText 新重载。
+        using SKTypeface? loadedTypeface = SKTypeface.FromFile("./wwwroot/fonts/SIMKAI.TTF");
+        using SKFont font = new(loadedTypeface ?? SKTypeface.Default, 32);
         using SKPaint paint = new()
         {
-            TextSize = 32,
             IsAntialias = true,
             Color = SKColors.Red,
-            TextEncoding = SKTextEncoding.Utf8,
-            Typeface = SKTypeface.FromFile("./wwwroot/fonts/SIMKAI.TTF")
         };
 
         // 绘制水印文本
-        canvas.DrawText(watermarkText, x, y, paint);
+        canvas.DrawText(watermarkText, x, y, SKTextAlign.Left, font, paint);
         using SKImage image = SKImage.FromBitmap(bitmap);
         using SKData data = image.Encode(SKEncodedImageFormat.Jpeg, 100);
         return data.ToArray();

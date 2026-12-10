@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector, effect, runInInjectionContext } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 import { I18nService } from 'src/shared/i18n/i18n.service';
@@ -33,12 +33,36 @@ export class AppTitleStrategy extends TitleStrategy {
   public constructor(
     private readonly documentTitle: Title,
     // 修改人：fgz 修改时间：2026-12-08 13:30 修改内容：改为构造函数注入，便于单测直接实例化。
-    private readonly i18n: I18nService
+    private readonly i18n: I18nService,
+    // 修改人：fgz
+    // 修改时间：2026-12-10 17:48
+    // 修改内容：effect 需要注入上下文；单测直接 new 时不传 injector，生产环境由 Angular 注入。
+    private readonly injector?: Injector
   ) {
     super();
+    // 修改人：fgz
+    // 修改时间：2026-12-10 17:44
+    // 修改内容：语言切换时重新生成当前页面标题，避免标签页标题停留在旧语言。
+    if (this.injector) {
+      runInInjectionContext(this.injector, () => {
+        effect(() => {
+          this.i18n.lang();
+          if (this.lastSnapshot) {
+            this.applyTitle(this.lastSnapshot);
+          }
+        });
+      });
+    }
   }
 
+  private lastSnapshot?: RouterStateSnapshot;
+
   public override updateTitle(snapshot: RouterStateSnapshot): void {
+    this.lastSnapshot = snapshot;
+    this.applyTitle(snapshot);
+  }
+
+  private applyTitle(snapshot: RouterStateSnapshot): void {
     const path = snapshot.url.split('?')[0];
     const matched = AppTitleStrategy.Titles.find(
       ([prefix]) => path === prefix || path.startsWith(`${prefix}/`)

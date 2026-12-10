@@ -122,7 +122,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
                 ["Security:BossKey"] = LegacyBossKey,
                 ["IsCors"] = "false",
                 ["Swagger:Enabled"] = this._enableSwagger ? "true" : "false",
-                ["IsRedisRun"] = "false"
             });
         });
     }

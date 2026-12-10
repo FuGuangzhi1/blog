@@ -1,6 +1,6 @@
 using Blog.Fu.Entities.DomainModels;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 // 修改人：fgz
 // 修改时间：2026-12-08 11:15
@@ -30,7 +30,7 @@ public sealed class AnalyticsService(BlogDBContext dbContext) : IAutoApi
 
         int articleCount = await dbContext.Articles.CountAsync(x => !x.IsDeleted);
         int commentCount = await dbContext.Comments.CountAsync(x => !x.IsDeleted);
-        int diaryCount = await dbContext.Diarys.CountAsync(x => !x.IsDeleted);
+        int diaryCount = await dbContext.Diaries.CountAsync(x => !x.IsDeleted);
         int userCount = await dbContext.Users.CountAsync(x => !x.IsDeleted);
         int pictureCount = await dbContext.FileDatas.CountAsync(x => !x.IsDeleted);
         long totalHeat = await dbContext.Articles
@@ -99,7 +99,7 @@ public sealed class AnalyticsService(BlogDBContext dbContext) : IAutoApi
         int todayComments = commentTimes.Count(x => x.Date == today);
         int weekComments = commentTimes.Count(x => x.Date >= today.AddDays(-6));
 
-        return Succee(data: new
+        return Success(data: new
         {
             generatedAt = DateTime.Now,
             kpis = new

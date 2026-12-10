@@ -5,7 +5,7 @@ import {
   HubConnectionState,
   LogLevel,
 } from '@microsoft/signalr';
-import { SignalROptions } from '../uilts/entities';
+import { SignalROptions } from '../utils/entities';
 import { I18nService } from '../i18n/i18n.service';
 
 
@@ -16,6 +16,11 @@ export class SignalrService {
   // 新增人：fgz 新增时间：2026-12-08 13:30 新增内容：抛给页面的错误按当前语言显示（控制台日志保持原文）。
   private readonly i18n = inject(I18nService);
   private connection?: HubConnection;
+  // 修改人：fgz
+  // 修改时间：2026-12-10 17:41
+  // 修改内容：增加连接引用计数与当前 URL，避免聊天页 A 销毁时停掉聊天页 B 刚建立的连接。
+  private refCount = 0;
+  private currentUrl = '';
 
   // 新增人：fgz
   // 新增时间：2026-12-04 12:58
@@ -28,6 +33,14 @@ export class SignalrService {
    * 初始化
    */
   public init(options: SignalROptions) {
+    if (this.connection && this.currentUrl === options.url) {
+      this.refCount += 1;
+      return;
+    }
+
+    this.connection?.stop().catch(() => undefined);
+    this.refCount = 1;
+    this.currentUrl = options.url;
     // 创建SignalR连接
     this.connection = new HubConnectionBuilder()
       .withUrl(options.url, options.httpConnectionOptions)
@@ -74,15 +87,22 @@ export class SignalrService {
    * 停止连接
    */
   public async stop(): Promise<void> {
-    if (!this.connection) {
-      console.error('请先实例化SignalR');
+    // 修改人：fgz
+    // 修改时间：2026-12-10 17:41
+    // 修改内容：引用计数归零才真正断开；没有连接时静默返回，避免页面销毁时刷错误日志。
+    this.refCount = Math.max(0, this.refCount - 1);
+    if (this.refCount > 0 || !this.connection) {
       return;
     }
-    if (this.connection.state === HubConnectionState.Connected) {
-      console.warn('SignalR连接正在关闭...');
+
+    try {
       await this.connection.stop();
-    } else {
-      console.warn('SignalR已关闭');
+    } catch (error: unknown) {
+      console.warn(error);
+    } finally {
+      this.connection = undefined;
+      this.currentUrl = '';
+      this.startPromise = undefined;
     }
   }
 

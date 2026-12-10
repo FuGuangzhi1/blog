@@ -1,4 +1,4 @@
-﻿using Blog.Fu.Entities.DomainModels.CommentsSection;
+using Blog.Fu.Entities.DomainModels.CommentsSection;
 using Blog.Fu.Entities.DomainModels.Jurisdiction;
 namespace Blog.Fu.Entities.DomainModels.Account;
 /// <summary>
@@ -41,6 +41,19 @@ public class User : BaseModel
     // 上一次登录日期
     public DateTime? LastLoginDate { get; set; }
 
+    // 新增人：fgz
+    // 新增时间：2026-12-10 16:52
+    // 新增内容：登录失败计数与锁定截止时间，防止在验证码之外继续暴力猜密码。
+    /// <summary>
+    /// 连续登录失败次数
+    /// </summary>
+    public int FailedLoginCount { get; set; }
+
+    /// <summary>
+    /// 锁定截止时间；为空表示未锁定
+    /// </summary>
+    public DateTime? LockoutEnd { get; set; }
+
     // 账户是否已验证
     public bool IsVerified { get; set; }
 
@@ -48,7 +61,7 @@ public class User : BaseModel
     public string? AvatarUrl { get; set; }
 
     #region 导航属性
-    [JsonIgnore] public PassWord? PassWord { get; set; }
+    [JsonIgnore] public Password? Password { get; set; }
     [JsonIgnore] public ICollection<UserRole> UserRoles { get; set; } = [];
     [JsonIgnore] public ICollection<Article> Articles { get; set; } = [];
     [JsonIgnore] public ICollection<Comment> Comments { get; set; } = [];

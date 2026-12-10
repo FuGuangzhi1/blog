@@ -22,7 +22,7 @@ export interface ThemeColor {
   value: string;
 }
 
-export const DEFAULT_PRIMARY_COLOR = "#6366f1";
+export const DEFAULT_PRIMARY_COLOR = "#4338ca";
 
 export const THEME_COLORS: ThemeColor[] = [
   { name: "Indigo", value: "#6366f1" },

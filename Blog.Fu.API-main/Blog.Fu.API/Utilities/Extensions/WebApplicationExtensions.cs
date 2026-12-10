@@ -1,4 +1,4 @@
-﻿using Blog.Fu.API.Utilities.Data;
+using Blog.Fu.API.Utilities.Data;
 using Blog.Fu.API.Utilities.Auth;
 using Blog.Fu.API.Utilities.Hubs;
 using Blog.Fu.API.Utilities.Middleware;
@@ -111,7 +111,7 @@ internal static class WebApplicationExtensions
             return;
         }
 
-        PassWord? password = await dbContext.PassWords
+        Password? password = await dbContext.Passwords
             .AsTracking()
             .FirstOrDefaultAsync(x => x.UserID == admin.ID && !x.IsDeleted);
         if (password is null
@@ -234,6 +234,26 @@ internal static class WebApplicationExtensions
                 catch
                 {
                     return Results.Json(new { status = "unhealthy", time = DateTime.Now },
+                        statusCode: StatusCodes.Status503ServiceUnavailable);
+                }
+            })
+            .WithMetadata(new AnonymityAttribute());
+
+        // 新增人：fgz 新增时间：2026-12-10 22:02 新增内容：区分存活与就绪探针，编排系统可分别配置。
+        _ = app.MapGet("/health/live", () => Results.Ok(new { status = "alive", time = DateTime.Now }))
+            .WithMetadata(new AnonymityAttribute());
+        _ = app.MapGet("/health/ready", async (BlogDBContext dbContext) =>
+            {
+                try
+                {
+                    return await dbContext.Database.CanConnectAsync()
+                        ? Results.Ok(new { status = "ready", time = DateTime.Now })
+                        : Results.Json(new { status = "not-ready", time = DateTime.Now },
+                            statusCode: StatusCodes.Status503ServiceUnavailable);
+                }
+                catch
+                {
+                    return Results.Json(new { status = "not-ready", time = DateTime.Now },
                         statusCode: StatusCodes.Status503ServiceUnavailable);
                 }
             })

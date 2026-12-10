@@ -1,6 +1,6 @@
 using Blog.Fu.Entities.DtoModels.Blog;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 // 修改人：fgz
 // 修改时间：2026-12-08 11:15
@@ -57,7 +57,7 @@ public sealed class SearchService(BlogDBContext dBContext) : IAutoApi
                 CreateTime = x.CreateTime
             });
 
-        IQueryable<SearchItemDto> diaries = dBContext.Diarys
+        IQueryable<SearchItemDto> diaries = dBContext.Diaries
             .AsNoTracking()
             .Where(x => !x.IsDeleted
                 && ((x.Title != null && x.Title.Contains(key))
@@ -91,7 +91,7 @@ public sealed class SearchService(BlogDBContext dBContext) : IAutoApi
             .Take(size)
             .ToListAsync();
 
-        return Succee(data: new SearchResultDto
+        return Success(data: new SearchResultDto
         {
             Keyword = key,
             Total = total,

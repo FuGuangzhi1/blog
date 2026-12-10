@@ -21,6 +21,22 @@ public sealed class BarcodeHelper
     }
     public static byte[] CreateQRCode(string content, int width, int high)
     {
+        // 修改人：fgz
+        // 修改时间：2026-12-10 17:08
+        // 修改内容：宽高限制在 64-2048，内容长度限制在 2048，避免匿名接口用超大画布/超长文本消耗内存。
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            throw new ArgumentException("二维码内容不能为空", nameof(content));
+        }
+
+        if (content.Length > 2048)
+        {
+            throw new ArgumentException("二维码内容长度不能超过 2048", nameof(content));
+        }
+
+        width = Math.Clamp(width, 64, 2048);
+        high = Math.Clamp(high, 64, 2048);
+
         using QRCodeGenerator generator = new();
         QRCodeData qr = generator.CreateQrCode(content, ECCLevel.H);
         SKImageInfo info = new(width, high);
@@ -49,6 +65,13 @@ public sealed class BarcodeHelper
     public static byte[] CreateLogoQRCode(QRCodeConfig qRCodeConfig)
     {
         qRCodeConfig.Text = qRCodeConfig.Text ?? throw new ArgumentNullException(nameof(qRCodeConfig));
+        // 修改人：fgz
+        // 修改时间：2026-12-10 17:08
+        // 修改内容：二维码文本长度限制，避免匿名接口生成超大二维码。
+        if (qRCodeConfig.Text.Length > 2048)
+        {
+            throw new ArgumentException("二维码内容长度不能超过 2048", nameof(qRCodeConfig));
+        }
         int keepWhiteBorderPixelVal = qRCodeConfig.KeepWhiteBorderPixelVal is >= -1 and < 10 ? qRCodeConfig.KeepWhiteBorderPixelVal : -1;
         int width = qRCodeConfig.Width is > 100 and < 1200 ? qRCodeConfig.Width : 500;
         int height = qRCodeConfig.Height is > 100 and < 1200 ? qRCodeConfig.Height : 500; ;
@@ -138,11 +161,9 @@ public sealed class BarcodeHelper
             using SKBitmap sKBitmapLogo = SKBitmap.Decode(qRCodeConfig.LogoImgae);
             if (!sKBitmapLogo.IsEmpty)
             {
-                using SKPaint sKPaint2 = new()
-                {
-                    FilterQuality = SKFilterQuality.None,
-                    IsAntialias = true
-                };
+                // 修改人：fgz
+                // 修改时间：2026-12-10 17:57
+                // 修改内容：SkiaSharp 3 移除 SKPaint.FilterQuality，改用 DrawBitmap 的 SKSamplingOptions。
                 int logoTargetMaxWidth = (int)Math.Floor((double)qrcodeRealWidth / 6);
                 int logoTargetMaxHeight = (int)Math.Floor((double)qrcodeRealHeight / 6);
                 int qrcodeCenterX = (int)Math.Floor((double)qrcodeRealWidth / 2);
@@ -165,13 +186,14 @@ public sealed class BarcodeHelper
                 int pointY = qrcodeCenterY - (int)Math.Floor((double)logoResultHeight / 2) + blackStartPointY;
 
                 using SKCanvas sKCanvas3 = new(sKBitmap);
+                using SKImage logoImage = SKImage.FromBitmap(sKBitmapLogo);
                 using SKPaint sKPaint = new()
                 {
-                    FilterQuality = SKFilterQuality.Medium,
                     IsAntialias = true
                 };
-                sKCanvas3.DrawBitmap(
-                    sKBitmapLogo,
+                SKSamplingOptions sampling = new(SKFilterMode.Linear, SKMipmapMode.None);
+                sKCanvas3.DrawImage(
+                    logoImage,
                     new SKRect
                     {
                         Location = new SKPoint { X = 0, Y = 0 },
@@ -181,7 +203,7 @@ public sealed class BarcodeHelper
             {
                 Location = new SKPoint { X = pointX, Y = pointY },
                 Size = new SKSize { Height = logoResultHeight, Width = logoResultWidth }
-            }, sKPaint);
+            }, sampling, sKPaint);
             }
         }
         using SKImage sKImage = SKImage.FromBitmap(sKBitmap);
