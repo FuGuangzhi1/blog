@@ -70,7 +70,10 @@ function StoryCard({
   // 修改时间：2026-12-08 10:30
   // 修改内容：文章卡改为跳转独立详情路由 /blog/:id，与 Route.tsx 的 blog/:id 匹配，
   //           原 /blog?articleId= 查询参数无法打开详情页。
-  const open = (): void => navigate(`/blog/${article.id}`);
+  // 修改人：fgz 修改时间：2026-12-10 22:45 修改内容：React Router v7 的 navigate 返回 void|Promise，显式丢弃 Promise 以保持事件处理器类型。
+  const open = (): void => {
+    void navigate(`/blog/${article.id}`);
+  };
 
   return (
     <article
