@@ -20,10 +20,38 @@ public class CustomFontResolver : IFontResolver
     }
     private string? GetFontFilePath(string fontName)
     {
-        // 返回自定义字体文件的路径
-        string fontFileName = $"{fontName}.ttf";
-        string fontFilePath = Path.Combine("./wwwroot/fonts/", fontFileName);
-        return System.IO.File.Exists(fontFilePath) ? fontFilePath : null;
+        // 修改人：fgz
+        // 修改时间：2026-12-10 23:05
+        // 修改内容：Linux 区分大小写，仓库字体是 SIMKAI.TTF；先按 .TTF/.ttf 查找，
+        //           再按文件名忽略大小写匹配，避免 CI 上取不到字体导致 PDF 生成 NRE。
+        string fontDirectory = Path.Combine(".", "wwwroot", "fonts");
+        if (!Directory.Exists(fontDirectory))
+        {
+            fontDirectory = Path.Combine(AppContext.BaseDirectory, "wwwroot", "fonts");
+        }
+        string[] candidates =
+        [
+            Path.Combine(fontDirectory, $"{fontName}.TTF"),
+            Path.Combine(fontDirectory, $"{fontName}.ttf")
+        ];
+        foreach (string candidate in candidates)
+        {
+            if (System.IO.File.Exists(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        if (!Directory.Exists(fontDirectory))
+        {
+            return null;
+        }
+
+        return Directory.EnumerateFiles(fontDirectory)
+            .FirstOrDefault(path => string.Equals(
+                Path.GetFileNameWithoutExtension(path),
+                fontName,
+                StringComparison.OrdinalIgnoreCase));
     }
 }
 public class WatermarkOptions
