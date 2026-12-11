@@ -11,7 +11,6 @@ namespace Blog.Fu.API.SystemControllers;
 /// <summary>
 /// QR code Controller
 /// </summary>
-[TypeFilter(typeof(CurrentLimitingAttribute))]
 public sealed class QRCodeController : IAutoApi
 {
     /// <summary>

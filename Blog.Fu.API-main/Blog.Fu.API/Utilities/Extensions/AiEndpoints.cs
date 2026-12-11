@@ -50,6 +50,7 @@ public static class AiEndpoints
                 await WriteStreamAsync(context, chatService.StreamAsync(request, admin: false, context.RequestAborted));
                 return Results.Empty;
             })
+            .WithSummary("AI 对话（匿名流式）")
             .WithMetadata(new AnonymityAttribute());
 
         _ = app.MapPost("/api/v1/ai/admin/chat", async (
@@ -76,7 +77,8 @@ public static class AiEndpoints
 
                 await WriteStreamAsync(context, chatService.StreamAsync(request, admin: true, context.RequestAborted));
                 return Results.Empty;
-            });
+            })
+            .WithSummary("AI 对话（后台流式）");
     }
 
     private static async Task<(AiChatRequestDto? Request, bool TooLarge)> ReadRequestAsync(HttpContext context)

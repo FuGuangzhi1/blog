@@ -20,8 +20,7 @@ public sealed partial class AccountService
     /// <param name="mailboxService">邮件服务</param>
     /// <returns></returns>
     [Anonymity]
-    [Throttle(5, 5)]
-    public async Task<IActionResult> SendPasswordResetCodeAsync(string email, MailboxService mailboxService)
+        public async Task<IActionResult> SendPasswordResetCodeAsync(string email, MailboxService mailboxService)
     {
         if (string.IsNullOrWhiteSpace(email))
         {
@@ -66,8 +65,7 @@ public sealed partial class AccountService
     /// <param name="dto">邮箱、验证码、新密码</param>
     /// <returns></returns>
     [Anonymity]
-    [Throttle(10, 10)]
-    public async Task<IActionResult> ResetPasswordAsync(ResetPasswordByEmailDto dto)
+        public async Task<IActionResult> ResetPasswordAsync(ResetPasswordByEmailDto dto)
     {
         if (string.IsNullOrWhiteSpace(dto.Email)
             || string.IsNullOrWhiteSpace(dto.Code)

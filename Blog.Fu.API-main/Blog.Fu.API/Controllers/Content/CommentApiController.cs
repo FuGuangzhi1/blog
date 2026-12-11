@@ -12,6 +12,9 @@ public sealed class CommentApiController(
     CommentService service,
     IAuthorizationService authorizationService) : ControllerBase
 {
+/// <summary>
+/// 获取评论列表
+/// </summary>
 [Anonymity]
 [HttpGet("getCommentList")]
 public async Task<IActionResult> GetCommentListAsync(Guid? articleId = null, int page = 1, int size = 20)
@@ -32,30 +35,51 @@ public async Task<IActionResult> GetCommentListAsync(Guid? articleId = null, int
     return await service.GetCommentListAsync(articleId, page, size);
 }
 
+/// <summary>
+/// 新增评论
+/// </summary>
 [Anonymity]
 [HttpPost("addComment")]
 public Task<IActionResult> AddCommentAsync([FromBody]CommentSaveDto dto) => service.AddCommentAsync(dto);
 
+/// <summary>
+/// 删除评论
+/// </summary>
 [Role("主角")]
 [HttpDelete("removeComment")]
 public Task<IActionResult> RemoveCommentAsync(Guid id) => service.RemoveCommentAsync(id);
 
+/// <summary>
+/// 获取最新评论
+/// </summary>
 [Anonymity]
 [HttpGet("getLatestCommentList")]
 public Task<IActionResult> GetLatestCommentListAsync(int size = 10) => service.GetLatestCommentListAsync(size);
 
+/// <summary>
+/// 获取已删除评论
+/// </summary>
 [Role("主角")]
 [HttpGet("getDeletedCommentList")]
 public Task<IActionResult> GetDeletedCommentListAsync(int page = 1, int size = 20) => service.GetDeletedCommentListAsync(page, size);
 
+/// <summary>
+/// 恢复评论
+/// </summary>
 [Role("主角")]
 [HttpPut("restoreComment")]
 public Task<IActionResult> RestoreCommentAsync(Guid id) => service.RestoreCommentAsync(id);
 
+/// <summary>
+/// 获取评论树
+/// </summary>
 [Anonymity]
 [HttpGet("getCommentTree")]
 public Task<IActionResult> GetCommentTreeAsync(Guid articleId) => service.GetCommentTreeAsync(articleId);
 
+/// <summary>
+/// 获取评论数量
+/// </summary>
 [Anonymity]
 [HttpGet("getCommentCount")]
 public Task<IActionResult> GetCommentCountAsync(Guid articleId) => service.GetCommentCountAsync(articleId);

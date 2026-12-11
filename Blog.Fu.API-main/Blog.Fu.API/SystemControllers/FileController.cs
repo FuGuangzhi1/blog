@@ -300,8 +300,7 @@ public sealed class FileController(IWebHostEnvironment hostingEnvironment) : IAu
     {
         return fileString.Base64String.ToFile()?.StreamToBytes().CompressImage(70)?.FileSuccee("png", "图片.png");
     }
-    [TypeFilter(typeof(CurrentLimitingAttribute))]
-    public IActionResult FileDownload(string key)
+        public IActionResult FileDownload(string key)
     {
         // 修改人：fgz
         // 修改时间：2026-12-10 17:05

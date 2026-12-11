@@ -18,7 +18,6 @@ namespace Blog.Fu.API.SystemControllers;
 // 修改时间：2026-12-03 18:20
 // 修改内容：原来是 [Anonymity]，任何人都能匿名触发 CPU 密集的 ffmpeg 转码（DoS），且 FileFormatConversion
 //           把客户端后缀拼进 cmd.exe（命令注入）。改为需要“主角”角色，命令执行不再经过 shell。
-[TypeFilter(typeof(CurrentLimitingAttribute))]
 public sealed class FfmpegController(
     IWebHostEnvironment hostingEnvironment,
     ILogInterface logInterface,
