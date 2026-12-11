@@ -822,6 +822,20 @@ public sealed class ApiIntegrationTests
         Assert.AreEqual(HttpStatusCode.OK, legacy.StatusCode, await legacy.Content.ReadAsStringAsync());
     }
 
+    // 新增人：fgz
+    // 新增时间：2026-12-11 10:25
+    // 新增内容：验证码在正常刷新频率下不会被限流（启动时前端可能连续取码）。
+    [TestMethod]
+    public async Task VerificationCode_RepeatedRequests_AreNotThrottled()
+    {
+        using HttpClient client = _factory.CreateClient();
+        for (int i = 0; i < 10; i++)
+        {
+            using HttpResponseMessage response = await client.GetAsync("/api/v1/account/getVerificationCodeV2?type=1");
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync());
+        }
+    }
+
     private static byte[] CreateBlankPdf()
     {
         using PdfSharp.Pdf.PdfDocument document = new();

@@ -12,23 +12,41 @@ namespace Blog.Fu.API.Controllers;
 [Role("主角")]
 public sealed class DemoItemController(DemoItemService service) : ControllerBase
 {
+    /// <summary>
+    /// 获取列表
+    /// </summary>
     [HttpGet]
     public Task<IActionResult> GetList(int page = 1, int size = 10, string? keyword = null)
         => service.GetListAsync(page, size, keyword);
 
+    /// <summary>
+    /// 获取
+    /// </summary>
     [HttpGet("{id:guid}")]
     public Task<IActionResult> Get(Guid id) => service.GetAsync(id);
 
+    /// <summary>
+    /// 创建
+    /// </summary>
     [HttpPost]
     public Task<IActionResult> Create([FromBody] DemoItemSaveDto dto) => service.CreateAsync(dto);
 
+    /// <summary>
+    /// 更新
+    /// </summary>
     [HttpPut("{id:guid}")]
     public Task<IActionResult> Update(Guid id, [FromBody] DemoItemSaveDto dto)
         => service.UpdateAsync(id, dto);
 
+    /// <summary>
+    /// 删除
+    /// </summary>
     [HttpDelete("{id:guid}")]
     public Task<IActionResult> Delete(Guid id) => service.DeleteAsync(id);
 
+    /// <summary>
+    /// 上传
+    /// </summary>
     [HttpPost("upload")]
     [FileSize(5)]
     [FileFormat("png,jpg,jpeg,gif,webp,pdf,txt,md,zip")]

@@ -20,7 +20,6 @@ namespace Blog.Fu.API.Services;
 /// <param name="memoryCache"></param>
 /// <param name="httpContextAccessor"></param>
 /// <param name="logInterface"></param>
-[TypeFilter(typeof(CurrentLimitingAttribute))]
 public sealed partial class AccountService(BlogDBContext dBContext,
     JwtTokenIssuer jwtTokenIssuer,
     JWTTokenOptions jWTTokenOptions,

@@ -10,7 +10,7 @@ namespace Blog.Fu.API.Utilities.AOPFilter.Filters;
 // 修改人：fgz
 // 修改时间：2026-12-10 17:14
 // 修改内容：移除“超过阈值就自动写库永久拉黑”的逻辑，避免共享 NAT/爬虫一次误伤后永久阻断；
-//           自动限流由 CurrentLimitingAttribute 的临时窗口负责，本过滤器只校验管理员手工维护的黑名单。
+//           自动限流由全局 RateLimiter 与 [Throttle] 负责，本过滤器只校验管理员手工维护的黑名单。
 internal class BlacklistAttribute(BlogDBContext dBContext) : ActionFilterAttribute
 {
     public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)

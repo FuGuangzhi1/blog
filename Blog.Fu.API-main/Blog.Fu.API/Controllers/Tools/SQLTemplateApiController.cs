@@ -10,6 +10,9 @@ namespace Blog.Fu.API.Controllers;
 [Role("主角")]
 public sealed class SQLTemplateApiController(SQLTemplate service) : ControllerBase
 {
+/// <summary>
+/// 获取SQL
+/// </summary>
 [HttpGet("getSQL")]
 public string GetSQL(string? storedProcedureName, string? option) => service.GetSQL(storedProcedureName, option);
 

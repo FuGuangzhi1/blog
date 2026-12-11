@@ -66,6 +66,14 @@ public sealed class SwaggerContractTests
             0,
             added.Count,
             $"迁移后新增 {added.Count} 个未登记接口：{string.Join(", ", added.Take(20))}");
+
+        // 新增人：fgz 新增时间：2026-12-11 10:26 新增内容：防止控制器注释再次丢失导致 Swagger 无接口说明。
+        int summarized = current.RootElement.GetProperty("paths").EnumerateObject()
+            .SelectMany(path => path.Value.EnumerateObject())
+            .Count(operation => operation.Value.ValueKind == JsonValueKind.Object
+                && operation.Value.TryGetProperty("summary", out JsonElement summary)
+                && !string.IsNullOrWhiteSpace(summary.GetString()));
+        Assert.IsTrue(summarized >= 250, $"Swagger summary 数量过少：{summarized}");
     }
 
     private static HashSet<string> ExtractOperations(JsonDocument document)

@@ -6,6 +6,9 @@ namespace Blog.Fu.API.Controllers;
 [Route("api/search")]
 public sealed class SearchApiController(SearchService service) : ControllerBase
 {
+/// <summary>
+/// 全局搜索
+/// </summary>
 [Anonymity]
 [Throttle(20, 10)]
 [HttpGet("queryGlobalSearch")]

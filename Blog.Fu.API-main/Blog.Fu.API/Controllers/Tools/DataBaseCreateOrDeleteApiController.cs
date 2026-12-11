@@ -10,12 +10,21 @@ namespace Blog.Fu.API.Controllers;
 [Role("主角")]
 public sealed class DataBaseCreateOrDeleteApiController(DataBaseCreateOrDeleteController service) : ControllerBase
 {
+/// <summary>
+/// 创建数据基础
+/// </summary>
 [HttpPost("createDataBase")]
 public Task<IActionResult> CreateDataBaseAsync() => service.CreateDataBaseAsync();
 
+/// <summary>
+/// 删除数据基础
+/// </summary>
 [HttpDelete("deleteDataBase")]
 public Task<IActionResult> DeleteDataBaseAsync() => service.DeleteDataBaseAsync();
 
+/// <summary>
+/// 初始化访问控制数据
+/// </summary>
 [HttpPost("initAccessControlData")]
 public Task<IActionResult> InitAccessControlDataAsync() => service.InitAccessControlDataAsync();
 

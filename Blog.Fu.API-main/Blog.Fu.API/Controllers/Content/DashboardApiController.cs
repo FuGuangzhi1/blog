@@ -10,6 +10,9 @@ namespace Blog.Fu.API.Controllers;
 [Role("主角")]
 public sealed class DashboardApiController(DashboardService service) : ControllerBase
 {
+/// <summary>
+/// 获取看板摘要
+/// </summary>
 [HttpGet("getSummary")]
 public Task<IActionResult> GetSummaryAsync() => service.GetSummaryAsync();
 

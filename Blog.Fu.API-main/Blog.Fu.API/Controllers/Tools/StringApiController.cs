@@ -6,6 +6,9 @@ namespace Blog.Fu.API.Controllers;
 [Route("api/string")]
 public sealed class StringApiController(StringController service) : ControllerBase
 {
+/// <summary>
+/// 新增零宽字符串
+/// </summary>
 [Anonymity]
 [HttpPost("addZeroWightString")]
 public string AddZeroWightString(string name) => service.AddZeroWightString(name);
