@@ -1,13 +1,12 @@
 import { getAuthToken } from 'src/shared/utils/auth';
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzUploadChangeParam, NzUploadComponent } from 'ng-zorro-antd/upload';
 import { ResponseResult } from 'src/shared/utils/entities';
-import { isError } from 'src/shared/utils/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
 import { LoginService } from 'src/shared/services/login.service';
+import { WorkspaceService } from 'src/shared/services/workspace.service';
 import { resolveFileUrl } from 'src/shared/utils/url';
 import { NzSpinComponent } from 'ng-zorro-antd/spin';
 import { NzRowDirective, NzColDirective } from 'ng-zorro-antd/grid';
@@ -85,7 +84,7 @@ interface UserProfile {
     ],
 })
 export class PersonalInfoComponent implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly workspace = inject(WorkspaceService);
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
   private readonly loginService = inject(LoginService);
@@ -122,8 +121,8 @@ export class PersonalInfoComponent implements OnInit {
 
   public load(): void {
     this.loading = true;
-    this.http
-      .get<ResponseResult<UserProfile>>('personal/getProfile', { ...isError })
+    this.workspace
+      .getProfile<UserProfile>()
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
         next: ({ data }) => {
@@ -181,8 +180,8 @@ export class PersonalInfoComponent implements OnInit {
     }
 
     this.saving = true;
-    this.http
-      .put<ResponseResult<boolean>>('personal/updateProfile', this.form, { ...isError })
+    this.workspace
+      .updateProfile(this.form)
       .pipe(finalize(() => (this.saving = false)))
       .subscribe({
         next: () => {
@@ -207,11 +206,11 @@ export class PersonalInfoComponent implements OnInit {
     }
 
     this.passwordSaving = true;
-    this.http
-      .post<ResponseResult<boolean>>('personal/changePassword', {
+    this.workspace
+      .changePassword({
         oldPassword: this.passwordForm.oldPassword,
         newPassword: this.passwordForm.newPassword,
-      }, { ...isError })
+      })
       .pipe(finalize(() => (this.passwordSaving = false)))
       .subscribe({
         next: () => {

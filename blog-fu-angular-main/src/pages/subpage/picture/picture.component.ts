@@ -1,12 +1,10 @@
 import { getAuthToken } from 'src/shared/utils/auth';
-import { HttpClient } from '@angular/common/http';
 import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzUploadChangeParam, NzUploadComponent } from 'ng-zorro-antd/upload';
-import { ResponseResult } from 'src/shared/utils/entities';
-import { isError } from 'src/shared/utils/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
+import { ContentAdminService } from 'src/shared/services/content-admin.service';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
 import { resolveFileUrl, saveBlob } from 'src/shared/utils/url';
 import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
@@ -58,7 +56,7 @@ interface PictureRow {
     ],
 })
 export class PictureComponent implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly contentAdmin = inject(ContentAdminService);
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
   private readonly globalConfig = inject(GlobalConfigService);
@@ -102,10 +100,11 @@ export class PictureComponent implements OnInit {
 
   public load(): void {
     this.loading = true;
-    this.http
-      .get<ResponseResult<{ total: number; items: PictureRow[] }>>('picture/getPictureList', {
-        params: { page: this.page, size: this.size, keyword: this.keyword },
-        ...isError,
+    this.contentAdmin
+      .getPictureList<PictureRow>({
+        page: this.page,
+        size: this.size,
+        keyword: this.keyword,
       })
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
@@ -215,12 +214,8 @@ export class PictureComponent implements OnInit {
     }
 
     this.downloadingId = item.id;
-    this.http
-      .get('picture/getPictureDownload', {
-        params: { id: item.id },
-        responseType: 'blob',
-        ...isError,
-      })
+    this.contentAdmin
+      .downloadPicture(item.id)
       .pipe(finalize(() => (this.downloadingId = '')))
       .subscribe({
         next: (blob) => {
@@ -231,8 +226,8 @@ export class PictureComponent implements OnInit {
   }
 
   public remove(id: string): void {
-    this.http
-      .delete<ResponseResult<boolean>>('picture/removePicture', { params: { id }, ...isError })
+    this.contentAdmin
+      .removePicture(id)
       .subscribe({
         next: () => {
           this.message.success(this.i18n.t('common.deleteSuccess'));

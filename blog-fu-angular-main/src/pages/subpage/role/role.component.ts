@@ -1,10 +1,8 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { ResponseResult } from 'src/shared/utils/entities';
-import { isError } from 'src/shared/utils/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
+import { IdentityAdminService } from 'src/shared/services/identity-admin.service';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
 import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
 import { NzButtonComponent } from 'ng-zorro-antd/button';
@@ -61,7 +59,7 @@ interface RoleRow {
     ],
 })
 export class RoleComponent implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly identityAdmin = inject(IdentityAdminService);
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
   protected readonly globalConfig = inject(GlobalConfigService);
@@ -79,8 +77,8 @@ export class RoleComponent implements OnInit {
 
   public load(): void {
     this.loading = true;
-    this.http
-      .get<ResponseResult<RoleRow[]>>('role/queryAll', { ...isError })
+    this.identityAdmin
+      .queryRoles<RoleRow>()
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
         next: ({ data }) => (this.roles = data ?? []),
@@ -111,14 +109,8 @@ export class RoleComponent implements OnInit {
 
     this.saving = true;
     const request$ = this.editingId
-      ? this.http.put<ResponseResult<boolean>>(
-          'role/edit',
-          { id: this.editingId, ...this.form },
-          { ...isError }
-        )
-      : this.http.post<ResponseResult<boolean>>('role/add', this.form, {
-          ...isError,
-        });
+      ? this.identityAdmin.editRole({ id: this.editingId, ...this.form })
+      : this.identityAdmin.addRole(this.form);
 
     request$.pipe(finalize(() => (this.saving = false))).subscribe({
       next: () => {
@@ -130,8 +122,8 @@ export class RoleComponent implements OnInit {
   }
 
   public remove(id: string): void {
-    this.http
-      .delete<ResponseResult<boolean>>(`role/remove?id=${id}`, { ...isError })
+    this.identityAdmin
+      .removeRole(id)
       .subscribe({
         next: () => {
           this.message.success(this.i18n.t('common.deleteSuccess'));

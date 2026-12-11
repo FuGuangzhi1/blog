@@ -1,10 +1,8 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { ResponseResult } from 'src/shared/utils/entities';
-import { isError } from 'src/shared/utils/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
+import { ContentAdminService } from 'src/shared/services/content-admin.service';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
 import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
 import { NzButtonComponent } from 'ng-zorro-antd/button';
@@ -64,7 +62,7 @@ interface DiaryRow {
     ],
 })
 export class DiaryComponent implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly contentAdmin = inject(ContentAdminService);
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
   protected readonly globalConfig = inject(GlobalConfigService);
@@ -82,11 +80,8 @@ export class DiaryComponent implements OnInit {
 
   public load(): void {
     this.loading = true;
-    this.http
-      .get<ResponseResult<{ total: number; items: DiaryRow[] }>>(
-        'diary/getDiaryList',
-        { params: { page: 1, size: 50 }, ...isError }
-      )
+    this.contentAdmin
+      .getDiaryList<DiaryRow>({ page: 1, size: 50 })
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
         next: ({ data }) => (this.diaries = data?.items ?? []),
@@ -119,14 +114,8 @@ export class DiaryComponent implements OnInit {
 
     this.saving = true;
     const request$ = this.editingId
-      ? this.http.put<ResponseResult<boolean>>(
-          'diary/editDiary',
-          { id: this.editingId, ...this.form },
-          { ...isError }
-        )
-      : this.http.post<ResponseResult<boolean>>('diary/addDiary', this.form, {
-          ...isError,
-        });
+      ? this.contentAdmin.editDiary({ id: this.editingId, ...this.form })
+      : this.contentAdmin.addDiary(this.form);
 
     request$.pipe(finalize(() => (this.saving = false))).subscribe({
       next: () => {
@@ -138,10 +127,8 @@ export class DiaryComponent implements OnInit {
   }
 
   public remove(id: string): void {
-    this.http
-      .delete<ResponseResult<boolean>>(`diary/removeDiary?id=${id}`, {
-        ...isError,
-      })
+    this.contentAdmin
+      .removeDiary(id)
       .subscribe({
         next: () => {
           this.message.success(this.i18n.t('common.deleteSuccess'));

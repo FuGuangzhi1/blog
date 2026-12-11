@@ -79,7 +79,7 @@ export Cors__AllowedOrigins__0="https://your-frontend.example.com"
 - 删除 `Boss`、`SystemFilterAttribute`、`DynamicRoleAttribute`：代码生成与 ffmpeg 转换改为 `[Role("主角")]`，建库/删库控制器仅允许 Development/Test。
 - 启用 `UseForwardedHeaders`（仅信任 loopback 与 RFC1918 私网），nginx TLS 终止时 `Request.IsHttps` 与刷新 Cookie 的 `Secure` 正确生效；限流/黑名单也能拿到真实客户端 IP。
 - API 增加安全响应头（`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`、`Cross-Origin-Resource-Policy`）；nginx 网关、SPA、裸机 TLS 配置同步补齐，HTTPS 入口下发 HSTS。
-- 覆盖率门禁：`dotnet test` 使用 coverlet.msbuild，排除 EF 迁移后 line 覆盖率下限 60%、branch 40%；当前后端 160+ 个测试、Angular 74、React 36。
+- 覆盖率门禁：`dotnet test` 使用 coverlet.msbuild，排除 EF 迁移后 line 覆盖率下限 60%、branch 40%；当前后端 163 个测试、Angular 76、React 48；业务接口统一 /api/v1，旧 /api 内部兼容重写。
 
 
 ## 七、2026-12-07 架构重写后的安全边界

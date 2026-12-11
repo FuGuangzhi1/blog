@@ -13,7 +13,7 @@ const normalize = (url: string): string =>
 // 修改内容：CRA 的 process.env.REACT_APP_* 改为 Vite 的 import.meta.env.VITE_*；
 //           默认仍为同源 /api/，生产部署方式不变。
 export const BASE_URL = normalize(
-  import.meta.env.VITE_API_BASE_URL ?? "/api/"
+  import.meta.env.VITE_API_BASE_URL ?? "/api/v1/"
 );
 
 export const IMG_URL = normalize(

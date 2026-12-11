@@ -50,6 +50,27 @@ export class VideoService {
   }
 
   /**
+   * 下载视频
+   */
+  public download(id: string): Observable<Blob> {
+    return this.http.get("Video/getVideoDownload", {
+      params: { id },
+      responseType: "blob",
+      ...isError,
+    });
+  }
+
+  /**
+   * 删除视频
+   */
+  public remove(id: string): Observable<ResponseResult<boolean>> {
+    return this.http.delete<ResponseResult<boolean>>("Video/removeVideo", {
+      params: { id },
+      ...isError,
+    });
+  }
+
+  /**
    * 兼容旧调用
    */
   public getBaerVideoStream(): void {

@@ -1,8 +1,6 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { finalize } from 'rxjs';
-import { ResponseResult } from 'src/shared/utils/entities';
-import { isError } from 'src/shared/utils/httpContextToken';
+import { ChatApiService } from 'src/shared/services/chat-api.service';
 import { SignalrService } from 'src/shared/services/signalr.service';
 import { SignalROptions } from 'src/shared/utils/entities';
 import { environment } from 'src/environments/environment';
@@ -73,7 +71,7 @@ interface PrivateMessage {
 export class FriendChatComponent implements OnInit, OnDestroy {
   @ViewChild('messageList') private messageList?: ElementRef<HTMLElement>;
 
-  private readonly http = inject(HttpClient);
+  private readonly chatApi = inject(ChatApiService);
   private readonly signalr = inject(SignalrService);
   private readonly zone = inject(NgZone);
   // 新增人：fgz
@@ -119,8 +117,8 @@ export class FriendChatComponent implements OnInit, OnDestroy {
 
   public loadUsers(): void {
     this.loading = true;
-    this.http
-      .get<ResponseResult<ChatUser[]>>('chat/getUsers', { ...isError })
+    this.chatApi
+      .getUsers<ChatUser>()
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
         next: ({ data }) => {
@@ -134,8 +132,8 @@ export class FriendChatComponent implements OnInit, OnDestroy {
   }
 
   public loadUnread(): void {
-    this.http
-      .get<ResponseResult<Array<{ userID: string; count: number }>>>('chat/getUnreadCounts', { ...isError })
+    this.chatApi
+      .getUnreadCounts()
       .subscribe({
         next: ({ data }) => {
           const map: Record<string, number> = {};
@@ -166,11 +164,8 @@ export class FriendChatComponent implements OnInit, OnDestroy {
     const userId = this.selectedUserId;
     const seq = ++this.messagesSeq;
     this.loading = true;
-    this.http
-      .get<ResponseResult<PrivateMessage[]>>('chat/getPrivateMessages', {
-        params: { userID: this.selectedUserId, page: 1, size: 100 },
-        ...isError,
-      })
+    this.chatApi
+      .getPrivateMessages<PrivateMessage>(this.selectedUserId, 1, 100)
       .pipe(
         finalize(() => {
           // 旧请求结束时不能关闭新请求的 loading
@@ -198,11 +193,8 @@ export class FriendChatComponent implements OnInit, OnDestroy {
   }
 
   public markRead(userId: string): void {
-    this.http
-      .post<ResponseResult<{ count: number }>>('chat/markPrivateMessagesRead', null, {
-        params: { userID: userId },
-        ...isError,
-      })
+    this.chatApi
+      .markPrivateMessagesRead(userId)
       .subscribe({
         next: () => {
           this.unreadMap = { ...this.unreadMap, [userId]: 0 };
@@ -217,12 +209,8 @@ export class FriendChatComponent implements OnInit, OnDestroy {
     }
 
     this.sending = true;
-    this.http
-      .post<ResponseResult<PrivateMessage>>(
-        'chat/sendPrivateMessage',
-        { toUserID: this.selectedUserId, content: text, contentType: true },
-        { ...isError }
-      )
+    this.chatApi
+      .sendPrivateMessage<PrivateMessage>(this.selectedUserId, text)
       .pipe(finalize(() => (this.sending = false)))
       .subscribe({
         next: ({ data }) => {

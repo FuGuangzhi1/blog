@@ -80,7 +80,7 @@ sequenceDiagram
     participant A as API
     participant D as 数据库
 
-    B->>A: POST /api/account/loginNeedVerificationCode
+    B->>A: POST /api/v1/account/loginNeedVerificationCode
     A->>D: 校验用户 + PBKDF2 密码
     A->>D: 写入 RefreshToken(SHA256 哈希)
     A-->>B: AccessToken(JSON) + refresh_token(HttpOnly Cookie)
@@ -90,13 +90,13 @@ sequenceDiagram
     Note over A: AccessTokenAuthenticationHandler 校验 JWT<br/>FallbackPolicy 默认要求登录<br/>AnonymityAttribute 放行公开端点
     alt AccessToken 过期
         A-->>B: 401 + ExpireIn
-        B->>A: POST /api/account/refreshToken (Cookie)
+        B->>A: POST /api/v1/account/refreshToken (Cookie)
         A->>D: 校验旧令牌并轮换
         A-->>B: 新 AccessToken + 新 Cookie
         B->>A: 重试原请求
     end
 
-    B->>A: POST /api/account/logout
+    B->>A: POST /api/v1/account/logout
     A->>D: 撤销 RefreshToken
     A-->>B: 清除 Cookie
 ```

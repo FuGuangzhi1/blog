@@ -808,6 +808,20 @@ public sealed class ApiIntegrationTests
         Assert.AreEqual(HttpStatusCode.OK, ready.StatusCode);
     }
 
+    // 新增人：fgz
+    // 新增时间：2026-12-11 09:45
+    // 新增内容：验证 /api/v1 新前缀与旧 /api 兼容重写都可用。
+    [TestMethod]
+    public async Task ApiV1_AndLegacyPath_BothWork()
+    {
+        using HttpClient client = _factory.CreateClient();
+        using HttpResponseMessage v1 = await client.GetAsync("/api/v1/article/getArticleList?page=1&size=1");
+        Assert.AreEqual(HttpStatusCode.OK, v1.StatusCode, await v1.Content.ReadAsStringAsync());
+
+        using HttpResponseMessage legacy = await client.GetAsync("/api/article/getArticleList?page=1&size=1");
+        Assert.AreEqual(HttpStatusCode.OK, legacy.StatusCode, await legacy.Content.ReadAsStringAsync());
+    }
+
     private static byte[] CreateBlankPdf()
     {
         using PdfSharp.Pdf.PdfDocument document = new();

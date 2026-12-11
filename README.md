@@ -127,6 +127,8 @@ scripts\start-dev.bat
 
 ## 配置
 
+- 业务接口统一为 `/api/v1/...`；旧 `/api/...` 由服务端内部重写兼容，详见 [docs/api-versioning.md](docs/api-versioning.md)。
+
 API 配置位于 `Blog.Fu.API-main/Blog.Fu.API/appsettings.json`，生产环境通过环境变量覆盖。
 
 ```bat

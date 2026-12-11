@@ -31,7 +31,7 @@ start "Angular Admin [test]" /D "%ROOT%\blog-fu-angular-main" cmd /k "set "BROWS
 
 echo [3/3] 启动 React 前台（端口 3001，指向 5100 接口）...
 :: 修改人：fgz 修改时间：2026-12-10 21:48 修改内容：React 已迁移 Vite，改用 VITE_API_BASE_URL/VITE_IMG_BASE_URL 和 --port 参数。
-start "React Blog [test]" /D "%ROOT%\blog-fu-react-master" cmd /k "set "BROWSERSLIST_IGNORE_OLD_DATA=true" && set "VITE_API_BASE_URL=http://localhost:5100/api/" && set "VITE_IMG_BASE_URL=http://localhost:5100/" && npm start -- --port 3001"
+start "React Blog [test]" /D "%ROOT%\blog-fu-react-master" cmd /k "set "BROWSERSLIST_IGNORE_OLD_DATA=true" && set "VITE_API_BASE_URL=http://localhost:5100/api/v1/" && set "VITE_IMG_BASE_URL=http://localhost:5100/" && npm start -- --port 3001"
 
 echo.
 echo 等待 API 就绪并初始化测试数据库...

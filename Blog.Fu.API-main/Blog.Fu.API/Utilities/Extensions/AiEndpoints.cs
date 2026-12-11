@@ -21,7 +21,7 @@ public static class AiEndpoints
     /// </summary>
     public static void MapAiEndpoints(this WebApplication app)
     {
-        _ = app.MapPost("/api/ai/chat", async (
+        _ = app.MapPost("/api/v1/ai/chat", async (
                 HttpContext context,
                 AiChatService chatService,
                 IMemoryCache memoryCache) =>
@@ -52,7 +52,7 @@ public static class AiEndpoints
             })
             .WithMetadata(new AnonymityAttribute());
 
-        _ = app.MapPost("/api/ai/admin/chat", async (
+        _ = app.MapPost("/api/v1/ai/admin/chat", async (
                 HttpContext context,
                 AiChatService chatService,
                 BlogDBContext dbContext) =>

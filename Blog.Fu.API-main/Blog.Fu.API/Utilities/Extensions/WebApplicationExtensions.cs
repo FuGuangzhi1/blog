@@ -175,6 +175,25 @@ internal static class WebApplicationExtensions
             }
         });
 
+        // 新增人：fgz
+        // 新增时间：2026-12-11 09:37
+        // 新增内容：业务控制器已统一挂到 /api/v1/；旧 /api/ 请求在路由前内部重写到 v1，
+        //           已有前端/脚本无需同时升级，也不会产生 301 影响 POST 请求。
+        _ = app.Use(async (context, next) =>
+        {
+            PathString path = context.Request.Path;
+            if (path.StartsWithSegments("/api", out PathString remaining)
+                && !path.StartsWithSegments("/api/v1", StringComparison.OrdinalIgnoreCase))
+            {
+                context.Request.Path = new PathString("/api/v1" + remaining.Value);
+            }
+
+            await next();
+        });
+
+        // 新增人：fgz 新增时间：2026-12-11 09:55 新增内容：显式 UseRouting，保证版本重写发生在路由匹配之前。
+        _ = app.UseRouting();
+
         // 修改人：fgz
         // 修改时间：2026-12-03 17:32
         // 修改内容：1) 跨域改为只放行配置中的来源；2) Swagger 由 Swagger:Enabled 控制且开发环境默认开启，生产默认关闭；

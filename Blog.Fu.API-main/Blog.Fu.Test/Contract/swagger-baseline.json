@@ -6,7 +6,7 @@
     "version": "v1"
   },
   "paths": {
-    "/api/account/register": {
+    "/api/v1/account/register": {
       "post": {
         "tags": [
           "AccountService"
@@ -39,7 +39,7 @@
         }
       }
     },
-    "/api/account/loginNeedVerificationCode": {
+    "/api/v1/account/loginNeedVerificationCode": {
       "post": {
         "tags": [
           "AccountService"
@@ -72,7 +72,7 @@
         }
       }
     },
-    "/api/account/refreshToken": {
+    "/api/v1/account/refreshToken": {
       "post": {
         "tags": [
           "AccountService"
@@ -85,7 +85,7 @@
         }
       }
     },
-    "/api/account/logout": {
+    "/api/v1/account/logout": {
       "post": {
         "tags": [
           "AccountService"
@@ -98,7 +98,7 @@
         }
       }
     },
-    "/api/account/getVerificationCode": {
+    "/api/v1/account/getVerificationCode": {
       "get": {
         "tags": [
           "AccountService"
@@ -111,7 +111,7 @@
         }
       }
     },
-    "/api/account/getVerificationCodeV2": {
+    "/api/v1/account/getVerificationCodeV2": {
       "get": {
         "tags": [
           "AccountService"
@@ -135,7 +135,7 @@
         }
       }
     },
-    "/api/account/sendEmailVerificationCode": {
+    "/api/v1/account/sendEmailVerificationCode": {
       "post": {
         "tags": [
           "AccountService"
@@ -158,7 +158,7 @@
         }
       }
     },
-    "/api/aiSetting/getSetting": {
+    "/api/v1/aiSetting/getSetting": {
       "get": {
         "tags": [
           "AiSettingService"
@@ -171,7 +171,7 @@
         }
       }
     },
-    "/api/aiSetting/saveSetting": {
+    "/api/v1/aiSetting/saveSetting": {
       "post": {
         "tags": [
           "AiSettingService"
@@ -203,7 +203,7 @@
         }
       }
     },
-    "/api/aiSetting/testConnection": {
+    "/api/v1/aiSetting/testConnection": {
       "post": {
         "tags": [
           "AiSettingService"
@@ -216,7 +216,7 @@
         }
       }
     },
-    "/api/analytics/getOverview": {
+    "/api/v1/analytics/getOverview": {
       "get": {
         "tags": [
           "AnalyticsService"
@@ -241,7 +241,7 @@
         }
       }
     },
-    "/api/answer/getAnswerByExamQuestionID": {
+    "/api/v1/answer/getAnswerByExamQuestionID": {
       "get": {
         "tags": [
           "AnswerService"
@@ -265,7 +265,7 @@
         }
       }
     },
-    "/api/answer/add": {
+    "/api/v1/answer/add": {
       "post": {
         "tags": [
           "AnswerService"
@@ -298,7 +298,7 @@
         }
       }
     },
-    "/api/answer/addRange": {
+    "/api/v1/answer/addRange": {
       "post": {
         "tags": [
           "AnswerService"
@@ -340,7 +340,7 @@
         }
       }
     },
-    "/api/answer/remove": {
+    "/api/v1/answer/remove": {
       "delete": {
         "tags": [
           "AnswerService"
@@ -364,7 +364,7 @@
         }
       }
     },
-    "/api/answer/removeRange": {
+    "/api/v1/answer/removeRange": {
       "delete": {
         "tags": [
           "AnswerService"
@@ -409,7 +409,7 @@
         }
       }
     },
-    "/api/answer/removeReal": {
+    "/api/v1/answer/removeReal": {
       "delete": {
         "tags": [
           "AnswerService"
@@ -433,7 +433,7 @@
         }
       }
     },
-    "/api/answer/removeRangeReal": {
+    "/api/v1/answer/removeRangeReal": {
       "delete": {
         "tags": [
           "AnswerService"
@@ -478,7 +478,7 @@
         }
       }
     },
-    "/api/answer/edit": {
+    "/api/v1/answer/edit": {
       "put": {
         "tags": [
           "AnswerService"
@@ -511,7 +511,7 @@
         }
       }
     },
-    "/api/answer/editRange": {
+    "/api/v1/answer/editRange": {
       "put": {
         "tags": [
           "AnswerService"
@@ -553,7 +553,7 @@
         }
       }
     },
-    "/api/answer/queryAll": {
+    "/api/v1/answer/queryAll": {
       "get": {
         "tags": [
           "AnswerService"
@@ -566,7 +566,7 @@
         }
       }
     },
-    "/api/answer/query": {
+    "/api/v1/answer/query": {
       "get": {
         "tags": [
           "AnswerService"
@@ -589,7 +589,7 @@
         }
       }
     },
-    "/api/answer/getFieldAndDescribe": {
+    "/api/v1/answer/getFieldAndDescribe": {
       "get": {
         "tags": [
           "AnswerService"
@@ -602,7 +602,7 @@
         }
       }
     },
-    "/api/answer/getExcel": {
+    "/api/v1/answer/getExcel": {
       "get": {
         "tags": [
           "AnswerService"
@@ -639,7 +639,7 @@
         }
       }
     },
-    "/api/answer/importExcel": {
+    "/api/v1/answer/importExcel": {
       "post": {
         "tags": [
           "AnswerService"
@@ -682,7 +682,7 @@
         }
       }
     },
-    "/api/answer/getImportExcelTemplate": {
+    "/api/v1/answer/getImportExcelTemplate": {
       "get": {
         "tags": [
           "AnswerService"
@@ -695,7 +695,7 @@
         }
       }
     },
-    "/api/answer/batchDelete": {
+    "/api/v1/answer/batchDelete": {
       "post": {
         "tags": [
           "AnswerService"
@@ -717,7 +717,7 @@
         }
       }
     },
-    "/api/article/getArticleList": {
+    "/api/v1/article/getArticleList": {
       "get": {
         "tags": [
           "ArticleService"
@@ -796,7 +796,7 @@
         }
       }
     },
-    "/api/article/getArticleDetail": {
+    "/api/v1/article/getArticleDetail": {
       "get": {
         "tags": [
           "ArticleService"
@@ -829,7 +829,7 @@
         }
       }
     },
-    "/api/article/getArticleTypes": {
+    "/api/v1/article/getArticleTypes": {
       "get": {
         "tags": [
           "ArticleService"
@@ -842,7 +842,7 @@
         }
       }
     },
-    "/api/article/getHotArticleList": {
+    "/api/v1/article/getHotArticleList": {
       "get": {
         "tags": [
           "ArticleService"
@@ -867,7 +867,7 @@
         }
       }
     },
-    "/api/article/getArticleArchive": {
+    "/api/v1/article/getArticleArchive": {
       "get": {
         "tags": [
           "ArticleService"
@@ -880,7 +880,7 @@
         }
       }
     },
-    "/api/article/getAdjacentArticle": {
+    "/api/v1/article/getAdjacentArticle": {
       "get": {
         "tags": [
           "ArticleService"
@@ -904,7 +904,7 @@
         }
       }
     },
-    "/api/article/getRelatedArticleList": {
+    "/api/v1/article/getRelatedArticleList": {
       "get": {
         "tags": [
           "ArticleService"
@@ -938,7 +938,7 @@
         }
       }
     },
-    "/api/article/addArticle": {
+    "/api/v1/article/addArticle": {
       "post": {
         "tags": [
           "ArticleService"
@@ -970,7 +970,7 @@
         }
       }
     },
-    "/api/article/editArticle": {
+    "/api/v1/article/editArticle": {
       "put": {
         "tags": [
           "ArticleService"
@@ -1002,7 +1002,7 @@
         }
       }
     },
-    "/api/article/removeArticle": {
+    "/api/v1/article/removeArticle": {
       "delete": {
         "tags": [
           "ArticleService"
@@ -1025,7 +1025,7 @@
         }
       }
     },
-    "/api/article/getDeletedArticleList": {
+    "/api/v1/article/getDeletedArticleList": {
       "get": {
         "tags": [
           "ArticleService"
@@ -1068,7 +1068,7 @@
         }
       }
     },
-    "/api/article/restoreArticle": {
+    "/api/v1/article/restoreArticle": {
       "put": {
         "tags": [
           "ArticleService"
@@ -1092,7 +1092,7 @@
         }
       }
     },
-    "/api/author/getAuthorProfile": {
+    "/api/v1/author/getAuthorProfile": {
       "get": {
         "tags": [
           "AuthorService"
@@ -1116,7 +1116,7 @@
         }
       }
     },
-    "/api/author/getAuthorList": {
+    "/api/v1/author/getAuthorList": {
       "get": {
         "tags": [
           "AuthorService"
@@ -1189,7 +1189,7 @@
         }
       }
     },
-    "/api/ai/chat": {
+    "/api/v1/ai/chat": {
       "post": {
         "tags": [
           "Blog.Fu.API"
@@ -1201,7 +1201,7 @@
         }
       }
     },
-    "/api/ai/admin/chat": {
+    "/api/v1/ai/admin/chat": {
       "post": {
         "tags": [
           "Blog.Fu.API"
@@ -1213,7 +1213,7 @@
         }
       }
     },
-    "/api/builder/createCode": {
+    "/api/v1/builder/createCode": {
       "post": {
         "tags": [
           "Builder"
@@ -1255,7 +1255,7 @@
         }
       }
     },
-    "/api/builder/createCodeV2": {
+    "/api/v1/builder/createCodeV2": {
       "post": {
         "tags": [
           "Builder"
@@ -1297,7 +1297,7 @@
         }
       }
     },
-    "/api/chat/getRooms": {
+    "/api/v1/chat/getRooms": {
       "get": {
         "tags": [
           "ChatService"
@@ -1310,7 +1310,7 @@
         }
       }
     },
-    "/api/chat/getRoomMessages": {
+    "/api/v1/chat/getRoomMessages": {
       "get": {
         "tags": [
           "ChatService"
@@ -1354,7 +1354,7 @@
         }
       }
     },
-    "/api/chat/sendRoomMessage": {
+    "/api/v1/chat/sendRoomMessage": {
       "post": {
         "tags": [
           "ChatService"
@@ -1387,7 +1387,7 @@
         }
       }
     },
-    "/api/chat/getUsers": {
+    "/api/v1/chat/getUsers": {
       "get": {
         "tags": [
           "ChatService"
@@ -1410,7 +1410,7 @@
         }
       }
     },
-    "/api/chat/getPrivateMessages": {
+    "/api/v1/chat/getPrivateMessages": {
       "get": {
         "tags": [
           "ChatService"
@@ -1454,7 +1454,7 @@
         }
       }
     },
-    "/api/chat/sendPrivateMessage": {
+    "/api/v1/chat/sendPrivateMessage": {
       "post": {
         "tags": [
           "ChatService"
@@ -1487,7 +1487,7 @@
         }
       }
     },
-    "/api/chat/markPrivateMessagesRead": {
+    "/api/v1/chat/markPrivateMessagesRead": {
       "post": {
         "tags": [
           "ChatService"
@@ -1511,7 +1511,7 @@
         }
       }
     },
-    "/api/chat/getUnreadCounts": {
+    "/api/v1/chat/getUnreadCounts": {
       "get": {
         "tags": [
           "ChatService"
@@ -1524,7 +1524,7 @@
         }
       }
     },
-    "/api/comment/getCommentList": {
+    "/api/v1/comment/getCommentList": {
       "get": {
         "tags": [
           "CommentService"
@@ -1565,7 +1565,7 @@
         }
       }
     },
-    "/api/comment/addComment": {
+    "/api/v1/comment/addComment": {
       "post": {
         "tags": [
           "CommentService"
@@ -1597,7 +1597,7 @@
         }
       }
     },
-    "/api/comment/removeComment": {
+    "/api/v1/comment/removeComment": {
       "delete": {
         "tags": [
           "CommentService"
@@ -1620,7 +1620,7 @@
         }
       }
     },
-    "/api/comment/getLatestCommentList": {
+    "/api/v1/comment/getLatestCommentList": {
       "get": {
         "tags": [
           "CommentService"
@@ -1645,7 +1645,7 @@
         }
       }
     },
-    "/api/comment/getDeletedCommentList": {
+    "/api/v1/comment/getDeletedCommentList": {
       "get": {
         "tags": [
           "CommentService"
@@ -1680,7 +1680,7 @@
         }
       }
     },
-    "/api/comment/restoreComment": {
+    "/api/v1/comment/restoreComment": {
       "put": {
         "tags": [
           "CommentService"
@@ -1704,7 +1704,7 @@
         }
       }
     },
-    "/api/comment/getCommentTree": {
+    "/api/v1/comment/getCommentTree": {
       "get": {
         "tags": [
           "CommentService"
@@ -1728,7 +1728,7 @@
         }
       }
     },
-    "/api/comment/getCommentCount": {
+    "/api/v1/comment/getCommentCount": {
       "get": {
         "tags": [
           "CommentService"
@@ -1752,7 +1752,7 @@
         }
       }
     },
-    "/api/dashboard/getSummary": {
+    "/api/v1/dashboard/getSummary": {
       "get": {
         "tags": [
           "DashboardService"
@@ -1765,7 +1765,7 @@
         }
       }
     },
-    "/api/dataBaseCreateOrDelete/createDataBase": {
+    "/api/v1/dataBaseCreateOrDelete/createDataBase": {
       "post": {
         "tags": [
           "DataBaseCreateOrDelete"
@@ -1778,7 +1778,7 @@
         }
       }
     },
-    "/api/dataBaseCreateOrDelete/deleteDataBase": {
+    "/api/v1/dataBaseCreateOrDelete/deleteDataBase": {
       "delete": {
         "tags": [
           "DataBaseCreateOrDelete"
@@ -1791,7 +1791,7 @@
         }
       }
     },
-    "/api/dataBaseCreateOrDelete/initAccessControlData": {
+    "/api/v1/dataBaseCreateOrDelete/initAccessControlData": {
       "post": {
         "tags": [
           "DataBaseCreateOrDelete"
@@ -1804,7 +1804,7 @@
         }
       }
     },
-    "/api/dataDictionary/queryAllDataDictionaryNZTreeView": {
+    "/api/v1/dataDictionary/queryAllDataDictionaryNZTreeView": {
       "get": {
         "tags": [
           "DataDictionaryService"
@@ -1817,7 +1817,7 @@
         }
       }
     },
-    "/api/dataDictionary/queryDataDictionaryByParentID": {
+    "/api/v1/dataDictionary/queryDataDictionaryByParentID": {
       "get": {
         "tags": [
           "DataDictionaryService"
@@ -1841,7 +1841,7 @@
         }
       }
     },
-    "/api/dataDictionary/queryDataDictionaryFindIDByName": {
+    "/api/v1/dataDictionary/queryDataDictionaryFindIDByName": {
       "get": {
         "tags": [
           "DataDictionaryService"
@@ -1864,7 +1864,7 @@
         }
       }
     },
-    "/api/dataDictionary/queryDataDictionaryDataByName": {
+    "/api/v1/dataDictionary/queryDataDictionaryDataByName": {
       "get": {
         "tags": [
           "DataDictionaryService"
@@ -1887,7 +1887,7 @@
         }
       }
     },
-    "/api/dataDictionary/add": {
+    "/api/v1/dataDictionary/add": {
       "post": {
         "tags": [
           "DataDictionaryService"
@@ -1920,7 +1920,7 @@
         }
       }
     },
-    "/api/dataDictionary/addRange": {
+    "/api/v1/dataDictionary/addRange": {
       "post": {
         "tags": [
           "DataDictionaryService"
@@ -1962,7 +1962,7 @@
         }
       }
     },
-    "/api/dataDictionary/remove": {
+    "/api/v1/dataDictionary/remove": {
       "delete": {
         "tags": [
           "DataDictionaryService"
@@ -1986,7 +1986,7 @@
         }
       }
     },
-    "/api/dataDictionary/removeRange": {
+    "/api/v1/dataDictionary/removeRange": {
       "delete": {
         "tags": [
           "DataDictionaryService"
@@ -2031,7 +2031,7 @@
         }
       }
     },
-    "/api/dataDictionary/removeReal": {
+    "/api/v1/dataDictionary/removeReal": {
       "delete": {
         "tags": [
           "DataDictionaryService"
@@ -2055,7 +2055,7 @@
         }
       }
     },
-    "/api/dataDictionary/removeRangeReal": {
+    "/api/v1/dataDictionary/removeRangeReal": {
       "delete": {
         "tags": [
           "DataDictionaryService"
@@ -2100,7 +2100,7 @@
         }
       }
     },
-    "/api/dataDictionary/edit": {
+    "/api/v1/dataDictionary/edit": {
       "put": {
         "tags": [
           "DataDictionaryService"
@@ -2133,7 +2133,7 @@
         }
       }
     },
-    "/api/dataDictionary/editRange": {
+    "/api/v1/dataDictionary/editRange": {
       "put": {
         "tags": [
           "DataDictionaryService"
@@ -2175,7 +2175,7 @@
         }
       }
     },
-    "/api/dataDictionary/queryAll": {
+    "/api/v1/dataDictionary/queryAll": {
       "get": {
         "tags": [
           "DataDictionaryService"
@@ -2188,7 +2188,7 @@
         }
       }
     },
-    "/api/dataDictionary/query": {
+    "/api/v1/dataDictionary/query": {
       "get": {
         "tags": [
           "DataDictionaryService"
@@ -2211,7 +2211,7 @@
         }
       }
     },
-    "/api/dataDictionary/getFieldAndDescribe": {
+    "/api/v1/dataDictionary/getFieldAndDescribe": {
       "get": {
         "tags": [
           "DataDictionaryService"
@@ -2224,7 +2224,7 @@
         }
       }
     },
-    "/api/dataDictionary/getExcel": {
+    "/api/v1/dataDictionary/getExcel": {
       "get": {
         "tags": [
           "DataDictionaryService"
@@ -2261,7 +2261,7 @@
         }
       }
     },
-    "/api/dataDictionary/importExcel": {
+    "/api/v1/dataDictionary/importExcel": {
       "post": {
         "tags": [
           "DataDictionaryService"
@@ -2304,7 +2304,7 @@
         }
       }
     },
-    "/api/dataDictionary/getImportExcelTemplate": {
+    "/api/v1/dataDictionary/getImportExcelTemplate": {
       "get": {
         "tags": [
           "DataDictionaryService"
@@ -2317,7 +2317,7 @@
         }
       }
     },
-    "/api/dataDictionary/batchDelete": {
+    "/api/v1/dataDictionary/batchDelete": {
       "post": {
         "tags": [
           "DataDictionaryService"
@@ -2339,7 +2339,7 @@
         }
       }
     },
-    "/api/diaryRecord/add": {
+    "/api/v1/diaryRecord/add": {
       "post": {
         "tags": [
           "DiaryRecordService"
@@ -2372,7 +2372,7 @@
         }
       }
     },
-    "/api/diaryRecord/addRange": {
+    "/api/v1/diaryRecord/addRange": {
       "post": {
         "tags": [
           "DiaryRecordService"
@@ -2414,7 +2414,7 @@
         }
       }
     },
-    "/api/diaryRecord/remove": {
+    "/api/v1/diaryRecord/remove": {
       "delete": {
         "tags": [
           "DiaryRecordService"
@@ -2438,7 +2438,7 @@
         }
       }
     },
-    "/api/diaryRecord/removeRange": {
+    "/api/v1/diaryRecord/removeRange": {
       "delete": {
         "tags": [
           "DiaryRecordService"
@@ -2483,7 +2483,7 @@
         }
       }
     },
-    "/api/diaryRecord/removeReal": {
+    "/api/v1/diaryRecord/removeReal": {
       "delete": {
         "tags": [
           "DiaryRecordService"
@@ -2507,7 +2507,7 @@
         }
       }
     },
-    "/api/diaryRecord/removeRangeReal": {
+    "/api/v1/diaryRecord/removeRangeReal": {
       "delete": {
         "tags": [
           "DiaryRecordService"
@@ -2552,7 +2552,7 @@
         }
       }
     },
-    "/api/diaryRecord/edit": {
+    "/api/v1/diaryRecord/edit": {
       "put": {
         "tags": [
           "DiaryRecordService"
@@ -2585,7 +2585,7 @@
         }
       }
     },
-    "/api/diaryRecord/editRange": {
+    "/api/v1/diaryRecord/editRange": {
       "put": {
         "tags": [
           "DiaryRecordService"
@@ -2627,7 +2627,7 @@
         }
       }
     },
-    "/api/diaryRecord/queryAll": {
+    "/api/v1/diaryRecord/queryAll": {
       "get": {
         "tags": [
           "DiaryRecordService"
@@ -2640,7 +2640,7 @@
         }
       }
     },
-    "/api/diaryRecord/query": {
+    "/api/v1/diaryRecord/query": {
       "get": {
         "tags": [
           "DiaryRecordService"
@@ -2663,7 +2663,7 @@
         }
       }
     },
-    "/api/diaryRecord/getFieldAndDescribe": {
+    "/api/v1/diaryRecord/getFieldAndDescribe": {
       "get": {
         "tags": [
           "DiaryRecordService"
@@ -2676,7 +2676,7 @@
         }
       }
     },
-    "/api/diaryRecord/getExcel": {
+    "/api/v1/diaryRecord/getExcel": {
       "get": {
         "tags": [
           "DiaryRecordService"
@@ -2713,7 +2713,7 @@
         }
       }
     },
-    "/api/diaryRecord/importExcel": {
+    "/api/v1/diaryRecord/importExcel": {
       "post": {
         "tags": [
           "DiaryRecordService"
@@ -2756,7 +2756,7 @@
         }
       }
     },
-    "/api/diaryRecord/getImportExcelTemplate": {
+    "/api/v1/diaryRecord/getImportExcelTemplate": {
       "get": {
         "tags": [
           "DiaryRecordService"
@@ -2769,7 +2769,7 @@
         }
       }
     },
-    "/api/diaryRecord/batchDelete": {
+    "/api/v1/diaryRecord/batchDelete": {
       "post": {
         "tags": [
           "DiaryRecordService"
@@ -2791,7 +2791,7 @@
         }
       }
     },
-    "/api/diary/getDiaryList": {
+    "/api/v1/diary/getDiaryList": {
       "get": {
         "tags": [
           "DiaryService"
@@ -2868,7 +2868,7 @@
         }
       }
     },
-    "/api/diary/getDiaryDetail": {
+    "/api/v1/diary/getDiaryDetail": {
       "get": {
         "tags": [
           "DiaryService"
@@ -2891,7 +2891,7 @@
         }
       }
     },
-    "/api/diary/getDiaryArchive": {
+    "/api/v1/diary/getDiaryArchive": {
       "get": {
         "tags": [
           "DiaryService"
@@ -2904,7 +2904,7 @@
         }
       }
     },
-    "/api/diary/getDiaryOptions": {
+    "/api/v1/diary/getDiaryOptions": {
       "get": {
         "tags": [
           "DiaryService"
@@ -2917,7 +2917,7 @@
         }
       }
     },
-    "/api/diary/getRandomDiary": {
+    "/api/v1/diary/getRandomDiary": {
       "get": {
         "tags": [
           "DiaryService"
@@ -2930,7 +2930,7 @@
         }
       }
     },
-    "/api/diary/addDiary": {
+    "/api/v1/diary/addDiary": {
       "post": {
         "tags": [
           "DiaryService"
@@ -2962,7 +2962,7 @@
         }
       }
     },
-    "/api/diary/editDiary": {
+    "/api/v1/diary/editDiary": {
       "put": {
         "tags": [
           "DiaryService"
@@ -2994,7 +2994,7 @@
         }
       }
     },
-    "/api/diary/removeDiary": {
+    "/api/v1/diary/removeDiary": {
       "delete": {
         "tags": [
           "DiaryService"
@@ -3017,7 +3017,7 @@
         }
       }
     },
-    "/api/diary/getDeletedDiaryList": {
+    "/api/v1/diary/getDeletedDiaryList": {
       "get": {
         "tags": [
           "DiaryService"
@@ -3052,7 +3052,7 @@
         }
       }
     },
-    "/api/diary/restoreDiary": {
+    "/api/v1/diary/restoreDiary": {
       "put": {
         "tags": [
           "DiaryService"
@@ -3076,7 +3076,7 @@
         }
       }
     },
-    "/api/examQuestion/getExamQuestionByQuestionLibraryID": {
+    "/api/v1/examQuestion/getExamQuestionByQuestionLibraryID": {
       "get": {
         "tags": [
           "ExamQuestionService"
@@ -3100,7 +3100,7 @@
         }
       }
     },
-    "/api/examQuestion/add": {
+    "/api/v1/examQuestion/add": {
       "post": {
         "tags": [
           "ExamQuestionService"
@@ -3133,7 +3133,7 @@
         }
       }
     },
-    "/api/examQuestion/addRange": {
+    "/api/v1/examQuestion/addRange": {
       "post": {
         "tags": [
           "ExamQuestionService"
@@ -3175,7 +3175,7 @@
         }
       }
     },
-    "/api/examQuestion/remove": {
+    "/api/v1/examQuestion/remove": {
       "delete": {
         "tags": [
           "ExamQuestionService"
@@ -3199,7 +3199,7 @@
         }
       }
     },
-    "/api/examQuestion/removeRange": {
+    "/api/v1/examQuestion/removeRange": {
       "delete": {
         "tags": [
           "ExamQuestionService"
@@ -3244,7 +3244,7 @@
         }
       }
     },
-    "/api/examQuestion/removeReal": {
+    "/api/v1/examQuestion/removeReal": {
       "delete": {
         "tags": [
           "ExamQuestionService"
@@ -3268,7 +3268,7 @@
         }
       }
     },
-    "/api/examQuestion/removeRangeReal": {
+    "/api/v1/examQuestion/removeRangeReal": {
       "delete": {
         "tags": [
           "ExamQuestionService"
@@ -3313,7 +3313,7 @@
         }
       }
     },
-    "/api/examQuestion/edit": {
+    "/api/v1/examQuestion/edit": {
       "put": {
         "tags": [
           "ExamQuestionService"
@@ -3346,7 +3346,7 @@
         }
       }
     },
-    "/api/examQuestion/editRange": {
+    "/api/v1/examQuestion/editRange": {
       "put": {
         "tags": [
           "ExamQuestionService"
@@ -3388,7 +3388,7 @@
         }
       }
     },
-    "/api/examQuestion/queryAll": {
+    "/api/v1/examQuestion/queryAll": {
       "get": {
         "tags": [
           "ExamQuestionService"
@@ -3401,7 +3401,7 @@
         }
       }
     },
-    "/api/examQuestion/query": {
+    "/api/v1/examQuestion/query": {
       "get": {
         "tags": [
           "ExamQuestionService"
@@ -3424,7 +3424,7 @@
         }
       }
     },
-    "/api/examQuestion/getFieldAndDescribe": {
+    "/api/v1/examQuestion/getFieldAndDescribe": {
       "get": {
         "tags": [
           "ExamQuestionService"
@@ -3437,7 +3437,7 @@
         }
       }
     },
-    "/api/examQuestion/getExcel": {
+    "/api/v1/examQuestion/getExcel": {
       "get": {
         "tags": [
           "ExamQuestionService"
@@ -3474,7 +3474,7 @@
         }
       }
     },
-    "/api/examQuestion/importExcel": {
+    "/api/v1/examQuestion/importExcel": {
       "post": {
         "tags": [
           "ExamQuestionService"
@@ -3517,7 +3517,7 @@
         }
       }
     },
-    "/api/examQuestion/getImportExcelTemplate": {
+    "/api/v1/examQuestion/getImportExcelTemplate": {
       "get": {
         "tags": [
           "ExamQuestionService"
@@ -3530,7 +3530,7 @@
         }
       }
     },
-    "/api/examQuestion/batchDelete": {
+    "/api/v1/examQuestion/batchDelete": {
       "post": {
         "tags": [
           "ExamQuestionService"
@@ -3552,7 +3552,7 @@
         }
       }
     },
-    "/api/ffmpeg/mp4ToGifResponseStream": {
+    "/api/v1/ffmpeg/mp4ToGifResponseStream": {
       "post": {
         "tags": [
           "Ffmpeg"
@@ -3586,7 +3586,7 @@
         }
       }
     },
-    "/api/ffmpeg/mp4ToGifResponseBase64": {
+    "/api/v1/ffmpeg/mp4ToGifResponseBase64": {
       "post": {
         "tags": [
           "Ffmpeg"
@@ -3620,7 +3620,7 @@
         }
       }
     },
-    "/api/ffmpeg/fileFormatConversion": {
+    "/api/v1/ffmpeg/fileFormatConversion": {
       "post": {
         "tags": [
           "Ffmpeg"
@@ -3664,7 +3664,7 @@
         }
       }
     },
-    "/api/file/initWwwrootFile": {
+    "/api/v1/file/initWwwrootFile": {
       "post": {
         "tags": [
           "File"
@@ -3677,7 +3677,7 @@
         }
       }
     },
-    "/api/file/deleteFile": {
+    "/api/v1/file/deleteFile": {
       "delete": {
         "tags": [
           "File"
@@ -3690,7 +3690,7 @@
         }
       }
     },
-    "/api/file/addImgWatermark": {
+    "/api/v1/file/addImgWatermark": {
       "post": {
         "tags": [
           "File"
@@ -3755,7 +3755,7 @@
         }
       }
     },
-    "/api/file/recognizTextImg": {
+    "/api/v1/file/recognizTextImg": {
       "post": {
         "tags": [
           "File"
@@ -3800,7 +3800,7 @@
         }
       }
     },
-    "/api/file/compressImage": {
+    "/api/v1/file/compressImage": {
       "post": {
         "tags": [
           "File"
@@ -3846,7 +3846,7 @@
         }
       }
     },
-    "/api/file/excelToPDF": {
+    "/api/v1/file/excelToPDF": {
       "post": {
         "tags": [
           "File"
@@ -3879,7 +3879,7 @@
         }
       }
     },
-    "/api/file/fileToZip": {
+    "/api/v1/file/fileToZip": {
       "post": {
         "tags": [
           "File"
@@ -3923,7 +3923,7 @@
         }
       }
     },
-    "/api/file/zipToFile": {
+    "/api/v1/file/zipToFile": {
       "post": {
         "tags": [
           "File"
@@ -3957,7 +3957,7 @@
         }
       }
     },
-    "/api/file/pdfToExcel": {
+    "/api/v1/file/pdfToExcel": {
       "post": {
         "tags": [
           "File"
@@ -3991,7 +3991,7 @@
         }
       }
     },
-    "/api/file/mergePdf": {
+    "/api/v1/file/mergePdf": {
       "post": {
         "tags": [
           "File"
@@ -4028,7 +4028,7 @@
         }
       }
     },
-    "/api/file/pdfToWord": {
+    "/api/v1/file/pdfToWord": {
       "post": {
         "tags": [
           "File"
@@ -4062,7 +4062,7 @@
         }
       }
     },
-    "/api/file/excelToWord": {
+    "/api/v1/file/excelToWord": {
       "post": {
         "tags": [
           "File"
@@ -4096,7 +4096,7 @@
         }
       }
     },
-    "/api/file/fileToBase64": {
+    "/api/v1/file/fileToBase64": {
       "post": {
         "tags": [
           "File"
@@ -4147,7 +4147,7 @@
         }
       }
     },
-    "/api/file/base64ToFile": {
+    "/api/v1/file/base64ToFile": {
       "post": {
         "tags": [
           "File"
@@ -4180,7 +4180,7 @@
         }
       }
     },
-    "/api/file/fileDownload": {
+    "/api/v1/file/fileDownload": {
       "get": {
         "tags": [
           "File"
@@ -4203,7 +4203,7 @@
         }
       }
     },
-    "/api/file/addPDFWatermark": {
+    "/api/v1/file/addPDFWatermark": {
       "post": {
         "tags": [
           "File"
@@ -4256,7 +4256,7 @@
         "deprecated": true
       }
     },
-    "/api/file/createPdf": {
+    "/api/v1/file/createPdf": {
       "post": {
         "tags": [
           "File"
@@ -4298,7 +4298,7 @@
         }
       }
     },
-    "/api/file/convertToIcon": {
+    "/api/v1/file/convertToIcon": {
       "post": {
         "tags": [
           "File"
@@ -4332,7 +4332,7 @@
         }
       }
     },
-    "/api/home/findMenuDataByID": {
+    "/api/v1/home/findMenuDataByID": {
       "get": {
         "tags": [
           "HomeService"
@@ -4345,7 +4345,7 @@
         }
       }
     },
-    "/api/home/getMenu": {
+    "/api/v1/home/getMenu": {
       "get": {
         "tags": [
           "HomeService"
@@ -4358,7 +4358,7 @@
         }
       }
     },
-    "/api/home/getUserRoleAll": {
+    "/api/v1/home/getUserRoleAll": {
       "get": {
         "tags": [
           "HomeService"
@@ -4371,7 +4371,7 @@
         }
       }
     },
-    "/api/home/getDataDictionary": {
+    "/api/v1/home/getDataDictionary": {
       "get": {
         "tags": [
           "HomeService"
@@ -4384,7 +4384,7 @@
         }
       }
     },
-    "/api/jsonToLinq/getSQLWhere": {
+    "/api/v1/jsonToLinq/getSQLWhere": {
       "get": {
         "tags": [
           "JSONToLinq"
@@ -4397,7 +4397,7 @@
         }
       }
     },
-    "/api/linqToXml/getSet": {
+    "/api/v1/linqToXml/getSet": {
       "get": {
         "tags": [
           "LinqToXML"
@@ -4410,7 +4410,7 @@
         }
       }
     },
-    "/api/linqToXml/getXml": {
+    "/api/v1/linqToXml/getXml": {
       "get": {
         "tags": [
           "LinqToXML"
@@ -4423,7 +4423,7 @@
         }
       }
     },
-    "/api/managementIP/queryManagementIP": {
+    "/api/v1/managementIP/queryManagementIP": {
       "get": {
         "tags": [
           "ManagementIPService"
@@ -4455,7 +4455,7 @@
         }
       }
     },
-    "/api/managementIP/add": {
+    "/api/v1/managementIP/add": {
       "post": {
         "tags": [
           "ManagementIPService"
@@ -4488,7 +4488,7 @@
         }
       }
     },
-    "/api/managementIP/addRange": {
+    "/api/v1/managementIP/addRange": {
       "post": {
         "tags": [
           "ManagementIPService"
@@ -4530,7 +4530,7 @@
         }
       }
     },
-    "/api/managementIP/remove": {
+    "/api/v1/managementIP/remove": {
       "delete": {
         "tags": [
           "ManagementIPService"
@@ -4554,7 +4554,7 @@
         }
       }
     },
-    "/api/managementIP/removeRange": {
+    "/api/v1/managementIP/removeRange": {
       "delete": {
         "tags": [
           "ManagementIPService"
@@ -4599,7 +4599,7 @@
         }
       }
     },
-    "/api/managementIP/removeReal": {
+    "/api/v1/managementIP/removeReal": {
       "delete": {
         "tags": [
           "ManagementIPService"
@@ -4623,7 +4623,7 @@
         }
       }
     },
-    "/api/managementIP/removeRangeReal": {
+    "/api/v1/managementIP/removeRangeReal": {
       "delete": {
         "tags": [
           "ManagementIPService"
@@ -4668,7 +4668,7 @@
         }
       }
     },
-    "/api/managementIP/edit": {
+    "/api/v1/managementIP/edit": {
       "put": {
         "tags": [
           "ManagementIPService"
@@ -4701,7 +4701,7 @@
         }
       }
     },
-    "/api/managementIP/editRange": {
+    "/api/v1/managementIP/editRange": {
       "put": {
         "tags": [
           "ManagementIPService"
@@ -4743,7 +4743,7 @@
         }
       }
     },
-    "/api/managementIP/queryAll": {
+    "/api/v1/managementIP/queryAll": {
       "get": {
         "tags": [
           "ManagementIPService"
@@ -4756,7 +4756,7 @@
         }
       }
     },
-    "/api/managementIP/query": {
+    "/api/v1/managementIP/query": {
       "get": {
         "tags": [
           "ManagementIPService"
@@ -4779,7 +4779,7 @@
         }
       }
     },
-    "/api/managementIP/getFieldAndDescribe": {
+    "/api/v1/managementIP/getFieldAndDescribe": {
       "get": {
         "tags": [
           "ManagementIPService"
@@ -4792,7 +4792,7 @@
         }
       }
     },
-    "/api/managementIP/getExcel": {
+    "/api/v1/managementIP/getExcel": {
       "get": {
         "tags": [
           "ManagementIPService"
@@ -4829,7 +4829,7 @@
         }
       }
     },
-    "/api/managementIP/importExcel": {
+    "/api/v1/managementIP/importExcel": {
       "post": {
         "tags": [
           "ManagementIPService"
@@ -4872,7 +4872,7 @@
         }
       }
     },
-    "/api/managementIP/getImportExcelTemplate": {
+    "/api/v1/managementIP/getImportExcelTemplate": {
       "get": {
         "tags": [
           "ManagementIPService"
@@ -4885,7 +4885,7 @@
         }
       }
     },
-    "/api/managementIP/batchDelete": {
+    "/api/v1/managementIP/batchDelete": {
       "post": {
         "tags": [
           "ManagementIPService"
@@ -4907,7 +4907,7 @@
         }
       }
     },
-    "/api/personal/getProfile": {
+    "/api/v1/personal/getProfile": {
       "get": {
         "tags": [
           "PersonalService"
@@ -4920,7 +4920,7 @@
         }
       }
     },
-    "/api/personal/uploadAvatar": {
+    "/api/v1/personal/uploadAvatar": {
       "post": {
         "tags": [
           "PersonalService"
@@ -4954,7 +4954,7 @@
         }
       }
     },
-    "/api/personal/updateProfile": {
+    "/api/v1/personal/updateProfile": {
       "put": {
         "tags": [
           "PersonalService"
@@ -4987,7 +4987,7 @@
         }
       }
     },
-    "/api/personal/changePassword": {
+    "/api/v1/personal/changePassword": {
       "post": {
         "tags": [
           "PersonalService"
@@ -5020,7 +5020,7 @@
         }
       }
     },
-    "/api/picture/getPictureList": {
+    "/api/v1/picture/getPictureList": {
       "get": {
         "tags": [
           "PictureService"
@@ -5063,7 +5063,7 @@
         }
       }
     },
-    "/api/picture/getPublicPictureList": {
+    "/api/v1/picture/getPublicPictureList": {
       "get": {
         "tags": [
           "PictureService"
@@ -5106,7 +5106,7 @@
         }
       }
     },
-    "/api/picture/uploadPicture": {
+    "/api/v1/picture/uploadPicture": {
       "post": {
         "tags": [
           "PictureService"
@@ -5140,7 +5140,7 @@
         }
       }
     },
-    "/api/picture/getPictureDownload": {
+    "/api/v1/picture/getPictureDownload": {
       "get": {
         "tags": [
           "PictureService"
@@ -5164,7 +5164,7 @@
         }
       }
     },
-    "/api/picture/removePicture": {
+    "/api/v1/picture/removePicture": {
       "delete": {
         "tags": [
           "PictureService"
@@ -5188,7 +5188,7 @@
         }
       }
     },
-    "/api/qrCode/getQRCode": {
+    "/api/v1/qrCode/getQRCode": {
       "get": {
         "tags": [
           "QRCode"
@@ -5226,7 +5226,7 @@
         }
       }
     },
-    "/api/qrCode/postLogoGetQRCode": {
+    "/api/v1/qrCode/postLogoGetQRCode": {
       "post": {
         "tags": [
           "QRCode"
@@ -5284,7 +5284,7 @@
         }
       }
     },
-    "/api/qrCode/postQRCodeTwoPointFive": {
+    "/api/v1/qrCode/postQRCodeTwoPointFive": {
       "post": {
         "tags": [
           "QRCode"
@@ -5345,7 +5345,7 @@
         }
       }
     },
-    "/api/questionLibrary/getExamQuestionAndAnswerByQuestionLibraryD": {
+    "/api/v1/questionLibrary/getExamQuestionAndAnswerByQuestionLibraryD": {
       "get": {
         "tags": [
           "QuestionLibraryService"
@@ -5369,7 +5369,7 @@
         }
       }
     },
-    "/api/questionLibrary/add": {
+    "/api/v1/questionLibrary/add": {
       "post": {
         "tags": [
           "QuestionLibraryService"
@@ -5402,7 +5402,7 @@
         }
       }
     },
-    "/api/questionLibrary/addRange": {
+    "/api/v1/questionLibrary/addRange": {
       "post": {
         "tags": [
           "QuestionLibraryService"
@@ -5444,7 +5444,7 @@
         }
       }
     },
-    "/api/questionLibrary/remove": {
+    "/api/v1/questionLibrary/remove": {
       "delete": {
         "tags": [
           "QuestionLibraryService"
@@ -5468,7 +5468,7 @@
         }
       }
     },
-    "/api/questionLibrary/removeRange": {
+    "/api/v1/questionLibrary/removeRange": {
       "delete": {
         "tags": [
           "QuestionLibraryService"
@@ -5513,7 +5513,7 @@
         }
       }
     },
-    "/api/questionLibrary/removeReal": {
+    "/api/v1/questionLibrary/removeReal": {
       "delete": {
         "tags": [
           "QuestionLibraryService"
@@ -5537,7 +5537,7 @@
         }
       }
     },
-    "/api/questionLibrary/removeRangeReal": {
+    "/api/v1/questionLibrary/removeRangeReal": {
       "delete": {
         "tags": [
           "QuestionLibraryService"
@@ -5582,7 +5582,7 @@
         }
       }
     },
-    "/api/questionLibrary/edit": {
+    "/api/v1/questionLibrary/edit": {
       "put": {
         "tags": [
           "QuestionLibraryService"
@@ -5615,7 +5615,7 @@
         }
       }
     },
-    "/api/questionLibrary/editRange": {
+    "/api/v1/questionLibrary/editRange": {
       "put": {
         "tags": [
           "QuestionLibraryService"
@@ -5657,7 +5657,7 @@
         }
       }
     },
-    "/api/questionLibrary/queryAll": {
+    "/api/v1/questionLibrary/queryAll": {
       "get": {
         "tags": [
           "QuestionLibraryService"
@@ -5670,7 +5670,7 @@
         }
       }
     },
-    "/api/questionLibrary/query": {
+    "/api/v1/questionLibrary/query": {
       "get": {
         "tags": [
           "QuestionLibraryService"
@@ -5693,7 +5693,7 @@
         }
       }
     },
-    "/api/questionLibrary/getFieldAndDescribe": {
+    "/api/v1/questionLibrary/getFieldAndDescribe": {
       "get": {
         "tags": [
           "QuestionLibraryService"
@@ -5706,7 +5706,7 @@
         }
       }
     },
-    "/api/questionLibrary/getExcel": {
+    "/api/v1/questionLibrary/getExcel": {
       "get": {
         "tags": [
           "QuestionLibraryService"
@@ -5743,7 +5743,7 @@
         }
       }
     },
-    "/api/questionLibrary/importExcel": {
+    "/api/v1/questionLibrary/importExcel": {
       "post": {
         "tags": [
           "QuestionLibraryService"
@@ -5786,7 +5786,7 @@
         }
       }
     },
-    "/api/questionLibrary/getImportExcelTemplate": {
+    "/api/v1/questionLibrary/getImportExcelTemplate": {
       "get": {
         "tags": [
           "QuestionLibraryService"
@@ -5799,7 +5799,7 @@
         }
       }
     },
-    "/api/questionLibrary/batchDelete": {
+    "/api/v1/questionLibrary/batchDelete": {
       "post": {
         "tags": [
           "QuestionLibraryService"
@@ -5821,7 +5821,7 @@
         }
       }
     },
-    "/api/resource/getResourceTree": {
+    "/api/v1/resource/getResourceTree": {
       "get": {
         "tags": [
           "ResourceService"
@@ -5834,7 +5834,7 @@
         }
       }
     },
-    "/api/resource/getAllResources": {
+    "/api/v1/resource/getAllResources": {
       "get": {
         "tags": [
           "ResourceService"
@@ -5847,7 +5847,7 @@
         }
       }
     },
-    "/api/resource/add": {
+    "/api/v1/resource/add": {
       "post": {
         "tags": [
           "ResourceService"
@@ -5880,7 +5880,7 @@
         }
       }
     },
-    "/api/resource/addRange": {
+    "/api/v1/resource/addRange": {
       "post": {
         "tags": [
           "ResourceService"
@@ -5922,7 +5922,7 @@
         }
       }
     },
-    "/api/resource/remove": {
+    "/api/v1/resource/remove": {
       "delete": {
         "tags": [
           "ResourceService"
@@ -5946,7 +5946,7 @@
         }
       }
     },
-    "/api/resource/removeRange": {
+    "/api/v1/resource/removeRange": {
       "delete": {
         "tags": [
           "ResourceService"
@@ -5991,7 +5991,7 @@
         }
       }
     },
-    "/api/resource/removeReal": {
+    "/api/v1/resource/removeReal": {
       "delete": {
         "tags": [
           "ResourceService"
@@ -6015,7 +6015,7 @@
         }
       }
     },
-    "/api/resource/removeRangeReal": {
+    "/api/v1/resource/removeRangeReal": {
       "delete": {
         "tags": [
           "ResourceService"
@@ -6060,7 +6060,7 @@
         }
       }
     },
-    "/api/resource/edit": {
+    "/api/v1/resource/edit": {
       "put": {
         "tags": [
           "ResourceService"
@@ -6093,7 +6093,7 @@
         }
       }
     },
-    "/api/resource/editRange": {
+    "/api/v1/resource/editRange": {
       "put": {
         "tags": [
           "ResourceService"
@@ -6135,7 +6135,7 @@
         }
       }
     },
-    "/api/resource/queryAll": {
+    "/api/v1/resource/queryAll": {
       "get": {
         "tags": [
           "ResourceService"
@@ -6148,7 +6148,7 @@
         }
       }
     },
-    "/api/resource/query": {
+    "/api/v1/resource/query": {
       "get": {
         "tags": [
           "ResourceService"
@@ -6171,7 +6171,7 @@
         }
       }
     },
-    "/api/resource/getFieldAndDescribe": {
+    "/api/v1/resource/getFieldAndDescribe": {
       "get": {
         "tags": [
           "ResourceService"
@@ -6184,7 +6184,7 @@
         }
       }
     },
-    "/api/resource/getExcel": {
+    "/api/v1/resource/getExcel": {
       "get": {
         "tags": [
           "ResourceService"
@@ -6221,7 +6221,7 @@
         }
       }
     },
-    "/api/resource/importExcel": {
+    "/api/v1/resource/importExcel": {
       "post": {
         "tags": [
           "ResourceService"
@@ -6264,7 +6264,7 @@
         }
       }
     },
-    "/api/resource/getImportExcelTemplate": {
+    "/api/v1/resource/getImportExcelTemplate": {
       "get": {
         "tags": [
           "ResourceService"
@@ -6277,7 +6277,7 @@
         }
       }
     },
-    "/api/resource/batchDelete": {
+    "/api/v1/resource/batchDelete": {
       "post": {
         "tags": [
           "ResourceService"
@@ -6299,7 +6299,7 @@
         }
       }
     },
-    "/api/roleResource/getRoleResourceIds": {
+    "/api/v1/roleResource/getRoleResourceIds": {
       "get": {
         "tags": [
           "RoleResourceService"
@@ -6323,7 +6323,7 @@
         }
       }
     },
-    "/api/roleResource/saveRoleResources": {
+    "/api/v1/roleResource/saveRoleResources": {
       "post": {
         "tags": [
           "RoleResourceService"
@@ -6356,7 +6356,7 @@
         }
       }
     },
-    "/api/role/getRoleUsers": {
+    "/api/v1/role/getRoleUsers": {
       "get": {
         "tags": [
           "RoleService"
@@ -6380,7 +6380,7 @@
         }
       }
     },
-    "/api/role/getRoleAccessControls": {
+    "/api/v1/role/getRoleAccessControls": {
       "get": {
         "tags": [
           "RoleService"
@@ -6404,7 +6404,7 @@
         }
       }
     },
-    "/api/role/updateRoleAccessControls": {
+    "/api/v1/role/updateRoleAccessControls": {
       "put": {
         "tags": [
           "RoleService"
@@ -6437,7 +6437,7 @@
         }
       }
     },
-    "/api/role/getAccessControlList": {
+    "/api/v1/role/getAccessControlList": {
       "get": {
         "tags": [
           "RoleService"
@@ -6450,7 +6450,7 @@
         }
       }
     },
-    "/api/role/add": {
+    "/api/v1/role/add": {
       "post": {
         "tags": [
           "RoleService"
@@ -6483,7 +6483,7 @@
         }
       }
     },
-    "/api/role/addRange": {
+    "/api/v1/role/addRange": {
       "post": {
         "tags": [
           "RoleService"
@@ -6525,7 +6525,7 @@
         }
       }
     },
-    "/api/role/remove": {
+    "/api/v1/role/remove": {
       "delete": {
         "tags": [
           "RoleService"
@@ -6549,7 +6549,7 @@
         }
       }
     },
-    "/api/role/removeRange": {
+    "/api/v1/role/removeRange": {
       "delete": {
         "tags": [
           "RoleService"
@@ -6594,7 +6594,7 @@
         }
       }
     },
-    "/api/role/removeReal": {
+    "/api/v1/role/removeReal": {
       "delete": {
         "tags": [
           "RoleService"
@@ -6618,7 +6618,7 @@
         }
       }
     },
-    "/api/role/removeRangeReal": {
+    "/api/v1/role/removeRangeReal": {
       "delete": {
         "tags": [
           "RoleService"
@@ -6663,7 +6663,7 @@
         }
       }
     },
-    "/api/role/edit": {
+    "/api/v1/role/edit": {
       "put": {
         "tags": [
           "RoleService"
@@ -6696,7 +6696,7 @@
         }
       }
     },
-    "/api/role/editRange": {
+    "/api/v1/role/editRange": {
       "put": {
         "tags": [
           "RoleService"
@@ -6738,7 +6738,7 @@
         }
       }
     },
-    "/api/role/queryAll": {
+    "/api/v1/role/queryAll": {
       "get": {
         "tags": [
           "RoleService"
@@ -6751,7 +6751,7 @@
         }
       }
     },
-    "/api/role/query": {
+    "/api/v1/role/query": {
       "get": {
         "tags": [
           "RoleService"
@@ -6774,7 +6774,7 @@
         }
       }
     },
-    "/api/role/getFieldAndDescribe": {
+    "/api/v1/role/getFieldAndDescribe": {
       "get": {
         "tags": [
           "RoleService"
@@ -6787,7 +6787,7 @@
         }
       }
     },
-    "/api/role/getExcel": {
+    "/api/v1/role/getExcel": {
       "get": {
         "tags": [
           "RoleService"
@@ -6824,7 +6824,7 @@
         }
       }
     },
-    "/api/role/importExcel": {
+    "/api/v1/role/importExcel": {
       "post": {
         "tags": [
           "RoleService"
@@ -6867,7 +6867,7 @@
         }
       }
     },
-    "/api/role/getImportExcelTemplate": {
+    "/api/v1/role/getImportExcelTemplate": {
       "get": {
         "tags": [
           "RoleService"
@@ -6880,7 +6880,7 @@
         }
       }
     },
-    "/api/role/batchDelete": {
+    "/api/v1/role/batchDelete": {
       "post": {
         "tags": [
           "RoleService"
@@ -6902,7 +6902,7 @@
         }
       }
     },
-    "/api/search/queryGlobalSearch": {
+    "/api/v1/search/queryGlobalSearch": {
       "get": {
         "tags": [
           "SearchService"
@@ -6945,7 +6945,7 @@
         }
       }
     },
-    "/api/site/getSiteInfo": {
+    "/api/v1/site/getSiteInfo": {
       "get": {
         "tags": [
           "SiteService"
@@ -6958,7 +6958,7 @@
         }
       }
     },
-    "/api/site/getSiteStats": {
+    "/api/v1/site/getSiteStats": {
       "get": {
         "tags": [
           "SiteService"
@@ -6971,7 +6971,7 @@
         }
       }
     },
-    "/api/site/getAnnouncements": {
+    "/api/v1/site/getAnnouncements": {
       "get": {
         "tags": [
           "SiteService"
@@ -6984,7 +6984,7 @@
         }
       }
     },
-    "/api/site/getRss": {
+    "/api/v1/site/getRss": {
       "get": {
         "tags": [
           "SiteService"
@@ -6997,7 +6997,7 @@
         }
       }
     },
-    "/api/site/getSitemap": {
+    "/api/v1/site/getSitemap": {
       "get": {
         "tags": [
           "SiteService"
@@ -7010,7 +7010,7 @@
         }
       }
     },
-    "/api/sqlTemplate/getSQL": {
+    "/api/v1/sqlTemplate/getSQL": {
       "get": {
         "tags": [
           "SQLTemplate"
@@ -7058,7 +7058,7 @@
         }
       }
     },
-    "/api/string/addZeroWightString": {
+    "/api/v1/string/addZeroWightString": {
       "post": {
         "tags": [
           "String"
@@ -7098,7 +7098,7 @@
         }
       }
     },
-    "/api/timedTask/openDeleteUselessFileTask": {
+    "/api/v1/timedTask/openDeleteUselessFileTask": {
       "post": {
         "tags": [
           "TimedTask"
@@ -7111,7 +7111,7 @@
         }
       }
     },
-    "/api/timedTask/closeDeleteUselessFileTask": {
+    "/api/v1/timedTask/closeDeleteUselessFileTask": {
       "post": {
         "tags": [
           "TimedTask"
@@ -7124,7 +7124,7 @@
         }
       }
     },
-    "/api/userRelationship/follow": {
+    "/api/v1/userRelationship/follow": {
       "post": {
         "tags": [
           "UserRelationshipService"
@@ -7148,7 +7148,7 @@
         }
       }
     },
-    "/api/userRelationship/removeFollow": {
+    "/api/v1/userRelationship/removeFollow": {
       "delete": {
         "tags": [
           "UserRelationshipService"
@@ -7172,7 +7172,7 @@
         }
       }
     },
-    "/api/userRelationship/getFollowingList": {
+    "/api/v1/userRelationship/getFollowingList": {
       "get": {
         "tags": [
           "UserRelationshipService"
@@ -7207,7 +7207,7 @@
         }
       }
     },
-    "/api/userRelationship/getFollowerList": {
+    "/api/v1/userRelationship/getFollowerList": {
       "get": {
         "tags": [
           "UserRelationshipService"
@@ -7242,7 +7242,7 @@
         }
       }
     },
-    "/api/userRelationship/getFollowStatus": {
+    "/api/v1/userRelationship/getFollowStatus": {
       "get": {
         "tags": [
           "UserRelationshipService"
@@ -7266,7 +7266,7 @@
         }
       }
     },
-    "/api/user/getUserList": {
+    "/api/v1/user/getUserList": {
       "get": {
         "tags": [
           "UserService"
@@ -7309,7 +7309,7 @@
         }
       }
     },
-    "/api/user/getUserDetail": {
+    "/api/v1/user/getUserDetail": {
       "get": {
         "tags": [
           "UserService"
@@ -7333,7 +7333,7 @@
         }
       }
     },
-    "/api/user/resetPassword": {
+    "/api/v1/user/resetPassword": {
       "post": {
         "tags": [
           "UserService"
@@ -7377,7 +7377,7 @@
         }
       }
     },
-    "/api/user/updateUserVerified": {
+    "/api/v1/user/updateUserVerified": {
       "put": {
         "tags": [
           "UserService"
@@ -7409,7 +7409,7 @@
         }
       }
     },
-    "/api/user/getUserRoles": {
+    "/api/v1/user/getUserRoles": {
       "get": {
         "tags": [
           "UserService"
@@ -7433,7 +7433,7 @@
         }
       }
     },
-    "/api/user/updateUserRoles": {
+    "/api/v1/user/updateUserRoles": {
       "put": {
         "tags": [
           "UserService"
@@ -7466,7 +7466,7 @@
         }
       }
     },
-    "/api/user/add": {
+    "/api/v1/user/add": {
       "post": {
         "tags": [
           "UserService"
@@ -7499,7 +7499,7 @@
         }
       }
     },
-    "/api/user/addRange": {
+    "/api/v1/user/addRange": {
       "post": {
         "tags": [
           "UserService"
@@ -7541,7 +7541,7 @@
         }
       }
     },
-    "/api/user/remove": {
+    "/api/v1/user/remove": {
       "delete": {
         "tags": [
           "UserService"
@@ -7565,7 +7565,7 @@
         }
       }
     },
-    "/api/user/removeRange": {
+    "/api/v1/user/removeRange": {
       "delete": {
         "tags": [
           "UserService"
@@ -7610,7 +7610,7 @@
         }
       }
     },
-    "/api/user/removeReal": {
+    "/api/v1/user/removeReal": {
       "delete": {
         "tags": [
           "UserService"
@@ -7634,7 +7634,7 @@
         }
       }
     },
-    "/api/user/removeRangeReal": {
+    "/api/v1/user/removeRangeReal": {
       "delete": {
         "tags": [
           "UserService"
@@ -7679,7 +7679,7 @@
         }
       }
     },
-    "/api/user/edit": {
+    "/api/v1/user/edit": {
       "put": {
         "tags": [
           "UserService"
@@ -7712,7 +7712,7 @@
         }
       }
     },
-    "/api/user/editRange": {
+    "/api/v1/user/editRange": {
       "put": {
         "tags": [
           "UserService"
@@ -7754,7 +7754,7 @@
         }
       }
     },
-    "/api/user/queryAll": {
+    "/api/v1/user/queryAll": {
       "get": {
         "tags": [
           "UserService"
@@ -7767,7 +7767,7 @@
         }
       }
     },
-    "/api/user/query": {
+    "/api/v1/user/query": {
       "get": {
         "tags": [
           "UserService"
@@ -7790,7 +7790,7 @@
         }
       }
     },
-    "/api/user/getFieldAndDescribe": {
+    "/api/v1/user/getFieldAndDescribe": {
       "get": {
         "tags": [
           "UserService"
@@ -7803,7 +7803,7 @@
         }
       }
     },
-    "/api/user/getExcel": {
+    "/api/v1/user/getExcel": {
       "get": {
         "tags": [
           "UserService"
@@ -7840,7 +7840,7 @@
         }
       }
     },
-    "/api/user/importExcel": {
+    "/api/v1/user/importExcel": {
       "post": {
         "tags": [
           "UserService"
@@ -7883,7 +7883,7 @@
         }
       }
     },
-    "/api/user/getImportExcelTemplate": {
+    "/api/v1/user/getImportExcelTemplate": {
       "get": {
         "tags": [
           "UserService"
@@ -7896,7 +7896,7 @@
         }
       }
     },
-    "/api/user/batchDelete": {
+    "/api/v1/user/batchDelete": {
       "post": {
         "tags": [
           "UserService"
@@ -7918,7 +7918,7 @@
         }
       }
     },
-    "/api/video/getVideoUrl": {
+    "/api/v1/video/getVideoUrl": {
       "get": {
         "tags": [
           "VideoService"
@@ -7931,7 +7931,7 @@
         }
       }
     },
-    "/api/video/getVideoDownload": {
+    "/api/v1/video/getVideoDownload": {
       "get": {
         "tags": [
           "VideoService"
@@ -7955,7 +7955,7 @@
         }
       }
     },
-    "/api/video/removeVideo": {
+    "/api/v1/video/removeVideo": {
       "delete": {
         "tags": [
           "VideoService"
@@ -7979,7 +7979,7 @@
         }
       }
     },
-    "/api/video/addVideo": {
+    "/api/v1/video/addVideo": {
       "post": {
         "tags": [
           "VideoService"
@@ -8013,7 +8013,7 @@
         }
       }
     },
-    "/api/video/addVideoList": {
+    "/api/v1/video/addVideoList": {
       "post": {
         "tags": [
           "VideoService"
@@ -8050,7 +8050,7 @@
         }
       }
     },
-    "/api/video/addVideoBase64": {
+    "/api/v1/video/addVideoBase64": {
       "post": {
         "tags": [
           "VideoService"
@@ -8081,7 +8081,7 @@
         }
       }
     },
-    "/api/weChat/weChatLogin": {
+    "/api/v1/weChat/weChatLogin": {
       "post": {
         "tags": [
           "WeChatService"
@@ -8103,7 +8103,7 @@
         }
       }
     },
-    "/api/weChat/send": {
+    "/api/v1/weChat/send": {
       "post": {
         "tags": [
           "WeChatService"
@@ -8119,22 +8119,22 @@
     "/files/{fileId}": {
       "get": {}
     },
-    "/api/account/sendPasswordResetCode": {
+    "/api/v1/account/sendPasswordResetCode": {
       "post": {}
     },
-    "/api/account/resetPassword": {
+    "/api/v1/account/resetPassword": {
       "post": {}
     },
-    "/api/demo/items": {
+    "/api/v1/demo/items": {
       "get": {},
       "post": {}
     },
-    "/api/demo/items/{id}": {
+    "/api/v1/demo/items/{id}": {
       "get": {},
       "put": {},
       "delete": {}
     },
-    "/api/demo/items/upload": {
+    "/api/v1/demo/items/upload": {
       "post": {}
     },
     "/health/live": {

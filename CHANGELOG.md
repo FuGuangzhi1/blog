@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- API 启用 `/api/v1` 版本前缀，旧 `/api` 路径内部重写兼容。
+- Angular 后台 13 个页面内联 `HttpClient` 全部抽到 content/identity/workspace/chat/video 服务层。
+
 ### Security
 
 - 删除硬编码钉钉凭据的废弃集成与 `getHandsomeBoy` 彩蛋端点。

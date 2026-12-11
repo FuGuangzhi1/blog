@@ -1,10 +1,8 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { ResponseResult } from 'src/shared/utils/entities';
-import { isError } from 'src/shared/utils/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
+import { ChatApiService } from 'src/shared/services/chat-api.service';
 import { SignalrService } from 'src/shared/services/signalr.service';
 import { SignalROptions } from 'src/shared/utils/entities';
 import { environment } from 'src/environments/environment';
@@ -72,7 +70,7 @@ interface ChatMessage {
 export class ChatRoomComponent implements OnInit, OnDestroy {
   @ViewChild('messageList') private messageList?: ElementRef<HTMLElement>;
 
-  private readonly http = inject(HttpClient);
+  private readonly chatApi = inject(ChatApiService);
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
   private readonly signalr = inject(SignalrService);
@@ -106,8 +104,8 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
 
   public loadRooms(): void {
     this.loading = true;
-    this.http
-      .get<ResponseResult<ChatRoom[]>>('chat/getRooms', { ...isError })
+    this.chatApi
+      .getRooms<ChatRoom>()
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
         next: ({ data }) => {
@@ -146,11 +144,8 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
     const roomId = this.selectedRoomId;
     const seq = ++this.messagesSeq;
     this.loading = true;
-    this.http
-      .get<ResponseResult<ChatMessage[]>>('chat/getRoomMessages', {
-        params: { roomID: this.selectedRoomId, page: 1, size: 100 },
-        ...isError,
-      })
+    this.chatApi
+      .getRoomMessages<ChatMessage>(this.selectedRoomId, 1, 100)
       .pipe(
         finalize(() => {
           // 旧请求结束时不能关闭新请求的 loading
@@ -184,12 +179,8 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
     }
 
     this.sending = true;
-    this.http
-      .post<ResponseResult<ChatMessage>>(
-        'chat/sendRoomMessage',
-        { roomID: this.selectedRoomId, content: text, contentType: 1 },
-        { ...isError }
-      )
+    this.chatApi
+      .sendRoomMessage<ChatMessage>(this.selectedRoomId, text)
       .pipe(finalize(() => (this.sending = false)))
       .subscribe({
         next: ({ data }) => {

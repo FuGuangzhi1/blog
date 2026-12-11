@@ -65,6 +65,8 @@ internal static partial class Extensions
     {
         _ = services.AddMvc(options =>
         {
+            // 新增人：fgz 新增时间：2026-12-11 09:36 新增内容：控制器路由统一加 api/v1 前缀。
+            options.Conventions.Add(new ApiVersionPrefixConvention());
             _ = options.Filters.Add(typeof(BlacklistAttribute));
             _ = options.Filters.Add(typeof(ValidateModelAttribute));
             // 新增人：fgz 新增时间：2026-12-08 09:10 新增内容：统一按 language 头翻译 AJAXResult.Message。

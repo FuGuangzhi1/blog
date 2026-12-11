@@ -1,11 +1,9 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzFormatEmitEvent, NzTreeComponent, NzTreeNodeOptions } from 'ng-zorro-antd/tree';
-import { ResponseResult } from 'src/shared/utils/entities';
-import { isError } from 'src/shared/utils/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
+import { IdentityAdminService } from 'src/shared/services/identity-admin.service';
 import { NzTabsComponent, NzTabComponent } from 'ng-zorro-antd/tabs';
 import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
 import { NzButtonComponent } from 'ng-zorro-antd/button';
@@ -82,7 +80,7 @@ interface RoleRow {
 export class PermissionsComponent implements OnInit {
   @ViewChild('roleTree') private roleTree?: NzTreeComponent;
 
-  private readonly http = inject(HttpClient);
+  private readonly identityAdmin = inject(IdentityAdminService);
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
 
@@ -112,8 +110,8 @@ export class PermissionsComponent implements OnInit {
 
   public loadResources(): void {
     this.loading = true;
-    this.http
-      .get<ResponseResult<ResourceRow[]>>('resource/getAllResources', { ...isError })
+    this.identityAdmin
+      .getResources<ResourceRow>()
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
         next: ({ data }) => {
@@ -130,8 +128,8 @@ export class PermissionsComponent implements OnInit {
   }
 
   public loadRoles(): void {
-    this.http
-      .get<ResponseResult<RoleRow[]>>('role/queryAll', { ...isError })
+    this.identityAdmin
+      .queryRoles<RoleRow>()
       .subscribe({
         next: ({ data }) => {
           this.roles = data ?? [];
@@ -149,11 +147,8 @@ export class PermissionsComponent implements OnInit {
       return;
     }
     this.loading = true;
-    this.http
-      .get<ResponseResult<string[]>>('roleResource/getRoleResourceIds', {
-        params: { roleID: this.selectedRoleId },
-        ...isError,
-      })
+    this.identityAdmin
+      .getRoleResourceIds(this.selectedRoleId)
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
         next: ({ data }) => {
@@ -222,8 +217,8 @@ export class PermissionsComponent implements OnInit {
       level: this.form.level,
     };
     const request$ = this.editingId
-      ? this.http.put<ResponseResult<boolean>>('resource/edit', { id: this.editingId, ...body }, { ...isError })
-      : this.http.post<ResponseResult<boolean>>('resource/add', body, { ...isError });
+      ? this.identityAdmin.editResource({ id: this.editingId, ...body })
+      : this.identityAdmin.addResource(body);
 
     request$.pipe(finalize(() => (this.saving = false))).subscribe({
       next: () => {
@@ -240,11 +235,8 @@ export class PermissionsComponent implements OnInit {
       return;
     }
 
-    this.http
-      .delete<ResponseResult<boolean>>('resource/remove', {
-        params: { id: row.id },
-        ...isError,
-      })
+    this.identityAdmin
+      .removeResource(row.id)
       .subscribe({
         next: () => {
           this.message.success(this.i18n.t('common.deleteSuccess'));
@@ -263,12 +255,8 @@ export class PermissionsComponent implements OnInit {
     const resourceIDs = this.withAncestors(checkedKeys);
 
     this.saving = true;
-    this.http
-      .post<ResponseResult<boolean>>(
-        'roleResource/saveRoleResources',
-        { roleID: this.selectedRoleId, resourceIDs },
-        { ...isError }
-      )
+    this.identityAdmin
+      .saveRoleResources(this.selectedRoleId, resourceIDs)
       .pipe(finalize(() => (this.saving = false)))
       .subscribe({
         next: () => this.message.success(this.i18n.t('common.saveSuccess')),

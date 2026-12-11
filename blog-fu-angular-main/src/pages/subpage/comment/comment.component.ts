@@ -1,10 +1,8 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { ResponseResult } from 'src/shared/utils/entities';
-import { isError } from 'src/shared/utils/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
+import { ContentAdminService } from 'src/shared/services/content-admin.service';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
 import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
 import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
@@ -58,7 +56,7 @@ interface CommentRow {
     ],
 })
 export class CommentComponent implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly contentAdmin = inject(ContentAdminService);
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
   protected readonly globalConfig = inject(GlobalConfigService);
@@ -73,11 +71,8 @@ export class CommentComponent implements OnInit {
 
   public load(): void {
     this.loading = true;
-    this.http
-      .get<ResponseResult<{ total: number; items: CommentRow[] }>>(
-        'comment/getCommentList',
-        { params: { page: 1, size: 100 }, ...isError }
-      )
+    this.contentAdmin
+      .getCommentList<CommentRow>({ page: 1, size: 100 })
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
         next: ({ data }) => (this.comments = data?.items ?? []),
@@ -100,10 +95,8 @@ export class CommentComponent implements OnInit {
   }
 
   public remove(id: string): void {
-    this.http
-      .delete<ResponseResult<boolean>>(`comment/removeComment?id=${id}`, {
-        ...isError,
-      })
+    this.contentAdmin
+      .removeComment(id)
       .subscribe({
         next: () => {
           this.message.success(this.i18n.t('common.deleteSuccess'));
