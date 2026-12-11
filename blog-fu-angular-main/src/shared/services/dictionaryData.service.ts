@@ -1,14 +1,14 @@
-﻿import { Injectable, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { copyText, formatData, verifyTheDisplay } from 'src/shared/uilts';
+import { copyText, formatData, verifyTheDisplay } from 'src/shared/utils';
 import {
   GUID_EMPTY,
   ResponseResult,
   SelectData,
   STRING_EMPTY,
-} from 'src/shared/uilts/entities';
+} from 'src/shared/utils/entities';
 import {
   NzFormatEmitEvent,
   NzTreeNode,
@@ -17,8 +17,8 @@ import {
 import {
   isLoadingAndError,
   isLoadingAndMessageAndError,
-} from 'src/shared/uilts/httpContextToken';
-import { MyValidators } from 'src/shared/uilts/myValidators';
+} from 'src/shared/utils/httpContextToken';
+import { MyValidators } from 'src/shared/utils/myValidators';
 import { I18nService } from 'src/shared/i18n/i18n.service';
 import { Observable, map } from 'rxjs';
 @Injectable({

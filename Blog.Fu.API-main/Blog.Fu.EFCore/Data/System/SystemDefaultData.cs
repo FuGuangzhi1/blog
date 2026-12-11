@@ -1,7 +1,7 @@
-﻿using Blog.Fu.Common.Extensions;
+using Blog.Fu.Common.Extensions;
 using Blog.Fu.Common.Helper.GuidTool;
 using Blog.Fu.Common.Helper.Linq;
-using Blog.Fu.EFCore.Data.DefautDataConfig;
+using Blog.Fu.EFCore.Data.DefaultDataConfig;
 using Blog.Fu.Entities.DomainModels;
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DomainModels.Ip;
@@ -41,7 +41,7 @@ internal static class SystemDefaultData
             IsVerified = true
         };
         guestUser.InitSeed();
-        PassWord passWord = new()
+        Password passWord = new()
         {
             ID = SeedDataHelper.Id(101),
             // 修改人：fgz
@@ -490,7 +490,7 @@ internal static class SystemDefaultData
         _ = builder.Entity<User>().HasData(user);
         _ = builder.Entity<User>().HasData(guestUser);
         _ = builder.Entity<ManagementIP>().HasData(iPManagementList);
-        _ = builder.Entity<PassWord>().HasData(passWord);
+        _ = builder.Entity<Password>().HasData(passWord);
         _ = builder.Entity<Resource>().HasData(resourceList);
         _ = builder.Entity<UserRole>().HasData(userRoleList);
         _ = builder.Entity<Role>().HasData(roleList);

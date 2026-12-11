@@ -7,7 +7,7 @@ using Blog.Fu.Entities.DtoModels.Account;
 using System.ComponentModel.DataAnnotations;
 using static Blog.Fu.API.Interfaces.ILogInterface;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 
 public sealed partial class AccountService
 {
@@ -20,15 +20,20 @@ public sealed partial class AccountService
     /// <returns></returns>
     public async Task<IActionResult> RegisterAsync(RegisterDto registerDto)
     {
-        if (!registerDto.VerificationCode.Equals(memoryCache.Get<string>(registerDto.Email), StringComparison.InvariantCultureIgnoreCase))
+        // 修改人：fgz
+        // 修改时间：2026-12-10 16:55
+        // 修改内容：验证码比较改为静态 string.Equals 并先判空，避免 VerificationCode 为 null 时 500。
+        string? cachedRegisterCode = string.IsNullOrWhiteSpace(registerDto.Email)
+            ? null
+            : memoryCache.Get<string>(registerDto.Email);
+        if (string.IsNullOrWhiteSpace(registerDto.VerificationCode)
+            || string.IsNullOrWhiteSpace(cachedRegisterCode)
+            || !string.Equals(registerDto.VerificationCode, cachedRegisterCode, StringComparison.OrdinalIgnoreCase))
         {
             return Warning(message: "邮箱验证码错误");
         }
 
-        else
-        {
-            memoryCache.Remove(registerDto.Email);
-        }
+        memoryCache.Remove(registerDto.Email);
 
         await using Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction transaction = await dBContext.Database.BeginTransactionAsync();
         try
@@ -45,7 +50,7 @@ public sealed partial class AccountService
             };
             _ = await dBContext.AddAsync(user);
             _ = await dBContext.SaveChangesAsync();
-            PassWord passWord = new()
+            Password passWord = new()
             {
                 UserID = user.ID,
                 // 修改人：fgz
@@ -64,7 +69,7 @@ public sealed partial class AccountService
             _ = await dBContext.AddAsync(userRole);
             _ = await dBContext.SaveChangesAsync();
             await transaction.CommitAsync();
-            return Succee(message: $"宝贝你生成的账号成功", data: new { user.Account });
+            return Success(message: $"宝贝你生成的账号成功", data: new { user.Account });
         }
         catch (Exception ex)
         {
@@ -91,21 +96,31 @@ public sealed partial class AccountService
     public async Task<IActionResult> LoginNeedVerificationCodeAsync
         (LoginDto loginDto)
     {
-        if (!loginDto.VerificationCode.Equals(memoryCache.Get<string>(loginDto.VerificationCodeKey), StringComparison.InvariantCultureIgnoreCase))
+        // 修改人：fgz
+        // 修改时间：2026-12-10 16:55
+        // 修改内容：验证码比较改为静态 string.Equals 并先判空，避免 key/验证码缺失时抛异常。
+        string? cachedLoginCode = string.IsNullOrWhiteSpace(loginDto.VerificationCodeKey)
+            ? null
+            : memoryCache.Get<string>(loginDto.VerificationCodeKey);
+        if (string.IsNullOrWhiteSpace(loginDto.VerificationCode)
+            || string.IsNullOrWhiteSpace(cachedLoginCode)
+            || !string.Equals(loginDto.VerificationCode, cachedLoginCode, StringComparison.OrdinalIgnoreCase))
         {
             return Warning(message: "验证码错误,或者已过期");
         }
-        else
-        {
-            memoryCache.Remove(loginDto.VerificationCodeKey);
-        }
+
+        memoryCache.Remove(loginDto.VerificationCodeKey);
 
         // 修改人：fgz
         // 修改时间：2026-12-03 17:44
         // 修改内容：1) 位或 | 改为逻辑或 ||；2) 不再在 SQL 里直接比较 MD5，改为取出密码哈希后用 PBKDF2 校验；
         //           3) 历史 MD5 校验通过后自动升级为 PBKDF2，避免老账号无法登录。
+        // 修改人：fgz
+        // 修改时间：2026-12-10 18:50
+        // 修改内容：全局查询默认 NoTracking，登录失败计数与密码哈希升级不会落库；这里显式 AsTracking。
         var account = await dBContext.Users
-           .Join(dBContext.PassWords,
+           .AsTracking()
+           .Join(dBContext.Passwords.AsTracking(),
            a => a.ID,
            b => b.UserID,
            (a, b) => new { a, b })
@@ -113,18 +128,44 @@ public sealed partial class AccountService
            .Select(c => new { c.a, c.b })
            .FirstOrDefaultAsync();
 
-        if (account is null || !PasswordHasher.Verify(loginDto.Password, account.b.NewPassWord, out bool needsUpgrade))
+        if (account is null)
         {
+            return Warning(message: "账号密码错误,登录失败");
+        }
+
+        User userInfo = account.a;
+
+        // 新增人：fgz
+        // 新增时间：2026-12-10 16:55
+        // 新增内容：连续 5 次密码错误锁定 15 分钟；成功登录清零并记录最后登录时间。
+        if (userInfo.LockoutEnd is DateTime lockoutEnd && lockoutEnd > DateTime.Now)
+        {
+            return Error(message: "账号已锁定，请稍后再试", state: 423);
+        }
+
+        if (!PasswordHasher.Verify(loginDto.Password, account.b.NewPassWord, out bool needsUpgrade))
+        {
+            userInfo.FailedLoginCount += 1;
+            if (userInfo.FailedLoginCount >= 5)
+            {
+                userInfo.LockoutEnd = DateTime.Now.AddMinutes(15);
+                userInfo.FailedLoginCount = 0;
+            }
+
+            _ = await dBContext.SaveChangesAsync();
             return Warning(message: "账号密码错误,登录失败");
         }
 
         if (needsUpgrade)
         {
             account.b.NewPassWord = PasswordHasher.Hash(loginDto.Password);
-            _ = await dBContext.SaveChangesAsync();
         }
 
-        User userInfo = account.a;
+        userInfo.FailedLoginCount = 0;
+        userInfo.LockoutEnd = null;
+        userInfo.LastLoginDate = DateTime.Now;
+        _ = await dBContext.SaveChangesAsync();
+
         string accessToken = await jwtTokenIssuer.IssueAsync(userInfo, jWTTokenOptions.Expire);
 
         // 修改人：fgz 修改时间：2026-12-04 19:30
@@ -134,7 +175,7 @@ public sealed partial class AccountService
             HttpContext.Connection.RemoteIpAddress?.ToString());
         this.SetRefreshCookie(refreshToken, refreshExpiresAt);
 
-        return Succee(
+        return Success(
               message: "登录成功",
           data: new TokenResult
           {
@@ -179,7 +220,7 @@ public sealed partial class AccountService
 
         this.SetRefreshCookie(result.RefreshToken, result.ExpiresAt);
         string accessToken = await jwtTokenIssuer.IssueAsync(user, jWTTokenOptions.Expire);
-        return Succee(data: new
+        return Success(data: new
         {
             accessToken,
             expiresIn = jWTTokenOptions.Expire
@@ -201,7 +242,7 @@ public sealed partial class AccountService
         }
 
         this.DeleteRefreshCookie();
-        return Succee(message: "已退出登录");
+        return Success(message: "已退出登录");
     }
 
     /// <summary>

@@ -1,14 +1,11 @@
-﻿import { getAuthToken } from 'src/shared/uilts/auth';
-import { HttpClient } from '@angular/common/http';
+import { getAuthToken } from 'src/shared/utils/auth';
 import { Component, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzUploadChangeParam, NzUploadComponent } from 'ng-zorro-antd/upload';
-import { ResponseResult } from 'src/shared/uilts/entities';
-import { isError } from 'src/shared/uilts/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
 import { VideoRow, VideoService } from 'src/shared/services/video.service';
-import { saveBlob } from 'src/shared/uilts/url';
+import { saveBlob } from 'src/shared/utils/url';
 import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
 import { NzIconDirective } from 'ng-zorro-antd/icon';
 import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
@@ -50,7 +47,6 @@ import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
     ],
 })
 export class VideoComponent implements OnInit {
-  private readonly http = inject(HttpClient);
   private readonly msg = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
   protected readonly videoService = inject(VideoService);
@@ -106,12 +102,8 @@ export class VideoComponent implements OnInit {
     }
 
     this.downloadingId = item.id;
-    this.http
-      .get('Video/getVideoDownload', {
-        params: { id: item.id },
-        responseType: 'blob',
-        ...isError,
-      })
+    this.videoService
+      .download(item.id)
       .pipe(finalize(() => (this.downloadingId = '')))
       .subscribe({
         next: (blob) => {
@@ -124,11 +116,8 @@ export class VideoComponent implements OnInit {
   public remove(item: VideoRow, event?: Event): void {
     event?.stopPropagation();
     this.deletingId = item.id;
-    this.http
-      .delete<ResponseResult<boolean>>('Video/removeVideo', {
-        params: { id: item.id },
-        ...isError,
-      })
+    this.videoService
+      .remove(item.id)
       .pipe(finalize(() => (this.deletingId = '')))
       .subscribe({
         next: () => {

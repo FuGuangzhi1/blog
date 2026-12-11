@@ -11,8 +11,8 @@ import {
   tap,
   throwError,
 } from 'rxjs';
-import { ResponseResult } from '../uilts/entities';
-import { setAuthToken } from '../uilts/auth';
+import { ResponseResult } from '../utils/entities';
+import { setAuthToken } from '../utils/auth';
 import { environment } from '../../environments/environment';
 
 // 新增人：fgz

@@ -1,7 +1,7 @@
 using Blog.Fu.API.Utilities.ExceptionClass;
 using Blog.Fu.Common.Helper.VerificationCode;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 
 public sealed partial class AccountService
 {

@@ -49,7 +49,7 @@ if errorlevel 1 goto :fail
 echo.
 echo [2/3] 安装 Angular 后台依赖（首次约 2-3 分钟）...
 pushd "blog-fu-angular-main"
-call npm install --no-audit --no-fund
+call npm ci --no-audit --no-fund
 if errorlevel 1 (
   popd
   goto :fail
@@ -59,7 +59,7 @@ popd
 echo.
 echo [3/3] 安装 React 前台依赖（首次约 2-3 分钟）...
 pushd "blog-fu-react-master"
-call npm install --no-audit --no-fund --legacy-peer-deps
+call npm ci --no-audit --no-fund --legacy-peer-deps
 if errorlevel 1 (
   popd
   goto :fail

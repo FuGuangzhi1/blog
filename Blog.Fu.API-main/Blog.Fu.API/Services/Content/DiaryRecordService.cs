@@ -1,7 +1,7 @@
 using Blog.Fu.Entities.DomainModels.Log;
 
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 // 修改人：fgz
 // 修改时间：2026-12-08 11:15

@@ -4,6 +4,40 @@
 
 ## [Unreleased]
 
+### Added
+
+- API 启用 `/api/v1` 版本前缀，旧 `/api` 路径内部重写兼容。
+- Angular 后台 13 个页面内联 `HttpClient` 全部抽到 content/identity/workspace/chat/video 服务层。
+
+### Security
+
+- 删除硬编码钉钉凭据的废弃集成与 `getHandsomeBoy` 彩蛋端点。
+- 刷新令牌轮换改为事务 + 条件更新，检测重放并撤销用户全部存活令牌。
+- 登录增加连续失败计数与 15 分钟锁定；非开发/测试环境刷新 Cookie 强制 Secure。
+- ZIP 密码条件修正、真实 ZIP 解压、解压体积/条目/路径限制；二维码尺寸与内容长度限制。
+- 通用 CRUD 控制器要求管理员并保护审计字段；危险运维端点仅管理员/开发测试可用。
+- AI Key 加密密钥缺失时 fail closed；AI 请求体流式限制；请求时复核出站地址。
+
+### Changed
+
+- 后端命名空间/目录对齐：`Services.API` → `Services`、`Services/Tool` → `Services/Infrastructure`、`Defaut` → `Default`、`PassWord` → `Password`（表名保持 `PassWord`）。
+- 删除未使用的 Redis、RabbitMQ、PDFium、Dapper、DbBulk 等代码与包。
+- React 统一 XHR 上传并移除 `@ngify/http`/`rxjs`；i18n 词典拆分为按语言文件。
+- Angular 拆分 i18n 词典、重命名 `uilts`/`commpots`、补核心服务与页面测试。
+- 构建告警清零，`TreatWarningsAsErrors` 覆盖全部 C# 项目。
+
+### Fixed
+
+- 登录 IP2Region 在 IPv6/IPv4-mapped 地址上抛异常导致 500。
+- 登录查询 NoTracking 导致失败计数/密码升级不落库。
+- 文件不存在时下载接口抛异常；ZIP 解压失败返回 500。
+- Release 工作流 Angular 产物路径、测试环境 React Vite 变量、Docker 网关 `X-Forwarded-Proto` 被覆盖。
+
+### Tests / CI
+
+- 后端覆盖率门槛提升到 line 60%、branch 40%；Angular/React 覆盖率统计包含全部源码并设置门槛。
+- CI 增加 concurrency、最小权限、Docker 运行时冒烟、Lighthouse 分类 error 断言、前端启动失败日志。
+
 ## [2026-12-08]
 
 ### Added

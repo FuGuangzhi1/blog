@@ -4,7 +4,7 @@
 
 export const environment = {
   production: false,
-  baseURL: 'http://localhost:1000/api/',
+  baseURL: 'http://localhost:1000/api/v1/',
   imgUrl: 'http://localhost:1000',
 };
 

@@ -1,8 +1,8 @@
-﻿import { HttpClient } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map } from 'rxjs';
-import { ResponseResult, SelectData } from '../uilts/entities';
-import { formatData } from '../uilts';
+import { ResponseResult, SelectData } from '../utils/entities';
+import { formatData } from '../utils';
 
 @Injectable({
   providedIn: 'root',

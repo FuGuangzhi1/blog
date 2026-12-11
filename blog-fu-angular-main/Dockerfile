@@ -16,10 +16,12 @@ COPY blog-fu-angular-main/ ./
 ARG BASE_HREF=/admin/
 RUN npm run build -- --configuration production --base-href "${BASE_HREF}"
 
-FROM nginx:1.27-alpine AS runtime
+# 修改人：fgz 修改时间：2026-12-10 21:50 修改内容：前端容器改用非 root nginx 镜像，监听 8080。
+FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
 
 COPY deploy/nginx/spa.conf /etc/nginx/conf.d/default.conf
 COPY deploy/nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /src/dist/blog-fu-angular/browser /usr/share/nginx/html
 
-EXPOSE 80
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1

@@ -1,8 +1,8 @@
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Blog;
-using Blog.Fu.EFCore.Data.DefautDataConfig;
+using Blog.Fu.EFCore.Data.DefaultDataConfig;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 
 public sealed partial class DiaryService
 {
@@ -28,9 +28,9 @@ public sealed partial class DiaryService
         };
         diary.InitDomainEntity();
 
-        _ = await dBContext.Diarys.AddAsync(diary);
+        _ = await dBContext.Diaries.AddAsync(diary);
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "添加成功", data: new { id = diary.ID });
+        return Success(message: "添加成功", data: new { id = diary.ID });
     }
 
 
@@ -45,7 +45,7 @@ public sealed partial class DiaryService
             return Error(message: "日记 ID 不能为空", state: 400);
         }
 
-        Diary? diary = await dBContext.Diarys
+        Diary? diary = await dBContext.Diaries
             .AsTracking()
             .FirstOrDefaultAsync(x => x.ID == dto.ID && !x.IsDeleted);
         if (diary is null)
@@ -59,7 +59,7 @@ public sealed partial class DiaryService
         diary.Content = dto.Content;
         diary.UpdateTime = DateTime.Now;
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "修改成功", data: new { id = diary.ID });
+        return Success(message: "修改成功", data: new { id = diary.ID });
     }
 
 
@@ -69,7 +69,7 @@ public sealed partial class DiaryService
     [Role("主角")]
     public async Task<IActionResult> RemoveDiaryAsync(Guid id)
     {
-        Diary? diary = await dBContext.Diarys
+        Diary? diary = await dBContext.Diaries
             .AsTracking()
             .FirstOrDefaultAsync(x => x.ID == id && !x.IsDeleted);
         if (diary is null)
@@ -80,7 +80,7 @@ public sealed partial class DiaryService
         diary.IsDeleted = true;
         diary.UpdateTime = DateTime.Now;
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "删除成功", data: new { id = id });
+        return Success(message: "删除成功", data: new { id = id });
     }
 
 
@@ -92,7 +92,7 @@ public sealed partial class DiaryService
     [Role("主角")]
     public async Task<IActionResult> RestoreDiaryAsync(Guid id)
     {
-        Diary? diary = await dBContext.Diarys
+        Diary? diary = await dBContext.Diaries
             .IgnoreQueryFilters()
             .AsTracking()
             .FirstOrDefaultAsync(x => x.ID == id && x.IsDeleted);
@@ -104,7 +104,7 @@ public sealed partial class DiaryService
         diary.IsDeleted = false;
         diary.UpdateTime = DateTime.Now;
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "恢复成功", data: new { id });
+        return Success(message: "恢复成功", data: new { id });
     }
 
 }

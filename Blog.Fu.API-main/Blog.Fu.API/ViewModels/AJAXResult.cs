@@ -1,4 +1,4 @@
-﻿using Blog.Fu.Common.Extensions;
+using Blog.Fu.Common.Extensions;
 
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,7 +14,7 @@ public class AJAXResult
     public dynamic? Data { get; set; }
     public long Total { get; set; }
 
-    public static IActionResult Succee
+    public static IActionResult Success
       (dynamic? data = null,
         int state = 200,
         string message = "操作成功",

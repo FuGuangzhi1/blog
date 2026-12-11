@@ -1,7 +1,7 @@
 using System.Text.Json;
 
 using Blog.Fu.API.Services.AI;
-using Blog.Fu.API.Services.API;
+using Blog.Fu.API.Services;
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Account;
 using Blog.Fu.Entities.DtoModels.Admin;
@@ -179,7 +179,7 @@ public sealed class AdminServicesTests
     [TestMethod]
     public void AjaxResult_HelpersReturnExpectedStatus()
     {
-        Assert.AreEqual(200, ActionResultReader.StatusCode(Succee(data: new { id = 1 })));
+        Assert.AreEqual(200, ActionResultReader.StatusCode(Success(data: new { id = 1 })));
         Assert.AreEqual(400, ActionResultReader.StatusCode(Warning(message: "warn")));
         Assert.AreEqual(401, ActionResultReader.StatusCode(NoIdentity()));
         Assert.AreEqual(403, ActionResultReader.StatusCode(NoRole()));

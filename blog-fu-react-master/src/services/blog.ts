@@ -125,9 +125,3 @@ export function addComment(articleId: string, content: string): Promise<unknown>
     body: JSON.stringify({ articleID: articleId, commentContent: content }),
   });
 }
-
-export function removeComment(id: string): Promise<unknown> {
-  return apiRequest(`comment/removeComment${buildQuery({ id })}`, {
-    method: "DELETE",
-  });
-}

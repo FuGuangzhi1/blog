@@ -3,7 +3,7 @@ using Blog.Fu.EFCore.Repository;
 
 using System.Text.Json;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 
 /// <summary>
@@ -37,7 +37,14 @@ public sealed class WeChatService(BlogDBContext dBContext,
             return Warning(message: "缺少微信登录 code", state: 400);
         }
 
-        IConfigurationSection miniProgramConfig = configuration.GetSection("HondsomeMiniProgram");
+        // 修改人：fgz
+        // 修改时间：2026-12-10 17:25
+        // 修改内容：修正历史拼写 HondsomeMiniProgram，优先读取 HandsomeMiniProgram，并兼容旧键。
+        IConfigurationSection miniProgramConfig = configuration.GetSection("HandsomeMiniProgram");
+        if (!miniProgramConfig.Exists())
+        {
+            miniProgramConfig = configuration.GetSection("HondsomeMiniProgram");
+        }
         string appId = miniProgramConfig.GetSection("appid").Value ?? string.Empty;
         string secret = miniProgramConfig.GetSection("secret").Value ?? string.Empty;
         if (string.IsNullOrWhiteSpace(appId) || string.IsNullOrWhiteSpace(secret))
@@ -77,7 +84,7 @@ public sealed class WeChatService(BlogDBContext dBContext,
                 return Warning(message: string.IsNullOrWhiteSpace(errorMessage) ? "微信登录失败" : errorMessage, state: 400);
             }
 
-            return Succee(data: new { openId, unionId });
+            return Success(data: new { openId, unionId });
         }
         catch (JsonException)
         {

@@ -3,7 +3,7 @@ using Blog.Fu.API.SystemControllers;
 namespace Blog.Fu.API.Controllers;
 
 [Controller]
-[Route("api/jSONToLinq")]
+[Route("api/jsonToLinq")]
 [Anonymity]
 public sealed class JSONToLinqApiController(JSONToLinqController service) : ControllerBase
 {

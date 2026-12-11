@@ -30,6 +30,8 @@
 - 7 天内完成初步定级与复现
 - 修复发布后会在 Security Advisory 中致谢（如你愿意）
 
+> 2026-12-10 安全更新：旧提交中曾包含钉钉测试应用凭据，相关废弃集成代码已删除。若该应用曾上线或仍在使用，请立即在钉钉后台轮换 token/AES Key/corpId，并清理旧提交对应的部署环境。
+
 ## 安全边界
 
 更细的后端安全说明见 [`Blog.Fu.API-main/SECURITY.md`](Blog.Fu.API-main/SECURITY.md)，包括：

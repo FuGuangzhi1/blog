@@ -2,7 +2,7 @@ using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DomainModels.CommentsSection;
 using Blog.Fu.Entities.DtoModels.Blog;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 
 // 新增人：fgz
@@ -22,7 +22,7 @@ public sealed class DashboardService(BlogDBContext dBContext) : IAutoApi
     {
         int articleCount = await dBContext.Articles.CountAsync(x => !x.IsDeleted);
         int commentCount = await dBContext.Comments.CountAsync(x => !x.IsDeleted);
-        int diaryCount = await dBContext.Diarys.CountAsync(x => !x.IsDeleted);
+        int diaryCount = await dBContext.Diaries.CountAsync(x => !x.IsDeleted);
         int userCount = await dBContext.Users.CountAsync(x => !x.IsDeleted);
         int pictureCount = await dBContext.FileDatas
             .CountAsync(x => !x.IsDeleted && x.GuidName != null && x.GuidName.StartsWith("picture/"));
@@ -41,7 +41,7 @@ public sealed class DashboardService(BlogDBContext dBContext) : IAutoApi
             })
             .ToListAsync();
 
-        List<DashboardDiaryDto> recentDiaries = await dBContext.Diarys
+        List<DashboardDiaryDto> recentDiaries = await dBContext.Diaries
             .AsNoTracking()
             .Where(x => !x.IsDeleted)
             .OrderByDescending(x => x.CreateTime)
@@ -75,7 +75,7 @@ public sealed class DashboardService(BlogDBContext dBContext) : IAutoApi
             })
             .ToList();
 
-        return Succee(data: new DashboardSummaryDto
+        return Success(data: new DashboardSummaryDto
         {
             ArticleCount = articleCount,
             CommentCount = commentCount,

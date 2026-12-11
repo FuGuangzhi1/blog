@@ -1,9 +1,7 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
-import { ResponseResult } from 'src/shared/uilts/entities';
-import { isError } from 'src/shared/uilts/httpContextToken';
-import { CurrentUser, getCurrentUser } from 'src/shared/uilts/auth';
+import { CurrentUser, getCurrentUser } from 'src/shared/utils/auth';
+import { WorkspaceService } from 'src/shared/services/workspace.service';
 import { NzSpinComponent } from 'ng-zorro-antd/spin';
 import { NgFor, NgIf, DatePipe } from '@angular/common';
 import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
@@ -58,7 +56,7 @@ interface StatCard {
     ],
 })
 export class WelcomeComponent implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly workspace = inject(WorkspaceService);
 
   public loading = false;
   public summary: DashboardSummary | null = null;
@@ -82,8 +80,8 @@ export class WelcomeComponent implements OnInit {
 
   public load(): void {
     this.loading = true;
-    this.http
-      .get<ResponseResult<DashboardSummary>>('dashboard/getSummary', { ...isError })
+    this.workspace
+      .getDashboardSummary<DashboardSummary>()
       .pipe(finalize(() => (this.loading = false)))
       .subscribe({
         next: ({ data }) => {

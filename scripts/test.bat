@@ -18,7 +18,7 @@ echo ============================================================
 echo.
 
 echo [1/6] dotnet test ...
-dotnet test "Blog.Fu.API-main\Blog.Fu.Test\Blog.Fu.Test.csproj" --nologo -v q
+dotnet test "Blog.Fu.API-main\Blog.Fu.Test\Blog.Fu.Test.csproj" --nologo -v q -p:CollectCoverage=true -p:CoverletOutputFormat=cobertura -p:Threshold=60 -p:ThresholdType=line -p:ExcludeByFile="**/Migrations/*.cs"
 if errorlevel 1 ( echo [失败] .NET 测试未通过 & set "FAILED=1" ) else ( echo [通过] .NET 测试 )
 
 echo.
@@ -31,7 +31,7 @@ popd
 echo.
 echo [3/6] Angular 单元测试 ...
 pushd "blog-fu-angular-main"
-call npm run test:unit
+call npm run test:coverage
 if errorlevel 1 ( echo [失败] Angular 单测未通过 & set "FAILED=1" ) else ( echo [通过] Angular 单测 )
 popd
 
@@ -48,7 +48,9 @@ echo [5/6] React ESLint + Vitest ...
 pushd "blog-fu-react-master"
 call npm run lint
 if errorlevel 1 ( echo [失败] React lint 未通过 & set "FAILED=1" )
-call npm run test:unit
+call npm run typecheck
+if errorlevel 1 ( echo [失败] React 类型检查未通过 & set "FAILED=1" )
+call npm run test:coverage
 if errorlevel 1 ( echo [失败] React 单测未通过 & set "FAILED=1" )
 popd
 
@@ -56,7 +58,6 @@ echo.
 echo [6/6] React 编译（production）...
 if exist "blog-fu-react-master\build" rd /s /q "blog-fu-react-master\build" 2>nul
 pushd "blog-fu-react-master"
-set "CI=false"
 call npm run build
 if errorlevel 1 ( echo [失败] React 编译失败 & set "FAILED=1" ) else ( echo [通过] React 编译 )
 popd

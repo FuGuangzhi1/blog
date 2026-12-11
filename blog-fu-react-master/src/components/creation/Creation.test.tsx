@@ -36,3 +36,33 @@ it("加载文章时携带当前用户 authorId", async () => {
   });
   expect(screen.getByText("creation.title")).toBeTruthy();
 });
+
+it("渲染文章行并触发编辑入口", async () => {
+  vi.mocked(getArticleList).mockResolvedValue({
+    total: 1,
+    items: [
+      {
+        id: "a1",
+        title: "我的文章",
+        heat: 1,
+        articleTypeName: "技术",
+        createTime: "2026-01-01T00:00:00",
+        coverImg: "",
+      },
+    ],
+  });
+
+  const { container } = render(
+    <MemoryRouter>
+      <Creation />
+    </MemoryRouter>
+  );
+
+  expect(await screen.findByText("我的文章")).toBeTruthy();
+  screen.getByText("creation.edit").click();
+  const search = container.querySelector(".creation-search input") as HTMLInputElement | null;
+  if (search) {
+    search.value = "文章";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+});

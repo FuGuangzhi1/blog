@@ -3,7 +3,7 @@ using Blog.Fu.API.SystemControllers;
 namespace Blog.Fu.API.Controllers;
 
 [Controller]
-[Route("api/qRCode")]
+[Route("api/qrCode")]
 [TypeFilter(typeof(CurrentLimitingAttribute))]
 [Throttle(5, 5)]
 [Anonymity]

@@ -1,7 +1,7 @@
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Blog;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 
 // 新增人：fgz

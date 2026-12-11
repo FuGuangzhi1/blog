@@ -1,7 +1,7 @@
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Blog;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 
 public sealed partial class ArticleService
 {
@@ -42,7 +42,7 @@ public sealed partial class ArticleService
             .ToListAsync();
 
         await FillArticleListExtraAsync(items);
-        return Succee(data: new { total, items }, total: total);
+        return Success(data: new { total, items }, total: total);
     }
 
 }

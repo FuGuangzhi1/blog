@@ -1,7 +1,7 @@
 using Blog.Fu.API.Services.Demo;
 using Blog.Fu.Entities.DtoModels.Demo;
 
-namespace Blog.Fu.API.Controllers.Demo;
+namespace Blog.Fu.API.Controllers;
 
 // 新增人：fgz
 // 新增时间：2026-12-08 09:55

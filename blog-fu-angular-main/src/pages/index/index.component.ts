@@ -2,8 +2,8 @@ import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { LoginService } from 'src/shared/services/login.service';
 import { RegisterService } from 'src/shared/services/register.service';
-import { get } from 'src/shared/uilts/localStorage';
-import { MyValidators } from 'src/shared/uilts/myValidators';
+import { get } from 'src/shared/utils/localStorage';
+import { MyValidators } from 'src/shared/utils/myValidators';
 import { I18nService, Lang } from 'src/shared/i18n/i18n.service';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
 import { TranslatePipe } from 'src/shared/i18n/translate.pipe';
@@ -122,7 +122,7 @@ export class IndexComponent implements OnInit {
           MyValidators.checkPassword,
           MyValidators.checkBlank,
           Validators.minLength(6),
-          Validators.maxLength(22),
+          Validators.maxLength(18),
         ],
       ],
       confirmPassword: ['', [this.confirmValidator]],

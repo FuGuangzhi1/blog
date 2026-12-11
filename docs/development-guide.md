@@ -26,7 +26,7 @@ Blog.Fu.API/
 │  └─ BaseAutoApiController.cs  通用 CRUD 基类
 ├─ Services/
 │  ├─ Account/  Content/  Identity/  Chat/  Media/  Ai/  Tools/  Demo/
-│  └─ Tool/      基础设施（BaseAutoService、日志、邮件、刷新令牌）
+│  └─ Infrastructure/  基础设施（BaseAutoService、日志、邮件、刷新令牌）
 ├─ Utilities/    认证、本地化、过滤器、中间件、种子数据
 └─ wwwroot/language/  后端多语言资源
 ```

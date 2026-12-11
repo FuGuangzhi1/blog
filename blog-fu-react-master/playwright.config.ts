@@ -38,5 +38,11 @@ export default defineConfig({
       testMatch: /angular-login\.spec\.ts/,
       use: { baseURL: 'http://localhost:4200' },
     },
+    {
+      // 新增人：fgz 新增时间：2026-12-10 22:22 新增内容：axe 无障碍扫描单独项目。
+      name: 'accessibility',
+      testMatch: /accessibility\.spec\.ts/,
+      use: { baseURL: 'http://localhost:3000' },
+    },
   ],
 });

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
@@ -23,14 +23,6 @@ internal static class ServiceExtensions
         _ = services.Configure<ApiBehaviorOptions>(options =>
         {
             options.SuppressModelStateInvalidFilter = false;
-            //options.InvalidModelStateResponseFactory = actionContext =>
-            //{
-            //    //获取验证失败的模型字段 
-            //    //var errors = actionContext.ModelState.Where(e => e.Value?.Errors.Count>0)
-            //    //    .Select(e => e.Value?.Errors.First().ErrorMessage)
-            //    //    .ToList();
-            //    throw new Exception("我是帅哥");
-            //};
 
         });
         // Set the limit to 256 MB
@@ -87,13 +79,7 @@ internal static class ServiceExtensions
                .AddIOC()
                .AddFilter()
                .AddMailbox(configuration)
-               .AddJWT(configuration)
-               .AddRedis(configuration);
-        //bool isCors = configuration.GetSection("IsCors").Value.ToBool();
-        //if (isCors)
-        //{
-        //    services.AddCors();
-        //}
+               .AddJWT(configuration);
         // 修改人：fgz
         // 修改时间：2026-12-03 17:30
         // 修改内容：原来固定 AllowAnyOrigin，任何站点都能带 token 调用接口；改为只放行配置里列出的前端来源。

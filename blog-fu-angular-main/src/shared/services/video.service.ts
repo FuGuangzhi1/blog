@@ -2,8 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, finalize, map, tap } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { isError } from '../uilts/httpContextToken';
-import { ResponseResult } from '../uilts/entities';
+import { isError } from '../utils/httpContextToken';
+import { ResponseResult } from '../utils/entities';
 
 // 修改人：fgz
 // 修改时间：2026-12-04 17:00
@@ -47,6 +47,27 @@ export class VideoService {
         tap((list) => (this.videos = list)),
         finalize(() => (this.loading = false))
       );
+  }
+
+  /**
+   * 下载视频
+   */
+  public download(id: string): Observable<Blob> {
+    return this.http.get("Video/getVideoDownload", {
+      params: { id },
+      responseType: "blob",
+      ...isError,
+    });
+  }
+
+  /**
+   * 删除视频
+   */
+  public remove(id: string): Observable<ResponseResult<boolean>> {
+    return this.http.delete<ResponseResult<boolean>>("Video/removeVideo", {
+      params: { id },
+      ...isError,
+    });
   }
 
   /**

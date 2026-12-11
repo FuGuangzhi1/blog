@@ -6,6 +6,10 @@ namespace Blog.Fu.API.Controllers;
 // 新增时间：2026-12-07 15:45
 // 新增内容：BaseAutoService 的通用 CRUD 控制器基类。显式保留原有 16 个路由/动词，
 //           让 10 个继承 BaseAutoService 的业务服务共用同一套薄控制器动作。
+// 修改人：fgz
+// 修改时间：2026-12-10 16:45
+// 修改内容：通用 CRUD 会直接操作实体，统一要求管理员角色；删除无实现的 batchUpdate 路由。
+[Role("主角")]
 public abstract class BaseAutoApiController<TEntity>(BaseAutoService<TEntity> service) : ControllerBase
     where TEntity : BaseModel, new()
 {
@@ -55,8 +59,4 @@ public abstract class BaseAutoApiController<TEntity>(BaseAutoService<TEntity> se
 
     [HttpPost("batchDelete")]
     public virtual Task<IActionResult> BatchDelete(string jsonWhere) => service.BatchDelete(jsonWhere);
-
-    [Obsolete("In development 开发中")]
-    [HttpPost("batchUpdate")]
-    public virtual IActionResult BatchUpdate(string jsonWhere) => service.BatchUpdate(jsonWhere);
 }

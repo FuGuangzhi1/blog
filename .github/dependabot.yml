@@ -93,3 +93,16 @@ updates:
       - dependency-name: "*"
         update-types:
           - "version-update:semver-major"
+
+  # 新增人：fgz 新增时间：2026-12-10 22:10 新增内容：容器基础镜像按月检查更新。
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      day: "monday"
+      time: "03:40"
+      timezone: "Asia/Shanghai"
+    open-pull-requests-limit: 2
+    labels:
+      - "dependencies"
+      - "docker"

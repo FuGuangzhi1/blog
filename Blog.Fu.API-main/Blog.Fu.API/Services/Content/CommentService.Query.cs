@@ -2,7 +2,7 @@ using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DomainModels.CommentsSection;
 using Blog.Fu.Entities.DtoModels.Blog;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 
 public sealed partial class CommentService
 {
@@ -41,7 +41,7 @@ public sealed partial class CommentService
             .ToListAsync();
 
         await FillAuthorAndArticleAsync(items);
-        return Succee(data: new { total, items }, total: total);
+        return Success(data: new { total, items }, total: total);
     }
 
 
@@ -76,7 +76,7 @@ public sealed partial class CommentService
             .ToListAsync();
 
         await FillAuthorAndArticleAsync(items);
-        return Succee(data: items, total: items.Count);
+        return Success(data: items, total: items.Count);
     }
 
 
@@ -115,7 +115,7 @@ public sealed partial class CommentService
             .ToListAsync();
 
         await FillAuthorAndArticleAsync(items);
-        return Succee(data: new { total, items }, total: total);
+        return Success(data: new { total, items }, total: total);
     }
 
 
@@ -191,7 +191,7 @@ public sealed partial class CommentService
             }
         }
 
-        return Succee(data: roots, total: nodes.Count);
+        return Success(data: roots, total: nodes.Count);
     }
 
 
@@ -205,7 +205,7 @@ public sealed partial class CommentService
     {
         int count = await dBContext.Comments
             .CountAsync(x => x.Article == articleId && !x.IsDeleted);
-        return Succee(data: new { articleId, count });
+        return Success(data: new { articleId, count });
     }
 
 }

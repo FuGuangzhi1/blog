@@ -1,6 +1,6 @@
 using Blog.Fu.Entities.DomainModels.Examinations;
 
-namespace Blog.Fu.API.Services.API
+namespace Blog.Fu.API.Services
 {
 [NonController]
 // 修改人：fgz
@@ -34,7 +34,7 @@ namespace Blog.Fu.API.Services.API
 
             var answers = await base.dBContext.Answers.Where(e => examQuestions.Select(x => x.ID).Contains(e.ExamQuestionID)).ToListAsync();
 
-            return Succee(data: new
+            return Success(data: new
             {
                 examQuestions,
                 answers

@@ -1,6 +1,5 @@
-﻿using Blog.Fu.Common.Helper.Linq;
+using Blog.Fu.Common.Helper.Linq;
 using Blog.Fu.EFCore.Data.System;
-using Blog.Fu.EFCore.Data.Test;
 using Blog.Fu.EFCore.Extension;
 using Blog.Fu.Entities.DomainModels;
 using Blog.Fu.Entities.DomainModels.Account;
@@ -16,7 +15,9 @@ public partial class BlogDBContext
     {
         #region 注入种子数据
         _ = modelBuilder.AddSystemDefaultData();
-        _ = modelBuilder.AddTestData();
+        // 修改人：fgz
+        // 修改时间：2026-12-10 17:21
+        // 修改内容：移除 TestTable 演示种子，生产/开发库不再自动写入 5 条无业务用途的测试数据。
         #endregion
 
         #region 多对多关系表
@@ -32,12 +33,19 @@ public partial class BlogDBContext
         #region 关系与索引（新增：fgz 2026-12-04）
         // 一对一：用户 - 密码
         _ = modelBuilder.Entity<User>()
-            .HasOne(x => x.PassWord)
+            .HasOne(x => x.Password)
             .WithOne(x => x.User)
-            .HasForeignKey<PassWord>(x => x.UserID)
+            .HasForeignKey<Password>(x => x.UserID)
             .OnDelete(DeleteBehavior.Cascade);
 
         // 用户 - 文章 / 评论
+        // 新增人：fgz
+        // 新增时间：2026-12-10 17:21
+        // 新增内容：刷新令牌哈希唯一索引，配合轮换事务避免同一令牌产生多条记录。
+        _ = modelBuilder.Entity<RefreshToken>()
+            .HasIndex(x => x.TokenHash)
+            .IsUnique();
+
         _ = modelBuilder.Entity<Article>()
             .HasOne(x => x.User)
             .WithMany(x => x.Articles)

@@ -1,8 +1,8 @@
-using Blog.Fu.EFCore.Data.DefautDataConfig;
+using Blog.Fu.EFCore.Data.DefaultDataConfig;
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Account;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 
 // 新增人：fgz
@@ -69,11 +69,11 @@ public sealed class UserRelationshipService(BlogDBContext dBContext,
         }
         else
         {
-            return Succee(message: "已经关注了", data: new { userId });
+            return Success(message: "已经关注了", data: new { userId });
         }
 
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "关注成功", data: new { userId });
+        return Success(message: "关注成功", data: new { userId });
     }
 
     /// <summary>
@@ -95,13 +95,13 @@ public sealed class UserRelationshipService(BlogDBContext dBContext,
             .FirstOrDefaultAsync(x => x.UserID == currentUserID && x.ObjectID == userId);
         if (relation is null || relation.IsDeleted)
         {
-            return Succee(message: "尚未关注该用户", data: new { userId });
+            return Success(message: "尚未关注该用户", data: new { userId });
         }
 
         relation.IsDeleted = true;
         relation.UpdateTime = DateTime.Now;
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "取消关注成功", data: new { userId });
+        return Success(message: "取消关注成功", data: new { userId });
     }
 
     /// <summary>
@@ -131,7 +131,7 @@ public sealed class UserRelationshipService(BlogDBContext dBContext,
             .ToListAsync();
 
         List<UserBriefDto> items = await ToUserBriefListAsync(relations, isFollowing: true);
-        return Succee(data: new { total, items }, total: total);
+        return Success(data: new { total, items }, total: total);
     }
 
     /// <summary>
@@ -161,7 +161,7 @@ public sealed class UserRelationshipService(BlogDBContext dBContext,
             .ToListAsync();
 
         List<UserBriefDto> items = await ToUserBriefListAsync(relations, isFollowing: false);
-        return Succee(data: new { total, items }, total: total);
+        return Success(data: new { total, items }, total: total);
     }
 
     /// <summary>
@@ -184,7 +184,7 @@ public sealed class UserRelationshipService(BlogDBContext dBContext,
         int followingCount = await dBContext.UserRelationships
             .CountAsync(x => x.UserID == userId && !x.IsDeleted);
 
-        return Succee(data: new
+        return Success(data: new
         {
             userId,
             isFollowing,

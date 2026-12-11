@@ -2,9 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ChildrenOutletContexts, Router } from '@angular/router';
 import { filter } from 'rxjs';
-import { ResponseResult, STRING_EMPTY } from '../uilts/entities';
-import { set } from '../uilts/localStorage';
-import { isError } from '../uilts/httpContextToken';
+import { ResponseResult, STRING_EMPTY } from '../utils/entities';
+import { set } from '../utils/localStorage';
+import { isError } from '../utils/httpContextToken';
 
 // 修改人：fgz
 // 修改时间：2026-12-04 15:40

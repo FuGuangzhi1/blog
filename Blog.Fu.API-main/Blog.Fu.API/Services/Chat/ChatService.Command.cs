@@ -1,9 +1,9 @@
 using Blog.Fu.API.Utilities.Hubs;
-using Blog.Fu.EFCore.Data.DefautDataConfig;
+using Blog.Fu.EFCore.Data.DefaultDataConfig;
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Blog;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 
 public sealed partial class ChatService
 {
@@ -52,7 +52,7 @@ public sealed partial class ChatService
         await hubContext.Clients.Group(HubGroups.Room(dto.RoomID))
             .ReceiveMessageJSON(JsonSerializer.Serialize(result, webJsonOptions));
 
-        return Succee(message: "发送成功", data: result);
+        return Success(message: "发送成功", data: result);
     }
 
 
@@ -120,7 +120,7 @@ public sealed partial class ChatService
         await hubContext.Clients.Groups([HubGroups.User(dto.ToUserID), HubGroups.User(currentUserID)])
             .ReceivePrivateMessageJSON(json);
 
-        return Succee(message: "发送成功", data: result);
+        return Success(message: "发送成功", data: result);
     }
 
 
@@ -146,7 +146,7 @@ public sealed partial class ChatService
 
         if (messages.Count == 0)
         {
-            return Succee(data: new { count = 0 });
+            return Success(data: new { count = 0 });
         }
 
         DateTime now = DateTime.Now;
@@ -158,7 +158,7 @@ public sealed partial class ChatService
         }
         _ = await dBContext.SaveChangesAsync();
 
-        return Succee(data: new { count = messages.Count });
+        return Success(data: new { count = messages.Count });
     }
 
 }

@@ -24,13 +24,4 @@ public sealed class StringController : IAutoApi
     {
         return string.Join("", name.ToArray().Select(x => x + "\u200b"));
     }
-
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <returns></returns>
-    public string? TestDL()
-    {
-        return Name;
-    }
 }

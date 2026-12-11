@@ -3,7 +3,7 @@ using Blog.Fu.API.Utilities.Auth;
 using Blog.Fu.Entities.DomainModels.Jurisdiction;
 using Blog.Fu.Entities.ViewModels.Menu;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 // 修改人：fgz
 // 修改时间：2026-12-08 11:15
@@ -44,7 +44,7 @@ public sealed class HomeService(
         List<Resource> resourcesList = await dBContext.Resources
             .Where(x => resourceIDs.Contains(x.ID))
             .ToListAsync();
-        return resourcesList is { Count: 0 } ? NoIdentity() : Succee(data: GetMenuView(resourcesList, null, []));
+        return resourcesList is { Count: 0 } ? NoIdentity() : Success(data: GetMenuView(resourcesList, null, []));
     }
 
     /// <summary>
@@ -53,7 +53,7 @@ public sealed class HomeService(
     /// <returns></returns>
     public async Task<IActionResult> GetMenu()
     {
-        return Succee(await dBContext.Resources.ToListAsync());
+        return Success(await dBContext.Resources.ToListAsync());
     }
 
     // 修改人：fgz
@@ -80,7 +80,7 @@ public sealed class HomeService(
                 roleName = role.RoleName
             }).ToListAsync();
 
-        return Succee(data: items, total: items.Count);
+        return Success(data: items, total: items.Count);
     }
 
     // 新增人：fgz
@@ -93,7 +93,7 @@ public sealed class HomeService(
     /// <returns></returns>
     public async Task<IActionResult> GetDataDictionaryAsync()
     {
-        return Succee(await dBContext.DataDictionaries.AsNoTracking().ToListAsync());
+        return Success(await dBContext.DataDictionaries.AsNoTracking().ToListAsync());
     }
 
     private IList<MenuView>? GetMenuView(IEnumerable<Resource> resources,

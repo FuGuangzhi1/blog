@@ -39,7 +39,12 @@ public class EFCoreFactory(IConfiguration configuration,
     /// <exception cref="Exception"></exception>
     public TDbContext CreateDbContext<TDbContext>(string? useSql = default) where TDbContext : DbContext, new()
     {
-        useSql ??= "SQLSever";
+        useSql ??= "SQLServer";
+
+        // 修改人：fgz
+        // 修改时间：2026-12-10 17:24
+        // 修改内容：修正历史拼写 SQLSever，统一为 SQLServer；读取连接串时兼容旧键，已有部署不必立刻改环境变量。
+        useSql = string.Equals(useSql, "SQLSever", StringComparison.OrdinalIgnoreCase) ? "SQLServer" : useSql;
 
         DbContextOptionsBuilder<TDbContext> dbContextOptionsBuilder = new();
 #if DEBUG
@@ -52,9 +57,7 @@ public class EFCoreFactory(IConfiguration configuration,
         string connectionString = Get();
         dbContextOptionsBuilder = useSql switch
         {
-            //"MySQL" => dbContextOptionsBuilder.UseMySql(Get(), ServerVersion.Parse("8.0.22-mysql"))
-            //.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking),
-            "SQLSever" => dbContextOptionsBuilder
+            "SQLServer" => dbContextOptionsBuilder
             .UseSqlServer(connectionString, s =>
             {
 #if DEBUG
@@ -82,6 +85,16 @@ public class EFCoreFactory(IConfiguration configuration,
         return context;
         string Get()
         {
+            // 修改人：fgz
+            // 修改时间：2026-12-10 17:24
+            // 修改内容：SQLServer 优先读新键，回退旧拼写 SQLSever；其它 Provider 保持原键。
+            if (string.Equals(useSql, "SQLServer", StringComparison.OrdinalIgnoreCase))
+            {
+                return configuration.GetConnectionString("SQLServer")
+                    ?? configuration.GetConnectionString("SQLSever")
+                    ?? throw new Exception("请配置 SQLServer 数据库连接");
+            }
+
             return configuration.GetConnectionString(useSql) ?? throw new Exception($"请配置{useSql}数据库连接");
         }
     }

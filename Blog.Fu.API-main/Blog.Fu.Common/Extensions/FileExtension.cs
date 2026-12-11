@@ -80,10 +80,17 @@ public static partial class Extensions
     /// <param name="filePath"></param>
     public static Stream? ReadFileToStream(this string filePath)
     {
-        return !Directory.Exists(filePath)
-            ? new FileStream(filePath, FileMode.Open, FileAccess.Read,
-      FileShare.Delete | FileShare.ReadWrite | FileShare.Read | FileShare.Write)
-            : (Stream?)null;
+        // 修改人：fgz
+        // 修改时间：2026-12-10 19:25
+        // 修改内容：原实现用 Directory.Exists 判断且条件取反，文件或目录不存在时会直接抛异常；
+        //           改为文件不存在返回 null，由调用方返回 404/提示。
+        if (!File.Exists(filePath))
+        {
+            return null;
+        }
+
+        return new FileStream(filePath, FileMode.Open, FileAccess.Read,
+            FileShare.Delete | FileShare.ReadWrite | FileShare.Read | FileShare.Write);
     }
     /// <summary>
     /// 读取文件流
@@ -91,11 +98,17 @@ public static partial class Extensions
     /// <param name="filePath"></param>
     public static async Task<byte[]?> ReadFileToByteAsync(this string filePath)
     {
-        await using var stream = (!Directory.Exists(filePath)
-              ? new FileStream(filePath, FileMode.Open, FileAccess.Read,
-        FileShare.Delete | FileShare.ReadWrite | FileShare.Read | FileShare.Write)
-              : (Stream?)null);
-        return stream?.StreamToBytes();
+        // 修改人：fgz
+        // 修改时间：2026-12-10 19:25
+        // 修改内容：同 ReadFileToStream，文件不存在时返回 null 而不是抛 DirectoryNotFound/FileNotFound。
+        if (!File.Exists(filePath))
+        {
+            return null;
+        }
+
+        await using FileStream stream = new(filePath, FileMode.Open, FileAccess.Read,
+            FileShare.Delete | FileShare.ReadWrite | FileShare.Read | FileShare.Write);
+        return stream.StreamToBytes();
     }
     public static string GetExtension(this string path)
     {

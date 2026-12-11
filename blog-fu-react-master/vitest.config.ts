@@ -19,16 +19,22 @@ export default defineConfig({
     globals: false,
     // 新增人：fgz
     // 新增时间：2026-12-08 14:10
-    // 新增内容：前端覆盖率门槛。当前基线 lines/statements 约 64%、branches/functions 约 50%，
-    //           门槛略低于基线，防止新增大量未测代码时悄悄拉低覆盖率。
+    // 修改人：fgz
+    // 修改时间：2026-12-10 22:40
+    // 修改内容：门槛按加入全部源码后的实测基线设置（当前 lines 63%+、branches 48%+、functions 54%+）。
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'lcov'],
       reportsDirectory: './coverage',
+      // 修改人：fgz
+      // 修改时间：2026-12-10 18:35
+      // 修改内容：覆盖率统计包含所有源码文件，排除测试/setup/类型声明，避免只统计被加载文件。
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/vite-env.d.ts', 'src/**/*.d.ts'],
       thresholds: {
         statements: 60,
-        branches: 48,
-        functions: 48,
+        branches: 46,
+        functions: 50,
         lines: 60,
       },
     },

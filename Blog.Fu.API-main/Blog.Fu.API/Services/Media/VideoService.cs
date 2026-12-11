@@ -1,6 +1,6 @@
 using Blog.Fu.Entities.DomainModels.Account;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 // 修改人：fgz
 // 修改时间：2026-12-08 11:15
@@ -113,7 +113,7 @@ public sealed class VideoService(IWebHostEnvironment hostingEnvironment, BlogDBC
             }
         }
 
-        return Succee(message: "删除成功", data: new { id });
+        return Success(message: "删除成功", data: new { id });
     }
 
     /// <summary>
@@ -136,7 +136,7 @@ public sealed class VideoService(IWebHostEnvironment hostingEnvironment, BlogDBC
             FileName = file.FileName
         });
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "添加成功");
+        return Success(message: "添加成功");
     }
 
     /// <summary>
@@ -177,7 +177,7 @@ public sealed class VideoService(IWebHostEnvironment hostingEnvironment, BlogDBC
         }
         await dBContext.FileDatas.AddRangeAsync(fileDataList);
         _ = await dBContext.SaveChangesAsync();
-        return Succee(message: "添加成功");
+        return Success(message: "添加成功");
     }
 
     /// <summary>
@@ -199,7 +199,7 @@ public sealed class VideoService(IWebHostEnvironment hostingEnvironment, BlogDBC
             return Error(message: "非法的文件名", state: 400);
         }
 
-        return formFile.ToFileAndSave(Path.Combine(hostingEnvironment.WebRootPath, "video", safeFileName)) ? Succee() : Error();
+        return formFile.ToFileAndSave(Path.Combine(hostingEnvironment.WebRootPath, "video", safeFileName)) ? Success() : Error();
     }
 
     // 新增人：fgz

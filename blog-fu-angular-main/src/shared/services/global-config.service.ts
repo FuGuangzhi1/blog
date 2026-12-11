@@ -33,7 +33,7 @@ export interface GlobalConfig {
 
 export const DEFAULT_GLOBAL_CONFIG: GlobalConfig = {
   themeMode: 'light',
-  primaryColor: '#1e88e5',
+  primaryColor: '#1565c0',
   compact: false,
   fixedHeader: true,
   sidebarCollapsed: false,

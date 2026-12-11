@@ -1,5 +1,5 @@
 using Blog.Fu.Entities.DtoModels.Blog;
-using Blog.Fu.API.Services.API;
+using Blog.Fu.API.Services;
 using Blog.Fu.API.Utilities.Auth;
 
 using Microsoft.AspNetCore.Authorization;

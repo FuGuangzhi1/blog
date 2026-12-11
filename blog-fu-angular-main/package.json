@@ -9,7 +9,7 @@
     "watch": "ng build --watch --configuration development",
     "start:test": "ng serve --configuration test --port 4201",
     "build:test": "ng build --configuration test",
-    "lint": "ng lint",
+    "lint": "ng lint --max-warnings=0",
     "test:unit": "vitest run",
     "test:coverage": "vitest run --coverage"
   },

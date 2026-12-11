@@ -1,8 +1,8 @@
-using Blog.Fu.EFCore.Data.DefautDataConfig;
+using Blog.Fu.EFCore.Data.DefaultDataConfig;
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Blog;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 // 修改人：fgz
 // 修改时间：2026-12-08 11:15
@@ -63,7 +63,7 @@ public sealed class PictureService(BlogDBContext dBContext,
             })
             .ToListAsync();
 
-        return Succee(data: new { total, items }, total: total);
+        return Success(data: new { total, items }, total: total);
     }
 
     // 新增人：fgz
@@ -105,7 +105,7 @@ public sealed class PictureService(BlogDBContext dBContext,
             })
             .ToListAsync();
 
-        return Succee(data: new { total, items }, total: total);
+        return Success(data: new { total, items }, total: total);
     }
 
     /// <summary>
@@ -147,7 +147,7 @@ public sealed class PictureService(BlogDBContext dBContext,
         _ = await dBContext.FileDatas.AddAsync(fileData);
         _ = await dBContext.SaveChangesAsync();
 
-        return Succee(message: "图片上传成功", data: new PictureDto
+        return Success(message: "图片上传成功", data: new PictureDto
         {
             ID = fileData.ID,
             FileName = fileData.FileName,
@@ -225,7 +225,7 @@ public sealed class PictureService(BlogDBContext dBContext,
             }
         }
 
-        return Succee(message: "删除成功", data: new { id });
+        return Success(message: "删除成功", data: new { id });
     }
 
     /// <summary>

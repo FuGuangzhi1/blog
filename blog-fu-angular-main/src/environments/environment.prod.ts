@@ -4,6 +4,6 @@
 //           避免 AccessToken 与刷新 Cookie 通过明文 HTTP 传输；图片同样走同源。
 export const environment = {
   production: true,
-  baseURL: '/api/',
+  baseURL: '/api/v1/',
   imgUrl: '',
 };

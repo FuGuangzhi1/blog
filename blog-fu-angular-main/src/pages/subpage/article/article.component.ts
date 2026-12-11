@@ -1,14 +1,13 @@
-﻿import { getAuthToken } from 'src/shared/uilts/auth';
-import { HttpClient } from '@angular/common/http';
+import { getAuthToken } from 'src/shared/utils/auth';
 import { Component, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzUploadChangeParam, NzUploadComponent } from 'ng-zorro-antd/upload';
-import { ResponseResult } from 'src/shared/uilts/entities';
-import { isError } from 'src/shared/uilts/httpContextToken';
+import { ResponseResult } from 'src/shared/utils/entities';
 import { I18nService } from 'src/shared/i18n/i18n.service';
+import { ContentAdminService } from 'src/shared/services/content-admin.service';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
-import { resolveFileUrl } from 'src/shared/uilts/url';
+import { resolveFileUrl } from 'src/shared/utils/url';
 import { ɵNzTransitionPatchDirective } from 'ng-zorro-antd/core/transition-patch';
 import { NzSpaceCompactItemDirective } from 'ng-zorro-antd/space';
 import { NzInputGroupComponent, NzInputGroupWhitSuffixOrPrefixDirective, NzInputDirective, NzAutosizeDirective } from 'ng-zorro-antd/input';
@@ -92,7 +91,7 @@ interface ArticleDetail {
     ],
 })
 export class ArticleComponent implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly contentAdmin = inject(ContentAdminService);
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
   protected readonly globalConfig = inject(GlobalConfigService);
@@ -141,18 +140,12 @@ export class ArticleComponent implements OnInit {
     const seq = ++this.loadSeq;
     this.page = page;
     this.loading = true;
-    this.http
-      .get<ResponseResult<{ total: number; items: ArticleRow[] }>>(
-        'article/getArticleList',
-        {
-          params: {
-            page: this.page,
-            size: this.globalConfig.config().pageSize || 10,
-            keyword: this.keyword,
-          },
-          ...isError,
-        }
-      )
+    this.contentAdmin
+      .getArticleList<ArticleRow>({
+        page: this.page,
+        size: this.globalConfig.config().pageSize || 10,
+        keyword: this.keyword,
+      })
       .pipe(
         finalize(() => {
           // 旧请求结束时不能关闭新请求的 loading
@@ -181,8 +174,8 @@ export class ArticleComponent implements OnInit {
   }
 
   public loadTypes(): void {
-    this.http
-      .get<ResponseResult<ArticleType[]>>('article/getArticleTypes', { ...isError })
+    this.contentAdmin
+      .getArticleTypes<ArticleType>()
       .subscribe({
         next: ({ data }) => (this.types = data ?? []),
         error: () => (this.types = []),
@@ -233,11 +226,11 @@ export class ArticleComponent implements OnInit {
 
   public openEdit(row: ArticleRow): void {
     this.editingId = row.id;
-    this.http
+    this.contentAdmin
       // 修改人：fgz
       // 修改时间：2026-12-04 17:45
       // 修改内容：后台编辑只是加载详情，传 increaseHeat=false，避免每打开一次编辑框热度 +1。
-      .get<ResponseResult<ArticleDetail>>(`article/getArticleDetail?id=${row.id}&increaseHeat=false`, { ...isError })
+      .getArticleDetail<ArticleDetail>(row.id, false)
       .subscribe({
         next: ({ data }) => {
           this.form = {
@@ -265,14 +258,8 @@ export class ArticleComponent implements OnInit {
       articleTypeID: this.form.articleTypeID,
     };
     const request$ = this.editingId
-      ? this.http.put<ResponseResult<boolean>>(
-          'article/editArticle',
-          { id: this.editingId, ...body },
-          { ...isError }
-        )
-      : this.http.post<ResponseResult<boolean>>('article/addArticle', body, {
-          ...isError,
-        });
+      ? this.contentAdmin.editArticle({ id: this.editingId, ...body })
+      : this.contentAdmin.addArticle(body);
 
     request$.pipe(finalize(() => (this.saving = false))).subscribe({
       next: () => {
@@ -284,10 +271,8 @@ export class ArticleComponent implements OnInit {
   }
 
   public remove(id: string): void {
-    this.http
-      .delete<ResponseResult<boolean>>(`article/removeArticle?id=${id}`, {
-        ...isError,
-      })
+    this.contentAdmin
+      .removeArticle(id)
       .subscribe({
         next: () => {
           this.message.success(this.i18n.t('common.deleteSuccess'));

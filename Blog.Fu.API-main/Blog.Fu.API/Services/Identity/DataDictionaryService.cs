@@ -1,7 +1,7 @@
 using Blog.Fu.Entities.DomainModels;
 using Blog.Fu.Entities.ViewModels.DataDictionary;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 // 修改人：fgz
 // 修改时间：2026-12-08 11:15
@@ -33,7 +33,7 @@ public sealed class DataDictionaryService(BlogDBContext dBContext,
         List<DataDictionary> data = await DBContext.DataDictionaries
              .ToListAsync();
         IList<DataDictionaryNZTreeView>? dataView = GetDataDictionaryNZTreeView(data, null, []);
-        return Succee(data: dataView, total: data.Count);
+        return Success(data: dataView, total: data.Count);
     }
     /// <summary>
     /// Query dataDictionary  by parentID

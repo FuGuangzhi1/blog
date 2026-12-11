@@ -1,4 +1,12 @@
-import { vi } from "vitest";
+import { cleanup } from "@testing-library/react";
+import { afterEach, vi } from "vitest";
+
+// 修改人：fgz
+// 修改时间：2026-12-10 20:47
+// 修改内容：globals=false 时 Testing Library 不会自动 cleanup，这里统一在每个用例后卸载组件。
+afterEach(() => {
+  cleanup();
+});
 
 // 新增人：fgz
 // 新增时间：2026-12-04 17:55

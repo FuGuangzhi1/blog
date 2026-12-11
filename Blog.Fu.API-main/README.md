@@ -28,7 +28,7 @@ dotnet test Blog.Fu.Test/Blog.Fu.Test.csproj
 
 # 关联GitHUb仓库
 
-<a href="https://github.com/FuGuangzhi1/blog-fu-react" />react—博客<a/> | <a href="https://github.com/FuGuangzhi1/blog-fu-angular">angular—博客后台<a/>
+<a href="https://github.com/FuGuangzhi1/blog-fu-react">react—博客</a> | <a href="https://github.com/FuGuangzhi1/blog-fu-angular">angular—博客后台</a>
 
 # 技术栈详细介绍
 
@@ -39,7 +39,7 @@ dotnet test Blog.Fu.Test/Blog.Fu.Test.csproj
 1. [身份认证](#jump3)
 1. [Log4日志记录](#jump4)
 1. [代码生成器](#jump4)
-1. [动态API](#jump4)
+1. [薄控制器](#jump4)
 1. [定时任务（RX.Net）](#jump4)
 1. [集成TusDotNet](#jump4)
 1. [JSON配置](#jump4)
@@ -49,8 +49,6 @@ dotnet test Blog.Fu.Test/Blog.Fu.Test.csproj
 1. [邮箱集成](#jump4)
 1. [二维码集成](#jump4)
 1. [验证码集成](#jump4)
-1. [Redis集成](#jump4)
-1. [Rabbitmq集成](#jump4)
 1. [SignalR集成](#jump4)
 1. [Docker集成](#jump4)
 
@@ -68,7 +66,7 @@ dotnet test Blog.Fu.Test/Blog.Fu.Test.csproj
 
 # 代码命名规范
 
-1.本项目使用的动态api，服务以Service结尾，接口以Interface结尾<br/>
+1.本项目使用薄控制器，服务以 Service 结尾，接口以 Interface 结尾<br/>
 2.异步方法以Async结尾<br/>
 3.字段放在最上面，其次构造，方法<br/>
 4.字段顺序 由低到高，属性顺序，由低到高，方法由高到低<br/>

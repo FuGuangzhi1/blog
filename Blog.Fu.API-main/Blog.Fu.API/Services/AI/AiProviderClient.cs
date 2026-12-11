@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
 
+using Blog.Fu.Common.Helper.Net;
 using Blog.Fu.Entities.DomainModels.Ai;
 using Blog.Fu.Entities.DtoModels.Ai;
 
@@ -16,9 +17,11 @@ namespace Blog.Fu.API.Services.AI;
 /// </summary>
 /// <param name="httpClientFactory"></param>
 /// <param name="logger"></param>
+/// <param name="environment"></param>
 public sealed class AiProviderClient(
     IHttpClientFactory httpClientFactory,
-    ILogger<AiProviderClient> logger)
+    ILogger<AiProviderClient> logger,
+    IWebHostEnvironment environment)
 {
     /// <summary>
     /// 流式对话，逐段返回增量内容
@@ -29,6 +32,16 @@ public sealed class AiProviderClient(
         IReadOnlyList<AiChatMessageDto> messages,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        // 修改人：fgz
+        // 修改时间：2026-12-10 17:19
+        // 修改内容：保存设置时校验过 URL，但 DNS 可能在之后变化；发起请求前按当前配置重新校验，
+        //           防止域名解析被切换到内网地址（SSRF/DNS rebinding）。
+        if (!IsBaseUrlAllowed(setting.BaseUrl, environment, out string urlReason))
+        {
+            yield return new AiStreamEvent(null, $"AI 接口地址不安全：{urlReason}");
+            yield break;
+        }
+
         using HttpClient client = httpClientFactory.CreateClient("ai");
         using HttpRequestMessage request = BuildRequest(setting, apiKey, messages, stream: true);
         HttpResponseMessage? response = null;
@@ -329,6 +342,35 @@ public sealed class AiProviderClient(
             return string.Empty;
         }
         return value.Length <= maxLength ? value : value[..maxLength] + "…";
+    }
+
+    /// <summary>
+    /// 请求时复核 AI 接口地址；开发/测试允许 localhost，其它环境走公网校验。
+    /// </summary>
+    private static bool IsBaseUrlAllowed(string? baseUrl, IWebHostEnvironment environment, out string reason)
+    {
+        reason = string.Empty;
+        if (string.IsNullOrWhiteSpace(baseUrl)
+            || !Uri.TryCreate(baseUrl, UriKind.Absolute, out Uri? uri))
+        {
+            reason = "URL 格式不正确";
+            return false;
+        }
+
+        bool isLocal = uri.IsLoopback
+            || uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+            || uri.Host.EndsWith(".local", StringComparison.OrdinalIgnoreCase);
+        if (isLocal)
+        {
+            if (environment.IsDevelopment() || environment.IsEnvironment("Test"))
+            {
+                return true;
+            }
+            reason = "生产环境不允许访问本地地址";
+            return false;
+        }
+
+        return OutboundUrlGuard.IsAllowed(baseUrl, out reason);
     }
 }
 

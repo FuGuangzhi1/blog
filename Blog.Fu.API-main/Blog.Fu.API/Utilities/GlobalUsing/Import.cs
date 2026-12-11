@@ -1,6 +1,6 @@
 
 global using Blog.Fu.API.Interfaces;
-global using Blog.Fu.API.Services.Tool;
+global using Blog.Fu.API.Services.Infrastructure;
 global using Blog.Fu.API.Utilities.AutoApi;
 global using Blog.Fu.API.Utilities.Extensions;
 global using Blog.Fu.API.Utilities.Internal;

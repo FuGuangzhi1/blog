@@ -51,7 +51,10 @@ chore: bump dependencies
 # 后端
 cd Blog.Fu.API-main
 dotnet build Blog.Fu.sln --configuration Release
-dotnet test Blog.Fu.Test/Blog.Fu.Test.csproj --configuration Release
+dotnet test Blog.Fu.Test/Blog.Fu.Test.csproj --configuration Release `
+  -p:CollectCoverage=true -p:CoverletOutputFormat=cobertura `
+  -p:Threshold=60%2C40 -p:ThresholdType=line%2Cbranch -p:ThresholdStat=total `
+  -p:ExcludeByFile="**/Migrations/*.cs"
 
 # Angular 后台
 cd blog-fu-angular-main

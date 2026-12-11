@@ -7,9 +7,9 @@ import {
   ResponseResult,
   SelectData,
   Where,
-} from '../uilts/entities';
-import { isError } from '../uilts/httpContextToken';
-import { formatData } from '../uilts';
+} from '../utils/entities';
+import { isError } from '../utils/httpContextToken';
+import { formatData } from '../utils';
 
 @Injectable({
   providedIn: 'root',

@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
 import { AiChatMessage, AiService } from 'src/shared/services/ai.service';
 import { I18nService } from 'src/shared/i18n/i18n.service';
 import { TranslatePipe } from 'src/shared/i18n/translate.pipe';
@@ -41,7 +41,7 @@ interface ChatItem extends AiChatMessage {
         TranslatePipe,
     ],
 })
-export class AiAssistantComponent {
+export class AiAssistantComponent implements OnDestroy {
   private readonly aiService = inject(AiService);
   // 新增人：fgz 新增时间：2026-12-08 13:30 新增内容：欢迎语、建议问题与错误提示接入 i18n。
   private readonly i18n = inject(I18nService);
@@ -71,6 +71,13 @@ export class AiAssistantComponent {
   public open(): void {
     this.visible = true;
     this.scrollToBottom();
+  }
+
+  // 新增人：fgz
+  // 新增时间：2026-12-10 17:46
+  // 新增内容：组件销毁时中止仍在进行的 SSE 请求，避免离开页面后继续占用连接。
+  public ngOnDestroy(): void {
+    this.abortController?.abort();
   }
 
   // 新增人：fgz 新增时间：2026-12-08 13:30

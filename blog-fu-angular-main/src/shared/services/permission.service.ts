@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of, shareReplay } from 'rxjs';
-import { ResponseResult } from '../uilts/entities';
-import { isError } from '../uilts/httpContextToken';
+import { ResponseResult } from '../utils/entities';
+import { isError } from '../utils/httpContextToken';
 
 // 新增人：fgz
 // 新增时间：2026-12-05 16:05

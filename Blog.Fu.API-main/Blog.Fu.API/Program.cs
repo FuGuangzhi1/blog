@@ -1,5 +1,4 @@
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-//WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(args); //< PublishAot > true </ PublishAot >
 
 ConfigurationManager configuration = builder.Configuration;
 IWebHostEnvironment environment = builder.Environment;

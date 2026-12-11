@@ -1,6 +1,6 @@
 using Blog.Fu.Entities.DomainModels.Examinations;
 
-namespace Blog.Fu.API.Services.API
+namespace Blog.Fu.API.Services
 {
 [NonController]
 // 修改人：fgz
@@ -28,7 +28,7 @@ namespace Blog.Fu.API.Services.API
         /// <returns></returns>
         public async Task<IActionResult> GetAnswerByExamQuestionID(Guid examQuestionID)
         {
-            return Succee(await base.dBContext.Answers.Where(e => e.ExamQuestionID == examQuestionID).ToListAsync());
+            return Success(await base.dBContext.Answers.Where(e => e.ExamQuestionID == examQuestionID).ToListAsync());
         }
     }
 }

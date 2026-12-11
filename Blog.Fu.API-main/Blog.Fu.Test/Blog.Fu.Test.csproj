@@ -16,8 +16,9 @@
 
   <!-- 新增人：fgz -->
   <!-- 新增时间：2026-12-07 13:00 -->
-  <!-- 新增内容：覆盖率统计排除 EF 迁移文件（自动生成、无业务逻辑），
-       CI 用 Threshold=30 作为当前下限，后续新增测试再逐级上调。 -->
+  <!-- 修改人：fgz -->
+  <!-- 修改时间：2026-12-10 21:35 -->
+  <!-- 修改内容：CI 覆盖率门槛从 line 50% 提升到 line 60%、branch 40%，与当前实测基线一致。 -->
   <PropertyGroup Condition="'$(CollectCoverage)' == 'true'">
     <ExcludeByFile>**/Migrations/*.cs</ExcludeByFile>
   </PropertyGroup>

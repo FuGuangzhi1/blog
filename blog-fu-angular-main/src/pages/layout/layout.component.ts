@@ -1,10 +1,10 @@
 import { Component, DestroyRef, HostListener, OnInit, effect, inject, signal } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AnimationHomeRoute } from 'src/shared/uilts/animations';
+import { AnimationHomeRoute } from 'src/shared/utils/animations';
 import { GlobalService } from 'src/shared/services/global.service';
 import { HomeService, Tab } from 'src/shared/services/home.service';
-import { get, safeJsonParse } from 'src/shared/uilts/localStorage';
+import { get, safeJsonParse } from 'src/shared/utils/localStorage';
 import { CacheService } from 'src/shared/services/cache.service';
 import { LoginService } from 'src/shared/services/login.service';
 import { I18nService, Lang } from 'src/shared/i18n/i18n.service';
@@ -24,7 +24,7 @@ import { NzBreadCrumbComponent, NzBreadCrumbItemComponent } from 'ng-zorro-antd/
 import { NzTabsComponent, NzTabComponent, NzTabLinkTemplateDirective, NzTabLinkDirective } from 'ng-zorro-antd/tabs';
 import { GlobalConfigComponent } from '../../shared/components/global-config/global-config.component';
 import { AiAssistantComponent } from '../../shared/components/ai-assistant/ai-assistant.component';
-import { LoadingComponent } from '../commpots/loading/loading.component';
+import { LoadingComponent } from '../components/loading/loading.component';
 import { TranslatePipe } from '../../shared/i18n/translate.pipe';
 
 @Component({

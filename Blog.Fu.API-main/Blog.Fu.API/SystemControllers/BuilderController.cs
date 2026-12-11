@@ -19,6 +19,16 @@ public sealed class BuilderController(IWebHostEnvironment hostingEnvironment) : 
 
     private IWebHostEnvironment HostingEnvironment { get; } = hostingEnvironment;
 
+    // 新增人：fgz
+    // 新增时间：2026-12-10 16:40
+    // 新增内容：代码生成会直接写源码目录，仅在 Development/Test 开放，生产环境返回 403。
+    private IActionResult? EnsureDevelopmentOnly()
+    {
+        return HostingEnvironment.IsDevelopment() || HostingEnvironment.IsEnvironment("Test")
+            ? null
+            : Error(message: "代码生成仅允许在开发/测试环境使用", state: 403);
+    }
+
     /// <summary>
     /// Create demo table service and interface
     /// </summary>
@@ -26,6 +36,15 @@ public sealed class BuilderController(IWebHostEnvironment hostingEnvironment) : 
     /// <returns></returns>
     public IActionResult CreateCode(IEnumerable<string> entityNames)
     {
+        // 修改人：fgz
+        // 修改时间：2026-12-10 16:40
+        // 修改内容：增加环境限制；输出路径改用 Path.Combine，避免 Linux 下反斜杠失效。
+        IActionResult? environmentCheck = EnsureDevelopmentOnly();
+        if (environmentCheck is not null)
+        {
+            return environmentCheck;
+        }
+
         // 修改人：fgz
         // 修改时间：2026-12-03 18:14
         // 修改内容：entityNames 被直接用于输出文件路径，传入 ..\ 或 API\Account 可覆盖任意源码文件；
@@ -37,37 +56,30 @@ public sealed class BuilderController(IWebHostEnvironment hostingEnvironment) : 
 
         string webRootPath = HostingEnvironment.WebRootPath;
         string basePath = HostingEnvironment.ContentRootPath;
-        Enumerable
-            .Empty<(string, string)>()
-            .Append(
-                (
-                    $@"{webRootPath}\Template\TemplateService.txt",
-                    $@"{basePath}\Services\TemplateService.cs"
-                )
-            )
-            .Append(
-                (
-                    $@"{webRootPath}\Template\ITemplateInterface.txt",
-                    $@"{basePath}\Interfaces\ITemplateInterface.cs"
-                )
-            )
-            .SelectMany(
-                templateAndPath => entityNames.Select(entityName => (templateAndPath, entityName))
-            )
-            .MyForEach(
-                x =>
-                    File.WriteAllLines(
-                        path: x.templateAndPath.Item2.Replace("Template", x.entityName),
-                        contents: File.ReadAllLines(x.templateAndPath.Item1, Encoding.UTF8)
-                            .Select(
-                                s =>
-                                    s.Replace("$Template$", x.entityName)
-                                        .Replace("$template$", x.entityName.ToFirstCharLower())
-                            ),
-                        encoding: Encoding.UTF8
-                    )
-            );
-        return Succee(message: "文件生成成功");
+        (string TemplatePath, string OutputPattern)[] files =
+        [
+            (Path.Combine(webRootPath, "Template", "TemplateService.txt"), "TemplateService.cs"),
+            (Path.Combine(webRootPath, "Template", "ITemplateInterface.txt"), "ITemplateInterface.cs")
+        ];
+
+        foreach ((string templatePath, string outputPattern) in files)
+        {
+            string[] templateLines = File.ReadAllLines(templatePath, Encoding.UTF8);
+            foreach (string entityName in entityNames)
+            {
+                string outputName = outputPattern.Replace("Template", entityName, StringComparison.Ordinal);
+                string outputDirectory = outputName.StartsWith('I') && outputName.Contains("Interface", StringComparison.Ordinal)
+                    ? Path.Combine(basePath, "Interfaces")
+                    : Path.Combine(basePath, "Services");
+                _ = Directory.CreateDirectory(outputDirectory);
+                File.WriteAllLines(
+                    path: Path.Combine(outputDirectory, outputName),
+                    contents: templateLines.Select(s => s.Replace("$Template$", entityName)
+                        .Replace("$template$", entityName.ToFirstCharLower())),
+                    encoding: Encoding.UTF8);
+            }
+        }
+        return Success(message: "文件生成成功");
     }
     /// <summary>
     /// Create demo table service and interface
@@ -77,6 +89,15 @@ public sealed class BuilderController(IWebHostEnvironment hostingEnvironment) : 
     public IActionResult CreateCodeV2(IEnumerable<string> entityNames)
     {
         // 修改人：fgz
+        // 修改时间：2026-12-10 16:40
+        // 修改内容：与 CreateCode 共用环境限制和跨平台路径处理，避免 Linux 下生成失败。
+        IActionResult? environmentCheck = EnsureDevelopmentOnly();
+        if (environmentCheck is not null)
+        {
+            return environmentCheck;
+        }
+
+        // 修改人：fgz
         // 修改时间：2026-12-03 18:15
         // 修改内容：与 CreateCode 相同的路径穿越风险，复用实体名校验。
         if (!entityNames.All(IsValidEntityName))
@@ -84,29 +105,33 @@ public sealed class BuilderController(IWebHostEnvironment hostingEnvironment) : 
             return Error(message: "实体名只能由字母、数字、下划线组成，且不能以数字开头", state: 400);
         }
 
-        var (webRootPath, basePath) = (HostingEnvironment.WebRootPath, HostingEnvironment.ContentRootPath);
-        var urlOragrin = new (string, string)[]{  (
-                    $@"{webRootPath}\Template\TemplateService.txt",
-                    $@"{basePath}\Services\TemplateService.cs"
-                ),  (
-                    $@"{webRootPath}\Template\ITemplateInterface.txt",
-                    $@"{basePath}\Interfaces\ITemplateInterface.cs"
-                )};
-        foreach (var ((inUrl, outUrl), entityName) in urlOragrin.SelectMany(templateAndPath => entityNames.Select(entityName => (templateAndPath, entityName))))
+        string webRootPath = HostingEnvironment.WebRootPath;
+        string basePath = HostingEnvironment.ContentRootPath;
+        (string TemplatePath, string OutputPattern)[] files =
+        [
+            (Path.Combine(webRootPath, "Template", "TemplateService.txt"), "TemplateService.cs"),
+            (Path.Combine(webRootPath, "Template", "ITemplateInterface.txt"), "ITemplateInterface.cs")
+        ];
+
+        foreach ((string templatePath, string outputPattern) in files)
         {
-
-            var contents = File.ReadAllLines(inUrl, Encoding.UTF8)
-                       .Select(s => s.Replace("$Template$", entityName)
-                                             .Replace("$template$", entityName.ToFirstCharLower()));
-
-            File.WriteAllLines(
-                   path: outUrl.Replace("Template", entityName),
-                   contents: contents,
-                   encoding: Encoding.UTF8
-               );
+            string[] templateLines = File.ReadAllLines(templatePath, Encoding.UTF8);
+            foreach (string entityName in entityNames)
+            {
+                string outputName = outputPattern.Replace("Template", entityName, StringComparison.Ordinal);
+                string outputDirectory = outputName.Contains("Interface", StringComparison.Ordinal)
+                    ? Path.Combine(basePath, "Interfaces")
+                    : Path.Combine(basePath, "Services");
+                _ = Directory.CreateDirectory(outputDirectory);
+                File.WriteAllLines(
+                    path: Path.Combine(outputDirectory, outputName),
+                    contents: templateLines.Select(s => s.Replace("$Template$", entityName)
+                        .Replace("$template$", entityName.ToFirstCharLower())),
+                    encoding: Encoding.UTF8);
+            }
         }
 
-        return Succee(message: "文件生成成功");
+        return Success(message: "文件生成成功");
     }
 
     // 新增人：fgz

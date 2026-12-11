@@ -1,10 +1,8 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { ResponseResult } from 'src/shared/uilts/entities';
-import { isError } from 'src/shared/uilts/httpContextToken';
 import { I18nService } from 'src/shared/i18n/i18n.service';
+import { ContentAdminService } from 'src/shared/services/content-admin.service';
 import { GlobalConfigService } from 'src/shared/services/global-config.service';
 import { NzTabsComponent, NzTabComponent } from 'ng-zorro-antd/tabs';
 import { NzTableComponent, NzTheadComponent, NzTrDirective, NzTableCellDirective, NzThMeasureDirective, NzTbodyComponent } from 'ng-zorro-antd/table';
@@ -66,7 +64,7 @@ interface DeletedDiary {
     ],
 })
 export class RecycleComponent implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly contentAdmin = inject(ContentAdminService);
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
   protected readonly globalConfig = inject(GlobalConfigService);
@@ -87,11 +85,8 @@ export class RecycleComponent implements OnInit {
 
   public loadArticles(): void {
     this.loadingArticles = true;
-    this.http
-      .get<ResponseResult<{ total: number; items: DeletedArticle[] }>>(
-        'article/getDeletedArticleList',
-        { params: { page: 1, size: 100 }, ...isError }
-      )
+    this.contentAdmin
+      .getDeletedArticles<DeletedArticle>({ page: 1, size: 100 })
       .pipe(finalize(() => (this.loadingArticles = false)))
       .subscribe({
         next: ({ data }) => (this.articles = data?.items ?? []),
@@ -101,11 +96,8 @@ export class RecycleComponent implements OnInit {
 
   public loadComments(): void {
     this.loadingComments = true;
-    this.http
-      .get<ResponseResult<{ total: number; items: DeletedComment[] }>>(
-        'comment/getDeletedCommentList',
-        { params: { page: 1, size: 100 }, ...isError }
-      )
+    this.contentAdmin
+      .getDeletedComments<DeletedComment>({ page: 1, size: 100 })
       .pipe(finalize(() => (this.loadingComments = false)))
       .subscribe({
         next: ({ data }) => (this.comments = data?.items ?? []),
@@ -115,11 +107,8 @@ export class RecycleComponent implements OnInit {
 
   public loadDiaries(): void {
     this.loadingDiaries = true;
-    this.http
-      .get<ResponseResult<{ total: number; items: DeletedDiary[] }>>(
-        'diary/getDeletedDiaryList',
-        { params: { page: 1, size: 100 }, ...isError }
-      )
+    this.contentAdmin
+      .getDeletedDiaries<DeletedDiary>({ page: 1, size: 100 })
       .pipe(finalize(() => (this.loadingDiaries = false)))
       .subscribe({
         next: ({ data }) => (this.diaries = data?.items ?? []),
@@ -128,19 +117,19 @@ export class RecycleComponent implements OnInit {
   }
 
   public restoreArticle(id: string): void {
-    this.restore(`article/restoreArticle?id=${id}`, () => this.loadArticles());
+    this.restore(this.contentAdmin.restoreArticle(id), () => this.loadArticles());
   }
 
   public restoreComment(id: string): void {
-    this.restore(`comment/restoreComment?id=${id}`, () => this.loadComments());
+    this.restore(this.contentAdmin.restoreComment(id), () => this.loadComments());
   }
 
   public restoreDiary(id: string): void {
-    this.restore(`diary/restoreDiary?id=${id}`, () => this.loadDiaries());
+    this.restore(this.contentAdmin.restoreDiary(id), () => this.loadDiaries());
   }
 
-  private restore(url: string, reload: () => void): void {
-    this.http.put<ResponseResult<boolean>>(url, null, { ...isError }).subscribe({
+  private restore(request$: ReturnType<ContentAdminService['restoreArticle']>, reload: () => void): void {
+    request$.subscribe({
       next: () => {
         this.message.success(this.i18n.t('recycle.restoreSuccess'));
         reload();

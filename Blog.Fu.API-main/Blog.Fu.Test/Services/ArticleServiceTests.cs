@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-using Blog.Fu.API.Services.API;
+using Blog.Fu.API.Services;
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Blog;
 using Blog.Fu.Test.Infrastructure;

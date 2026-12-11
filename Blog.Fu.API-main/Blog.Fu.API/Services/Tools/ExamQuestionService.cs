@@ -1,6 +1,6 @@
 using Blog.Fu.Entities.DomainModels.Examinations;
 
-namespace Blog.Fu.API.Services.API;
+namespace Blog.Fu.API.Services;
 [NonController]
 // 修改人：fgz
 // 修改时间：2026-12-08 11:15
@@ -28,6 +28,6 @@ IHttpContextAccessor httpContextAccessor) : BaseAutoService<ExamQuestion>(dBCont
     /// <returns></returns>
     public async Task<IActionResult> GetExamQuestionByQuestionLibraryID(Guid questionLibraryID)
     {
-        return Succee(await base.dBContext.ExamQuestions.Where(e => e.QuestionLibraryID == questionLibraryID).ToListAsync());
+        return Success(await base.dBContext.ExamQuestions.Where(e => e.QuestionLibraryID == questionLibraryID).ToListAsync());
     }
 }

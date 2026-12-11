@@ -19,3 +19,4 @@
 *.xdb binary
 *.ttf binary
 *.traineddata binary
+*.TTF binary

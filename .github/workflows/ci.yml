@@ -6,10 +6,21 @@ on:
   pull_request:
     branches: [ "main" ]
 
+# 新增人：fgz
+# 新增时间：2026-12-10 21:40
+# 新增内容：最小化 GITHUB_TOKEN 权限；同一分支的新推送取消旧运行，避免重复占用 runner。
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   api:
     name: API (.NET 10)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: Blog.Fu.API-main
@@ -23,6 +34,9 @@ jobs:
         run: dotnet restore Blog.Fu.sln
       - name: Build
         run: dotnet build Blog.Fu.sln --no-restore --configuration Release
+      # 新增人：fgz 新增时间：2026-12-10 22:12 新增内容：直接阻断已知高危 NuGet 依赖。
+      - name: Dependency audit
+        run: dotnet list Blog.Fu.sln package --vulnerable --include-transitive
       - name: Test with coverage gate
         run: >
           dotnet test Blog.Fu.Test/Blog.Fu.Test.csproj
@@ -32,20 +46,23 @@ jobs:
           -p:CollectCoverage=true
           -p:CoverletOutputFormat=cobertura
           -p:CoverletOutput=TestResults/coverage.cobertura.xml
-          -p:Threshold=50
-          -p:ThresholdType=line
+          -p:Threshold=60%2C40
+          -p:ThresholdType=line%2Cbranch
           -p:ThresholdStat=total
           -p:ExcludeByFile="**/Migrations/*.cs"
       - name: Upload coverage
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: api-coverage
           path: Blog.Fu.API-main/Blog.Fu.Test/TestResults/coverage.cobertura.xml
-          if-no-files-found: error
+          if-no-files-found: ignore
+          retention-days: 7
 
   angular:
     name: Angular Admin
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: blog-fu-angular-main
@@ -73,12 +90,14 @@ jobs:
           name: angular-coverage
           path: blog-fu-angular-main/coverage
           if-no-files-found: ignore
+          retention-days: 7
       - name: Build
         run: npm run build
 
   react:
     name: React Blog
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: blog-fu-react-master
@@ -106,6 +125,7 @@ jobs:
           name: react-coverage
           path: blog-fu-react-master/coverage
           if-no-files-found: ignore
+          retention-days: 7
       # 修改人：fgz
       # 修改时间：2026-12-08 10:40
       # 修改内容：单独执行类型检查，避免 build 脚本再次被改回纯 vite build 时类型错误漏过。
@@ -145,6 +165,8 @@ jobs:
           # 修改内容：E2E 与 Lighthouse 共用回环 IP，放宽全局限流阈值，避免测试自身触发 429。
           RateLimit__PermitLimit: "10000"
           Database__AutoCreate: "true"
+          # 新增人：fgz 新增时间：2026-12-10 21:42 新增内容：Lighthouse 预览端口也允许访问 API。
+          Cors__AllowedOrigins__2: "http://127.0.0.1:4000"
         run: |
           dotnet run --project Blog.Fu.API --no-build --configuration Release --no-launch-profile --urls http://localhost:5100 > /tmp/api.log 2>&1 &
           ready=0
@@ -172,22 +194,34 @@ jobs:
       - name: Start React
         working-directory: blog-fu-react-master
         env:
-          VITE_API_BASE_URL: http://localhost:5100/api/
+          VITE_API_BASE_URL: http://localhost:5100/api/v1/
           VITE_IMG_BASE_URL: http://localhost:5100/
         run: |
           npm start > /tmp/react.log 2>&1 &
+          ready=0
           for i in $(seq 1 60); do
-            if curl -sf http://localhost:3000/ > /dev/null; then break; fi
+            if curl -sf http://localhost:3000/ > /dev/null; then ready=1; break; fi
             sleep 2
           done
+          if [ "$ready" != "1" ]; then
+            echo "React failed to start; log follows:"
+            cat /tmp/react.log
+            exit 1
+          fi
       - name: Start Angular
         working-directory: blog-fu-angular-main
         run: |
           npm start > /tmp/angular.log 2>&1 &
+          ready=0
           for i in $(seq 1 90); do
-            if curl -sf http://localhost:4200/ > /dev/null; then break; fi
+            if curl -sf http://localhost:4200/ > /dev/null; then ready=1; break; fi
             sleep 2
           done
+          if [ "$ready" != "1" ]; then
+            echo "Angular failed to start; log follows:"
+            cat /tmp/angular.log
+            exit 1
+          fi
       - name: Install Playwright Chromium
         working-directory: blog-fu-react-master
         run: npx playwright install --with-deps chromium
@@ -202,21 +236,31 @@ jobs:
         run: npx playwright test
       - name: Build React for Lighthouse
         working-directory: blog-fu-react-master
+        env:
+          VITE_API_BASE_URL: http://127.0.0.1:5100/api/v1/
+          VITE_IMG_BASE_URL: http://127.0.0.1:5100/
         run: npm run build
       - name: Start React preview
         working-directory: blog-fu-react-master
         run: |
           npx vite preview --port 4000 --host 127.0.0.1 > /tmp/preview.log 2>&1 &
+          ready=0
           for i in $(seq 1 30); do
-            if curl -sf http://127.0.0.1:4000/ > /dev/null; then break; fi
+            if curl -sf http://127.0.0.1:4000/ > /dev/null; then ready=1; break; fi
             sleep 2
           done
+          if [ "$ready" != "1" ]; then
+            echo "React preview failed to start; log follows:"
+            cat /tmp/preview.log
+            exit 1
+          fi
       - name: Lighthouse budget
         uses: treosh/lighthouse-ci-action@v12
         with:
           urls: http://127.0.0.1:4000/main
           budgetPath: .github/lighthouse-budget.json
-          assertions: '{"categories:performance":["warn",{"minScore":0.7}],"categories:accessibility":["warn",{"minScore":0.85}],"categories:seo":["warn",{"minScore":0.95}]}'
+          # 修改人：fgz 修改时间：2026-12-10 21:42 修改内容：分类断言从 warn 改为 error，回归会阻断 CI。
+          assertions: '{"categories:performance":["error",{"minScore":0.7}],"categories:accessibility":["error",{"minScore":0.85}],"categories:seo":["error",{"minScore":0.95}]}'
           runs: 1
           uploadArtifacts: true
       - name: Upload Playwright report
@@ -244,3 +288,26 @@ jobs:
         run: docker compose config -q
       - name: Build images
         run: docker compose build
+      # 新增人：fgz
+      # 新增时间：2026-12-10 21:42
+      # 新增内容：构建后实际启动四容器，验证健康检查、三个入口和 SQLite 卷持久化，再清理。
+      - name: Runtime smoke test
+        run: |
+          docker compose up -d
+          ready=0
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8088/health > /dev/null; then ready=1; break; fi
+            sleep 2
+          done
+          if [ "$ready" != "1" ]; then
+            docker compose logs --no-color
+            exit 1
+          fi
+          curl -sf http://localhost:8088/ > /dev/null
+          curl -sf http://localhost:8088/admin/ > /dev/null
+          curl -sf http://localhost:8088/api/v1/site/getSiteInfo > /dev/null
+          curl -sf http://localhost:8088/api/site/getSiteInfo > /dev/null
+          docker compose exec -T api test -s /app/data/blog.db
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v

@@ -2,11 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
-using Blog.Fu.API.Services.Tool;
+using Blog.Fu.API.Services.Infrastructure;
 using Blog.Fu.EFCore;
 using Blog.Fu.Entities.DomainModels.Account;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -227,7 +228,7 @@ public sealed class ApiIntegrationTests
         RefreshTokenService refreshTokens = scope.ServiceProvider.GetRequiredService<RefreshTokenService>();
 
         User admin = db.Users.First(x => x.Account == "1314520");
-        PassWord password = db.PassWords.First(x => x.UserID == admin.ID);
+        Password password = db.Passwords.First(x => x.UserID == admin.ID);
         string oldHash = password.NewPassWord;
         cache.Set($"pwdreset:{admin.Email!.ToLowerInvariant()}", "123456", TimeSpan.FromMinutes(10));
         (string rawToken, _) = await refreshTokens.CreateAsync(admin.ID, "127.0.0.1");
@@ -243,7 +244,7 @@ public sealed class ApiIntegrationTests
 
         using IServiceScope verifyScope = _factory.Services.CreateScope();
         BlogDBContext verifyDb = verifyScope.ServiceProvider.GetRequiredService<BlogDBContext>();
-        PassWord updated = verifyDb.PassWords.First(x => x.UserID == admin.ID);
+        Password updated = verifyDb.Passwords.First(x => x.UserID == admin.ID);
         Assert.AreNotEqual(oldHash, updated.NewPassWord);
         Assert.IsTrue(updated.NewPassWord.StartsWith("PBKDF2-SHA256$", StringComparison.Ordinal));
         Assert.IsTrue(verifyDb.RefreshTokens.Any(x => x.UserID == admin.ID && x.RevokedAt != null));
@@ -685,6 +686,140 @@ public sealed class ApiIntegrationTests
     {
         (HttpStatusCode status, _) = await SendAsync(_anonymous, HttpMethod.Get, "/api/personal/getProfile");
         Assert.AreEqual(HttpStatusCode.Unauthorized, status);
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-10 18:40
+    // 新增内容：覆盖注册 -> 登录成功 -> 登录失败计数，验证验证码空值修复、PBKDF2 登录与锁定字段。
+    [TestMethod]
+    public async Task RegisterThenLogin_SucceedsAndTracksFailedAttempts()
+    {
+        using IServiceScope scope = _factory.Services.CreateScope();
+        IMemoryCache cache = scope.ServiceProvider.GetRequiredService<IMemoryCache>();
+        string email = $"qa-{Guid.NewGuid():N}@example.com";
+        const string password = "QaPass123";
+        cache.Set(email, "123456", TimeSpan.FromMinutes(5));
+
+        using HttpClient client = _factory.CreateClient();
+        (HttpStatusCode registerStatus, JsonElement registerRoot) = await SendAsync(
+            client,
+            HttpMethod.Post,
+            "/api/account/register",
+            new
+            {
+                email,
+                password,
+                confirmPassword = password,
+                verificationCode = "123456"
+            });
+        Assert.AreEqual(HttpStatusCode.OK, registerStatus, registerRoot.ToString());
+        string account = registerRoot.GetProperty("data").GetProperty("account").GetString()!;
+        Assert.IsFalse(string.IsNullOrWhiteSpace(account));
+
+        cache.Set("qa-login-key", "654321", TimeSpan.FromMinutes(5));
+        (HttpStatusCode loginStatus, JsonElement loginRoot) = await SendAsync(
+            client,
+            HttpMethod.Post,
+            "/api/account/loginNeedVerificationCode",
+            new
+            {
+                emailOrAccount = account,
+                password,
+                verificationCode = "654321",
+                verificationCodeKey = "qa-login-key"
+            });
+        Assert.AreEqual(HttpStatusCode.OK, loginStatus, loginRoot.ToString());
+        string accessToken = loginRoot.GetProperty("data").GetProperty("accessToken").GetString()!;
+        Assert.IsFalse(string.IsNullOrWhiteSpace(accessToken));
+
+        cache.Set("qa-bad-key", "111111", TimeSpan.FromMinutes(5));
+        (HttpStatusCode badStatus, _) = await SendAsync(
+            client,
+            HttpMethod.Post,
+            "/api/account/loginNeedVerificationCode",
+            new
+            {
+                emailOrAccount = account,
+                password = "WrongPass123",
+                verificationCode = "111111",
+                verificationCodeKey = "qa-bad-key"
+            });
+        Assert.AreEqual(HttpStatusCode.BadRequest, badStatus);
+
+        using IServiceScope verifyScope = _factory.Services.CreateScope();
+        BlogDBContext db = verifyScope.ServiceProvider.GetRequiredService<BlogDBContext>();
+        User user = db.Users.AsNoTracking().First(x => x.Account == account);
+        Assert.IsTrue(user.FailedLoginCount > 0 || user.LockoutEnd is not null);
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-10 19:05
+    // 新增内容：验证码图片端点回归，覆盖 V1/V2 三种类型与非法 type。
+    [TestMethod]
+    public async Task VerificationCode_Endpoints_ReturnImagesAndRejectInvalidType()
+    {
+        using HttpClient client = _factory.CreateClient();
+
+        using HttpResponseMessage v1 = await client.GetAsync("/api/account/getVerificationCode");
+        Assert.AreEqual(HttpStatusCode.OK, v1.StatusCode);
+        Assert.AreEqual("image/png", v1.Content.Headers.ContentType?.MediaType);
+        Assert.IsTrue(v1.Headers.Contains("codeKey"));
+
+        foreach (int type in new[] { 0, 1, 2 })
+        {
+            using HttpResponseMessage response = await client.GetAsync($"/api/account/getVerificationCodeV2?type={type}");
+            Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync());
+            Assert.AreEqual("image/png", response.Content.Headers.ContentType?.MediaType);
+            Assert.IsTrue(response.Headers.Contains("codeKey"));
+        }
+
+        using HttpResponseMessage invalid = await client.GetAsync("/api/account/getVerificationCodeV2?type=9");
+        Assert.AreEqual(HttpStatusCode.BadRequest, invalid.StatusCode);
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-10 19:35
+    // 新增内容：PDF 生成端点回归，覆盖 PDFSharpHelper.CreatePdf 与字体解析。
+    [TestMethod]
+    public async Task File_CreatePdf_ReturnsPdf()
+    {
+        using HttpClient client = _factory.CreateClientWithToken(ApiFactory.GuestId);
+        using HttpResponseMessage response = await client.PostAsJsonAsync("/api/file/createPdf", new[]
+        {
+            new { title = "测试页", content = "测试内容" }
+        });
+
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, await response.Content.ReadAsStringAsync());
+        byte[] bytes = await response.Content.ReadAsByteArrayAsync();
+        Assert.IsTrue(bytes.Length > 0);
+        Assert.AreEqual("%PDF", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-10 22:35
+    // 新增内容：存活/就绪探针回归，确保编排系统可用。
+    [TestMethod]
+    public async Task HealthLiveAndReady_ReturnOk()
+    {
+        using HttpClient client = _factory.CreateClient();
+        using HttpResponseMessage live = await client.GetAsync("/health/live");
+        Assert.AreEqual(HttpStatusCode.OK, live.StatusCode);
+        using HttpResponseMessage ready = await client.GetAsync("/health/ready");
+        Assert.AreEqual(HttpStatusCode.OK, ready.StatusCode);
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-11 09:45
+    // 新增内容：验证 /api/v1 新前缀与旧 /api 兼容重写都可用。
+    [TestMethod]
+    public async Task ApiV1_AndLegacyPath_BothWork()
+    {
+        using HttpClient client = _factory.CreateClient();
+        using HttpResponseMessage v1 = await client.GetAsync("/api/v1/article/getArticleList?page=1&size=1");
+        Assert.AreEqual(HttpStatusCode.OK, v1.StatusCode, await v1.Content.ReadAsStringAsync());
+
+        using HttpResponseMessage legacy = await client.GetAsync("/api/article/getArticleList?page=1&size=1");
+        Assert.AreEqual(HttpStatusCode.OK, legacy.StatusCode, await legacy.Content.ReadAsStringAsync());
     }
 
     private static byte[] CreateBlankPdf()

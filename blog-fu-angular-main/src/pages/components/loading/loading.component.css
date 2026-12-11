@@ -1,0 +1,15 @@
+:host {
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  top: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, .5);
+}
+
+/* 修改人：fgz 修改时间：2026-12-10 17:39 修改内容：显式处理 hidden，避免依赖 ng-zorro 全局 [hidden] 规则。 */
+:host([hidden]) {
+  display: none;
+}

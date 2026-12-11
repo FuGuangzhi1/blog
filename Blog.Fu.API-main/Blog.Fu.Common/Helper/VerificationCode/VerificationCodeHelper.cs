@@ -27,10 +27,14 @@ public sealed class VerificationCodeHelper
 
         using SKPaint textPaint = new()
         {
-            Typeface = Font.Value,
-            TextSize = 25,
-            TextSkewX = -0.15f,
             IsAntialias = true,
+        };
+        // 修改人：fgz
+        // 修改时间：2026-12-10 17:55
+        // 修改内容：SkiaSharp 3 将 SKPaint 的字体/字号/倾斜属性标记为过时，改用 SKFont。
+        using SKFont font = new(Font.Value, 25)
+        {
+            SkewX = -0.15f,
         };
 
         int x = 28;
@@ -42,7 +46,7 @@ public sealed class VerificationCodeHelper
             float angle = RandRadian() * 180f / MathF.PI;
             canvas.Save();
             canvas.RotateDegrees(angle, x, 30);
-            canvas.DrawText(code, x, 30, textPaint);
+            canvas.DrawText(code, x, 30, SKTextAlign.Left, font, textPaint);
             canvas.Restore();
             x += 15;
         }

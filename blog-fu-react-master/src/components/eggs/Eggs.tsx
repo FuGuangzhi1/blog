@@ -1,12 +1,7 @@
-import { HttpEvent, HttpEventType, HttpResponse } from "@ngify/http";
 import { Button, Input, message, Modal, Progress, Tag } from "antd";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useI18n, type Translate } from "../../i18n/I18nContext";
-// 修改人：fgz
-// 修改时间：2026-12-08 10:30
-// 修改内容：补充 Subscription 类型导入，用于保存并取消上传请求订阅。
-import { finalize, tap, type Subscription } from "rxjs";
 import {
   CompressOutlined,
   FileExcelOutlined,
@@ -23,7 +18,7 @@ import {
 } from "@ant-design/icons";
 import { QRCodeCanvas } from "qrcode.react";
 import { bolbUploadAsync } from "../../utils/file-helper";
-import { http as httpClient } from "../../utils/httpClient";
+import { uploadFile } from "../../utils/upload";
 import { OPEN_SOURCE_URL } from "../../config/siteLinks";
 import "./eggs.scss";
 
@@ -202,9 +197,9 @@ export default function Eggs() {
   const qrContainerRef = useRef<HTMLDivElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
   // 修改人：fgz
-  // 修改时间：2026-12-08 10:30
-  // 修改内容：保存当前上传请求的订阅句柄，组件卸载或发起新请求时可取消。
-  const subscriptionRef = useRef<Subscription | null>(null);
+  // 修改时间：2026-12-10 18:25
+  // 修改内容：上传改为统一 XHR 封装，用 AbortController 取消，替代 RxJS Subscription。
+  const abortRef = useRef<AbortController | null>(null);
   const [activeTool, setActiveTool] = useState<ToolDef | null>(null);
   const [busy, setBusy] = useState(false);
   const [percent, setPercent] = useState(0);
@@ -222,8 +217,8 @@ export default function Eggs() {
   // 修改内容：组件卸载时取消未完成的上传订阅，避免离开页面后继续处理并更新状态。
   useEffect(() => {
     return () => {
-      subscriptionRef.current?.unsubscribe();
-      subscriptionRef.current = null;
+      abortRef.current?.abort();
+      abortRef.current = null;
     };
   }, []);
 
@@ -265,9 +260,11 @@ export default function Eggs() {
 
   const upload = (tool: ToolDef, files: File[], formData: FormData): void => {
     // 修改人：fgz
-    // 修改时间：2026-12-08 10:30
-    // 修改内容：发起新上传前取消上一次订阅，避免多个请求并发写进度。
-    subscriptionRef.current?.unsubscribe();
+    // 修改时间：2026-12-10 18:25
+    // 修改内容：改用统一 uploadFile（XHR 进度 + AbortController），删除 @ngify/http/RxJS 依赖。
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setBusy(true);
     setPercent(0);
     setBusyText(
@@ -276,36 +273,13 @@ export default function Eggs() {
         : t("eggs.processingFile", undefined, { name: files[0].name })
     );
 
-    const request$ = httpClient
-      .post(tool.endpoint!, formData, {
-        responseType: "blob",
-        reportProgress: true,
-        observe: "events",
-      })
-      .pipe(
-        tap((event: HttpEvent<Blob>) => {
-          if (event.type === HttpEventType.UploadProgress && event.total) {
-            setPercent(Math.min(95, Math.round((event.loaded / event.total) * 100)));
-          } else if (event.type === HttpEventType.Response) {
-            setPercent(100);
-          }
-        }),
-        finalize(() => setBusy(false))
-      );
-
-    // 修改人：fgz
-    // 修改时间：2026-12-08 10:30
-    // 修改内容：保存订阅句柄，供组件卸载时统一取消。
-    subscriptionRef.current = request$.subscribe({
-      // 修改人：fgz 修改时间：2026-12-05 17:51
-      // 修改内容：事件参数由 any 改为 HttpEvent<Blob>，与 post 的响应类型保持一致。
-      next: async (event: HttpEvent<Blob>) => {
-        const response = event as HttpResponse<Blob>;
-        if (response.type !== HttpEventType.Response || !response.body) {
-          return;
-        }
-        if (response.body.type.includes("application/json")) {
-          const text = await response.body.text();
+    void uploadFile(tool.endpoint!, formData, {
+      signal: controller.signal,
+      onProgress: (value) => setPercent(value),
+    })
+      .then(async (blob) => {
+        if (blob.type.includes("application/json")) {
+          const text = await blob.text();
           let errorMessage = t("eggs.processFailed");
           try {
             errorMessage = (JSON.parse(text) as { message?: string }).message ?? errorMessage;
@@ -317,13 +291,21 @@ export default function Eggs() {
         }
 
         const name = tool.fixedName ?? outputName(files[0], tool.output ?? "bin");
-        await bolbUploadAsync(response.body, name);
+        await bolbUploadAsync(blob, name);
         message.success(files.length > 1 ? t("eggs.mergeSuccess") : t("eggs.processSuccess"));
-      },
-      error: () => {
-        // httpClient 拦截器已经统一提示错误，这里只结束 loading。
-      },
-    });
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+        message.error(error instanceof Error ? error.message : t("eggs.processFailed"));
+      })
+      .finally(() => {
+        if (abortRef.current === controller) {
+          abortRef.current = null;
+        }
+        setBusy(false);
+      });
   };
 
   const downloadQrCode = (): void => {
