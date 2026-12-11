@@ -21,7 +21,12 @@ internal class BlacklistAttribute(BlogDBContext dBContext) : ActionFilterAttribu
               .Where(x => x.Value == "黑名单")
               .Select(x => (Guid?)x.ID).FirstOrDefaultAsync();
 
-        if (await dBContext.ManagementIPs.AnyAsync(x => x.IPAddress == remoteIp && x.ManagementIPTypeID == blackIPTypeID))
+        // 修改人：fgz
+        // 修改时间：2026-12-11 10:46
+        // 修改内容：忽略旧版自动写入的“拉黑的IP”记录，只拦截管理员手工维护的黑名单。
+        if (await dBContext.ManagementIPs.AnyAsync(x => x.IPAddress == remoteIp
+                && x.ManagementIPTypeID == blackIPTypeID
+                && (x.Remark == null || x.Remark != "拉黑的IP")))
         {
             context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
             return;
