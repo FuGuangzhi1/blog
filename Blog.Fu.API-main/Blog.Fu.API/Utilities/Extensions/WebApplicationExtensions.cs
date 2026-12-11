@@ -76,6 +76,17 @@ internal static class WebApplicationExtensions
             }
             await ContentMenuSeeder.SeedAsync(dbContext);
             // 新增人：fgz
+            // 新增时间：2026-12-11 10:45
+            // 新增内容：清理旧版自动限流写入的永久黑名单（Remark=拉黑的IP），
+            //           避免升级后本机/共享 IP 继续被 429 拦截；管理员手工维护的黑名单不受影响。
+            int removedBlacklistRows = await dbContext.ManagementIPs
+                .Where(x => x.Remark == "拉黑的IP")
+                .ExecuteDeleteAsync();
+            if (removedBlacklistRows > 0)
+            {
+                app.Logger.LogWarning("已清理 {Count} 条旧版自动拉黑记录", removedBlacklistRows);
+            }
+            // 新增人：fgz
             // 新增时间：2026-12-04 17:45
             // 新增内容：允许通过 Security__InitialAdminPassword 在首次启动时替换默认管理员密码；
             //           若仍使用默认密码则记录警告，减少“默认口令上线”的风险。
