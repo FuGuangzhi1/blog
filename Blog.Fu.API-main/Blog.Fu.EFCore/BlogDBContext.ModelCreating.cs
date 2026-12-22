@@ -4,6 +4,7 @@ using Blog.Fu.EFCore.Extension;
 using Blog.Fu.Entities.DomainModels;
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DomainModels.CommentsSection;
+using Blog.Fu.Entities.DomainModels.Content;
 using Blog.Fu.Entities.DomainModels.Examinations;
 using Blog.Fu.Entities.DomainModels.Jurisdiction;
 
@@ -27,6 +28,14 @@ public partial class BlogDBContext
         _ = modelBuilder.Entity<ChatRoomMessageUser>().HasKey(x => new { x.ChatRoomMessageID, x.UserID });
         _ = modelBuilder.Entity<ChatRoomUser>().HasKey(x => new { x.ChatRoomId, x.UserId });
         _ = modelBuilder.Entity<UserRelationship>().HasKey(x => new { x.UserID, x.ObjectID });
+        // 新增人：fgz
+        // 新增时间：2026-12-21 17:45
+        // 新增内容：文章标签、点赞、收藏、阅读历史与浏览去重的联合主键/唯一索引配置。
+        _ = modelBuilder.Entity<ArticleTag>().HasKey(x => new { x.ArticleID, x.TagID });
+        _ = modelBuilder.Entity<ArticleLike>().HasKey(x => new { x.UserID, x.ArticleID });
+        _ = modelBuilder.Entity<ArticleFavorite>().HasKey(x => new { x.UserID, x.ArticleID });
+        _ = modelBuilder.Entity<ArticleReadingHistory>().HasKey(x => new { x.UserID, x.ArticleID });
+        _ = modelBuilder.Entity<ArticleViewLog>().HasKey(x => new { x.ArticleID, x.VisitorKey, x.ViewDate });
         #endregion
 
 
@@ -158,6 +167,39 @@ public partial class BlogDBContext
         _ = modelBuilder.Entity<RoleResource>().HasIndex(x => x.ResourceID);
         _ = modelBuilder.Entity<Chat>().HasIndex(x => new { x.UserID, x.ObjectID, x.CreateTime });
         _ = modelBuilder.Entity<ChatRoomMessage>().HasIndex(x => new { x.ChatRoomID, x.CreateTime });
+
+        // 新增人：fgz
+        // 新增时间：2026-12-21 17:45
+        // 新增内容：内容增强特性的默认值、关系与常用查询索引。
+        //           Status 默认 Published/Approved，确保新增列迁移到已有库时旧数据仍可见。
+        // 修改人：fgz
+        // 修改时间：2026-12-21 18:05
+        // 修改内容：为 Status 指定哨兵值 -1，避免 EF 把枚举默认值 0（Draft/Pending）
+        //           误判为“未赋值”而回退数据库默认值 Published/Approved。
+        _ = modelBuilder.Entity<Article>().Property(x => x.Status)
+            .HasDefaultValue(ArticleStatus.Published)
+            .HasSentinel((ArticleStatus)(-1));
+        _ = modelBuilder.Entity<Article>().Property(x => x.IsPinned).HasDefaultValue(false);
+        _ = modelBuilder.Entity<Article>().HasIndex(x => new { x.Status, x.IsPinned, x.PublishTime });
+        _ = modelBuilder.Entity<Comment>().Property(x => x.Status)
+            .HasDefaultValue(CommentStatus.Approved)
+            .HasSentinel((CommentStatus)(-1));
+        _ = modelBuilder.Entity<Comment>().HasIndex(x => new { x.Status, x.Article });
+        _ = modelBuilder.Entity<Tag>().HasIndex(x => x.Name).IsUnique();
+        _ = modelBuilder.Entity<ArticleTag>()
+            .HasOne(x => x.Article).WithMany()
+            .HasForeignKey(x => x.ArticleID).OnDelete(DeleteBehavior.Cascade);
+        _ = modelBuilder.Entity<ArticleTag>()
+            .HasOne(x => x.Tag).WithMany(x => x.ArticleTags)
+            .HasForeignKey(x => x.TagID).OnDelete(DeleteBehavior.Cascade);
+        _ = modelBuilder.Entity<ArticleTag>().HasIndex(x => x.TagID);
+        _ = modelBuilder.Entity<ArticleReadingHistory>().HasIndex(x => new { x.UserID, x.LastReadTime });
+        _ = modelBuilder.Entity<VisitLog>().HasIndex(x => x.CreateTime);
+        _ = modelBuilder.Entity<VisitLog>().HasIndex(x => x.VisitorKey);
+        _ = modelBuilder.Entity<VisitLog>().HasIndex(x => x.Path);
+        _ = modelBuilder.Entity<FriendLink>().HasIndex(x => new { x.IsVisible, x.Sort });
+        _ = modelBuilder.Entity<NewsletterSubscriber>().HasIndex(x => x.Email).IsUnique();
+        _ = modelBuilder.Entity<NewsletterSubscriber>().HasIndex(x => x.Token);
         #endregion
 
         #region 全局过滤器

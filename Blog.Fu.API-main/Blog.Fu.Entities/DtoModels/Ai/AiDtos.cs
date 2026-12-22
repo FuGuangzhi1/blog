@@ -49,3 +49,21 @@ public sealed class AiChatRequestDto
     /// </summary>
     public string? Mode { get; set; }
 }
+
+// 新增人：fgz
+// 新增时间：2026-12-21 17:45
+// 新增内容：AI 写作辅助请求：按类型生成摘要/SEO 描述/标签。
+/// <summary>
+/// AI 内容生成请求
+/// </summary>
+public sealed class AiContentRequestDto
+{
+    /// <summary>
+    /// 生成类型：summary / seo / tags
+    /// </summary>
+    public string? Type { get; set; }
+
+    public string? Title { get; set; }
+
+    public string? Content { get; set; }
+}

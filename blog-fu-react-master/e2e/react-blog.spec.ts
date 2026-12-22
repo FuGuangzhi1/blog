@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { rewriteLocalPort } from './rewriteLocalPort';
 
 // 新增人：fgz 新增时间：2026-12-04 22:08
 // 新增内容：React 博客前台 E2E：导航渲染 + 文章列表加载。
@@ -10,17 +11,18 @@ import { expect, test } from '@playwright/test';
 test.beforeEach(async ({ page }) => {
   const port = process.env.E2E_API_PORT;
   if (!port) return;
+  // 修改人：fgz
+  // 修改时间：2026-12-22 09:40
+  // 修改内容：端口重写收敛到仅处理 localhost 的辅助函数，并显式校验目标主机与端口。
   // 本地 .env.local 把 API 指到 1000；生产/默认配置走同源 /api/。两种都覆盖。
-  await page.route('http://localhost:1000/**', (route) =>
-    route.continue({
-      url: route.request().url().replace('localhost:1000', `localhost:${port}`),
-    })
-  );
-  await page.route('http://localhost:3000/api/**', (route) =>
-    route.continue({
-      url: route.request().url().replace('localhost:3000', `localhost:${port}`),
-    })
-  );
+  await page.route('http://localhost:1000/**', (route) => {
+    const incoming = route.request().url();
+    return route.continue({ url: rewriteLocalPort(incoming, '1000', port) });
+  });
+  await page.route('http://localhost:3000/api/**', (route) => {
+    const incoming = route.request().url();
+    return route.continue({ url: rewriteLocalPort(incoming, '3000', port) });
+  });
 });
 
 test('博客前台能加载文章列表', async ({ page }) => {

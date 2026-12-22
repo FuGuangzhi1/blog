@@ -9,6 +9,13 @@
     <ng-template #prefixIcon>
       <span nz-icon nzType="search"></span>
     </ng-template>
+    <!-- 新增人：fgz 新增时间：2026-12-21 18:20 新增内容：审核状态筛选 -->
+    <nz-select class="status-filter" [ngModel]="statusFilter" (ngModelChange)="statusFilter = $event; load()">
+      <nz-option [nzValue]="-1" [nzLabel]="'comment.allStatus' | t"></nz-option>
+      <nz-option [nzValue]="0" [nzLabel]="'comment.statusPending' | t"></nz-option>
+      <nz-option [nzValue]="1" [nzLabel]="'comment.statusApproved' | t"></nz-option>
+      <nz-option [nzValue]="2" [nzLabel]="'comment.statusRejected' | t"></nz-option>
+    </nz-select>
     <button nz-button nzType="primary" [nzLoading]="loading" (click)="load()">
       {{ 'common.refresh' | t }}
     </button>
@@ -20,9 +27,10 @@
         <th>{{ 'comment.content' | t }}</th>
         <th nzWidth="120px">{{ 'comment.author' | t }}</th>
         <th nzWidth="200px">{{ 'comment.article' | t }}</th>
+        <th nzWidth="90px">{{ 'comment.status' | t }}</th>
         <th nzWidth="80px">{{ 'comment.level' | t }}</th>
         <th nzWidth="150px">{{ 'comment.time' | t }}</th>
-        <th nzWidth="90px">{{ 'common.actions' | t }}</th>
+        <th nzWidth="160px">{{ 'common.actions' | t }}</th>
       </tr>
     </thead>
     <tbody>
@@ -30,9 +38,29 @@
         <td>{{ row.commentContent }}</td>
         <td>{{ authorLabel(row) }}</td>
         <td>{{ row.articleTitle || '-' }}</td>
+        <td>
+          <span class="status-badge" [ngClass]="statusClass(row.status)">{{ statusLabel(row.status) }}</span>
+        </td>
         <td>{{ row.level }}</td>
         <td>{{ row.createTime | date: 'yyyy-MM-dd HH:mm' }}</td>
         <td>
+          <button
+            *ngIf="row.status === 0"
+            nz-button
+            nzType="link"
+            (click)="approve(row.id)"
+          >
+            {{ 'comment.approve' | t }}
+          </button>
+          <button
+            *ngIf="row.status === 0"
+            nz-button
+            nzType="link"
+            nzDanger
+            (click)="reject(row.id)"
+          >
+            {{ 'comment.reject' | t }}
+          </button>
           <button
             nz-button
             nzType="link"

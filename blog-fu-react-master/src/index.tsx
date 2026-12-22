@@ -14,3 +14,12 @@ root.render(
     <App />
   </React.StrictMode>
 );
+
+// 新增人：fgz
+// 新增时间：2026-12-21 18:10
+// 新增内容：生产环境注册 PWA Service Worker，支持离线外壳与静态资源缓存。
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+  });
+}

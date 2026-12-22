@@ -1,3 +1,4 @@
+using Blog.Fu.Entities.DomainModels.Content;
 using Blog.Fu.Entities.DtoModels.Blog;
 
 namespace Blog.Fu.API.Services;
@@ -43,11 +44,19 @@ public sealed class SearchService(BlogDBContext dBContext) : IAutoApi
             return Error(message: "搜索关键字不能超过 50 个字符", state: 400);
         }
 
+        // 修改人：fgz
+        // 修改时间：2026-12-21 17:45
+        // 修改内容：文章搜索仅匹配已发布文章，并支持按标签名命中；评论搜索排除待审核/已拒绝评论。
+        DateTime now = DateTime.Now;
         IQueryable<SearchItemDto> articles = dBContext.Articles
             .AsNoTracking()
             .Where(x => !x.IsDeleted
+                && x.Status == ArticleStatus.Published
+                && (x.PublishTime == null || x.PublishTime <= now)
                 && ((x.Title != null && x.Title.Contains(key))
-                    || (x.Content != null && x.Content.Contains(key))))
+                    || (x.Content != null && x.Content.Contains(key))
+                    || dBContext.ArticleTags.Any(at => at.ArticleID == x.ID
+                        && dBContext.Tags.Any(t => t.ID == at.TagID && t.Name != null && t.Name.Contains(key)))))
             .Select(x => new SearchItemDto
             {
                 Type = "article",
@@ -73,7 +82,8 @@ public sealed class SearchService(BlogDBContext dBContext) : IAutoApi
 
         IQueryable<SearchItemDto> comments = dBContext.Comments
             .AsNoTracking()
-            .Where(x => !x.IsDeleted && x.CommentContent != null && x.CommentContent.Contains(key))
+            .Where(x => !x.IsDeleted && x.Status == CommentStatus.Approved
+                && x.CommentContent != null && x.CommentContent.Contains(key))
             .Select(x => new SearchItemDto
             {
                 Type = "comment",

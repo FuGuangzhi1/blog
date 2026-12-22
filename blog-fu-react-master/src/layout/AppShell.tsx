@@ -8,6 +8,7 @@ import { TopNav } from "./TopNav";
 import { useLayoutConfig } from "./LayoutContext";
 import { AiAssistant } from "../components/ai/AiAssistant";
 import { useI18n } from "../i18n/I18nContext";
+import { useVisitTracker } from "../hooks/useVisitTracker";
 import "./layout.scss";
 
 // 新增人：fgz
@@ -19,6 +20,10 @@ export function AppShell() {
   const { t } = useI18n();
   const isSide = layout.navMode === "side";
   const isMix = layout.navMode === "mix";
+  // 新增人：fgz
+  // 新增时间：2026-12-21 18:10
+  // 新增内容：前台路由切换时上报访问埋点，供后台数据洞察统计 PV/UV。
+  useVisitTracker();
 
   return (
     <div className={`app-shell app-shell-${layout.navMode}`}>

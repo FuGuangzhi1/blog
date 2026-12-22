@@ -78,6 +78,10 @@ export class AnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('trendChart') private trendChartEl?: ElementRef<HTMLElement>;
   @ViewChild('typeChart') private typeChartEl?: ElementRef<HTMLElement>;
   @ViewChild('topChart') private topChartEl?: ElementRef<HTMLElement>;
+  // 新增人：fgz
+  // 新增时间：2026-12-21 18:20
+  // 新增内容：访问趋势图表容器（PV/UV）。
+  @ViewChild('visitChart') private visitChartEl?: ElementRef<HTMLElement>;
 
   public loading = false;
   public days = 14;
@@ -86,6 +90,7 @@ export class AnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
   private trendChart?: echarts.ECharts;
   private typeChart?: echarts.ECharts;
   private topChart?: echarts.ECharts;
+  private visitChart?: echarts.ECharts;
   private initialized = false;
 
   public ngOnInit(): void {
@@ -101,6 +106,7 @@ export class AnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.trendChart?.dispose();
     this.typeChart?.dispose();
     this.topChart?.dispose();
+    this.visitChart?.dispose();
   }
 
   @HostListener('window:resize')
@@ -108,6 +114,7 @@ export class AnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     this.trendChart?.resize();
     this.typeChart?.resize();
     this.topChart?.resize();
+    this.visitChart?.resize();
   }
 
   public load(days = this.days): void {
@@ -130,11 +137,19 @@ export class AnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
     return Math.max(...(this.overview?.types.map((x) => x.value) ?? [1]), 1);
   }
 
+  // 新增人：fgz
+  // 新增时间：2026-12-21 18:20
+  // 新增内容：访问来源/页面/设备列表条形宽度计算。
+  public maxVisitCount(list?: Array<{ count: number }>): number {
+    return Math.max(...(list?.map((item) => item.count) ?? [1]), 1);
+  }
+
   private renderCharts(): void {
     if (!this.initialized || !this.overview) {
       return;
     }
     this.renderTrend();
+    this.renderVisitTrend();
     this.renderTypes();
     this.renderTopArticles();
   }
@@ -183,6 +198,56 @@ export class AnalyticsComponent implements OnInit, AfterViewInit, OnDestroy {
           data: trend.map((x) => x.comments),
           lineStyle: { width: 3, color: '#06b6d4' },
           itemStyle: { color: '#06b6d4' },
+        },
+      ],
+    });
+  }
+
+  // 新增人：fgz
+  // 新增时间：2026-12-21 18:20
+  // 新增内容：访问趋势折线图：按天展示 PV 与 UV。
+  private renderVisitTrend(): void {
+    if (!this.visitChartEl) return;
+    this.visitChart ??= echarts.init(this.visitChartEl.nativeElement);
+    const trend = this.overview?.visitTrend ?? [];
+    this.visitChart.setOption({
+      tooltip: { trigger: 'axis' },
+      legend: {
+        data: [this.i18n.t('analytics.chartPv'), this.i18n.t('analytics.chartUv')],
+        top: 0,
+        textStyle: { color: '#8a97aa' },
+      },
+      grid: { left: 36, right: 16, top: 38, bottom: 28 },
+      xAxis: {
+        type: 'category',
+        data: trend.map((x) => x.date.slice(5)),
+        axisLine: { lineStyle: { color: '#dfe6f0' } },
+        axisLabel: { color: '#8a97aa', fontSize: 11 },
+      },
+      yAxis: {
+        type: 'value',
+        minInterval: 1,
+        splitLine: { lineStyle: { color: '#eef2f8' } },
+        axisLabel: { color: '#8a97aa', fontSize: 11 },
+      },
+      series: [
+        {
+          name: this.i18n.t('analytics.chartPv'),
+          type: 'line',
+          smooth: true,
+          symbolSize: 6,
+          data: trend.map((x) => x.pv),
+          lineStyle: { width: 3, color: '#f59e0b' },
+          itemStyle: { color: '#f59e0b' },
+        },
+        {
+          name: this.i18n.t('analytics.chartUv'),
+          type: 'line',
+          smooth: true,
+          symbolSize: 6,
+          data: trend.map((x) => x.uv),
+          lineStyle: { width: 3, color: '#10b981' },
+          itemStyle: { color: '#10b981' },
         },
       ],
     });

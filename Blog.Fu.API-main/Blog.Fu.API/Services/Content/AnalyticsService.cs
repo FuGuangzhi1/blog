@@ -1,4 +1,7 @@
+using Blog.Fu.API.Utilities;
 using Blog.Fu.Entities.DomainModels;
+using Blog.Fu.Entities.DomainModels.Content;
+using Blog.Fu.Entities.DtoModels.Blog;
 
 namespace Blog.Fu.API.Services;
 [NonController]
@@ -16,8 +19,11 @@ namespace Blog.Fu.API.Services;
 /// 数据洞察服务
 /// </summary>
 /// <param name="dbContext"></param>
-public sealed class AnalyticsService(BlogDBContext dbContext) : IAutoApi
+/// <param name="httpContextAccessor"></param>
+public sealed class AnalyticsService(BlogDBContext dbContext, IHttpContextAccessor? httpContextAccessor = null) : IAutoApi
 {
+    private HttpContext HttpContext { get; } = httpContextAccessor?.HttpContext ?? new DefaultHttpContext();
+
     /// <summary>
     /// 数据概览
     /// </summary>
@@ -62,6 +68,67 @@ public sealed class AnalyticsService(BlogDBContext dbContext) : IAutoApi
             _ = commentMap.TryGetValue(day, out int commentDay);
             trend.Add(new { date = day.ToString("yyyy-MM-dd"), articles = articleDay, comments = commentDay });
         }
+
+        // 新增人：fgz
+        // 新增时间：2026-12-21 17:45
+        // 新增内容：访问统计：按天 PV/UV 趋势、热门页面、来源与设备分布。
+        var visitRows = await dbContext.VisitLogs
+            .AsNoTracking()
+            .Where(x => x.CreateTime >= start)
+            .Select(x => new { x.CreateTime, x.VisitorKey })
+            .ToListAsync();
+        List<object> visitTrend = [];
+        for (int i = 0; i < days; i++)
+        {
+            DateTime day = start.AddDays(i);
+            List<string> visitors = visitRows
+                .Where(x => x.CreateTime.Date == day)
+                .Select(x => x.VisitorKey)
+                .ToList();
+            visitTrend.Add(new
+            {
+                date = day.ToString("yyyy-MM-dd"),
+                pv = visitors.Count,
+                uv = visitors.Distinct().Count()
+            });
+        }
+        int totalPv = visitRows.Count;
+        int totalUv = visitRows.Select(x => x.VisitorKey).Distinct().Count();
+        int todayPv = visitRows.Count(x => x.CreateTime.Date == today);
+        int todayUv = visitRows
+            .Where(x => x.CreateTime.Date == today)
+            .Select(x => x.VisitorKey)
+            .Distinct()
+            .Count();
+        List<object> topPages = (await dbContext.VisitLogs
+                .AsNoTracking()
+                .Where(x => x.CreateTime >= start)
+                .GroupBy(x => x.Path)
+                .Select(g => new { path = g.Key, count = g.Count() })
+                .OrderByDescending(x => x.count)
+                .Take(8)
+                .ToListAsync())
+            .Cast<object>()
+            .ToList();
+        List<object> referrers = (await dbContext.VisitLogs
+                .AsNoTracking()
+                .Where(x => x.CreateTime >= start)
+                .GroupBy(x => x.Referrer)
+                .Select(g => new { name = g.Key, count = g.Count() })
+                .OrderByDescending(x => x.count)
+                .Take(8)
+                .ToListAsync())
+            .Cast<object>()
+            .ToList();
+        List<object> devices = (await dbContext.VisitLogs
+                .AsNoTracking()
+                .Where(x => x.CreateTime >= start)
+                .GroupBy(x => x.Device)
+                .Select(g => new { name = g.Key, count = g.Count() })
+                .OrderByDescending(x => x.count)
+                .ToListAsync())
+            .Cast<object>()
+            .ToList();
 
         List<object> topArticles = (await dbContext.Articles
                 .AsNoTracking()
@@ -112,11 +179,89 @@ public sealed class AnalyticsService(BlogDBContext dbContext) : IAutoApi
                 totalHeat,
                 todayArticles,
                 todayComments,
-                weekComments
+                weekComments,
+                pv = totalPv,
+                uv = totalUv,
+                todayPv,
+                todayUv
             },
             trend,
+            visitTrend,
             topArticles,
+            topPages,
+            referrers,
+            devices,
             types
         });
+    }
+
+    /// <summary>
+    /// 记录前台访问（公开，仅保存路径、来源主机与设备类型，不保存原始 IP）
+    /// </summary>
+    /// <param name="dto">访问路径与来源地址</param>
+    [Anonymity]
+    public async Task<IActionResult> TrackVisitAsync(VisitTrackDto dto)
+    {
+        string path = NormalizePath(dto.Path);
+        if (path.StartsWith("/api/", StringComparison.OrdinalIgnoreCase) || path.Equals("/api", StringComparison.OrdinalIgnoreCase))
+        {
+            return Success(message: "已忽略");
+        }
+
+        Guid? articleId = null;
+        if (path.StartsWith("/blog/", StringComparison.OrdinalIgnoreCase))
+        {
+            string idPart = path["/blog/".Length..].Split('/')[0];
+            if (Guid.TryParse(idPart, out Guid parsed))
+            {
+                articleId = parsed;
+            }
+        }
+
+        Guid userId = HttpContext.GetUserId();
+        string userAgent = HttpContext.Request.Headers.UserAgent.ToString();
+        VisitLog log = new()
+        {
+            ID = GuidHelper.GetNewSqlGuid(),
+            Path = path.Length > 200 ? path[..200] : path,
+            ArticleID = articleId,
+            UserID = userId == Guid.Empty ? null : userId,
+            VisitorKey = VisitorKeyHelper.GetVisitorKey(HttpContext),
+            Referrer = VisitorKeyHelper.GetReferrerHost(dto.Referrer, HttpContext.Request.Host.Host),
+            Device = VisitorKeyHelper.GetDevice(userAgent),
+            CreateTime = DateTime.Now
+        };
+        _ = await dbContext.VisitLogs.AddAsync(log);
+        _ = await dbContext.SaveChangesAsync();
+        return Success(message: "记录成功");
+    }
+
+    private static string NormalizePath(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return "/";
+        }
+
+        string path = raw.Trim();
+        if (Uri.TryCreate(path, UriKind.Absolute, out Uri? uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+        {
+            path = uri.AbsolutePath;
+        }
+        int queryIndex = path.IndexOfAny(['?', '#']);
+        if (queryIndex >= 0)
+        {
+            path = path[..queryIndex];
+        }
+        if (path.Length == 0)
+        {
+            path = "/";
+        }
+        if (!path.StartsWith('/'))
+        {
+            path = "/" + path;
+        }
+        return path;
     }
 }

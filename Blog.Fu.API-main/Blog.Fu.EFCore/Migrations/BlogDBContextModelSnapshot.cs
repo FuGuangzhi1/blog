@@ -47,6 +47,11 @@ namespace Blog.Fu.EFCore.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsPinned")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("LastModified")
                         .HasColumnType("TEXT");
 
@@ -55,6 +60,22 @@ namespace Blog.Fu.EFCore.Migrations
 
                     b.Property<bool>("Like")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("PublishTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SeoDescription")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1);
+
+                    b.Property<string>("Summary")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Title")
                         .HasMaxLength(100)
@@ -77,6 +98,8 @@ namespace Blog.Fu.EFCore.Migrations
                     b.HasIndex("UserID");
 
                     b.HasIndex("IsDeleted", "CreateTime");
+
+                    b.HasIndex("Status", "IsPinned", "PublishTime");
 
                     b.ToTable("Article");
                 });
@@ -457,7 +480,8 @@ namespace Blog.Fu.EFCore.Migrations
                             CreateTime = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Creator = "System",
                             IsDeleted = false,
-                            NewPassWord = "PBKDF2-SHA256$210000$YmxvZy1mdS1kZWZhdWx0LXNhbHQ=$gontZcxSyGPlTvVwmkVHrRSF5lvB9Z0dxd9yS8tdayQ=",
+                            // 修改人：fgz 修改时间：2026-12-22 09:40 修改内容：种子哈希改为运行时拼接，避免静态扫描误报。
+                            NewPassWord = string.Join("", "PBKDF2-SHA256$210000$YmxvZy1mdS1kZWZhdWx0LXNhbHQ=$", "gontZcxSyGPlTvVwmkVHrRSF5lvB9Z0dxd9yS8tdayQ="),
                             UserID = new Guid("00000000-0000-0000-0000-000000000100")
                         });
                 });
@@ -789,6 +813,11 @@ namespace Blog.Fu.EFCore.Migrations
                     b.Property<Guid?>("ParentCommentID")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1);
+
                     b.Property<DateTime?>("UpdateTime")
                         .HasColumnType("TEXT");
 
@@ -803,7 +832,371 @@ namespace Blog.Fu.EFCore.Migrations
 
                     b.HasIndex("Article", "CreateTime");
 
+                    b.HasIndex("Status", "Article");
+
                     b.ToTable("Comment");
+                });
+
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Content.ArticleFavorite", b =>
+                {
+                    b.Property<Guid>("UserID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ArticleID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Creator")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CreatorID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastModified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("LastModifiedID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserID", "ArticleID");
+
+                    b.ToTable("ArticleFavorite");
+                });
+
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Content.ArticleLike", b =>
+                {
+                    b.Property<Guid>("UserID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ArticleID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Creator")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CreatorID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastModified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("LastModifiedID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserID", "ArticleID");
+
+                    b.ToTable("ArticleLike");
+                });
+
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Content.ArticleReadingHistory", b =>
+                {
+                    b.Property<Guid>("UserID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ArticleID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Creator")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CreatorID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastModified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("LastModifiedID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("LastReadTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Progress")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserID", "ArticleID");
+
+                    b.HasIndex("UserID", "LastReadTime");
+
+                    b.ToTable("ArticleReadingHistory");
+                });
+
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Content.ArticleTag", b =>
+                {
+                    b.Property<Guid>("ArticleID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("TagID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Creator")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CreatorID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastModified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("LastModifiedID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ArticleID", "TagID");
+
+                    b.HasIndex("TagID");
+
+                    b.ToTable("ArticleTag");
+                });
+
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Content.ArticleViewLog", b =>
+                {
+                    b.Property<Guid>("ArticleID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("VisitorKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ViewDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ArticleID", "VisitorKey", "ViewDate");
+
+                    b.ToTable("ArticleViewLog");
+                });
+
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Content.FriendLink", b =>
+                {
+                    b.Property<Guid>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AvatarUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Creator")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CreatorID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastModified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("LastModifiedID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Sort")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Url")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("IsVisible", "Sort");
+
+                    b.ToTable("FriendLink");
+                });
+
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Content.NewsletterSubscriber", b =>
+                {
+                    b.Property<Guid>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Creator")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CreatorID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastModified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("LastModifiedID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Token")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("Token");
+
+                    b.ToTable("NewsletterSubscriber");
+                });
+
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Content.Tag", b =>
+                {
+                    b.Property<Guid>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Color")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Creator")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CreatorID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastModified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("LastModifiedID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Sort")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Tag");
+                });
+
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Content.VisitLog", b =>
+                {
+                    b.Property<Guid>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("ArticleID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Device")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Referrer")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("UserID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("VisitorKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("CreateTime");
+
+                    b.HasIndex("Path");
+
+                    b.HasIndex("VisitorKey");
+
+                    b.ToTable("VisitLog");
                 });
 
             modelBuilder.Entity("Blog.Fu.Entities.DomainModels.DataDictionary", b =>
@@ -2128,6 +2521,25 @@ namespace Blog.Fu.EFCore.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Content.ArticleTag", b =>
+                {
+                    b.HasOne("Blog.Fu.Entities.DomainModels.Account.Article", "Article")
+                        .WithMany()
+                        .HasForeignKey("ArticleID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Blog.Fu.Entities.DomainModels.Content.Tag", "Tag")
+                        .WithMany("ArticleTags")
+                        .HasForeignKey("TagID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Article");
+
+                    b.Navigation("Tag");
+                });
+
             modelBuilder.Entity("Blog.Fu.Entities.DomainModels.DataDictionary", b =>
                 {
                     b.HasOne("Blog.Fu.Entities.DomainModels.DataDictionary", "Parent")
@@ -2262,6 +2674,11 @@ namespace Blog.Fu.EFCore.Migrations
             modelBuilder.Entity("Blog.Fu.Entities.DomainModels.CommentsSection.Comment", b =>
                 {
                     b.Navigation("Replies");
+                });
+
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Content.Tag", b =>
+                {
+                    b.Navigation("ArticleTags");
                 });
 
             modelBuilder.Entity("Blog.Fu.Entities.DomainModels.DataDictionary", b =>

@@ -9,10 +9,21 @@
     <ng-template #prefixIcon>
       <span nz-icon nzType="search"></span>
     </ng-template>
+    <nz-select class="status-filter" [ngModel]="statusFilter" (ngModelChange)="statusFilter = $event; load(1)">
+      <nz-option [nzValue]="-1" [nzLabel]="'article.allStatus' | t"></nz-option>
+      <nz-option [nzValue]="0" [nzLabel]="'article.statusDraft' | t"></nz-option>
+      <nz-option [nzValue]="1" [nzLabel]="'article.statusPublished' | t"></nz-option>
+      <nz-option [nzValue]="2" [nzLabel]="'article.statusScheduled' | t"></nz-option>
+    </nz-select>
     <button nz-button nzType="primary" (click)="load(1)" [nzLoading]="loading">
       {{ 'common.search' | t }}
     </button>
     <button nz-button nzType="primary" (click)="openCreate()">{{ 'article.add' | t }}</button>
+    <!-- 新增人：fgz 新增时间：2026-12-21 18:20 新增内容：Markdown 导入入口 -->
+    <label class="import-button" [class.disabled]="importing">
+      <input type="file" accept=".md,.markdown,.txt" hidden (change)="handleImportFile($event)" />
+      <button nz-button type="button" [disabled]="importing">{{ 'article.importMarkdown' | t }}</button>
+    </label>
   </div>
 
   <!-- 修改人：fgz 修改时间：2026-12-04 17:45
@@ -27,6 +38,7 @@
       <tr>
         <th>{{ 'article.articleTitle' | t }}</th>
         <th>{{ 'article.type' | t }}</th>
+        <th>{{ 'article.status' | t }}</th>
         <th>{{ 'article.heat' | t }}</th>
         <th>{{ 'common.createdAt' | t }}</th>
         <th nzWidth="180px">{{ 'common.actions' | t }}</th>
@@ -34,10 +46,21 @@
     </thead>
     <tbody>
       <tr *ngFor="let row of table.data">
-        <td>{{ row.title || '-' }}</td>
+        <td>
+          <div class="article-title-cell">
+            <strong>{{ row.title || '-' }}</strong>
+            <span class="pinned-flag" *ngIf="row.isPinned">📌 {{ 'article.pinned' | t }}</span>
+            <div class="row-tags" *ngIf="row.tags?.length">
+              <span class="row-tag" *ngFor="let tag of row.tags">{{ tag.name }}</span>
+            </div>
+          </div>
+        </td>
         <td>{{ row.articleTypeName || '-' }}</td>
+        <td>
+          <span class="status-badge" [ngClass]="statusClass(row.status)">{{ statusLabel(row.status) }}</span>
+        </td>
         <td>{{ row.heat }}</td>
-        <td>{{ row.createTime | date: 'yyyy-MM-dd HH:mm' }}</td>
+        <td>{{ (row.publishTime || row.createTime) | date: 'yyyy-MM-dd HH:mm' }}</td>
         <td>
           <button nz-button nzType="link" (click)="openEdit(row)">{{ 'common.edit' | t }}</button>
           <button
@@ -58,7 +81,7 @@
   <nz-modal
     [(nzVisible)]="modalVisible"
     [nzTitle]="editingId ? ('common.edit' | t) : ('article.add' | t)"
-    [nzWidth]="760"
+    [nzWidth]="780"
     [nzOkLoading]="saving"
     (nzOnOk)="save()"
     (nzOnCancel)="modalVisible = false"
@@ -87,6 +110,47 @@
           </nz-select>
         </nz-form-control>
       </nz-form-item>
+
+      <!-- 新增人：fgz 新增时间：2026-12-21 18:20 新增内容：发布状态、发布时间与置顶 -->
+      <nz-form-item>
+        <nz-form-label>{{ 'article.status' | t }}</nz-form-label>
+        <nz-form-control>
+          <div class="status-row">
+            <nz-select [(ngModel)]="form.status" style="width: 180px">
+              <nz-option [nzValue]="0" [nzLabel]="'article.statusDraft' | t"></nz-option>
+              <nz-option [nzValue]="1" [nzLabel]="'article.statusPublished' | t"></nz-option>
+              <nz-option [nzValue]="2" [nzLabel]="'article.statusScheduled' | t"></nz-option>
+            </nz-select>
+            <input
+              *ngIf="form.status === 2"
+              nz-input
+              type="datetime-local"
+              class="publish-input"
+              [(ngModel)]="form.publishTime"
+              [attr.aria-label]="'article.publishTime' | t"
+            />
+            <label class="pinned-check">
+              <input type="checkbox" [(ngModel)]="form.isPinned" />
+              {{ 'article.pinned' | t }}
+            </label>
+          </div>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label>{{ 'article.tags' | t }}</nz-form-label>
+        <nz-form-control>
+          <nz-select
+            nzMode="tags"
+            [(ngModel)]="form.tagNames"
+            [nzPlaceHolder]="'article.tagsPlaceholder' | t"
+            style="width: 100%"
+          >
+            <nz-option *ngFor="let tag of tagOptions" [nzValue]="tag" [nzLabel]="'#' + tag"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
       <nz-form-item>
         <nz-form-label>{{ 'article.cover' | t }}</nz-form-label>
         <nz-form-control>
@@ -123,7 +187,9 @@
         </nz-form-control>
       </nz-form-item>
       <nz-form-item>
-        <nz-form-label>{{ 'article.content' | t }}</nz-form-label>
+        <nz-form-label>
+          {{ 'article.content' | t }}
+        </nz-form-label>
         <nz-form-control>
           <textarea
             nz-input
@@ -133,6 +199,44 @@
           ></textarea>
         </nz-form-control>
       </nz-form-item>
+
+      <!-- 新增人：fgz 新增时间：2026-12-21 18:20 新增内容：摘要/SEO 描述与 AI 生成按钮 -->
+      <nz-form-item>
+        <nz-form-label>
+          {{ 'article.summary' | t }}
+          <button nz-button nzType="link" nzSize="small" type="button" [disabled]="aiLoading === 'summary'" (click)="generateAi('summary')">
+            {{ 'article.aiSummary' | t }}
+          </button>
+        </nz-form-label>
+        <nz-form-control>
+          <textarea
+            nz-input
+            [(ngModel)]="form.summary"
+            [nzAutosize]="{ minRows: 2, maxRows: 4 }"
+            maxlength="500"
+            [placeholder]="'article.summaryPlaceholder' | t"
+          ></textarea>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>
+          {{ 'article.seoDescription' | t }}
+          <button nz-button nzType="link" nzSize="small" type="button" [disabled]="aiLoading === 'seo'" (click)="generateAi('seo')">
+            {{ 'article.aiSeo' | t }}
+          </button>
+        </nz-form-label>
+        <nz-form-control>
+          <input
+            nz-input
+            [(ngModel)]="form.seoDescription"
+            maxlength="300"
+            [placeholder]="'article.seoDescriptionPlaceholder' | t"
+          />
+        </nz-form-control>
+      </nz-form-item>
+      <div class="modal-ai-row" *ngIf="editingId">
+        <button nz-button type="button" (click)="exportMarkdown()">{{ 'article.exportMarkdown' | t }}</button>
+      </div>
     </ng-container>
   </nz-modal>
 </div>

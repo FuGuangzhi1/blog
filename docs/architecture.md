@@ -21,11 +21,14 @@ flowchart LR
 <!-- 修改人：fgz -->
 <!-- 修改时间：2026-12-08 10:30 -->
 <!-- 修改内容：动态 API（Service + IAutoApi）已删除，按代码现状改为 40 个薄控制器（含 BaseAutoApiController 泛型基类）。 -->
+<!-- 修改人：fgz -->
+<!-- 修改时间：2026-12-21 18:20 -->
+<!-- 修改内容：新增标签、友链、订阅与 AI 内容生成控制器，薄控制器数量更新为 44 个。 -->
 
 ```mermaid
 flowchart TB
     subgraph API[Blog.Fu.API]
-        C["薄控制器<br/>40 个 Controller（含 BaseAutoApiController 泛型基类）"]
+        C["薄控制器<br/>44 个 Controller（含 BaseAutoApiController 泛型基类）"]
         F[过滤器<br/>鉴权 / 角色 / 限流 / 黑名单]
         M[中间件<br/>异常 / 结果 / 认证 / 日志]
         S[业务服务<br/>Article / Comment / Chat / Exam ...]

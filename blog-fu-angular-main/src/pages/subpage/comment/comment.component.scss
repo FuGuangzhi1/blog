@@ -12,3 +12,23 @@
 .toolbar nz-input-group {
   max-width: 320px;
 }
+
+// 新增人：fgz
+// 新增时间：2026-12-21 18:20
+// 新增内容：评论审核状态筛选与状态徽标样式。
+.page {
+  .toolbar .status-filter {
+    min-width: 132px;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 1px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+
+    &.status-pending { color: #b45309; background: #fff5e5; }
+    &.status-approved { color: #059669; background: #e8f9f1; }
+    &.status-rejected { color: #e11d48; background: #ffeaf0; }
+  }
+}

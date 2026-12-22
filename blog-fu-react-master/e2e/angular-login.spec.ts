@@ -1,12 +1,17 @@
 import { expect, test } from '@playwright/test';
+import { rewriteLocalPort } from './rewriteLocalPort';
 
 // 本地验证时既有 1000 端口 API 可能带有黑名单数据；用 E2E_API_PORT 指向一个全新库的实例。
 test.beforeEach(async ({ page }) => {
   const port = process.env.E2E_API_PORT;
   if (!port) return;
-  await page.route('http://localhost:1000/**', (route) =>
-    route.continue({ url: route.request().url().replace(':1000', `:${port}`) })
-  );
+  // 修改人：fgz
+  // 修改时间：2026-12-22 09:40
+  // 修改内容：端口重写收敛到仅处理 localhost 的辅助函数。
+  await page.route('http://localhost:1000/**', (route) => {
+    const incoming = route.request().url();
+    return route.continue({ url: rewriteLocalPort(incoming, '1000', port) });
+  });
 });
 
 // 新增人：fgz 新增时间：2026-12-04 22:09

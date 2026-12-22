@@ -4,6 +4,7 @@ using Blog.Fu.Entities.DomainModels;
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DomainModels.Ai;
 using Blog.Fu.Entities.DomainModels.CommentsSection;
+using Blog.Fu.Entities.DomainModels.Content;
 using Blog.Fu.Entities.DomainModels.Examinations;
 using Blog.Fu.Entities.DomainModels.Ip;
 using Blog.Fu.Entities.DomainModels.Jurisdiction;
@@ -122,5 +123,45 @@ public partial class BlogDBContext : DbContext
     /// 功能演示数据
     /// </summary>
     public virtual DbSet<Blog.Fu.Entities.DomainModels.Demo.DemoItem> DemoItems => base.Set<Blog.Fu.Entities.DomainModels.Demo.DemoItem>();
+
+    // 新增人：fgz
+    // 新增时间：2026-12-21 17:45
+    // 新增内容：内容生命周期、标签、互动、访问统计、友链与订阅相关的数据表。
+    /// <summary>
+    /// 文章标签表
+    /// </summary>
+    public virtual DbSet<Tag> Tags => base.Set<Tag>();
+    /// <summary>
+    /// 文章标签关联表
+    /// </summary>
+    public virtual DbSet<ArticleTag> ArticleTags => base.Set<ArticleTag>();
+    /// <summary>
+    /// 文章点赞表
+    /// </summary>
+    public virtual DbSet<ArticleLike> ArticleLikes => base.Set<ArticleLike>();
+    /// <summary>
+    /// 文章收藏表
+    /// </summary>
+    public virtual DbSet<ArticleFavorite> ArticleFavorites => base.Set<ArticleFavorite>();
+    /// <summary>
+    /// 文章阅读历史表
+    /// </summary>
+    public virtual DbSet<ArticleReadingHistory> ArticleReadingHistories => base.Set<ArticleReadingHistory>();
+    /// <summary>
+    /// 文章浏览去重表
+    /// </summary>
+    public virtual DbSet<ArticleViewLog> ArticleViewLogs => base.Set<ArticleViewLog>();
+    /// <summary>
+    /// 前台访问日志表
+    /// </summary>
+    public virtual DbSet<VisitLog> VisitLogs => base.Set<VisitLog>();
+    /// <summary>
+    /// 友情链接表
+    /// </summary>
+    public virtual DbSet<FriendLink> FriendLinks => base.Set<FriendLink>();
+    /// <summary>
+    /// 邮件订阅表
+    /// </summary>
+    public virtual DbSet<NewsletterSubscriber> NewsletterSubscribers => base.Set<NewsletterSubscriber>();
 
 }

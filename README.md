@@ -15,6 +15,15 @@
 - 接口版本策略：[docs/api-versioning.md](docs/api-versioning.md)
 - 贡献流程：[CONTRIBUTING.md](CONTRIBUTING.md) · 安全策略：[SECURITY.md](SECURITY.md) · 变更记录：[CHANGELOG.md](CHANGELOG.md)
 
+## 功能特性
+
+- 内容：文章草稿/发布/定时发布/置顶、多标签、全文搜索（标题/正文/标签）、Markdown 导入导出。
+- 阅读：目录锚点、阅读进度条、代码块复制、字号调节、点赞/收藏、阅读历史、相关与上下篇。
+- AI：前台 AI 助手与文章导读、后台一键生成摘要/SEO 描述/标签建议。
+- 互动与运营：评论审核（敏感词）、邮件通知、新文章邮件订阅、友情链接、RSS/Sitemap。
+- 数据：文章/评论趋势、PV/UV 访问趋势、热门页面、来源站点与设备分布。
+- 体验：四语言（中/英/德/日）、浅色/深色主题、PWA 离线外壳与 SEO 结构化数据。
+
 ## 界面预览
 
 <p align="center">

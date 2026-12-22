@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { rewriteLocalPort } from "./rewriteLocalPort";
 
 // 新增人：fgz
 // 新增时间：2026-12-10 22:20
@@ -16,9 +17,13 @@ async function expectNoSeriousViolations(page: Parameters<typeof AxeBuilder>[0][
 test.beforeEach(async ({ page }) => {
   const port = process.env.E2E_API_PORT;
   if (!port) return;
-  await page.route("http://localhost:1000/**", (route) =>
-    route.continue({ url: route.request().url().replace("localhost:1000", `localhost:${port}`) })
-  );
+  // 修改人：fgz
+  // 修改时间：2026-12-22 09:40
+  // 修改内容：端口重写收敛到仅处理 localhost 的辅助函数。
+  await page.route("http://localhost:1000/**", (route) => {
+    const incoming = route.request().url();
+    return route.continue({ url: rewriteLocalPort(incoming, "1000", port) });
+  });
 });
 
 test.describe("无障碍扫描", () => {

@@ -1,0 +1,103 @@
+<div class="page">
+  <h2 class="page-title">{{ 'friendLink.title' | t }}</h2>
+
+  <div class="toolbar">
+    <button nz-button nzType="primary" (click)="openCreate()">{{ 'friendLink.add' | t }}</button>
+    <button nz-button [nzLoading]="loading" (click)="load()">{{ 'common.refresh' | t }}</button>
+  </div>
+
+  <nz-table #table [nzData]="links" [nzLoading]="loading" nzSize="middle" [nzPageSize]="globalConfig.config().pageSize">
+    <thead>
+      <tr>
+        <th>{{ 'friendLink.name' | t }}</th>
+        <th>{{ 'friendLink.url' | t }}</th>
+        <th nzWidth="100px">{{ 'friendLink.sort' | t }}</th>
+        <th nzWidth="110px">{{ 'friendLink.visible' | t }}</th>
+        <th nzWidth="170px">{{ 'common.createdAt' | t }}</th>
+        <th nzWidth="160px">{{ 'common.actions' | t }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of table.data">
+        <td>
+          <strong>{{ row.name || '-' }}</strong>
+          <div class="desc" *ngIf="row.description">{{ row.description }}</div>
+        </td>
+        <td>
+          <a [href]="row.url" target="_blank" rel="noreferrer">{{ row.url }}</a>
+        </td>
+        <td>{{ row.sort ?? 0 }}</td>
+        <td>
+          <span class="visible-badge" [class.off]="!row.isVisible">
+            {{ (row.isVisible ? 'friendLink.visibleYes' : 'friendLink.visibleNo') | t }}
+          </span>
+        </td>
+        <td>{{ row.createTime | date: 'yyyy-MM-dd HH:mm' }}</td>
+        <td>
+          <button nz-button nzType="link" (click)="openEdit(row)">{{ 'common.edit' | t }}</button>
+          <button
+            nz-button
+            nzType="link"
+            nzDanger
+            nz-popconfirm
+            [nzPopconfirmTitle]="'friendLink.deleteConfirm' | t"
+            (nzOnConfirm)="remove(row.id)"
+          >
+            {{ 'common.delete' | t }}
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+
+  <nz-modal
+    [(nzVisible)]="modalVisible"
+    [nzTitle]="editingId ? ('friendLink.edit' | t) : ('friendLink.add' | t)"
+    [nzWidth]="600"
+    [nzOkLoading]="saving"
+    (nzOnOk)="save()"
+    (nzOnCancel)="modalVisible = false"
+  >
+    <ng-container *nzModalContent>
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'friendLink.name' | t }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input [(ngModel)]="form.name" maxlength="100" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'friendLink.url' | t }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input [(ngModel)]="form.url" maxlength="500" placeholder="https://example.com" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{ 'friendLink.description' | t }}</nz-form-label>
+        <nz-form-control>
+          <textarea nz-input [(ngModel)]="form.description" maxlength="500" rows="2"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{ 'friendLink.avatarUrl' | t }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input [(ngModel)]="form.avatarUrl" maxlength="500" placeholder="https://example.com/avatar.png" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{ 'friendLink.sort' | t }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input type="number" [(ngModel)]="form.sort" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{ 'friendLink.visible' | t }}</nz-form-label>
+        <nz-form-control>
+          <label class="visible-check">
+            <input type="checkbox" [(ngModel)]="form.isVisible" />
+            {{ (form.isVisible ? 'friendLink.visibleYes' : 'friendLink.visibleNo') | t }}
+          </label>
+        </nz-form-control>
+      </nz-form-item>
+    </ng-container>
+  </nz-modal>
+</div>

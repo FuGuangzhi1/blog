@@ -3,11 +3,13 @@ import {
   AuthorSummary,
   DiaryItem,
   DiaryOptions,
+  FriendLinkItem,
   PagedResult,
   PictureItem,
   SiteInfo,
   SiteStats,
 } from "../types/blog";
+import { BASE_URL } from "../config/APIURL";
 import { apiRequest, buildQuery } from "./api";
 
 // 新增人：fgz
@@ -74,4 +76,37 @@ export function getAuthorList(size = 20): Promise<AuthorSummary[]> {
   return apiRequest<AuthorSummary[]>(
     `author/getAuthorList${buildQuery({ size })}`
   ).then((result) => result.data ?? []);
+}
+
+// 新增人：fgz
+// 新增时间：2026-12-21 18:10
+// 新增内容：友链列表、邮件订阅与访问埋点接口。
+export function getFriendLinks(): Promise<FriendLinkItem[]> {
+  return apiRequest<FriendLinkItem[]>("friendLink/getFriendLinkList").then(
+    (result) => result.data ?? []
+  );
+}
+
+export function subscribeNewsletter(email: string): Promise<string | undefined> {
+  return apiRequest<{ email?: string }>("newsletter/subscribe", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  }).then((result) => result.message);
+}
+
+export function trackVisit(path: string): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  try {
+    const body = JSON.stringify({ path, referrer: document.referrer });
+    void fetch(`${BASE_URL}analytics/track`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      keepalive: true,
+    }).catch(() => undefined);
+  } catch {
+    // 埋点失败不影响页面使用
+  }
 }

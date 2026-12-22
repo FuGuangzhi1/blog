@@ -99,3 +99,82 @@
     color: #94a3b8;
   }
 }
+
+// 新增人：fgz
+// 新增时间：2026-12-21 18:20
+// 新增内容：状态筛选、状态徽标、标签行、导入按钮与弹窗内状态/置顶控件样式。
+.page {
+  .toolbar .status-filter {
+    min-width: 132px;
+  }
+
+  .import-button {
+    display: inline-flex;
+    cursor: pointer;
+
+    &.disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  .article-title-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .pinned-flag {
+      color: #b45309;
+      font-size: 12px;
+    }
+
+    .row-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .row-tag {
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: #eef2f8;
+      color: #64748b;
+      font-size: 11px;
+    }
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 1px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+
+    &.status-draft { color: #b45309; background: #fff5e5; }
+    &.status-published { color: #059669; background: #e8f9f1; }
+    &.status-scheduled { color: #2563eb; background: #eaf2ff; }
+  }
+
+  .status-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+
+    .publish-input {
+      width: 210px;
+    }
+
+    .pinned-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #64748b;
+      font-size: 13px;
+    }
+  }
+
+  .modal-ai-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+}

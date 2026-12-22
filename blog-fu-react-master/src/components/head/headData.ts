@@ -6,6 +6,7 @@ import {
   FireOutlined,
   HomeOutlined,
   InfoCircleOutlined,
+  LinkOutlined,
   PictureOutlined,
   ReadOutlined,
 } from '@ant-design/icons';
@@ -35,6 +36,11 @@ export const menuData = [
     key: 'nav.about',
     icon: InfoCircleOutlined,
     url: 'about',
+  },
+  {
+    key: 'nav.links',
+    icon: LinkOutlined,
+    url: 'links',
   },
   {
     key: 'nav.creation',

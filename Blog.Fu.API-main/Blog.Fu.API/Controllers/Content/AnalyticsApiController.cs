@@ -1,4 +1,5 @@
 using Blog.Fu.API.Services;
+using Blog.Fu.Entities.DtoModels.Blog;
 
 namespace Blog.Fu.API.Controllers;
 
@@ -12,5 +13,13 @@ public sealed class AnalyticsApiController(AnalyticsService service) : Controlle
 /// </summary>
 [HttpGet("getOverview")]
 public Task<IActionResult> GetOverviewAsync(int days = 14) => service.GetOverviewAsync(days);
+
+/// <summary>
+/// 记录前台访问
+/// </summary>
+[Anonymity]
+[Throttle(60, 10)]
+[HttpPost("track")]
+public Task<IActionResult> TrackVisitAsync([FromBody] VisitTrackDto dto) => service.TrackVisitAsync(dto);
 
 }

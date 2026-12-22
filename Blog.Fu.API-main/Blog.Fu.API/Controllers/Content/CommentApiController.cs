@@ -17,7 +17,7 @@ public sealed class CommentApiController(
 /// </summary>
 [Anonymity]
 [HttpGet("getCommentList")]
-public async Task<IActionResult> GetCommentListAsync(Guid? articleId = null, int page = 1, int size = 20)
+public async Task<IActionResult> GetCommentListAsync(Guid? articleId = null, int page = 1, int size = 20, int? status = null)
 {
     // 修改人：fgz
     // 修改时间：2026-12-08 14:20
@@ -32,7 +32,7 @@ public async Task<IActionResult> GetCommentListAsync(Guid? articleId = null, int
         }
     }
 
-    return await service.GetCommentListAsync(articleId, page, size);
+    return await service.GetCommentListAsync(articleId, page, size, status);
 }
 
 /// <summary>
@@ -83,5 +83,29 @@ public Task<IActionResult> GetCommentTreeAsync(Guid articleId) => service.GetCom
 [Anonymity]
 [HttpGet("getCommentCount")]
 public Task<IActionResult> GetCommentCountAsync(Guid articleId) => service.GetCommentCountAsync(articleId);
+
+// 新增人：fgz
+// 新增时间：2026-12-21 17:45
+// 新增内容：评论审核接口：待审核列表、审核通过、审核拒绝。
+/// <summary>
+/// 获取待审核评论列表
+/// </summary>
+[Role("主角")]
+[HttpGet("getPendingCommentList")]
+public Task<IActionResult> GetPendingCommentListAsync(int page = 1, int size = 20) => service.GetPendingCommentListAsync(page, size);
+
+/// <summary>
+/// 审核通过评论
+/// </summary>
+[Role("主角")]
+[HttpPut("approveComment")]
+public Task<IActionResult> ApproveCommentAsync(Guid id) => service.ApproveCommentAsync(id);
+
+/// <summary>
+/// 审核拒绝评论
+/// </summary>
+[Role("主角")]
+[HttpPut("rejectComment")]
+public Task<IActionResult> RejectCommentAsync(Guid id) => service.RejectCommentAsync(id);
 
 }

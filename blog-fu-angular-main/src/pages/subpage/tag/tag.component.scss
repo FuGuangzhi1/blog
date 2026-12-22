@@ -1,0 +1,24 @@
+/* 新增人：fgz 新增时间：2026-12-21 18:20 新增内容：标签管理页样式 */
+.page {
+  padding: 16px;
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .color-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+
+  .color-code {
+    color: #8a97aa;
+    font-size: 12px;
+  }
+}

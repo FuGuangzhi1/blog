@@ -1,6 +1,7 @@
 {
-  "short_name": "React App",
-  "name": "Create React App Sample",
+  "short_name": "Blog.Fu",
+  "name": "小付同学的博客",
+  "description": "代码、生活与思考的长期记录。",
   "icons": [
     {
       "src": "favicon.ico",
@@ -10,16 +11,36 @@
     {
       "src": "logo192.png",
       "type": "image/png",
-      "sizes": "192x192"
+      "sizes": "192x192",
+      "purpose": "any maskable"
     },
     {
       "src": "logo512.png",
       "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "512x512",
+      "purpose": "any maskable"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#2563eb",
+  "background_color": "#ffffff",
+  "shortcuts": [
+    {
+      "name": "文章",
+      "short_name": "文章",
+      "url": "/blog"
+    },
+    {
+      "name": "相册",
+      "short_name": "相册",
+      "url": "/gallery"
+    },
+    {
+      "name": "友链",
+      "short_name": "友链",
+      "url": "/links"
+    }
+  ]
 }

@@ -1,5 +1,6 @@
 using Blog.Fu.Entities.DomainModels;
 using Blog.Fu.Entities.DomainModels.Account;
+using Blog.Fu.Entities.DomainModels.Content;
 using Blog.Fu.Entities.DtoModels.Site;
 
 namespace Blog.Fu.API.Services;
@@ -90,10 +91,15 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
         string siteName = GetSetting("Name", "付少的博客");
         string description = GetSetting("Description", "代码 · 生活 · 思考");
 
+        // 修改人：fgz
+        // 修改时间：2026-12-21 17:45
+        // 修改内容：RSS 只输出已发布且到达发布时间的文章，发布时间优先取 PublishTime。
+        DateTime now = DateTime.Now;
         List<Article> articles = await dBContext.Articles
             .AsNoTracking()
-            .Where(x => !x.IsDeleted)
-            .OrderByDescending(x => x.CreateTime)
+            .Where(x => !x.IsDeleted && x.Status == ArticleStatus.Published
+                && (x.PublishTime == null || x.PublishTime <= now))
+            .OrderByDescending(x => x.PublishTime ?? x.CreateTime)
             .Take(20)
             .ToListAsync();
 
@@ -112,7 +118,7 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
                 // 修改内容：前台已从 HashRouter 迁移到 BrowserRouter，RSS 链接改为真实文章路径。
                 new XElement("link", $"{baseUrl}/blog/{article.ID}"),
                 new XElement("guid", $"{baseUrl}/blog/{article.ID}"),
-                new XElement("pubDate", article.CreateTime.ToUniversalTime().ToString("R")),
+                new XElement("pubDate", (article.PublishTime ?? article.CreateTime).ToUniversalTime().ToString("R")),
                 new XElement("description", new XCData(article.Content ?? string.Empty)))));
 
         XDocument document = new(
@@ -136,15 +142,20 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
         string baseUrl = GetBaseUrl();
         XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
 
+        // 修改人：fgz
+        // 修改时间：2026-12-21 17:45
+        // 修改内容：Sitemap 只收录已发布文章，并补充友链页。
+        DateTime now = DateTime.Now;
         List<Article> articles = await dBContext.Articles
             .AsNoTracking()
-            .Where(x => !x.IsDeleted)
-            .OrderByDescending(x => x.CreateTime)
+            .Where(x => !x.IsDeleted && x.Status == ArticleStatus.Published
+                && (x.PublishTime == null || x.PublishTime <= now))
+            .OrderByDescending(x => x.PublishTime ?? x.CreateTime)
             .ToListAsync();
 
         List<XElement> urls = [];
         // 修改人：fgz 修改时间：2026-12-05 16:40 修改内容：Sitemap 静态页改为 BrowserRouter 的真实路径。
-        foreach (string path in new[] { "", "/blog", "/diary", "/gallery", "/about" })
+        foreach (string path in new[] { "", "/blog", "/diary", "/gallery", "/about", "/links" })
         {
             urls.Add(new XElement(
                 ns + "url",
@@ -158,7 +169,7 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
             urls.Add(new XElement(
                 ns + "url",
                 new XElement(ns + "loc", $"{baseUrl}/blog/{article.ID}"),
-                new XElement(ns + "lastmod", article.CreateTime.ToString("yyyy-MM-dd")),
+                new XElement(ns + "lastmod", (article.PublishTime ?? article.CreateTime).ToString("yyyy-MM-dd")),
                 new XElement(ns + "changefreq", "monthly"),
                 new XElement(ns + "priority", "0.6")));
         }
@@ -187,24 +198,31 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
             ? 0
             : await dBContext.DataDictionaries.CountAsync(x => x.ParentID == categoryParentId && !x.IsDeleted);
 
+        // 修改人：fgz
+        // 修改时间：2026-12-21 17:45
+        // 修改内容：公开站点统计只计入已发布文章与已通过审核评论，避免草稿/待审核内容泄露到统计数。
+        DateTime now = DateTime.Now;
         return new SiteStatsDto
         {
-            ArticleCount = await dBContext.Articles.CountAsync(x => !x.IsDeleted),
-            CommentCount = await dBContext.Comments.CountAsync(x => !x.IsDeleted),
+            ArticleCount = await dBContext.Articles.CountAsync(x => !x.IsDeleted
+                && x.Status == ArticleStatus.Published && (x.PublishTime == null || x.PublishTime <= now)),
+            CommentCount = await dBContext.Comments.CountAsync(x => !x.IsDeleted && x.Status == CommentStatus.Approved),
             DiaryCount = await dBContext.Diaries.CountAsync(x => !x.IsDeleted),
             PictureCount = pictureCount,
             UserCount = await dBContext.Users.CountAsync(x => !x.IsDeleted),
             CategoryCount = categoryCount,
             TotalHeat = await dBContext.Articles
-                .Where(x => !x.IsDeleted)
+                .Where(x => !x.IsDeleted && x.Status == ArticleStatus.Published
+                    && (x.PublishTime == null || x.PublishTime <= now))
                 .SumAsync(x => (long?)x.Heat) ?? 0,
             LastArticleTime = await dBContext.Articles
-                .Where(x => !x.IsDeleted)
+                .Where(x => !x.IsDeleted && x.Status == ArticleStatus.Published
+                    && (x.PublishTime == null || x.PublishTime <= now))
                 .OrderByDescending(x => x.CreateTime)
                 .Select(x => (DateTime?)x.CreateTime)
                 .FirstOrDefaultAsync(),
             LastCommentTime = await dBContext.Comments
-                .Where(x => !x.IsDeleted)
+                .Where(x => !x.IsDeleted && x.Status == CommentStatus.Approved)
                 .OrderByDescending(x => x.CreateTime)
                 .Select(x => (DateTime?)x.CreateTime)
                 .FirstOrDefaultAsync(),
@@ -238,9 +256,11 @@ public sealed class SiteService(BlogDBContext dBContext, IConfiguration configur
         }
 
         Guid[] categoryIds = categories.Select(x => x.ID).ToArray();
+        DateTime now = DateTime.Now;
         List<Article> articles = await dBContext.Articles
             .AsNoTracking()
-            .Where(x => !x.IsDeleted)
+            .Where(x => !x.IsDeleted && x.Status == ArticleStatus.Published
+                && (x.PublishTime == null || x.PublishTime <= now))
             .ToListAsync();
         Dictionary<Guid, int> counts = articles
             .Where(x => categoryIds.Contains(x.ArticleTypeID))

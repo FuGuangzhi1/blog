@@ -16,6 +16,7 @@ export class ContentAdminService {
     page: number;
     size: number;
     keyword?: string;
+    status?: number;
   }): Observable<ResponseResult<{ total: number; items: T[] }>> {
     return this.http.get<ResponseResult<{ total: number; items: T[] }>>(
       "article/getArticleList",
@@ -51,6 +52,7 @@ export class ContentAdminService {
   public getCommentList<T>(params: {
     page: number;
     size: number;
+    status?: number;
   }): Observable<ResponseResult<{ total: number; items: T[] }>> {
     return this.http.get<ResponseResult<{ total: number; items: T[] }>>(
       "comment/getCommentList",
@@ -160,5 +162,91 @@ export class ContentAdminService {
     return this.http.put<ResponseResult<boolean>>(`diary/restoreDiary?id=${id}`, null, {
       ...isError,
     });
+  }
+
+  // 新增人：fgz
+  // 新增时间：2026-12-21 18:20
+  // 新增内容：标签、友链、评论审核、AI 写作辅助与文章 Markdown 导入导出接口。
+
+  public getTagList<T>(admin = false): Observable<ResponseResult<T[]>> {
+    return this.http.get<ResponseResult<T[]>>(
+      admin ? "tag/getAllTagList" : "tag/getTagList",
+      { ...isError }
+    );
+  }
+
+  public addTag(body: unknown): Observable<ResponseResult<boolean>> {
+    return this.http.post<ResponseResult<boolean>>("tag/addTag", body, { ...isError });
+  }
+
+  public editTag(body: unknown): Observable<ResponseResult<boolean>> {
+    return this.http.put<ResponseResult<boolean>>("tag/editTag", body, { ...isError });
+  }
+
+  public removeTag(id: string): Observable<ResponseResult<boolean>> {
+    return this.http.delete<ResponseResult<boolean>>(`tag/removeTag?id=${id}`, { ...isError });
+  }
+
+  public getFriendLinks<T>(admin = false): Observable<ResponseResult<T[]>> {
+    return this.http.get<ResponseResult<T[]>>(
+      admin ? "friendLink/getAllFriendLinkList" : "friendLink/getFriendLinkList",
+      { ...isError }
+    );
+  }
+
+  public addFriendLink(body: unknown): Observable<ResponseResult<boolean>> {
+    return this.http.post<ResponseResult<boolean>>("friendLink/addFriendLink", body, { ...isError });
+  }
+
+  public editFriendLink(body: unknown): Observable<ResponseResult<boolean>> {
+    return this.http.put<ResponseResult<boolean>>("friendLink/editFriendLink", body, { ...isError });
+  }
+
+  public removeFriendLink(id: string): Observable<ResponseResult<boolean>> {
+    return this.http.delete<ResponseResult<boolean>>(`friendLink/removeFriendLink?id=${id}`, {
+      ...isError,
+    });
+  }
+
+  public approveComment(id: string): Observable<ResponseResult<boolean>> {
+    return this.http.put<ResponseResult<boolean>>(`comment/approveComment?id=${id}`, null, {
+      ...isError,
+    });
+  }
+
+  public rejectComment(id: string): Observable<ResponseResult<boolean>> {
+    return this.http.put<ResponseResult<boolean>>(`comment/rejectComment?id=${id}`, null, {
+      ...isError,
+    });
+  }
+
+  public generateAiContent(body: {
+    type: 'summary' | 'seo' | 'tags';
+    title?: string;
+    content?: string;
+  }): Observable<ResponseResult<{ result: string; tags?: string[] }>> {
+    return this.http.post<ResponseResult<{ result: string; tags?: string[] }>>(
+      "aiContent/generate",
+      body,
+      { ...isError }
+    );
+  }
+
+  public importArticleMarkdown(body: {
+    fileName?: string;
+    markdown: string;
+    articleTypeID?: string;
+    status?: number;
+  }): Observable<ResponseResult<{ id: string }>> {
+    return this.http.post<ResponseResult<{ id: string }>>("article/importMarkdown", body, {
+      ...isError,
+    });
+  }
+
+  public exportArticleMarkdown(id: string): Observable<ResponseResult<{ fileName: string; markdown: string }>> {
+    return this.http.get<ResponseResult<{ fileName: string; markdown: string }>>(
+      `article/exportMarkdown?id=${id}`,
+      { ...isError }
+    );
   }
 }

@@ -234,3 +234,54 @@
     }
   }
 }
+
+// 新增人：fgz
+// 新增时间：2026-12-21 18:10
+// 新增内容：创作中心状态筛选/标签/状态行，以及编辑器 AI、导入导出相关样式。
+#creation {
+  .creation-status-filter {
+    min-width: 140px;
+  }
+
+  .creation-title-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .creation-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    .ant-tag {
+      margin-inline-end: 0;
+      font-size: 11px;
+    }
+  }
+}
+
+#article-editor {
+  .editor-field > label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .editor-char-count {
+    margin-left: auto;
+    color: var(--theme-text-muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .editor-switch-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    color: var(--theme-text);
+    font-size: 13px;
+  }
+}

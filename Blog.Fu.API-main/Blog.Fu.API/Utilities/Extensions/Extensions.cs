@@ -53,6 +53,11 @@ internal static partial class Extensions
             _ = services.AddScoped(serviceType);
         }
 
+        // 新增人：fgz
+        // 新增时间：2026-12-21 17:45
+        // 新增内容：注册定时发布后台服务，每分钟检查到期的定时文章并通知订阅者。
+        _ = services.AddHostedService<ScheduledArticlePublisher>();
+
         return services;
     }
 

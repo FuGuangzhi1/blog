@@ -24,7 +24,9 @@
         { label: 'analytics.diaries', value: overview?.kpis?.diaries, icon: 'book', tone: 'amber' },
         { label: 'analytics.users', value: overview?.kpis?.users, icon: 'team', tone: 'violet' },
         { label: 'analytics.totalHeat', value: overview?.kpis?.totalHeat, icon: 'fire', tone: 'rose' },
-        { label: 'analytics.weekComments', value: overview?.kpis?.weekComments, icon: 'rise', tone: 'green' }
+        { label: 'analytics.weekComments', value: overview?.kpis?.weekComments, icon: 'rise', tone: 'green' },
+        { label: 'analytics.pv', value: overview?.kpis?.pv, icon: 'eye', tone: 'blue' },
+        { label: 'analytics.uv', value: overview?.kpis?.uv, icon: 'user', tone: 'green' }
       ]">
         <div class="kpi-body">
           <span class="kpi-icon" [ngClass]="item.tone">
@@ -42,6 +44,12 @@
       <nz-card class="chart-card trend-card" [nzTitle]="'analytics.contentTrend' | t">
         <span class="card-hint">{{ 'analytics.trendHint' | t }}</span>
         <div #trendChart class="chart"></div>
+      </nz-card>
+
+      <!-- 新增人：fgz 新增时间：2026-12-21 18:20 新增内容：访问趋势（PV/UV）图表 -->
+      <nz-card class="chart-card visit-card" [nzTitle]="'analytics.visitTrend' | t">
+        <span class="card-hint">{{ 'analytics.visitHint' | t }}</span>
+        <div #visitChart class="chart"></div>
       </nz-card>
 
       <nz-card class="chart-card type-card" [nzTitle]="'analytics.typeDistribution' | t">
@@ -64,6 +72,46 @@
             <strong>{{ type.value }}</strong>
           </div>
           <nz-empty *ngIf="!overview?.types?.length" nzNotFoundImage="simple"></nz-empty>
+        </div>
+      </nz-card>
+
+      <!-- 新增人：fgz 新增时间：2026-12-21 18:20 新增内容：热门页面、来源与设备分布 -->
+      <nz-card class="chart-card visit-list-card" [nzTitle]="'analytics.topPages' | t">
+        <div class="type-list">
+          <div *ngFor="let page of overview?.topPages" class="type-row">
+            <span class="ellipsis">{{ page.path }}</span>
+            <div class="type-bar">
+              <i [style.width.%]="(page.count / maxVisitCount(overview?.topPages)) * 100"></i>
+            </div>
+            <strong>{{ page.count }}</strong>
+          </div>
+          <nz-empty *ngIf="!overview?.topPages?.length" nzNotFoundImage="simple"></nz-empty>
+        </div>
+      </nz-card>
+
+      <nz-card class="chart-card visit-list-card" [nzTitle]="'analytics.referrers' | t">
+        <div class="type-list">
+          <div *ngFor="let item of overview?.referrers" class="type-row">
+            <span class="ellipsis">{{ item.name }}</span>
+            <div class="type-bar">
+              <i [style.width.%]="(item.count / maxVisitCount(overview?.referrers)) * 100"></i>
+            </div>
+            <strong>{{ item.count }}</strong>
+          </div>
+          <nz-empty *ngIf="!overview?.referrers?.length" nzNotFoundImage="simple"></nz-empty>
+        </div>
+      </nz-card>
+
+      <nz-card class="chart-card visit-list-card" [nzTitle]="'analytics.devices' | t">
+        <div class="type-list">
+          <div *ngFor="let item of overview?.devices" class="type-row">
+            <span class="ellipsis">{{ item.name }}</span>
+            <div class="type-bar">
+              <i [style.width.%]="(item.count / maxVisitCount(overview?.devices)) * 100"></i>
+            </div>
+            <strong>{{ item.count }}</strong>
+          </div>
+          <nz-empty *ngIf="!overview?.devices?.length" nzNotFoundImage="simple"></nz-empty>
         </div>
       </nz-card>
     </div>

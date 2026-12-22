@@ -3,10 +3,12 @@ import { Avatar, Button, Dropdown, Tooltip, message } from "antd";
 import type { MenuProps } from "antd";
 import {
   EditOutlined,
+  HistoryOutlined,
   LoginOutlined,
   LogoutOutlined,
   MoonOutlined,
   SettingOutlined,
+  StarOutlined,
   SunOutlined,
   TranslationOutlined,
   UserOutlined,
@@ -43,8 +45,13 @@ export function UserActions({ compact = false }: { compact?: boolean }) {
   const displayName = user?.nickName || user?.account || t("auth.userFallback");
   const initial = displayName.trim().charAt(0).toUpperCase() || "U";
 
+  // 修改人：fgz
+  // 修改时间：2026-12-21 18:10
+  // 修改内容：用户菜单补充“我的收藏”与“阅读历史”入口。
   const userMenuItems: MenuProps["items"] = [
     { key: "creation", icon: <EditOutlined />, label: t("auth.myArticles") },
+    { key: "favorites", icon: <StarOutlined />, label: t("auth.myFavorites") },
+    { key: "history", icon: <HistoryOutlined />, label: t("auth.readingHistory") },
     { key: "settings", icon: <SettingOutlined />, label: t("settings.open") },
     { type: "divider" },
     { key: "logout", icon: <LogoutOutlined />, label: t("auth.logout"), danger: true },
@@ -106,6 +113,14 @@ export function UserActions({ compact = false }: { compact?: boolean }) {
             onClick: ({ key }) => {
               if (key === "creation") {
                 navigate("/creation");
+                return;
+              }
+              if (key === "favorites") {
+                navigate("/favorites");
+                return;
+              }
+              if (key === "history") {
+                navigate("/history");
                 return;
               }
               if (key === "settings") {

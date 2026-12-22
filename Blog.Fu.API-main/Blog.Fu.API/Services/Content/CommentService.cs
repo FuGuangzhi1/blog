@@ -1,5 +1,9 @@
 using Blog.Fu.Entities.DomainModels.Account;
+using Blog.Fu.Entities.DomainModels.CommentsSection;
+using Blog.Fu.Entities.DomainModels.Content;
 using Blog.Fu.Entities.DtoModels.Blog;
+
+using System.Net;
 
 namespace Blog.Fu.API.Services;
 [NonController]
@@ -13,8 +17,20 @@ namespace Blog.Fu.API.Services;
 /// <param name="dBContext"></param>
 /// <param name="httpContextAccessor"></param>
 public sealed partial class CommentService(BlogDBContext dBContext,
-    IHttpContextAccessor httpContextAccessor) : IAutoApi
+    IHttpContextAccessor httpContextAccessor,
+    MailboxService? mailboxService = null,
+    IConfiguration? configuration = null) : IAutoApi
 {
+    // 新增人：fgz
+    // 新增时间：2026-12-21 17:45
+    // 新增内容：评论敏感词默认列表，可通过 CommentModeration:Keywords（逗号分隔）追加，
+    //           CommentModeration:Enabled=false 可关闭审核。
+    private static readonly string[] DefaultSensitiveWords =
+    [
+        "代开发票", "办证", "博彩", "赌博", "色情", "加微信", "加V", "刷单",
+        "兼职日结", "贷款秒批", "免费领取", "点击领取", "低价代购", "出售账号"
+    ];
+
     private HttpContext HttpContext { get; } = httpContextAccessor.HttpContext ?? new DefaultHttpContext();
 
     private async Task FillAuthorAndArticleAsync(List<CommentListDto> items)
@@ -68,5 +84,89 @@ public sealed partial class CommentService(BlogDBContext dBContext,
     {
         Guid userId = HttpContext.GetUserId();
         return userId == Guid.Empty ? Blog.Fu.Entities.SystemUsers.GuestId : userId;
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-21 17:45
+    // 新增内容：敏感词命中判断，用于决定新评论是否需要人工审核。
+    private bool IsSensitiveContent(string content)
+    {
+        if (string.Equals(configuration?["CommentModeration:Enabled"], "false", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        List<string> words = [.. DefaultSensitiveWords];
+        string? custom = configuration?["CommentModeration:Keywords"];
+        if (!string.IsNullOrWhiteSpace(custom))
+        {
+            words.AddRange(custom.Split([',', '，', ';', '；'], StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => x.Trim())
+                .Where(x => x.Length > 0));
+        }
+
+        return words.Any(word => content.Contains(word, StringComparison.OrdinalIgnoreCase));
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-21 17:45
+    // 新增内容：新评论/回复邮件通知：回复通知父评论作者，否则通知文章作者；未配置 SMTP 时静默跳过。
+    private async Task SendCommentNotificationAsync(Comment comment, Guid articleId)
+    {
+        if (mailboxService is null)
+        {
+            return;
+        }
+
+        try
+        {
+            Guid? recipientUserId = null;
+            if (comment.ParentCommentID.HasValue)
+            {
+                Comment? parent = await dBContext.Comments
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.ID == comment.ParentCommentID.Value);
+                if (parent is not null
+                    && parent.UserID != Guid.Empty
+                    && parent.UserID != Blog.Fu.Entities.SystemUsers.GuestId
+                    && parent.UserID != comment.UserID)
+                {
+                    recipientUserId = parent.UserID;
+                }
+            }
+
+            Article? article = await dBContext.Articles
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.ID == articleId && !x.IsDeleted);
+            if (recipientUserId is null && article is not null && article.UserID != comment.UserID)
+            {
+                recipientUserId = article.UserID;
+            }
+            if (recipientUserId is null)
+            {
+                return;
+            }
+
+            User? recipient = await dBContext.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.ID == recipientUserId.Value && x.Email != null && x.Email != "");
+            if (string.IsNullOrWhiteSpace(recipient?.Email))
+            {
+                return;
+            }
+
+            string baseUrl = (configuration?["Site:BaseUrl"] ?? "http://localhost:3000").TrimEnd('/');
+            string link = $"{baseUrl}/blog/{articleId}";
+            string articleTitle = article?.Title ?? "文章";
+            string content = WebUtility.HtmlEncode(comment.CommentContent ?? string.Empty);
+            string html = $"<p>你的文章《{WebUtility.HtmlEncode(articleTitle)}》收到新评论：</p>"
+                + $"<blockquote>{content}</blockquote>"
+                + $"<p><a href=\"{link}\">前往查看文章</a></p>";
+            _ = mailboxService.SendMail(recipient.Email, "Blog.Fu", $"新评论：{articleTitle}", html, isBodyHtml: true);
+        }
+        catch (Exception)
+        {
+            // 邮件通知失败不影响评论提交
+        }
     }
 }

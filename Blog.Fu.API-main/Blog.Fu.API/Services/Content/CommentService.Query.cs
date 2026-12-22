@@ -1,5 +1,6 @@
 using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DomainModels.CommentsSection;
+using Blog.Fu.Entities.DomainModels.Content;
 using Blog.Fu.Entities.DtoModels.Blog;
 
 namespace Blog.Fu.API.Services;
@@ -10,8 +11,12 @@ public sealed partial class CommentService
     /// <summary>
     /// 评论列表（公开）。articleId 为空时返回全部，供后台管理使用。
     /// </summary>
+    /// <param name="articleId">文章 ID（传值时只返回已通过审核的评论）</param>
+    /// <param name="page">页码</param>
+    /// <param name="size">每页数量</param>
+    /// <param name="status">审核状态筛选（仅后台查询使用：0 待审核、1 已通过、2 已拒绝）</param>
     [Anonymity]
-    public async Task<IActionResult> GetCommentListAsync(Guid? articleId = null, int page = 1, int size = 20)
+    public async Task<IActionResult> GetCommentListAsync(Guid? articleId = null, int page = 1, int size = 20, int? status = null)
     {
         page = Math.Max(1, page);
         size = Math.Clamp(size, 1, 100);
@@ -19,7 +24,14 @@ public sealed partial class CommentService
         IQueryable<Comment> query = dBContext.Comments.AsNoTracking().Where(x => !x.IsDeleted);
         if (articleId.HasValue && articleId != Guid.Empty)
         {
-            query = query.Where(x => x.Article == articleId.Value);
+            // 修改人：fgz
+            // 修改时间：2026-12-21 17:45
+            // 修改内容：公开文章评论只展示已通过审核的记录；后台全量查询可按 status 过滤。
+            query = query.Where(x => x.Article == articleId.Value && x.Status == CommentStatus.Approved);
+        }
+        else if (status.HasValue)
+        {
+            query = query.Where(x => (int)x.Status == status.Value);
         }
 
         int total = await query.CountAsync();
@@ -36,7 +48,8 @@ public sealed partial class CommentService
                 ArticleID = x.Article,
                 ParentCommentID = x.ParentCommentID,
                 IsAnonymity = x.IsAnonymity,
-                CreateTime = x.CreateTime
+                CreateTime = x.CreateTime,
+                Status = (int)x.Status
             })
             .ToListAsync();
 
@@ -49,7 +62,7 @@ public sealed partial class CommentService
     // 新增时间：2026-12-04 11:20
     // 新增内容：公开最新评论、评论回收站与恢复接口。
     /// <summary>
-    /// 最新评论（公开，供侧边栏/关于页展示）
+    /// 最新评论（公开，供侧边栏/关于页展示，仅展示已通过审核的评论）
     /// </summary>
     /// <param name="size">返回数量</param>
     /// <returns></returns>
@@ -59,7 +72,7 @@ public sealed partial class CommentService
         size = Math.Clamp(size, 1, 50);
         List<CommentListDto> items = await dBContext.Comments
             .AsNoTracking()
-            .Where(x => !x.IsDeleted)
+            .Where(x => !x.IsDeleted && x.Status == CommentStatus.Approved)
             .OrderByDescending(x => x.CreateTime)
             .Take(size)
             .Select(x => new CommentListDto
@@ -71,7 +84,8 @@ public sealed partial class CommentService
                 ArticleID = x.Article,
                 ParentCommentID = x.ParentCommentID,
                 IsAnonymity = x.IsAnonymity,
-                CreateTime = x.CreateTime
+                CreateTime = x.CreateTime,
+                Status = (int)x.Status
             })
             .ToListAsync();
 
@@ -110,7 +124,8 @@ public sealed partial class CommentService
                 ArticleID = x.Article,
                 ParentCommentID = x.ParentCommentID,
                 IsAnonymity = x.IsAnonymity,
-                CreateTime = x.CreateTime
+                CreateTime = x.CreateTime,
+                Status = (int)x.Status
             })
             .ToListAsync();
 
@@ -123,7 +138,7 @@ public sealed partial class CommentService
     // 新增时间：2026-12-04 10:30
     // 新增内容：补充评论树与评论数量接口，文章详情页可直接展示楼中楼和评论总数。
     /// <summary>
-    /// 评论树（公开，按父子关系返回）
+    /// 评论树（公开，按父子关系返回，仅展示已通过审核的评论）
     /// </summary>
     /// <param name="articleId">文章 ID</param>
     /// <returns></returns>
@@ -137,7 +152,7 @@ public sealed partial class CommentService
 
         List<Comment> comments = await dBContext.Comments
             .AsNoTracking()
-            .Where(x => x.Article == articleId && !x.IsDeleted)
+            .Where(x => x.Article == articleId && !x.IsDeleted && x.Status == CommentStatus.Approved)
             .OrderBy(x => x.CreateTime)
             .ToListAsync();
 
@@ -171,7 +186,8 @@ public sealed partial class CommentService
                 ArticleID = x.Article,
                 ParentCommentID = x.ParentCommentID,
                 IsAnonymity = x.IsAnonymity,
-                CreateTime = x.CreateTime
+                CreateTime = x.CreateTime,
+                Status = (int)x.Status
             };
         }).ToList();
 
@@ -196,7 +212,7 @@ public sealed partial class CommentService
 
 
     /// <summary>
-    /// 文章评论数量（公开）
+    /// 文章评论数量（公开，仅统计已通过审核的评论）
     /// </summary>
     /// <param name="articleId">文章 ID</param>
     /// <returns></returns>
@@ -204,7 +220,7 @@ public sealed partial class CommentService
     public async Task<IActionResult> GetCommentCountAsync(Guid articleId)
     {
         int count = await dBContext.Comments
-            .CountAsync(x => x.Article == articleId && !x.IsDeleted);
+            .CountAsync(x => x.Article == articleId && !x.IsDeleted && x.Status == CommentStatus.Approved);
         return Success(data: new { articleId, count });
     }
 

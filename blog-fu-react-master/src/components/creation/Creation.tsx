@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Button,
   Empty,
   Input,
   Popconfirm,
+  Select,
   Space,
   Table,
   Tag,
@@ -16,7 +17,9 @@ import {
   DeleteOutlined,
   EditOutlined,
   FileTextOutlined,
+  HistoryOutlined,
   PlusOutlined,
+  StarOutlined,
 } from "@ant-design/icons";
 import { useI18n } from "../../i18n/I18nContext";
 import { useAuth } from "../../auth/AuthContext";
@@ -27,6 +30,21 @@ import "./creation.scss";
 // 修改人：fgz
 // 修改时间：2026-12-04 10:21
 // 修改内容：原“创作”页只有占位文案，现改为创作中心：文章列表、搜索、分页、编辑与删除入口。
+// 修改人：fgz
+// 修改时间：2026-12-21 18:10
+// 修改内容：列表展示发布状态与标签，支持按状态筛选，新增收藏夹/阅读历史入口，时间显示到分钟。
+function formatDateTime(value?: string): string {
+  if (!value) {
+    return "-";
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return "-";
+  }
+  const pad = (num: number): string => String(num).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 export default function Creation() {
   const { t } = useI18n();
   const { user } = useAuth();
@@ -37,9 +55,15 @@ export default function Creation() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [keyword, setKeyword] = useState("");
+  const [statusFilter, setStatusFilter] = useState<number | undefined>(undefined);
 
   const load = useCallback(
-    async (nextPage = page, nextSize = pageSize, nextKeyword = keyword): Promise<void> => {
+    async (
+      nextPage = page,
+      nextSize = pageSize,
+      nextKeyword = keyword,
+      nextStatus = statusFilter
+    ): Promise<void> => {
       setLoading(true);
       try {
         // 修改人：fgz
@@ -51,6 +75,7 @@ export default function Creation() {
           size: nextSize,
           keyword: nextKeyword,
           authorId: user?.id,
+          status: nextStatus,
         });
         setArticles(result.items);
         setTotal(result.total);
@@ -62,7 +87,7 @@ export default function Creation() {
         setLoading(false);
       }
     },
-    [page, pageSize, keyword, t, user?.id]
+    [page, pageSize, keyword, statusFilter, t, user?.id]
   );
 
   useEffect(() => {
@@ -81,6 +106,26 @@ export default function Creation() {
     }
   };
 
+  const statusOptions = useMemo(
+    () => [
+      { label: t("creation.allStatus"), value: -1 },
+      { label: t("editor.statusDraft"), value: 0 },
+      { label: t("editor.statusPublished"), value: 1 },
+      { label: t("editor.statusScheduled"), value: 2 },
+    ],
+    [t]
+  );
+
+  const statusTag = (status?: number): ReactNode => {
+    if (status === 0) {
+      return <Tag color="orange">{t("editor.statusDraft")}</Tag>;
+    }
+    if (status === 2) {
+      return <Tag color="blue">{t("editor.statusScheduled")}</Tag>;
+    }
+    return <Tag color="green">{t("editor.statusPublished")}</Tag>;
+  };
+
   const columns: ColumnsType<ArticleItem> = [
     {
       title: t("creation.colTitle"),
@@ -95,9 +140,20 @@ export default function Creation() {
               <FileTextOutlined />
             </span>
           )}
-          <Typography.Text strong ellipsis={{ tooltip: record.title }}>
-            {record.title ?? t("blog.noTitle")}
-          </Typography.Text>
+          <div className="creation-title-text">
+            <Typography.Text strong ellipsis={{ tooltip: record.title }}>
+              {record.title ?? t("blog.noTitle")}
+            </Typography.Text>
+            {record.tags && record.tags.length > 0 ? (
+              <div className="creation-tags">
+                {record.tags.slice(0, 4).map((tag) => (
+                  <Tag key={tag.id} color={tag.color || undefined}>
+                    #{tag.name}
+                  </Tag>
+                ))}
+              </div>
+            ) : null}
+          </div>
         </div>
       ),
     },
@@ -109,18 +165,25 @@ export default function Creation() {
       render: (value?: string) => (value ? <Tag color="blue">{value}</Tag> : "-"),
     },
     {
+      title: t("creation.colStatus"),
+      dataIndex: "status",
+      key: "status",
+      width: 110,
+      render: (value?: number) => statusTag(value),
+    },
+    {
       title: t("creation.colHeat"),
       dataIndex: "heat",
       key: "heat",
-      width: 100,
+      width: 90,
       render: (value: number) => value ?? 0,
     },
     {
       title: t("creation.colTime"),
       dataIndex: "createTime",
       key: "createTime",
-      width: 180,
-      render: (value?: string) => (value ? new Date(value).toLocaleString() : "-"),
+      width: 160,
+      render: (value?: string) => formatDateTime(value),
     },
     {
       title: t("creation.colActions"),
@@ -159,15 +222,23 @@ export default function Creation() {
           <h1>{t("creation.title")}</h1>
           <p>{t("creation.subtitle")}</p>
         </div>
-        <Button
-          type="primary"
-          size="large"
-          className="creation-create"
-          icon={<PlusOutlined />}
-          onClick={() => navigate("/creation/new")}
-        >
-          {t("creation.new")}
-        </Button>
+        <Space wrap>
+          <Button icon={<StarOutlined />} onClick={() => navigate("/favorites")}>
+            {t("creation.favorites")}
+          </Button>
+          <Button icon={<HistoryOutlined />} onClick={() => navigate("/history")}>
+            {t("creation.history")}
+          </Button>
+          <Button
+            type="primary"
+            size="large"
+            className="creation-create"
+            icon={<PlusOutlined />}
+            onClick={() => navigate("/creation/new")}
+          >
+            {t("creation.new")}
+          </Button>
+        </Space>
       </div>
 
       <div className="creation-toolbar">
@@ -177,6 +248,15 @@ export default function Creation() {
           placeholder={t("creation.searchPlaceholder")}
           onSearch={(value) => {
             setKeyword(value.trim());
+            setPage(1);
+          }}
+        />
+        <Select
+          value={statusFilter ?? -1}
+          options={statusOptions}
+          className="creation-status-filter"
+          onChange={(value) => {
+            setStatusFilter(value === -1 ? undefined : value);
             setPage(1);
           }}
         />
@@ -191,7 +271,7 @@ export default function Creation() {
           columns={columns}
           dataSource={articles}
           loading={loading}
-          scroll={{ x: 760 }}
+          scroll={{ x: 860 }}
           locale={{
             emptyText: (
               <Empty description={t("creation.empty")}>

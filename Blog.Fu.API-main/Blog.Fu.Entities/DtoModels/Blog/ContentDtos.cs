@@ -14,6 +14,39 @@ public sealed class ArticleSaveDto
     public string? CoverImg { get; set; }
     public string? Content { get; set; }
     public Guid ArticleTypeID { get; set; }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-21 17:45
+    // 新增内容：草稿/定时发布/置顶、摘要、SEO 描述与标签名；标签名不存在时自动创建。
+    /// <summary>
+    /// 发布状态：0 草稿、1 已发布、2 定时发布；不传时默认已发布
+    /// </summary>
+    public int? Status { get; set; }
+
+    /// <summary>
+    /// 发布时间（定时发布必填）
+    /// </summary>
+    public DateTime? PublishTime { get; set; }
+
+    /// <summary>
+    /// 是否置顶
+    /// </summary>
+    public bool? IsPinned { get; set; }
+
+    /// <summary>
+    /// 文章摘要
+    /// </summary>
+    public string? Summary { get; set; }
+
+    /// <summary>
+    /// SEO 描述
+    /// </summary>
+    public string? SeoDescription { get; set; }
+
+    /// <summary>
+    /// 标签名称列表
+    /// </summary>
+    public List<string>? TagNames { get; set; }
 }
 
 /// <summary>
@@ -34,6 +67,15 @@ public sealed class ArticleListDto
     public string? Author { get; set; }
     public string? Summary { get; set; }
     public DateTime CreateTime { get; set; }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-21 17:45
+    // 新增内容：列表补充状态、置顶、发布时间、标签与搜索命中片段。
+    public int Status { get; set; }
+    public bool IsPinned { get; set; }
+    public DateTime? PublishTime { get; set; }
+    public List<ArticleTagDto> Tags { get; set; } = [];
+    public string? Snippet { get; set; }
 }
 
 /// <summary>
@@ -55,6 +97,21 @@ public sealed class ArticleDetailDto
     public int CommentCount { get; set; }
 
     public DateTime CreateTime { get; set; }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-21 17:45
+    // 新增内容：详情补充生命周期字段、标签、点赞/收藏计数与当前用户状态。
+    public Guid UserID { get; set; }
+    public int Status { get; set; }
+    public bool IsPinned { get; set; }
+    public DateTime? PublishTime { get; set; }
+    public string? Summary { get; set; }
+    public string? SeoDescription { get; set; }
+    public int LikeCount { get; set; }
+    public int FavoriteCount { get; set; }
+    public bool IsLiked { get; set; }
+    public bool IsFavorited { get; set; }
+    public List<ArticleTagDto> Tags { get; set; } = [];
 }
 
 /// <summary>
@@ -102,6 +159,11 @@ public sealed class CommentListDto
     public Guid? ParentCommentID { get; set; }
     public bool IsAnonymity { get; set; }
     public DateTime CreateTime { get; set; }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-21 17:45
+    // 新增内容：后台评论列表返回审核状态（0 待审核、1 已通过、2 已拒绝）。
+    public int Status { get; set; }
 }
 
 /// <summary>
@@ -144,6 +206,11 @@ public sealed class CommentTreeDto
     public Guid? ParentCommentID { get; set; }
     public bool IsAnonymity { get; set; }
     public DateTime CreateTime { get; set; }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-21 17:45
+    // 新增内容：评论树节点补充审核状态字段。
+    public int Status { get; set; }
 
     /// <summary>
     /// 子回复

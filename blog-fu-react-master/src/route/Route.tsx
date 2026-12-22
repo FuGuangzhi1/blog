@@ -37,6 +37,13 @@ const ArticleDetailPage = lazy(() => import("../components/blog/ArticleDetail"))
 const EggsPage = lazy(() => import("../components/eggs/Eggs"));
 const WhackAMolePage = lazy(() => import("../components/ikun/WhackAMole"));
 
+// 新增人：fgz
+// 新增时间：2026-12-21 18:10
+// 新增内容：收藏夹、阅读历史、友情链接页按路由懒加载。
+const FavoritesPage = lazy(() => import("../components/blog/Favorites"));
+const ReadingHistoryPage = lazy(() => import("../components/blog/ReadingHistory"));
+const FriendLinksPage = lazy(() => import("../components/blog/FriendLinks"));
+
 const EditorFallback = () => {
   const { t } = useI18n();
   return (
@@ -109,6 +116,37 @@ export default function Route() {
             <Suspense fallback={<EditorFallback />}>
               <AboutPage />
             </Suspense>
+          ),
+        },
+        // 新增人：fgz
+        // 新增时间：2026-12-21 18:10
+        // 新增内容：友情链接页公开访问；收藏夹与阅读历史需要登录。
+        {
+          path: "links",
+          element: (
+            <Suspense fallback={<EditorFallback />}>
+              <FriendLinksPage />
+            </Suspense>
+          ),
+        },
+        {
+          path: "favorites",
+          element: (
+            <RequireAuth>
+              <Suspense fallback={<EditorFallback />}>
+                <FavoritesPage />
+              </Suspense>
+            </RequireAuth>
+          ),
+        },
+        {
+          path: "history",
+          element: (
+            <RequireAuth>
+              <Suspense fallback={<EditorFallback />}>
+                <ReadingHistoryPage />
+              </Suspense>
+            </RequireAuth>
           ),
         },
         {

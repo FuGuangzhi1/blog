@@ -13,14 +13,15 @@ import {
   Typography,
   message,
 } from "antd";
-import { CalendarOutlined, FileTextOutlined } from "@ant-design/icons";
+import { CalendarOutlined, FileTextOutlined, PushpinOutlined } from "@ant-design/icons";
 import { useI18n } from "../../i18n/I18nContext";
 import {
   getArticleArchive,
   getArticleList,
   getArticleTypes,
+  getTagList,
 } from "../../services/blog";
-import { ArchiveItem, ArticleItem, ArticleType } from "../../types/blog";
+import { ArchiveItem, ArticleItem, ArticleType, TagItem } from "../../types/blog";
 import { stripMarkdown } from "../../utils/text";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import "./blog.scss";
@@ -44,6 +45,7 @@ export function Blog() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const typeId = searchParams.get("typeId") ?? "";
+  const tagId = searchParams.get("tagId") ?? "";
   const yearParam = searchParams.get("year");
   const monthParam = searchParams.get("month");
   const year = yearParam ? Number(yearParam) : undefined;
@@ -55,6 +57,7 @@ export function Blog() {
   const [page, setPage] = useState(1);
   const [keyword, setKeyword] = useState("");
   const [types, setTypes] = useState<ArticleType[]>([]);
+  const [tags, setTags] = useState<TagItem[]>([]);
   const [archive, setArchive] = useState<ArchiveItem[]>([]);
   const [archiveOpen, setArchiveOpen] = useState(false);
 
@@ -82,6 +85,7 @@ export function Blog() {
         size: PAGE_SIZE,
         keyword,
         typeId: typeId || undefined,
+        tagId: tagId || undefined,
         year,
         month,
       });
@@ -104,7 +108,7 @@ export function Blog() {
         setLoading(false);
       }
     }
-  }, [page, keyword, typeId, year, month]);
+  }, [page, keyword, typeId, tagId, year, month]);
 
   useEffect(() => {
     void loadArticles();
@@ -117,6 +121,9 @@ export function Blog() {
     getArticleArchive()
       .then(setArchive)
       .catch(() => setArchive([]));
+    getTagList()
+      .then(setTags)
+      .catch(() => setTags([]));
   }, []);
 
   const updateSearch = (updates: Record<string, string | null>): void => {
@@ -188,6 +195,36 @@ export function Blog() {
         </span>
       </div>
 
+      {tags.length > 0 ? (
+        <div className="blog-tag-filter" aria-label={t("blog.tagFilter")}>
+          <Tag
+            className="blog-tag-chip"
+            color={!tagId ? "blue" : undefined}
+            onClick={() => {
+              updateSearch({ tagId: null });
+              setPage(1);
+            }}
+          >
+            {t("blog.allTags")}
+          </Tag>
+          {tags
+            .filter((tag) => (tag.articleCount ?? 0) > 0)
+            .map((tag) => (
+              <Tag
+                key={tag.id}
+                className="blog-tag-chip"
+                color={tagId === tag.id ? "blue" : undefined}
+                onClick={() => {
+                  updateSearch({ tagId: tagId === tag.id ? null : tag.id });
+                  setPage(1);
+                }}
+              >
+                #{tag.name} ({tag.articleCount ?? 0})
+              </Tag>
+            ))}
+        </div>
+      ) : null}
+
       <Spin spinning={loading}>
         {articles.length === 0 && !loading ? (
           <Empty description={t("blog.empty")} />
@@ -213,6 +250,11 @@ export function Blog() {
                   title={article.title ?? t("blog.noTitle")}
                   description={
                     <div className="blog-meta">
+                      {article.isPinned ? (
+                        <Tag color="gold" icon={<PushpinOutlined />}>
+                          {t("blog.pinned")}
+                        </Tag>
+                      ) : null}
                       {article.articleTypeName ? (
                         <Tag color="blue">{article.articleTypeName}</Tag>
                       ) : null}
@@ -232,10 +274,27 @@ export function Blog() {
                     </div>
                   }
                 />
-                {article.summary ? (
+                {article.snippet || article.summary ? (
                   <Typography.Paragraph className="blog-summary" ellipsis={{ rows: 2 }}>
-                    {stripMarkdown(article.summary)}
+                    {stripMarkdown(article.snippet || article.summary)}
                   </Typography.Paragraph>
+                ) : null}
+                {article.tags && article.tags.length > 0 ? (
+                  <div className="blog-card-tags">
+                    {article.tags.slice(0, 4).map((tag) => (
+                      <Tag
+                        key={tag.id}
+                        color={tag.color || undefined}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          updateSearch({ tagId: tag.id });
+                          setPage(1);
+                        }}
+                      >
+                        #{tag.name}
+                      </Tag>
+                    ))}
+                  </div>
                 ) : null}
               </Card>
             ))}

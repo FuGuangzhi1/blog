@@ -8,6 +8,18 @@
 
 - API 启用 `/api/v1` 版本前缀，旧 `/api` 路径内部重写兼容。
 - Angular 后台 13 个页面内联 `HttpClient` 全部抽到 content/identity/workspace/chat/video 服务层。
+- 内容生命周期：文章草稿/已发布/定时发布、定时自动发布后台服务、置顶、人工摘要与 SEO 描述。
+- 标签系统：标签 CRUD、文章多标签、标签筛选与标签云（`Tag` / `ArticleTag`）。
+- 全文搜索增强：文章列表关键字同时匹配标题、正文与标签，并返回命中片段。
+- 读者互动：按用户点赞/收藏、我的收藏页、阅读历史与阅读进度、热度按访客按天去重。
+- 文章阅读体验：Markdown 目录锚点、顶部阅读进度条、代码块复制、字号调节、Markdown 导出。
+- 创作中心：Markdown 导入导出、AI 生成摘要/SEO 描述/标签建议（`/api/v1/aiContent/generate`）。
+- 评论审核：敏感词命中进入待审核，后台通过/拒绝，新评论/回复邮件通知。
+- 访问统计：前台埋点与后台 PV/UV 趋势、热门页面、来源站点、设备分布。
+- 友情链接：后台 CRUD 与前台 `/links` 友链页。
+- 邮件订阅：页脚订阅新文章通知，发布新文章时向订阅者发送邮件。
+- 前台 PWA（manifest + Service Worker 离线外壳）与 SEO 增强（OG/Twitter 元信息、JSON-LD）。
+- 新增 EF Core 迁移 `AddContentFeaturePack` 与接口契约基线更新（321 个 operation）。
 
 ### Security
 

@@ -1,4 +1,5 @@
 ﻿using Blog.Fu.Entities.DomainModels.Account;
+using Blog.Fu.Entities.DomainModels.Content;
 namespace Blog.Fu.Entities.DomainModels.CommentsSection;
 
 /// <summary>
@@ -36,6 +37,14 @@ public class Comment : BaseModel
     /// 匿名标识
     /// </summary>
     public bool IsAnonymity { get; set; }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-21 17:45
+    // 新增内容：评论审核状态。老数据默认 Approved，不改变已有评论的可见性。
+    /// <summary>
+    /// 审核状态
+    /// </summary>
+    public CommentStatus Status { get; set; } = CommentStatus.Approved;
 
     #region 导航属性
     [JsonIgnore] public User? User { get; set; }

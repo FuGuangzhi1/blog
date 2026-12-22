@@ -146,6 +146,21 @@ export const routes: Routes = [
         loadComponent: () => import('../pages/subpage/demo/demo.component').then((demo) => demo.DemoComponent),
         data: { animation: 'demo' },
       },
+      // 新增人：fgz
+      // 新增时间：2026-12-21 18:20
+      // 新增内容：标签管理与友链管理后台页面路由。
+      {
+        path: 'tag',
+        canActivate: [AdminGuard],
+        loadComponent: () => import('../pages/subpage/tag/tag.component').then((tag) => tag.TagComponent),
+        data: { animation: 'tag' },
+      },
+      {
+        path: 'friendLink',
+        canActivate: [AdminGuard],
+        loadComponent: () => import('../pages/subpage/friendLink/friendLink.component').then((friendLink) => friendLink.FriendLinkComponent),
+        data: { animation: 'friendLink' },
+      },
       {
         path: 'test',
         loadComponent: () => import('../pages/subpage/test/test.component').then((test) => test.TestComponent),

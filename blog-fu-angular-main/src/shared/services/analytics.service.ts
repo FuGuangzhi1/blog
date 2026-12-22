@@ -19,8 +19,19 @@ export interface AnalyticsOverview {
     todayArticles: number;
     todayComments: number;
     weekComments: number;
+    pv: number;
+    uv: number;
+    todayPv: number;
+    todayUv: number;
   };
   trend: Array<{ date: string; articles: number; comments: number }>;
+  // 新增人：fgz
+  // 新增时间：2026-12-21 18:20
+  // 新增内容：访问统计：PV/UV 趋势、热门页面、来源与设备分布。
+  visitTrend: Array<{ date: string; pv: number; uv: number }>;
+  topPages: Array<{ path: string; count: number }>;
+  referrers: Array<{ name: string; count: number }>;
+  devices: Array<{ name: string; count: number }>;
   topArticles: Array<{ id: string; title: string; heat: number; createTime: string }>;
   types: Array<{ name: string; value: number }>;
 }

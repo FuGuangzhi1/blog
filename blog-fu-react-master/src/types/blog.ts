@@ -43,6 +43,33 @@ export interface ArticleType {
   name: string;
 }
 
+// 新增人：fgz
+// 新增时间：2026-12-21 18:10
+// 新增内容：文章标签、点赞/收藏、阅读历史、友链与导入导出相关类型。
+export interface ArticleTag {
+  id: string;
+  name?: string;
+  color?: string;
+}
+
+export interface TagItem {
+  id: string;
+  name: string;
+  color?: string;
+  sort?: number;
+  articleCount?: number;
+}
+
+export interface FriendLinkItem {
+  id: string;
+  name?: string;
+  url?: string;
+  description?: string;
+  avatarUrl?: string;
+  sort?: number;
+  isVisible?: boolean;
+}
+
 export interface ArticleItem {
   id: string;
   title?: string;
@@ -53,11 +80,23 @@ export interface ArticleItem {
   articleTypeID?: string;
   articleTypeName?: string;
   createTime?: string;
+  status?: number;
+  isPinned?: boolean;
+  publishTime?: string;
+  tags?: ArticleTag[];
+  snippet?: string;
 }
 
 export interface ArticleDetail extends ArticleItem {
   content?: string;
   commentCount?: number;
+  userId?: string;
+  seoDescription?: string;
+  likeCount?: number;
+  favoriteCount?: number;
+  isLiked?: boolean;
+  isFavorited?: boolean;
+  tags?: ArticleTag[];
 }
 
 export interface PagedResult<T> {
@@ -71,6 +110,38 @@ export interface ArticleSaveParams {
   coverImg?: string;
   content?: string;
   articleTypeID: string;
+  status?: number;
+  publishTime?: string;
+  isPinned?: boolean;
+  summary?: string;
+  seoDescription?: string;
+  tagNames?: string[];
+}
+
+export interface LikeResult {
+  liked: boolean;
+  likeCount: number;
+}
+
+export interface FavoriteResult {
+  favorited: boolean;
+  favoriteCount: number;
+}
+
+export interface ReadingHistoryItem {
+  article: ArticleItem;
+  lastReadTime?: string;
+  progress: number;
+}
+
+export interface ArticleExportResult {
+  fileName: string;
+  markdown: string;
+}
+
+export interface AiGenerateResult {
+  result: string;
+  tags?: string[];
 }
 
 export interface CommentItem {

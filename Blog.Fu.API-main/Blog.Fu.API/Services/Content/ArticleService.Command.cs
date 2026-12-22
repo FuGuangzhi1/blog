@@ -1,4 +1,5 @@
 using Blog.Fu.Entities.DomainModels.Account;
+using Blog.Fu.Entities.DomainModels.Content;
 using Blog.Fu.Entities.DtoModels.Blog;
 using Blog.Fu.EFCore.Data.DefaultDataConfig;
 
@@ -14,6 +15,9 @@ public sealed partial class ArticleService
     // 修改时间：2026-12-04 17:45
     // 修改内容：原来只有“主角”能发文，普通登录用户在创作中心会被 403。改为登录即可发文，
     //           作者取当前用户；编辑/删除再按作者或管理员校验。
+    // 修改人：fgz
+    // 修改时间：2026-12-21 17:45
+    // 修改内容：支持草稿/定时发布/置顶/摘要/SEO 描述与标签同步；首次发布时通知邮件订阅者。
     public async Task<IActionResult> AddArticleAsync(ArticleSaveDto dto)
     {
         Guid userId = GetCurrentUserID();
@@ -25,11 +29,33 @@ public sealed partial class ArticleService
         {
             return Error(message: "文章标题不能为空", state: 400);
         }
+        if (!TryParseStatus(dto.Status, ArticleStatus.Published, out ArticleStatus status))
+        {
+            return Error(message: "文章状态不正确", state: 400);
+        }
 
         Guid typeId = await this.ResolveArticleTypeIdAsync(dto.ArticleTypeID);
         if (typeId == Guid.Empty)
         {
             return Error(message: "请选择文章类型", state: 400);
+        }
+
+        DateTime? publishTime = dto.PublishTime;
+        if (status == ArticleStatus.Scheduled)
+        {
+            if (publishTime is null)
+            {
+                return Error(message: "定时发布必须设置发布时间", state: 400);
+            }
+            if (publishTime <= DateTime.Now)
+            {
+                status = ArticleStatus.Published;
+                publishTime = DateTime.Now;
+            }
+        }
+        else if (status == ArticleStatus.Published)
+        {
+            publishTime ??= DateTime.Now;
         }
 
         Article article = new()
@@ -40,12 +66,22 @@ public sealed partial class ArticleService
             Content = dto.Content,
             ArticleTypeID = typeId,
             UserID = userId,
-            Heat = 0
+            Heat = 0,
+            Status = status,
+            PublishTime = publishTime,
+            IsPinned = dto.IsPinned ?? false,
+            Summary = NormalizeText(dto.Summary, 500),
+            SeoDescription = NormalizeText(dto.SeoDescription, 300)
         };
         article.InitDomainEntity();
 
         _ = await dBContext.Articles.AddAsync(article);
         _ = await dBContext.SaveChangesAsync();
+        await SyncArticleTagsAsync(article.ID, dto.TagNames);
+        if (status == ArticleStatus.Published && newsletterService is not null)
+        {
+            await newsletterService.NotifyNewArticleAsync(article.Title ?? string.Empty, article.Summary, article.ID);
+        }
         return Success(message: "添加成功", data: new { id = article.ID });
     }
 
@@ -56,6 +92,9 @@ public sealed partial class ArticleService
     // 修改人：fgz
     // 修改时间：2026-12-04 17:45
     // 修改内容：增加作者校验，普通用户只能改自己的文章，避免任何登录用户凭 ID 越权修改。
+    // 修改人：fgz
+    // 修改时间：2026-12-21 17:45
+    // 修改内容：同步更新状态/置顶/摘要/SEO/标签；从非发布状态变为发布时通知订阅者。
     public async Task<IActionResult> EditArticleAsync(ArticleSaveDto dto)
     {
         if (dto.ID is null || dto.ID == Guid.Empty)
@@ -79,6 +118,33 @@ public sealed partial class ArticleService
             return Error(message: "只能修改自己的文章", state: 403);
         }
 
+        ArticleStatus previousStatus = article.Status;
+        ArticleStatus status = article.Status;
+        if (dto.Status.HasValue)
+        {
+            if (!TryParseStatus(dto.Status, article.Status, out status))
+            {
+                return Error(message: "文章状态不正确", state: 400);
+            }
+        }
+        DateTime? publishTime = dto.PublishTime ?? article.PublishTime;
+        if (status == ArticleStatus.Scheduled)
+        {
+            if (publishTime is null)
+            {
+                return Error(message: "定时发布必须设置发布时间", state: 400);
+            }
+            if (publishTime <= DateTime.Now)
+            {
+                status = ArticleStatus.Published;
+                publishTime = DateTime.Now;
+            }
+        }
+        else if (status == ArticleStatus.Published && dto.PublishTime.HasValue)
+        {
+            publishTime = dto.PublishTime;
+        }
+
         article.Title = dto.Title.Trim();
         article.CoverImg = dto.CoverImg;
         article.Content = dto.Content;
@@ -88,9 +154,33 @@ public sealed partial class ArticleService
             return Error(message: "请选择文章类型", state: 400);
         }
         article.ArticleTypeID = typeId;
+        article.Status = status;
+        article.PublishTime = publishTime;
+        if (dto.IsPinned.HasValue)
+        {
+            article.IsPinned = dto.IsPinned.Value;
+        }
+        if (dto.Summary is not null)
+        {
+            article.Summary = NormalizeText(dto.Summary, 500);
+        }
+        if (dto.SeoDescription is not null)
+        {
+            article.SeoDescription = NormalizeText(dto.SeoDescription, 300);
+        }
         article.UpdateTime = DateTime.Now;
 
         _ = await dBContext.SaveChangesAsync();
+        if (dto.TagNames is not null)
+        {
+            await SyncArticleTagsAsync(article.ID, dto.TagNames);
+        }
+        if (previousStatus != ArticleStatus.Published
+            && status == ArticleStatus.Published
+            && newsletterService is not null)
+        {
+            await newsletterService.NotifyNewArticleAsync(article.Title ?? string.Empty, article.Summary, article.ID);
+        }
         return Success(message: "修改成功", data: new { id = article.ID });
     }
 
@@ -143,6 +233,35 @@ public sealed partial class ArticleService
         article.UpdateTime = DateTime.Now;
         _ = await dBContext.SaveChangesAsync();
         return Success(message: "恢复成功", data: new { id });
+    }
+
+    // 新增人：fgz
+    // 新增时间：2026-12-21 17:45
+    // 新增内容：文章状态入参解析与文本归一化工具。
+    private static bool TryParseStatus(int? raw, ArticleStatus fallback, out ArticleStatus status)
+    {
+        if (raw is null)
+        {
+            status = fallback;
+            return true;
+        }
+        if (Enum.IsDefined(typeof(ArticleStatus), raw.Value))
+        {
+            status = (ArticleStatus)raw.Value;
+            return true;
+        }
+        status = fallback;
+        return false;
+    }
+
+    private static string? NormalizeText(string? value, int maxLength)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+        string text = value.Trim();
+        return text.Length > maxLength ? text[..maxLength] : text;
     }
 
 }
