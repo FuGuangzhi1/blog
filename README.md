@@ -1,5 +1,7 @@
 # Blog.Fu 全栈博客
 
+简体中文 | [English](README.en.md)
+
 [![CI](https://github.com/FuGuangzhi1/blog/actions/workflows/ci.yml/badge.svg)](https://github.com/FuGuangzhi1/blog/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/FuGuangzhi1/blog/actions/workflows/codeql.yml/badge.svg)](https://github.com/FuGuangzhi1/blog/actions/workflows/codeql.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
@@ -77,7 +79,7 @@ blog/
 ├─ scripts/                 安装 / 启动 / 测试 / 迁移 / 备份 / 打包脚本
 ├─ docs/                    架构、开发规范、运维与界面预览
 ├─ .github/workflows/       CI、CodeQL、Dependency Review、Release
-├─ README.md
+├─ README.md / README.en.md
 └─ CHANGELOG.md
 ```
 
