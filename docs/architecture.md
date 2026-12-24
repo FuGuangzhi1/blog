@@ -1,5 +1,7 @@
 # 架构说明
 
+简体中文 | [English](architecture.en.md)
+
 ## 1. 系统上下文
 
 ```mermaid

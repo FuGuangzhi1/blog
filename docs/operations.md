@@ -1,5 +1,7 @@
 # 运维手册
 
+简体中文 | [English](operations.en.md)
+
 ## 1. 健康检查
 
 | 端点 | 用途 |

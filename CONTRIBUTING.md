@@ -1,5 +1,7 @@
 # 贡献指南
 
+简体中文 | [English](CONTRIBUTING.en.md)
+
 欢迎提交 Issue 和 Pull Request。这个仓库是个人全栈博客，但流程按正式项目来：小步提交、CI 必须绿、文档同步。
 
 ## 1. 本地准备

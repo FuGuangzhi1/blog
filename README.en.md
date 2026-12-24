@@ -11,11 +11,11 @@ English | [简体中文](README.md)
 
 Personal full-stack blog project: **.NET 10 API + Angular 21 Admin + React 19 Frontend**.
 
-- Architecture: [docs/architecture.md](docs/architecture.md)
-- Development guide: [docs/development-guide.md](docs/development-guide.md)
-- Operations / backup / upgrade: [docs/operations.md](docs/operations.md)
-- API versioning strategy: [docs/api-versioning.md](docs/api-versioning.md)
-- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) · Security: [SECURITY.md](SECURITY.md) · Changelog: [CHANGELOG.md](CHANGELOG.md)
+- Architecture: [docs/architecture.md](docs/architecture.en.md)
+- Development guide: [docs/development-guide.md](docs/development-guide.en.md)
+- Operations / backup / upgrade: [docs/operations.md](docs/operations.en.md)
+- API versioning strategy: [docs/api-versioning.md](docs/api-versioning.en.md)
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.en.md) · Security: [SECURITY.md](SECURITY.en.md) · Changelog: [CHANGELOG.md](CHANGELOG.en.md)
 
 ## Features
 
@@ -141,7 +141,7 @@ Default admin account: `1314520`. Development / test seed passwords are for loca
 
 ## Configuration
 
-- Business APIs use `/api/v1/...`; legacy `/api/...` paths are rewritten internally by the server for compatibility. See [docs/api-versioning.md](docs/api-versioning.md).
+- Business APIs use `/api/v1/...`; legacy `/api/...` paths are rewritten internally by the server for compatibility. See [docs/api-versioning.md](docs/api-versioning.en.md).
 
 API configuration lives in `Blog.Fu.API-main/Blog.Fu.API/appsettings.json`; override it with environment variables in production.
 
@@ -160,7 +160,7 @@ Notes:
 
 - At runtime the API reads `ConnectionStrings:{UseSQL}`, not `ConnectionStrings__Default`; `Default` is only used by the design-time SQLite factory.
 - The repository only includes SQLite EF migrations; switching to SQL Server or another provider requires a separate migration assembly, or disabling `Database__AutoCreate` and creating tables beforehand.
-- Optional configuration such as email and WeChat Mini Program is documented in `appsettings.json` and [SECURITY.md](Blog.Fu.API-main/SECURITY.md).
+- Optional configuration such as email and WeChat Mini Program is documented in `appsettings.json` and [SECURITY.md](Blog.Fu.API-main/SECURITY.en.md).
 
 ## Authentication and Sessions
 
@@ -201,7 +201,7 @@ docker compose up -d --build
 - On first startup, `Database__AutoCreate=true` applies migrations automatically; repeated runs on an existing database are idempotent.
 - The API container runs as a non-root user with a `/health` health check; frontend containers also run as non-root with health checks.
 - Terminate HTTPS outside the gateway in production and make sure `X-Forwarded-Proto: https` is passed in; the gateway preserves the externally provided protocol header.
-- See [docs/operations.md](docs/operations.md) for backup / restore, upgrade and rollback.
+- See [docs/operations.md](docs/operations.en.md) for backup / restore, upgrade and rollback.
 
 ### Non-Container Deployment
 
@@ -257,4 +257,4 @@ CI has five jobs covering API, Angular, React, Playwright E2E, Docker image buil
 
 This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**. The `LICENSE` files in the root directory and the three subprojects contain the same GPL-3.0 text.
 
-For the full change history, see [CHANGELOG.md](CHANGELOG.md).
+For the full change history, see [CHANGELOG.md](CHANGELOG.en.md).

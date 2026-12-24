@@ -1,5 +1,7 @@
 # 业务开发规范（Blog.Fu）
 
+简体中文 | [English](development-guide.en.md)
+
 本文是新增业务模块的参考标准。完整可运行示例：
 
 - 后端：`Blog.Fu.API-main/Blog.Fu.API/Controllers/Demo/DemoItemController.cs`

@@ -1,5 +1,7 @@
 # API 版本策略
 
+简体中文 | [English](api-versioning.en.md)
+
 当前 API 已启用 URL 版本化：
 
 - 业务控制器统一挂到 `/api/v1/<module>/<action>`（由 `ApiVersionPrefixConvention` 全局添加）。
