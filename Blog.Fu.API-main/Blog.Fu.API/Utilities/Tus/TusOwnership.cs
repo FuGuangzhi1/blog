@@ -34,6 +34,15 @@ internal static class TusOwnership
             return false;
         }
 
+        // 修改人：fgz
+        // 修改时间：2026-12-24 18:20
+        // 修改内容：将归属文件读取拆到独立方法，IsAllowed 只做身份比较，减少 HTTP 入口直接触发文件路径操作。
+        return TryReadOwnerId(storagePath, fileId, out Guid ownerId) && ownerId == userId;
+    }
+
+    private static bool TryReadOwnerId(string storagePath, string fileId, out Guid ownerId)
+    {
+        ownerId = Guid.Empty;
         string ownerPath = GetOwnerPath(storagePath, fileId);
         if (!File.Exists(ownerPath))
         {
@@ -42,7 +51,7 @@ internal static class TusOwnership
         }
 
         string owner = File.ReadAllText(ownerPath).Trim();
-        return Guid.TryParse(owner, out Guid ownerId) && ownerId == userId;
+        return Guid.TryParse(owner, out ownerId);
     }
 
     public static void DeleteOwner(string storagePath, string fileId)

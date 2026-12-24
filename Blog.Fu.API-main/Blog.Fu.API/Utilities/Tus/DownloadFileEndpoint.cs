@@ -14,7 +14,19 @@ internal static class DownloadFileEndpoint
         }
 
         string? fileId = (string?)context.Request.RouteValues["fileId"];
-        ITusFile file = await store.GetFileAsync(fileId, context.RequestAborted);
+
+        // 新增人：fgz
+        // 新增时间：2026-12-24 18:10
+        // 新增内容：仅接受 tusdotnet 默认 GuidFileIdProvider 生成的 GUID 文件 ID，非法输入直接 404，
+        //           并只保留文件名部分，避免任意路径字符进入存储访问与归属校验流程。
+        if (!Guid.TryParse(fileId, out _))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        string safeFileId = Path.GetFileName(fileId);
+        ITusFile file = await store.GetFileAsync(safeFileId, context.RequestAborted);
 
         if (file == null)
         {
