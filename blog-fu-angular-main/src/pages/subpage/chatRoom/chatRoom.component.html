@@ -36,6 +36,7 @@
         <nz-tag nzColor="green" *ngIf="connected">
           <span class="online-dot"></span>{{ 'chatRoom.online' | t }}
         </nz-tag>
+        <nz-tag *ngIf="!connected">{{ 'chatRoom.connecting' | t }}</nz-tag>
       </header>
 
       <div #messageList class="message-list">
@@ -49,7 +50,7 @@
           <div class="message-body">
             <div class="message-meta">
               <span class="message-name">{{ item.sendUserName || ('chatRoom.anonymous' | t) }}</span>
-              <span class="message-time">{{ item.createTime | date: 'MM-dd HH:mm' }}</span>
+              <span class="message-time">{{ item.createTime | date: 'yyyy-MM-dd HH:mm' }}</span>
             </div>
             <div class="message-bubble">{{ item.content }}</div>
           </div>

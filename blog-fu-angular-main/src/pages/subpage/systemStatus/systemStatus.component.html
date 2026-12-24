@@ -1,0 +1,117 @@
+<div class="page system-status-page">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">{{ 'systemStatus.title' | t }}</h2>
+      <p class="page-subtitle">{{ 'systemStatus.subtitle' | t }}</p>
+    </div>
+    <div class="head-actions">
+      <span class="last-loaded" *ngIf="lastLoaded">
+        {{ 'systemStatus.lastLoaded' | t }} {{ lastLoaded | date: 'yyyy-MM-dd HH:mm' }}
+      </span>
+      <button nz-button nzType="primary" [nzLoading]="loading" (click)="load()">
+        {{ 'common.refresh' | t }}
+      </button>
+    </div>
+  </div>
+
+  <nz-spin [nzSpinning]="loading">
+    <div class="status-grid" *ngIf="status; else emptyState">
+      <div class="status-card">
+        <h3>{{ 'systemStatus.runtime' | t }}</h3>
+        <dl>
+          <dt>{{ 'systemStatus.uptime' | t }}</dt>
+          <dd>{{ formatUptime(status.uptimeSeconds) }}</dd>
+          <dt>{{ 'systemStatus.environment' | t }}</dt>
+          <dd>{{ status.environment || '-' }}</dd>
+          <dt>{{ 'systemStatus.runtimeVersion' | t }}</dt>
+          <dd>{{ status.runtimeVersion || '-' }}</dd>
+          <dt>{{ 'systemStatus.appVersion' | t }}</dt>
+          <dd>{{ status.appVersion || '-' }}</dd>
+          <dt>{{ 'systemStatus.threads' | t }}</dt>
+          <dd>{{ status.threadCount }}</dd>
+          <dt>{{ 'systemStatus.serverTime' | t }}</dt>
+          <dd>{{ status.serverTime | date: 'yyyy-MM-dd HH:mm' }}</dd>
+        </dl>
+      </div>
+
+      <div class="status-card">
+        <h3>{{ 'systemStatus.memory' | t }}</h3>
+        <dl>
+          <dt>{{ 'systemStatus.workingSet' | t }}</dt>
+          <dd>{{ status.workingSetMb }} MB</dd>
+          <dt>{{ 'systemStatus.managedMemory' | t }}</dt>
+          <dd>{{ status.managedMemoryMb }} MB</dd>
+          <dt>{{ 'systemStatus.gen0' | t }}</dt>
+          <dd>{{ status.gen0Collections }}</dd>
+          <dt>{{ 'systemStatus.gen1' | t }}</dt>
+          <dd>{{ status.gen1Collections }}</dd>
+          <dt>{{ 'systemStatus.gen2' | t }}</dt>
+          <dd>{{ status.gen2Collections }}</dd>
+        </dl>
+      </div>
+
+      <div class="status-card">
+        <h3>{{ 'systemStatus.database' | t }}</h3>
+        <dl>
+          <dt>{{ 'systemStatus.provider' | t }}</dt>
+          <dd>{{ status.dbProvider || '-' }}</dd>
+          <dt>{{ 'systemStatus.status' | t }}</dt>
+          <dd>
+            <span class="status-badge" [ngClass]="status.dbConnected ? 'ok' : 'bad'">
+              {{ (status.dbConnected ? 'systemStatus.connected' : 'systemStatus.disconnected') | t }}
+            </span>
+          </dd>
+          <dt>{{ 'systemStatus.latency' | t }}</dt>
+          <dd>{{ status.dbLatencyMs }} ms</dd>
+          <dt *ngIf="status.dbError">{{ 'systemStatus.error' | t }}</dt>
+          <dd class="error-text" *ngIf="status.dbError">{{ status.dbError }}</dd>
+        </dl>
+      </div>
+
+      <div class="status-card">
+        <h3>{{ 'systemStatus.content' | t }}</h3>
+        <dl>
+          <dt>{{ 'systemStatus.articles' | t }}</dt>
+          <dd>{{ status.articleCount }}</dd>
+          <dt>{{ 'systemStatus.comments' | t }}</dt>
+          <dd>{{ status.commentCount }}</dd>
+          <dt>{{ 'systemStatus.users' | t }}</dt>
+          <dd>{{ status.userCount }}</dd>
+          <dt>{{ 'systemStatus.diaries' | t }}</dt>
+          <dd>{{ status.diaryCount }}</dd>
+        </dl>
+      </div>
+
+      <div class="status-card">
+        <h3>{{ 'systemStatus.capabilities' | t }}</h3>
+        <dl>
+          <dt>{{ 'systemStatus.ai' | t }}</dt>
+          <dd>
+            <span class="status-badge" [ngClass]="status.aiConfigured ? 'ok' : 'warn'">
+              {{ (status.aiConfigured ? 'systemStatus.configured' : 'systemStatus.notConfigured') | t }}
+            </span>
+          </dd>
+          <dt>{{ 'systemStatus.mail' | t }}</dt>
+          <dd>
+            <span class="status-badge" [ngClass]="status.mailConfigured ? 'ok' : 'warn'">
+              {{ (status.mailConfigured ? 'systemStatus.configured' : 'systemStatus.notConfigured') | t }}
+            </span>
+          </dd>
+        </dl>
+      </div>
+
+      <div class="status-card">
+        <h3>{{ 'systemStatus.scheduler' | t }}</h3>
+        <dl>
+          <dt>{{ 'systemStatus.schedulerLastRun' | t }}</dt>
+          <dd>{{ status.scheduledPublisherLastRun ? (status.scheduledPublisherLastRun | date: 'yyyy-MM-dd HH:mm') : '-' }}</dd>
+          <dt>{{ 'systemStatus.schedulerLastCount' | t }}</dt>
+          <dd>{{ status.scheduledPublisherLastCount }}</dd>
+        </dl>
+      </div>
+    </div>
+    <ng-template #emptyState>
+      <div class="empty-card">{{ 'common.empty' | t }}</div>
+    </ng-template>
+  </nz-spin>
+</div>

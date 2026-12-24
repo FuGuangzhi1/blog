@@ -24,11 +24,14 @@ flowchart LR
 <!-- 修改人：fgz -->
 <!-- 修改时间：2026-12-21 18:20 -->
 <!-- 修改内容：新增标签、友链、订阅与 AI 内容生成控制器，薄控制器数量更新为 44 个。 -->
+<!-- 修改人：fgz -->
+<!-- 修改时间：2026-12-24 11:00 -->
+<!-- 修改内容：新增生活助手、面试刷题、AI 模拟面试与系统状态控制器，薄控制器数量更新为 48 个。 -->
 
 ```mermaid
 flowchart TB
     subgraph API[Blog.Fu.API]
-        C["薄控制器<br/>44 个 Controller（含 BaseAutoApiController 泛型基类）"]
+        C["薄控制器<br/>48 个 Controller（含 BaseAutoApiController 泛型基类）"]
         F[过滤器<br/>鉴权 / 角色 / 限流 / 黑名单]
         M[中间件<br/>异常 / 结果 / 认证 / 日志]
         S[业务服务<br/>Article / Comment / Chat / Exam ...]

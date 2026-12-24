@@ -43,6 +43,14 @@ const WhackAMolePage = lazy(() => import("../components/ikun/WhackAMole"));
 const FavoritesPage = lazy(() => import("../components/blog/Favorites"));
 const ReadingHistoryPage = lazy(() => import("../components/blog/ReadingHistory"));
 const FriendLinksPage = lazy(() => import("../components/blog/FriendLinks"));
+// 新增人：fgz
+// 新增时间：2026-12-24 11:00
+// 新增内容：生活助手（待办 + 习惯打卡）按路由懒加载。
+const LifePage = lazy(() => import("../components/life/Life"));
+// 新增人：fgz
+// 新增时间：2026-12-25 09:30
+// 新增内容：聊天室与好友私聊页按路由懒加载。
+const ChatPage = lazy(() => import("../components/chat/Chat"));
 
 const EditorFallback = () => {
   const { t } = useI18n();
@@ -145,6 +153,32 @@ export default function Route() {
             <RequireAuth>
               <Suspense fallback={<EditorFallback />}>
                 <ReadingHistoryPage />
+              </Suspense>
+            </RequireAuth>
+          ),
+        },
+        // 新增人：fgz
+        // 新增时间：2026-12-24 11:00
+        // 新增内容：生活助手页面，需要登录访问。
+        {
+          path: "life",
+          element: (
+            <RequireAuth>
+              <Suspense fallback={<EditorFallback />}>
+                <LifePage />
+              </Suspense>
+            </RequireAuth>
+          ),
+        },
+        // 新增人：fgz
+        // 新增时间：2026-12-25 09:30
+        // 新增内容：聊天页面，需要登录访问。
+        {
+          path: "chat",
+          element: (
+            <RequireAuth>
+              <Suspense fallback={<EditorFallback />}>
+                <ChatPage />
               </Suspense>
             </RequireAuth>
           ),

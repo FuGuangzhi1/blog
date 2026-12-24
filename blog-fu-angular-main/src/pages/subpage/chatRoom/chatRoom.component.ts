@@ -79,6 +79,11 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
   // 新增时间：2026-12-08 10:30
   // 新增内容：消息请求序号，只采用最新一次请求的响应，避免快速切换房间时旧响应覆盖新数据。
   private messagesSeq = 0;
+  // 新增人：fgz
+  // 新增时间：2026-12-25 09:30
+  // 新增内容：重连/关闭监听取消函数，组件销毁时释放，避免重复注册。
+  private reconnectUnsubscribe?: () => void;
+  private closeUnsubscribe?: () => void;
 
   public readonly currentUser = getCurrentUser();
   public rooms: ChatRoom[] = [];
@@ -95,6 +100,8 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
   }
 
   public ngOnDestroy(): void {
+    this.reconnectUnsubscribe?.();
+    this.closeUnsubscribe?.();
     this.signalr.stop();
   }
 
@@ -124,14 +131,15 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
     }
 
     if (this.selectedRoomId) {
-      await this.signalr.invoke('RemoveFromGroup', this.currentUser?.id ?? '', this.roomGroup(this.selectedRoomId));
+      await this.safeInvoke('RemoveFromGroup', this.currentUser?.id ?? '', this.roomGroup(this.selectedRoomId));
     }
 
     this.selectedRoomId = room.id;
     this.messages = [];
     this.loadMessages();
     // 修改人：fgz 修改时间：2026-12-08 13:30 修改内容：缺省显示名走 i18n 词典。
-    await this.signalr.invoke('AddToGroup', this.currentUser?.name ?? this.i18n.t('chatRoom.defaultUser'), this.roomGroup(room.id));
+    // 修改人：fgz 修改时间：2026-12-25 09:30 修改内容：加组失败不抛出未处理异常，同时刷新实时连接状态。
+    await this.safeInvoke('AddToGroup', this.currentUser?.name ?? this.i18n.t('chatRoom.defaultUser'), this.roomGroup(room.id));
   }
 
   public loadMessages(): void {
@@ -189,6 +197,7 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
             this.appendMessage(data);
           }
         },
+        error: () => this.message.error(this.i18n.t('chatRoom.sendFailed')),
       });
   }
 
@@ -219,13 +228,44 @@ export class ChatRoomComponent implements OnInit, OnDestroy {
     );
     this.signalr.on('ReceiveMessage', () => this.zone.run(() => undefined));
 
+    // 新增人：fgz
+    // 新增时间：2026-12-25 09:30
+    // 新增内容：自动重连后重新加入当前聊天室分组，并同步在线状态；连接关闭时显示离线。
+    if (typeof this.signalr.onReconnected === 'function') {
+      this.reconnectUnsubscribe = this.signalr.onReconnected(() => {
+        this.zone.run(() => {
+          this.connected = this.signalr.isConnected;
+          if (this.selectedRoomId) {
+            void this.safeInvoke(
+              'AddToGroup',
+              this.currentUser?.name ?? this.i18n.t('chatRoom.defaultUser'),
+              this.roomGroup(this.selectedRoomId)
+            );
+          }
+        });
+      });
+    }
+    if (typeof this.signalr.onClose === 'function') {
+      this.closeUnsubscribe = this.signalr.onClose(() => {
+        this.zone.run(() => (this.connected = false));
+      });
+    }
+
     if (this.currentUser?.id) {
-      this.signalr
-        .invoke('JoinUserGroup', this.currentUser.id)
-        .then(() => this.zone.run(() => (this.connected = this.signalr.isConnected)))
-        .catch(() => this.zone.run(() => (this.connected = false)));
+      void this.safeInvoke('JoinUserGroup', this.currentUser.id);
     } else {
       this.signalr.start().then(() => this.zone.run(() => (this.connected = this.signalr.isConnected)));
+    }
+  }
+
+  private async safeInvoke(methodName: string, ...args: unknown[]): Promise<boolean> {
+    try {
+      await this.signalr.invoke(methodName, ...args);
+      this.zone.run(() => (this.connected = this.signalr.isConnected));
+      return true;
+    } catch {
+      this.zone.run(() => (this.connected = false));
+      return false;
     }
   }
 

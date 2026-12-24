@@ -1,0 +1,106 @@
+/* 新增人：fgz 新增时间：2026-12-24 11:00 新增内容：系统状态监控页样式 */
+.system-status-page {
+  padding: 16px;
+
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .page-subtitle {
+    margin: 0;
+    color: #8a97aa;
+    font-size: 12.5px;
+  }
+
+  .head-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .last-loaded {
+    color: #8a97aa;
+    font-size: 12px;
+  }
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .status-card {
+    padding: 16px 18px;
+    border: 1px solid #e8eef6;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
+
+    h3 {
+      margin: 0 0 12px;
+      color: #1f2d3d;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr);
+      row-gap: 8px;
+      column-gap: 10px;
+      margin: 0;
+      font-size: 13px;
+    }
+
+    dt {
+      color: #8a97aa;
+    }
+
+    dd {
+      margin: 0;
+      color: #334155;
+      word-break: break-word;
+    }
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 1px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+
+    &.ok { color: #059669; background: #e8f9f1; }
+    &.bad { color: #e11d48; background: #ffeaf0; }
+    &.warn { color: #b45309; background: #fff5e5; }
+  }
+
+  .error-text {
+    color: #e11d48;
+    font-size: 12px;
+  }
+
+  .empty-card {
+    padding: 32px;
+    border: 1px solid #e8eef6;
+    border-radius: 14px;
+    color: #8a97aa;
+    text-align: center;
+  }
+}
+
+@media (max-width: 1000px) {
+  .system-status-page .status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .system-status-page .status-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

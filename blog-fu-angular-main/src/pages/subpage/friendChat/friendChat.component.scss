@@ -183,3 +183,14 @@
     }
   }
 }
+
+// 新增人：fgz
+// 新增时间：2026-12-25 09:30
+// 新增内容：私聊消息已读/未读标签样式。
+.friend-chat-page {
+  .message-read {
+    margin-left: 6px;
+    color: #94a3b8;
+    font-size: 11px;
+  }
+}

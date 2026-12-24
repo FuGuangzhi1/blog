@@ -8,6 +8,7 @@ using Blog.Fu.Entities.DomainModels.Content;
 using Blog.Fu.Entities.DomainModels.Examinations;
 using Blog.Fu.Entities.DomainModels.Ip;
 using Blog.Fu.Entities.DomainModels.Jurisdiction;
+using Blog.Fu.Entities.DomainModels.Life;
 using Blog.Fu.Entities.DomainModels.Log;
 
 namespace Blog.Fu.EFCore;
@@ -163,5 +164,29 @@ public partial class BlogDBContext : DbContext
     /// 邮件订阅表
     /// </summary>
     public virtual DbSet<NewsletterSubscriber> NewsletterSubscribers => base.Set<NewsletterSubscriber>();
+
+    // 新增人：fgz
+    // 新增时间：2026-12-24 11:00
+    // 新增内容：生活助手（待办/习惯/打卡）与面试刷题（掌握度/流水）数据表。
+    /// <summary>
+    /// 待办事项表
+    /// </summary>
+    public virtual DbSet<TodoItem> TodoItems => base.Set<TodoItem>();
+    /// <summary>
+    /// 习惯表
+    /// </summary>
+    public virtual DbSet<Habit> Habits => base.Set<Habit>();
+    /// <summary>
+    /// 习惯打卡记录表
+    /// </summary>
+    public virtual DbSet<HabitCheckin> HabitCheckins => base.Set<HabitCheckin>();
+    /// <summary>
+    /// 刷题掌握度记录表
+    /// </summary>
+    public virtual DbSet<StudyRecord> StudyRecords => base.Set<StudyRecord>();
+    /// <summary>
+    /// 刷题作答流水表
+    /// </summary>
+    public virtual DbSet<StudyPracticeLog> StudyPracticeLogs => base.Set<StudyPracticeLog>();
 
 }

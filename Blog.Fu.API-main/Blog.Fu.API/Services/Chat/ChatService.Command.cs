@@ -19,6 +19,13 @@ public sealed partial class ChatService
         {
             return Error(message: "消息内容不能为空", state: 400);
         }
+        // 修改人：fgz
+        // 修改时间：2026-12-25 09:30
+        // 修改内容：限制聊天室消息长度与数据库列长度一致，避免 SQL Server 超长报错。
+        if (dto.Content.Trim().Length > 500)
+        {
+            return Error(message: "消息内容不能超过 500 个字符", state: 400);
+        }
 
         Guid userID = GetCurrentUserID();
         if (userID == Guid.Empty)
@@ -49,8 +56,11 @@ public sealed partial class ChatService
         Dictionary<Guid, string> userNames = await GetUserNamesAsync([userID]);
         ChatMessageDto result = ToChatMessageDto(message, userNames);
 
-        await hubContext.Clients.Group(HubGroups.Room(dto.RoomID))
-            .ReceiveMessageJSON(JsonSerializer.Serialize(result, webJsonOptions));
+        if (hubContext is not null)
+        {
+            await hubContext.Clients.Group(HubGroups.Room(dto.RoomID))
+                .ReceiveMessageJSON(JsonSerializer.Serialize(result, webJsonOptions));
+        }
 
         return Success(message: "发送成功", data: result);
     }
@@ -66,6 +76,13 @@ public sealed partial class ChatService
         if (string.IsNullOrWhiteSpace(dto.Content))
         {
             return Error(message: "消息内容不能为空", state: 400);
+        }
+        // 修改人：fgz
+        // 修改时间：2026-12-25 09:30
+        // 修改内容：限制私聊消息长度与 Chat.ChatContent 列长度一致。
+        if (dto.Content.Trim().Length > 300)
+        {
+            return Error(message: "消息内容不能超过 300 个字符", state: 400);
         }
 
         Guid currentUserID = GetCurrentUserID();
@@ -116,9 +133,12 @@ public sealed partial class ChatService
             CreateTime = chat.CreateTime
         };
 
-        string json = JsonSerializer.Serialize(result, webJsonOptions);
-        await hubContext.Clients.Groups([HubGroups.User(dto.ToUserID), HubGroups.User(currentUserID)])
-            .ReceivePrivateMessageJSON(json);
+        if (hubContext is not null)
+        {
+            string json = JsonSerializer.Serialize(result, webJsonOptions);
+            await hubContext.Clients.Groups([HubGroups.User(dto.ToUserID), HubGroups.User(currentUserID)])
+                .ReceivePrivateMessageJSON(json);
+        }
 
         return Success(message: "发送成功", data: result);
     }
@@ -157,6 +177,21 @@ public sealed partial class ChatService
             message.UpdateTime = now;
         }
         _ = await dBContext.SaveChangesAsync();
+
+        // 新增人：fgz
+        // 新增时间：2026-12-25 09:30
+        // 新增内容：把已读回执推送给原发送方，让发送方界面实时把消息标记为已读。
+        if (hubContext is not null)
+        {
+            string json = JsonSerializer.Serialize(new
+            {
+                fromUserID = userID,
+                toUserID = currentUserID,
+                count = messages.Count
+            }, webJsonOptions);
+            await hubContext.Clients.Group(HubGroups.User(userID))
+                .ReceivePrivateMessagesReadJSON(json);
+        }
 
         return Success(data: new { count = messages.Count });
     }

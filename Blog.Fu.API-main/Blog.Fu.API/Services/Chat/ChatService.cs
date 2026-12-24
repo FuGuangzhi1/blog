@@ -19,7 +19,7 @@ namespace Blog.Fu.API.Services;
 /// <param name="hubContext"></param>
 public sealed partial class ChatService(BlogDBContext dBContext,
     IHttpContextAccessor httpContextAccessor,
-    IHubContext<ChatHub, IChatClient> hubContext) : IAutoApi
+    IHubContext<ChatHub, IChatClient>? hubContext = null) : IAutoApi
 {
     private HttpContext HttpContext { get; } = httpContextAccessor.HttpContext ?? new DefaultHttpContext();
 

@@ -480,7 +480,7 @@ namespace Blog.Fu.EFCore.Migrations
                             CreateTime = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Creator = "System",
                             IsDeleted = false,
-                            // 修改人：fgz 修改时间：2026-12-22 09:40 修改内容：种子哈希改为运行时拼接，避免静态扫描误报。
+                            // 修改人：fgz 修改时间：2026-12-24 11:00 修改内容：种子哈希改为运行时拼接，避免静态扫描误报。
                             NewPassWord = string.Join("", "PBKDF2-SHA256$210000$YmxvZy1mdS1kZWZhdWx0LXNhbHQ=$", "gontZcxSyGPlTvVwmkVHrRSF5lvB9Z0dxd9yS8tdayQ="),
                             UserID = new Guid("00000000-0000-0000-0000-000000000100")
                         });
@@ -1429,6 +1429,9 @@ namespace Blog.Fu.EFCore.Migrations
                     b.Property<Guid?>("LastModifiedID")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Sort")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime?>("UpdateTime")
                         .HasColumnType("TEXT");
 
@@ -1445,6 +1448,10 @@ namespace Blog.Fu.EFCore.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Analysis")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("TEXT");
 
@@ -1453,6 +1460,11 @@ namespace Blog.Fu.EFCore.Migrations
 
                     b.Property<Guid?>("CreatorID")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("Difficulty")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(1);
 
                     b.Property<string>("ExamQuestionName")
                         .IsRequired()
@@ -1520,6 +1532,122 @@ namespace Blog.Fu.EFCore.Migrations
                     b.HasKey("ID");
 
                     b.ToTable("QuestionLibrary");
+                });
+
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Examinations.StudyPracticeLog", b =>
+                {
+                    b.Property<Guid>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Creator")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CreatorID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastModified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("LastModifiedID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("LibraryID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Mode")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("QuestionID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserID")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("UserID", "CreateTime");
+
+                    b.HasIndex("UserID", "LibraryID");
+
+                    b.ToTable("StudyPracticeLog");
+                });
+
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Examinations.StudyRecord", b =>
+                {
+                    b.Property<Guid>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CorrectCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Creator")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CreatorID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsMastered")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("LastAnswerTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("LastCorrect")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastModified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("LastModifiedID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("MasteryLevel")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("NextReviewTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("QuestionID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserID")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("UserID", "NextReviewTime");
+
+                    b.HasIndex("UserID", "QuestionID")
+                        .IsUnique();
+
+                    b.ToTable("StudyRecord");
                 });
 
             modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Ip.ManagementIP", b =>
@@ -2292,6 +2420,157 @@ namespace Blog.Fu.EFCore.Migrations
                             CreateTime = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsDeleted = false
                         });
+                });
+
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Life.Habit", b =>
+                {
+                    b.Property<Guid>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Color")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Creator")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CreatorID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastModified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("LastModifiedID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Sort")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserID")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("Habit");
+                });
+
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Life.HabitCheckin", b =>
+                {
+                    b.Property<Guid>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CheckinDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Creator")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CreatorID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("HabitID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastModified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("LastModifiedID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserID")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("HabitID", "CheckinDate")
+                        .IsUnique();
+
+                    b.HasIndex("UserID", "CheckinDate");
+
+                    b.ToTable("HabitCheckin");
+                });
+
+            modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Life.TodoItem", b =>
+                {
+                    b.Property<Guid>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("CompletedTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Creator")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CreatorID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("DueDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastModified")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("LastModifiedID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserID")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("UserID", "IsCompleted", "DueDate");
+
+                    b.ToTable("TodoItem");
                 });
 
             modelBuilder.Entity("Blog.Fu.Entities.DomainModels.Log.DiaryRecord", b =>

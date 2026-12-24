@@ -56,6 +56,10 @@ internal static partial class Extensions
         // 新增人：fgz
         // 新增时间：2026-12-21 17:45
         // 新增内容：注册定时发布后台服务，每分钟检查到期的定时文章并通知订阅者。
+        // 修改人：fgz
+        // 修改时间：2026-12-24 11:00
+        // 修改内容：注册定时任务运行状态单例，供系统状态监控页展示最近执行情况。
+        _ = services.AddSingleton<ScheduledPublisherState>();
         _ = services.AddHostedService<ScheduledArticlePublisher>();
 
         return services;

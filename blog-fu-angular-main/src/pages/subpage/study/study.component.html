@@ -1,3 +1,427 @@
-﻿<p>
-	Study works!
-</p>
+<div class="page study-page">
+  <div class="page-head">
+    <div>
+      <h2 class="page-title">{{ 'study.title' | t }}</h2>
+      <p class="page-subtitle">{{ 'study.subtitle' | t }}</p>
+    </div>
+    <div class="study-tabs">
+      <button nz-button [nzType]="activeTab === 'practice' ? 'primary' : 'default'" (click)="activeTab = 'practice'">
+        {{ 'study.tabPractice' | t }}
+      </button>
+      <button nz-button [nzType]="activeTab === 'manage' ? 'primary' : 'default'" (click)="activeTab = 'manage'">
+        {{ 'study.tabManage' | t }}
+      </button>
+      <button nz-button [nzType]="activeTab === 'interview' ? 'primary' : 'default'" (click)="activeTab = 'interview'">
+        {{ 'study.tabInterview' | t }}
+      </button>
+    </div>
+  </div>
+
+  <nz-spin [nzSpinning]="loadingStats">
+    <div class="study-stats">
+      <div class="stat-card" *ngFor="let item of [
+        { label: 'study.totalQuestions', value: stats?.totalQuestions ?? 0 },
+        { label: 'study.practicedQuestions', value: stats?.practicedQuestions ?? 0 },
+        { label: 'study.masteredQuestions', value: stats?.masteredQuestions ?? 0 },
+        { label: 'study.wrongQuestions', value: stats?.wrongQuestions ?? 0 },
+        { label: 'study.dueReviewQuestions', value: stats?.dueReviewQuestions ?? 0 },
+        { label: 'study.accuracy', value: (stats?.accuracy ?? 0) + '%' },
+        { label: 'study.todayPracticed', value: stats?.todayPracticed ?? 0 },
+        { label: 'study.streakDays', value: stats?.streakDays ?? 0 }
+      ]">
+        <span class="stat-label">{{ item.label | t }}</span>
+        <strong class="stat-value">{{ item.value }}</strong>
+      </div>
+    </div>
+  </nz-spin>
+
+  <div class="filter-row">
+    <nz-select class="library-select" [(ngModel)]="selectedLibraryId" (ngModelChange)="onLibraryFilterChange()">
+      <nz-option [nzValue]="''" [nzLabel]="'study.allLibraries' | t"></nz-option>
+      <nz-option *ngFor="let lib of libraries" [nzValue]="lib.id" [nzLabel]="lib.name || '-'"></nz-option>
+    </nz-select>
+  </div>
+
+  <!-- 刷题练习 -->
+  <div *ngIf="activeTab === 'practice'" class="practice-panel">
+    <div class="practice-toolbar">
+      <nz-select [(ngModel)]="practiceMode" class="mode-select">
+        <nz-option [nzValue]="'random'" [nzLabel]="'study.modeRandom' | t"></nz-option>
+        <nz-option [nzValue]="'wrong'" [nzLabel]="'study.modeWrong' | t"></nz-option>
+        <nz-option [nzValue]="'review'" [nzLabel]="'study.modeReview' | t"></nz-option>
+      </nz-select>
+      <button nz-button nzType="primary" [nzLoading]="practiceLoading" (click)="startPractice(practiceMode)">
+        {{ 'study.startPractice' | t }}
+      </button>
+      <span class="practice-progress" *ngIf="practiceQuestions.length > 0">
+        {{ 'study.progress' | t }} {{ practiceIndex + 1 }} / {{ practiceQuestions.length }}
+      </span>
+    </div>
+
+    <nz-spin [nzSpinning]="practiceLoading">
+      <div class="question-card" *ngIf="currentQuestion as question; else practiceEmpty">
+        <div class="question-meta">
+          <span class="chip">{{ question.libraryName || '-' }}</span>
+          <span class="chip">{{ typeLabel(question.type) }}</span>
+          <span class="chip">{{ difficultyLabel(question.difficulty) }}</span>
+          <span class="chip mastery" *ngIf="question.record">
+            {{ 'study.masteryLevel' | t }} {{ question.record.masteryLevel }}/3
+          </span>
+        </div>
+        <h3 class="question-title">{{ question.name }}</h3>
+
+        <div class="option-list" *ngIf="question.type !== 'short'">
+          <button
+            type="button"
+            class="option-item"
+            *ngFor="let option of question.options; let i = index"
+            [ngClass]="{
+              selected: isOptionSelected(option.id),
+              correct: isOptionCorrect(option.id),
+              wrong: isOptionWrong(option.id)
+            }"
+            (click)="selectOption(option.id)"
+          >
+            <span class="option-index">{{ i + 1 }}</span>
+            <span>{{ option.content }}</span>
+          </button>
+        </div>
+
+        <div class="short-answer" *ngIf="question.type === 'short'">
+          <textarea
+            nz-input
+            rows="4"
+            [(ngModel)]="shortAnswer"
+            [disabled]="!!submitResult"
+            [placeholder]="'study.shortAnswerPlaceholder' | t"
+          ></textarea>
+        </div>
+
+        <div class="question-actions">
+          <button
+            nz-button
+            nzType="primary"
+            *ngIf="!submitResult"
+            [nzLoading]="submitting"
+            (click)="submitCurrent()"
+          >
+            {{ 'study.submitAnswer' | t }}
+          </button>
+          <button nz-button *ngIf="submitResult" (click)="nextQuestion()">
+            {{ 'study.nextQuestion' | t }}
+          </button>
+        </div>
+
+        <div class="result-panel" *ngIf="submitResult">
+          <div class="result-head" *ngIf="selfCheckPending">
+            <strong>{{ 'study.selfCheckTitle' | t }}</strong>
+          </div>
+          <div class="result-head" *ngIf="!selfCheckPending">
+            <span class="result-badge" [ngClass]="submitResult.correct ? 'ok' : 'bad'">
+              {{ (submitResult.correct ? 'study.correct' : 'study.wrong') | t }}
+            </span>
+            <span class="result-meta" *ngIf="submitResult.nextReviewTime">
+              {{ 'study.nextReview' | t }} {{ submitResult.nextReviewTime | date: 'yyyy-MM-dd HH:mm' }}
+            </span>
+            <span class="result-meta" *ngIf="submitResult.isMastered">{{ 'study.mastered' | t }}</span>
+          </div>
+          <p class="reference-answer" *ngIf="submitResult.referenceAnswer">
+            <strong>{{ 'study.referenceAnswer' | t }}：</strong>{{ submitResult.referenceAnswer }}
+          </p>
+          <p class="analysis" *ngIf="submitResult.analysis">
+            <strong>{{ 'study.analysis' | t }}：</strong>{{ submitResult.analysis }}
+          </p>
+          <div class="self-check-actions" *ngIf="selfCheckPending">
+            <button nz-button nzType="primary" (click)="selfEvaluate(true)">{{ 'study.iGotItRight' | t }}</button>
+            <button nz-button nzDanger (click)="selfEvaluate(false)">{{ 'study.iGotItWrong' | t }}</button>
+          </div>
+        </div>
+      </div>
+      <ng-template #practiceEmpty>
+        <div class="empty-card">
+          <nz-empty [nzNotFoundImage]="'simple'" [nzNotFoundContent]="'study.practiceEmpty' | t"></nz-empty>
+        </div>
+      </ng-template>
+    </nz-spin>
+  </div>
+
+  <!-- 题库管理 -->
+  <div *ngIf="activeTab === 'manage'" class="manage-panel">
+    <div class="manage-toolbar">
+      <input nz-input [(ngModel)]="questionKeyword" [placeholder]="'study.searchQuestionPlaceholder' | t" (keyup.enter)="loadQuestions()" />
+      <button nz-button nzType="primary" (click)="loadQuestions()">{{ 'common.search' | t }}</button>
+      <button nz-button (click)="openLibraryCreate()">{{ 'study.addLibrary' | t }}</button>
+      <button nz-button nzType="primary" (click)="openQuestionCreate()">{{ 'study.addQuestion' | t }}</button>
+    </div>
+
+    <div class="library-list" *ngIf="libraries.length > 0">
+      <div
+        class="library-card"
+        *ngFor="let lib of libraries"
+        role="button"
+        tabindex="0"
+        [ngClass]="{ active: selectedLibraryId === lib.id }"
+        (click)="selectLibrary(lib.id)"
+        (keyup.enter)="selectLibrary(lib.id)"
+      >
+        <div class="library-head">
+          <strong>{{ lib.name || '-' }}</strong>
+          <span class="library-actions">
+            <button nz-button nzType="link" nzSize="small" (click)="$event.stopPropagation(); openLibraryEdit(lib)">
+              {{ 'common.edit' | t }}
+            </button>
+            <button
+              nz-button
+              nzType="link"
+              nzDanger
+              nzSize="small"
+              nz-popconfirm
+              [nzPopconfirmTitle]="'study.deleteLibraryConfirm' | t"
+              (nzOnConfirm)="removeLibrary(lib.id)"
+            >
+              {{ 'common.delete' | t }}
+            </button>
+          </span>
+        </div>
+        <span class="library-meta">
+          {{ 'study.questionCount' | t }} {{ lib.questionCount }} · {{ 'study.practicedShort' | t }} {{ lib.practicedCount }} ·
+          {{ 'study.masteredShort' | t }} {{ lib.masteredCount }} · {{ 'study.wrongShort' | t }} {{ lib.wrongCount }}
+        </span>
+      </div>
+    </div>
+
+    <nz-spin [nzSpinning]="loadingQuestions">
+      <div class="question-list" *ngIf="questions.length > 0; else questionEmpty">
+        <div class="manage-question-card" *ngFor="let question of questions">
+          <div class="manage-question-head">
+            <div>
+              <strong>{{ question.name }}</strong>
+              <div class="question-meta">
+                <span class="chip">{{ question.libraryName || '-' }}</span>
+                <span class="chip">{{ typeLabel(question.type) }}</span>
+                <span class="chip">{{ difficultyLabel(question.difficulty) }}</span>
+              </div>
+            </div>
+            <span class="library-actions">
+              <button nz-button nzType="link" nzSize="small" (click)="openQuestionEdit(question)">
+                {{ 'common.edit' | t }}
+              </button>
+              <button
+                nz-button
+                nzType="link"
+                nzDanger
+                nzSize="small"
+                nz-popconfirm
+                [nzPopconfirmTitle]="'study.deleteQuestionConfirm' | t"
+                (nzOnConfirm)="removeQuestion(question.id)"
+              >
+                {{ 'common.delete' | t }}
+              </button>
+            </span>
+          </div>
+          <ul class="answer-preview">
+            <li *ngFor="let answer of question.answers" [class.correct]="answer.isCorrect">
+              {{ answer.content }}
+              <span *ngIf="answer.isCorrect">✓</span>
+            </li>
+          </ul>
+          <p class="analysis" *ngIf="question.analysis"><strong>{{ 'study.analysis' | t }}：</strong>{{ question.analysis }}</p>
+        </div>
+      </div>
+      <ng-template #questionEmpty>
+        <div class="empty-card">
+          <nz-empty [nzNotFoundImage]="'simple'" [nzNotFoundContent]="'study.noQuestions' | t"></nz-empty>
+        </div>
+      </ng-template>
+    </nz-spin>
+  </div>
+
+  <!-- AI 模拟面试 -->
+  <div *ngIf="activeTab === 'interview'" class="interview-panel">
+    <div class="interview-form">
+      <div class="field">
+        <span class="field-label">{{ 'study.interviewRole' | t }}</span>
+        <input nz-input [(ngModel)]="interviewForm.role" maxlength="100" [placeholder]="'study.interviewRolePlaceholder' | t" />
+      </div>
+      <div class="field">
+        <span class="field-label">{{ 'study.interviewTopic' | t }}</span>
+        <input nz-input [(ngModel)]="interviewForm.topic" maxlength="100" [placeholder]="'study.interviewTopicPlaceholder' | t" />
+      </div>
+      <div class="field field-small">
+        <span class="field-label">{{ 'study.difficulty' | t }}</span>
+        <nz-select [(ngModel)]="interviewForm.difficulty">
+          <nz-option [nzValue]="1" [nzLabel]="'study.difficulty1' | t"></nz-option>
+          <nz-option [nzValue]="2" [nzLabel]="'study.difficulty2' | t"></nz-option>
+          <nz-option [nzValue]="3" [nzLabel]="'study.difficulty3' | t"></nz-option>
+          <nz-option [nzValue]="4" [nzLabel]="'study.difficulty4' | t"></nz-option>
+          <nz-option [nzValue]="5" [nzLabel]="'study.difficulty5' | t"></nz-option>
+        </nz-select>
+      </div>
+      <button nz-button nzType="primary" [nzLoading]="generating" (click)="generateInterviewQuestion()">
+        {{ 'study.generateQuestion' | t }}
+      </button>
+    </div>
+
+    <div class="ai-question-card" *ngIf="generatedQuestion">
+      <div class="ai-question-head">
+        <h3>{{ generatedQuestion.question }}</h3>
+        <button nz-button [nzLoading]="savingGenerated" (click)="saveGeneratedToBank()">
+          {{ 'study.saveToBank' | t }}
+        </button>
+      </div>
+      <p class="reference-answer" *ngIf="generatedQuestion.referenceAnswer">
+        <strong>{{ 'study.referenceAnswer' | t }}：</strong>{{ generatedQuestion.referenceAnswer }}
+      </p>
+      <ul class="key-points" *ngIf="generatedQuestion.keyPoints.length">
+        <li *ngFor="let point of generatedQuestion.keyPoints">{{ point }}</li>
+      </ul>
+
+      <div class="field">
+        <span class="field-label">{{ 'study.yourAnswer' | t }}</span>
+        <textarea
+          nz-input
+          rows="5"
+          [(ngModel)]="interviewAnswer"
+          [placeholder]="'study.yourAnswerPlaceholder' | t"
+        ></textarea>
+      </div>
+      <button nz-button nzType="primary" [nzLoading]="evaluating" (click)="evaluateInterviewAnswer()">
+        {{ 'study.evaluateAnswer' | t }}
+      </button>
+
+      <div class="evaluation-card" *ngIf="evaluation">
+        <div class="score-row">
+          <span class="score">{{ evaluation.score }}</span>
+          <strong>{{ evaluation.verdict }}</strong>
+        </div>
+        <div class="evaluation-block" *ngIf="evaluation.strengths.length">
+          <strong>{{ 'study.strengths' | t }}</strong>
+          <ul>
+            <li *ngFor="let item of evaluation.strengths">{{ item }}</li>
+          </ul>
+        </div>
+        <div class="evaluation-block" *ngIf="evaluation.improvements.length">
+          <strong>{{ 'study.improvements' | t }}</strong>
+          <ul>
+            <li *ngFor="let item of evaluation.improvements">{{ item }}</li>
+          </ul>
+        </div>
+        <div class="evaluation-block" *ngIf="evaluation.sampleAnswer">
+          <strong>{{ 'study.sampleAnswer' | t }}</strong>
+          <p>{{ evaluation.sampleAnswer }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 题库弹窗 -->
+  <nz-modal
+    [(nzVisible)]="libraryModalVisible"
+    [nzTitle]="(editingLibraryId ? 'study.editLibrary' : 'study.addLibrary') | t"
+    [nzWidth]="480"
+    [nzOkLoading]="savingLibrary"
+    (nzOnOk)="saveLibrary()"
+    (nzOnCancel)="libraryModalVisible = false"
+  >
+    <ng-container *nzModalContent>
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'study.libraryName' | t }}</nz-form-label>
+        <nz-form-control>
+          <input nz-input [(ngModel)]="libraryFormName" maxlength="300" [placeholder]="'study.libraryNamePlaceholder' | t" />
+        </nz-form-control>
+      </nz-form-item>
+    </ng-container>
+  </nz-modal>
+
+  <!-- 题目弹窗 -->
+  <nz-modal
+    [(nzVisible)]="questionModalVisible"
+    [nzTitle]="(editingQuestionId ? 'study.editQuestion' : 'study.addQuestion') | t"
+    [nzWidth]="680"
+    [nzOkLoading]="savingQuestion"
+    (nzOnOk)="saveQuestion()"
+    (nzOnCancel)="questionModalVisible = false"
+  >
+    <ng-container *nzModalContent>
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'study.questionLibrary' | t }}</nz-form-label>
+        <nz-form-control>
+          <nz-select [(ngModel)]="questionForm.libraryId" style="width: 100%">
+            <nz-option *ngFor="let lib of libraries" [nzValue]="lib.id" [nzLabel]="lib.name || '-'"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'study.questionName' | t }}</nz-form-label>
+        <nz-form-control>
+          <textarea nz-input rows="2" maxlength="1000" [(ngModel)]="questionForm.name" [placeholder]="'study.questionNamePlaceholder' | t"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label>{{ 'study.questionType' | t }}</nz-form-label>
+        <nz-form-control>
+          <div class="form-inline">
+            <nz-select [(ngModel)]="questionForm.type" style="width: 160px" (ngModelChange)="onQuestionTypeChange()">
+              <nz-option [nzValue]="'single'" [nzLabel]="'study.typeSingle' | t"></nz-option>
+              <nz-option [nzValue]="'multiple'" [nzLabel]="'study.typeMultiple' | t"></nz-option>
+              <nz-option [nzValue]="'short'" [nzLabel]="'study.typeShort' | t"></nz-option>
+            </nz-select>
+            <nz-select [(ngModel)]="questionForm.difficulty" style="width: 130px">
+              <nz-option [nzValue]="1" [nzLabel]="'study.difficulty1' | t"></nz-option>
+              <nz-option [nzValue]="2" [nzLabel]="'study.difficulty2' | t"></nz-option>
+              <nz-option [nzValue]="3" [nzLabel]="'study.difficulty3' | t"></nz-option>
+              <nz-option [nzValue]="4" [nzLabel]="'study.difficulty4' | t"></nz-option>
+              <nz-option [nzValue]="5" [nzLabel]="'study.difficulty5' | t"></nz-option>
+            </nz-select>
+          </div>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item *ngIf="questionForm.type === 'short'">
+        <nz-form-label nzRequired>{{ 'study.referenceAnswer' | t }}</nz-form-label>
+        <nz-form-control>
+          <textarea nz-input rows="3" [(ngModel)]="questionForm.answers[0].content" [placeholder]="'study.referenceAnswerPlaceholder' | t"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item *ngIf="questionForm.type !== 'short'">
+        <nz-form-label nzRequired>
+          {{ 'study.options' | t }}
+          <button nz-button nzType="link" nzSize="small" type="button" (click)="addAnswerOption()">
+            {{ 'study.addOption' | t }}
+          </button>
+        </nz-form-label>
+        <nz-form-control>
+          <div class="answer-form-row" *ngFor="let answer of questionForm.answers; let i = index">
+            <input
+              type="radio"
+              name="correctOption"
+              *ngIf="questionForm.type === 'single'"
+              [checked]="answer.isCorrect"
+              (change)="selectSingleCorrect(i)"
+            />
+            <input type="checkbox" *ngIf="questionForm.type === 'multiple'" [(ngModel)]="answer.isCorrect" />
+            <input nz-input [(ngModel)]="answer.content" [placeholder]="'study.optionPlaceholder' | t" />
+            <button
+              nz-button
+              nzType="text"
+              nzDanger
+              type="button"
+              *ngIf="questionForm.answers.length > 2"
+              (click)="removeAnswerOption(i)"
+            >
+              ×
+            </button>
+          </div>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label>{{ 'study.analysis' | t }}</nz-form-label>
+        <nz-form-control>
+          <textarea nz-input rows="3" maxlength="2000" [(ngModel)]="questionForm.analysis" [placeholder]="'study.analysisPlaceholder' | t"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+    </ng-container>
+  </nz-modal>
+</div>

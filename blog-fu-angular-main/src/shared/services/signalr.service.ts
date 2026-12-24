@@ -21,6 +21,31 @@ export class SignalrService {
   // 修改内容：增加连接引用计数与当前 URL，避免聊天页 A 销毁时停掉聊天页 B 刚建立的连接。
   private refCount = 0;
   private currentUrl = '';
+  // 新增人：fgz
+  // 新增时间：2026-12-25 09:30
+  // 新增内容：连接重连/关闭回调集合，聊天页据此重连后重新加入房间分组并刷新在线状态。
+  private reconnectListeners = new Set<() => void>();
+  private closeListeners = new Set<() => void>();
+
+  /**
+   * 注册自动重连成功回调，返回取消订阅函数
+   */
+  public onReconnected(callback: () => void): () => void {
+    this.reconnectListeners.add(callback);
+    return () => {
+      this.reconnectListeners.delete(callback);
+    };
+  }
+
+  /**
+   * 注册连接关闭回调，返回取消订阅函数
+   */
+  public onClose(callback: () => void): () => void {
+    this.closeListeners.add(callback);
+    return () => {
+      this.closeListeners.delete(callback);
+    };
+  }
 
   // 新增人：fgz
   // 新增时间：2026-12-04 12:58
@@ -47,6 +72,27 @@ export class SignalrService {
       .configureLogging(options.logLevel ?? LogLevel.Warning)
       .withAutomaticReconnect(options.retryDelays ?? [0, 100, 10000])
       .build();
+    // 修改人：fgz
+    // 修改时间：2026-12-25 09:30
+    // 修改内容：连接自动重连成功或关闭时通知监听者，避免重连后丢失聊天室分组或在线状态过期。
+    this.connection.onreconnected(() => {
+      this.reconnectListeners.forEach((listener) => {
+        try {
+          listener();
+        } catch (error: unknown) {
+          console.warn(error);
+        }
+      });
+    });
+    this.connection.onclose(() => {
+      this.closeListeners.forEach((listener) => {
+        try {
+          listener();
+        } catch (error: unknown) {
+          console.warn(error);
+        }
+      });
+    });
   }
   // 新增人：fgz
   // 新增时间：2026-12-04 13:05
@@ -103,6 +149,8 @@ export class SignalrService {
       this.connection = undefined;
       this.currentUrl = '';
       this.startPromise = undefined;
+      this.reconnectListeners.clear();
+      this.closeListeners.clear();
     }
   }
 
@@ -119,8 +167,11 @@ export class SignalrService {
       return;
     }
     try {
+      // 修改人：fgz
+      // 修改时间：2026-12-25 09:30
+      // 修改内容：先注册服务端推送回调再启动连接，避免启动期间到达的首条消息丢失。
+      this.connection.on(methodName, callback);
       await this.start();
-      await this.connection.on(methodName, callback);
     } catch (error: unknown) {
       console.warn(error);
       if (retryFilter) {

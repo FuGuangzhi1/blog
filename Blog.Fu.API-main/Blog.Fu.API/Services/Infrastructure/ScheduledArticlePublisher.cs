@@ -11,9 +11,11 @@ namespace Blog.Fu.API.Services.Infrastructure;
 /// </summary>
 /// <param name="scopeFactory"></param>
 /// <param name="logger"></param>
+/// <param name="publisherState">定时任务运行状态（可选）</param>
 public sealed class ScheduledArticlePublisher(
     IServiceScopeFactory scopeFactory,
-    ILogger<ScheduledArticlePublisher> logger) : BackgroundService
+    ILogger<ScheduledArticlePublisher> logger,
+    ScheduledPublisherState? publisherState = null) : BackgroundService
 {
     /// <inheritdoc />
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -51,6 +53,7 @@ public sealed class ScheduledArticlePublisher(
                 .ToListAsync(cancellationToken);
             if (due.Count == 0)
             {
+                publisherState?.RecordRun(now, 0);
                 return 0;
             }
 
@@ -68,11 +71,13 @@ public sealed class ScheduledArticlePublisher(
                     await newsletter.NotifyNewArticleAsync(article.Title ?? string.Empty, article.Summary, article.ID);
                 }
             }
+            publisherState?.RecordRun(now, due.Count);
             return due.Count;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogError(ex, "定时发布文章失败");
+            publisherState?.RecordRun(DateTime.Now, 0);
             return 0;
         }
     }

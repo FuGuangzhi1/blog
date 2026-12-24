@@ -30,6 +30,7 @@ describe('app routing', () => {
     'recycle',
     'tag',
     'friendLink',
+    'systemStatus',
   ])('管理员路由 %s 使用 AdminGuard 且懒加载', (path) => {
     const route = home?.children?.find((child) => child.path === path);
 

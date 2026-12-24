@@ -161,6 +161,15 @@ export const routes: Routes = [
         loadComponent: () => import('../pages/subpage/friendLink/friendLink.component').then((friendLink) => friendLink.FriendLinkComponent),
         data: { animation: 'friendLink' },
       },
+      // 新增人：fgz
+      // 新增时间：2026-12-24 11:00
+      // 新增内容：系统状态监控后台页面路由。
+      {
+        path: 'systemStatus',
+        canActivate: [AdminGuard],
+        loadComponent: () => import('../pages/subpage/systemStatus/systemStatus.component').then((status) => status.SystemStatusComponent),
+        data: { animation: 'systemStatus' },
+      },
       {
         path: 'test',
         loadComponent: () => import('../pages/subpage/test/test.component').then((test) => test.TestComponent),

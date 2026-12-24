@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
+    "@microsoft/signalr": "^7.0.14",
     "antd": "^6.7.2",
     "marked-react": "^4.0.1",
     "md-editor-rt": "^7.1.2",

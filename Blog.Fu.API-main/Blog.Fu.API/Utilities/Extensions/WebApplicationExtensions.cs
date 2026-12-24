@@ -246,7 +246,11 @@ internal static class WebApplicationExtensions
 
         _ = app.UseResponseCompression();//响应压缩
         // _ = app.UseTus(httpContext => Task.FromResult(httpContext.RequestServices.GetService<DefaultTusConfiguration>()));
-        _ = app.MapHub<ChatHub>("api/hub"); //websocket
+        // 修改人：fgz
+        // 修改时间：2026-12-25 09:30
+        // 修改内容：Hub 路由改为 api/v1/hub，与控制器版本前缀和前端 baseURL 保持一致；
+        //           旧 api/hub 会被版本重写中间件内部重写为 api/v1/hub，仍向后兼容。
+        _ = app.MapHub<ChatHub>("api/v1/hub").RequireAuthorization(); //websocket
 
         // 新增人：fgz
         // 新增时间：2026-12-04 11:20

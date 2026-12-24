@@ -47,7 +47,8 @@
           <div class="message-body">
             <div class="message-meta">
               <span class="message-name">{{ isMine(item) ? (currentUser?.nickName || currentUser?.name || currentUser?.account) : (item.fromUserName || selectedUser?.nickName || selectedUser?.name) }}</span>
-              <span class="message-time">{{ item.createTime | date: 'MM-dd HH:mm' }}</span>
+              <span class="message-time">{{ item.createTime | date: 'yyyy-MM-dd HH:mm' }}</span>
+              <span class="message-read" *ngIf="isMine(item)">{{ (item.isRead ? 'friendChat.read' : 'friendChat.unread') | t }}</span>
             </div>
             <div class="message-bubble">{{ item.content }}</div>
           </div>

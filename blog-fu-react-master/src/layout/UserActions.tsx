@@ -8,6 +8,7 @@ import {
   LogoutOutlined,
   MoonOutlined,
   SettingOutlined,
+  SmileOutlined,
   StarOutlined,
   SunOutlined,
   TranslationOutlined,
@@ -52,6 +53,7 @@ export function UserActions({ compact = false }: { compact?: boolean }) {
     { key: "creation", icon: <EditOutlined />, label: t("auth.myArticles") },
     { key: "favorites", icon: <StarOutlined />, label: t("auth.myFavorites") },
     { key: "history", icon: <HistoryOutlined />, label: t("auth.readingHistory") },
+    { key: "life", icon: <SmileOutlined />, label: t("auth.life") },
     { key: "settings", icon: <SettingOutlined />, label: t("settings.open") },
     { type: "divider" },
     { key: "logout", icon: <LogoutOutlined />, label: t("auth.logout"), danger: true },
@@ -121,6 +123,10 @@ export function UserActions({ compact = false }: { compact?: boolean }) {
               }
               if (key === "history") {
                 navigate("/history");
+                return;
+              }
+              if (key === "life") {
+                navigate("/life");
                 return;
               }
               if (key === "settings") {

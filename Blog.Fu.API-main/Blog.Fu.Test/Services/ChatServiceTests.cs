@@ -1,8 +1,12 @@
+using System.Text.Json;
+
 using Blog.Fu.API.Services;
+using Blog.Fu.Entities.DomainModels.Account;
 using Blog.Fu.Entities.DtoModels.Blog;
 using Blog.Fu.Test.Infrastructure;
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Blog.Fu.Test.Services;
@@ -91,5 +95,93 @@ public sealed class ChatServiceTests
             NewPassword = nextValue
         });
         Assert.AreEqual(200, ActionResultReader.StatusCode(changed));
+    }
+
+    [TestMethod]
+    public async Task ChatCommands_SendRoomAndPrivate_MarkReadAndValidate()
+    {
+        // 新增人：fgz
+        // 新增时间：2026-12-25 09:30
+        // 新增内容：覆盖聊天室/私聊发送校验、落库、未读数与已读回执流程（Hub 为空时仅验证数据层）。
+        ChatService adminService = new(_db.Context, ServiceTestDb.CreateAccessor(_db.AdminId), null);
+        IActionResult rooms = await adminService.GetRoomsAsync();
+        Guid roomId = ActionResultReader.Body(rooms).GetProperty("Data")[0].GetProperty("ID").GetGuid();
+
+        Assert.AreEqual(400, ActionResultReader.StatusCode(await adminService.SendRoomMessageAsync(new ChatMessageSaveDto
+        {
+            RoomID = roomId,
+            Content = "   "
+        })));
+        Assert.AreEqual(400, ActionResultReader.StatusCode(await adminService.SendRoomMessageAsync(new ChatMessageSaveDto
+        {
+            RoomID = roomId,
+            Content = new string('x', 501)
+        })));
+        Assert.AreEqual(404, ActionResultReader.StatusCode(await adminService.SendRoomMessageAsync(new ChatMessageSaveDto
+        {
+            RoomID = Guid.NewGuid(),
+            Content = "不存在的房间"
+        })));
+
+        IActionResult roomSent = await adminService.SendRoomMessageAsync(new ChatMessageSaveDto
+        {
+            RoomID = roomId,
+            Content = "  你好，聊天室  ",
+            ContentType = 1
+        });
+        Assert.AreEqual(200, ActionResultReader.StatusCode(roomSent));
+        ChatRoomMessage savedMessage = _db.Context.ChatRoomMessages.AsNoTracking().Single();
+        Assert.AreEqual("你好，聊天室", savedMessage.Content);
+        Assert.AreEqual(_db.AdminId, savedMessage.SendUserID);
+
+        IActionResult roomMessages = await adminService.GetRoomMessagesAsync(roomId);
+        Assert.AreEqual(1, ActionResultReader.Body(roomMessages).GetProperty("Data").GetArrayLength());
+
+        User receiver = _db.AddUser("接收人");
+        Assert.AreEqual(400, ActionResultReader.StatusCode(await adminService.SendPrivateMessageAsync(new PrivateMessageSaveDto
+        {
+            ToUserID = _db.AdminId,
+            Content = "给自己发"
+        })));
+        Assert.AreEqual(404, ActionResultReader.StatusCode(await adminService.SendPrivateMessageAsync(new PrivateMessageSaveDto
+        {
+            ToUserID = Guid.NewGuid(),
+            Content = "不存在的用户"
+        })));
+        Assert.AreEqual(400, ActionResultReader.StatusCode(await adminService.SendPrivateMessageAsync(new PrivateMessageSaveDto
+        {
+            ToUserID = receiver.ID,
+            Content = new string('x', 301)
+        })));
+
+        IActionResult privateSent = await adminService.SendPrivateMessageAsync(new PrivateMessageSaveDto
+        {
+            ToUserID = receiver.ID,
+            Content = "  你好  ",
+            ContentType = true
+        });
+        Assert.AreEqual(200, ActionResultReader.StatusCode(privateSent));
+        Chat savedChat = _db.Context.Chats.AsNoTracking().Single();
+        Assert.AreEqual("你好", savedChat.ChatContent);
+        Assert.AreEqual(_db.AdminId, savedChat.UserID);
+        Assert.AreEqual(receiver.ID, savedChat.ObjectID);
+        Assert.IsFalse(savedChat.IsRead);
+
+        ChatService receiverService = new(_db.Context, ServiceTestDb.CreateAccessor(receiver.ID), null);
+        IActionResult unread = await receiverService.GetUnreadCountsAsync();
+        JsonElement unreadItem = ActionResultReader.Body(unread).GetProperty("Data")[0];
+        Assert.AreEqual(_db.AdminId, unreadItem.GetProperty("userID").GetGuid());
+        Assert.AreEqual(1, unreadItem.GetProperty("count").GetInt32());
+
+        IActionResult privateMessages = await receiverService.GetPrivateMessagesAsync(_db.AdminId);
+        JsonElement privateItem = ActionResultReader.Body(privateMessages).GetProperty("Data")[0];
+        Assert.AreEqual("你好", privateItem.GetProperty("Content").GetString());
+        Assert.IsFalse(privateItem.GetProperty("IsRead").GetBoolean());
+
+        IActionResult marked = await receiverService.MarkPrivateMessagesReadAsync(_db.AdminId);
+        Assert.AreEqual(1, ActionResultReader.Body(marked).GetProperty("Data").GetProperty("count").GetInt32());
+        Assert.IsTrue(_db.Context.Chats.AsNoTracking().Single().IsRead);
+        IActionResult markedAgain = await receiverService.MarkPrivateMessagesReadAsync(_db.AdminId);
+        Assert.AreEqual(0, ActionResultReader.Body(markedAgain).GetProperty("Data").GetProperty("count").GetInt32());
     }
 }

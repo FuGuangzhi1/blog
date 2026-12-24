@@ -7,6 +7,7 @@ import {
   HomeOutlined,
   InfoCircleOutlined,
   LinkOutlined,
+  MessageOutlined,
   PictureOutlined,
   ReadOutlined,
 } from '@ant-design/icons';
@@ -21,6 +22,11 @@ export const menuData = [
     key: 'nav.blog',
     icon: CopyOutlined,
     url: 'blog',
+  },
+  {
+    key: 'nav.chat',
+    icon: MessageOutlined,
+    url: 'chat',
   },
   {
     key: 'nav.diary',

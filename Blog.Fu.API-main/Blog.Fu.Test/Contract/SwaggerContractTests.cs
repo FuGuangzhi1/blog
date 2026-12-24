@@ -57,7 +57,10 @@ public sealed class SwaggerContractTests
         // 修改人：fgz
         // 修改时间：2026-12-21 17:50
         // 修改内容：新增标签、互动、评论审核、访问埋点、导入导出、AI 生成、友链与订阅等 27 个接口，基线更新为 321。
-        Assert.AreEqual(321, expected.Count, "基线 operation 数量变化，请确认是否有意增删接口");
+        // 修改人：fgz
+        // 修改时间：2026-12-24 11:00
+        // 修改内容：新增刷题、生活助手、AI 模拟面试与系统状态监控 22 个接口，基线更新为 343。
+        Assert.AreEqual(343, expected.Count, "基线 operation 数量变化，请确认是否有意增删接口");
         List<string> missing = expected.Except(actual).OrderBy(x => x).ToList();
         List<string> added = actual.Except(expected).OrderBy(x => x).ToList();
 

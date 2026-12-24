@@ -78,6 +78,10 @@ export class FriendChatComponent implements OnInit, OnDestroy {
   // 新增时间：2026-12-08 10:30
   // 新增内容：消息请求序号，只采用最新一次请求的响应，避免快速切换会话时旧响应覆盖新数据。
   private messagesSeq = 0;
+  // 新增人：fgz
+  // 新增时间：2026-12-25 09:30
+  // 新增内容：重连监听取消函数。
+  private reconnectUnsubscribe?: () => void;
 
   public readonly currentUser = getCurrentUser();
   public users: ChatUser[] = [];
@@ -96,6 +100,7 @@ export class FriendChatComponent implements OnInit, OnDestroy {
   }
 
   public ngOnDestroy(): void {
+    this.reconnectUnsubscribe?.();
     this.signalr.stop();
   }
 
@@ -198,6 +203,12 @@ export class FriendChatComponent implements OnInit, OnDestroy {
       .subscribe({
         next: () => {
           this.unreadMap = { ...this.unreadMap, [userId]: 0 };
+          // 修改人：fgz
+          // 修改时间：2026-12-25 09:30
+          // 修改内容：本地已加载的对方消息同步标记已读。
+          this.messages = this.messages.map((item) =>
+            item.fromUserID === userId ? { ...item, isRead: true } : item
+          );
         },
       });
   }
@@ -251,12 +262,44 @@ export class FriendChatComponent implements OnInit, OnDestroy {
     this.signalr.on('ReceivePrivateMessageJSON', (payload: string) =>
       this.zone.run(() => this.handleIncoming(payload))
     );
+    // 新增人：fgz
+    // 新增时间：2026-12-25 09:30
+    // 新增内容：监听已读回执，并注册自动重连后重新补登用户分组。
+    this.signalr.on('ReceivePrivateMessagesReadJSON', (payload: string) =>
+      this.zone.run(() => this.handleReadReceipt(payload))
+    );
     this.signalr.on('ReceiveMessage', () => this.zone.run(() => undefined));
+
+    if (typeof this.signalr.onReconnected === 'function') {
+      this.reconnectUnsubscribe = this.signalr.onReconnected(() => {
+        this.zone.run(() => {
+          if (this.currentUser?.id) {
+            void this.signalr.invoke('JoinUserGroup', this.currentUser.id).catch(() => undefined);
+          }
+        });
+      });
+    }
 
     if (this.currentUser?.id) {
       this.signalr
         .invoke('JoinUserGroup', this.currentUser.id)
         .catch(() => undefined);
+    }
+  }
+
+  private handleReadReceipt(payload: string): void {
+    try {
+      const receipt = JSON.parse(payload) as { fromUserID?: string; toUserID?: string; count?: number };
+      if (!receipt.fromUserID || !receipt.toUserID) {
+        return;
+      }
+      this.messages = this.messages.map((item) =>
+        item.fromUserID === receipt.fromUserID && item.toUserID === receipt.toUserID
+          ? { ...item, isRead: true }
+          : item
+      );
+    } catch {
+      // 忽略非法回执
     }
   }
 

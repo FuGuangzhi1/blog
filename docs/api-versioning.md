@@ -5,7 +5,7 @@
 - 业务控制器统一挂到 `/api/v1/<module>/<action>`（由 `ApiVersionPrefixConvention` 全局添加）。
 - 旧 `/api/<module>/<action>` 由中间件在路由前内部重写到 `/api/v1/...`，保持旧客户端/脚本可用，不会产生 301 影响 POST。
 - 健康检查 `/health`、`/health/live`、`/health/ready` 与 `/scalar` 文档不参与版本化。
-- OpenAPI 路径以 `/api/v1/...` 为准；`SwaggerContractTests` 基线锁定 321 个 operation（2026-12-21 新增内容增强接口 27 个）。
+- OpenAPI 路径以 `/api/v1/...` 为准；`SwaggerContractTests` 基线锁定 343 个 operation（2026-12-24 新增刷题/生活助手/模拟面试/系统状态接口 22 个）。
 
 ## 约定
 

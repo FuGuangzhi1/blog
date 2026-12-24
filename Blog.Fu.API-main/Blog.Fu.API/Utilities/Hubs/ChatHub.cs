@@ -51,6 +51,15 @@ public interface IChatClient
     // 新增内容：私聊消息推送通道，与聊天室广播分开，前端按来源用户过滤。
     public Task ReceivePrivateMessageJSON(string chatInfo);
     /// <summary>
+    /// 接收私聊已读回执
+    /// </summary>
+    /// <param name="chatInfo"></param>
+    /// <returns></returns>
+    // 新增人：fgz
+    // 新增时间：2026-12-25 09:30
+    // 新增内容：接收方标记已读后通知发送方更新消息已读状态。
+    public Task ReceivePrivateMessagesReadJSON(string chatInfo);
+    /// <summary>
     /// 
     /// </summary>
     /// <returns></returns>

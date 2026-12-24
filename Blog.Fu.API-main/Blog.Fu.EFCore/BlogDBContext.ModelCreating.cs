@@ -7,6 +7,7 @@ using Blog.Fu.Entities.DomainModels.CommentsSection;
 using Blog.Fu.Entities.DomainModels.Content;
 using Blog.Fu.Entities.DomainModels.Examinations;
 using Blog.Fu.Entities.DomainModels.Jurisdiction;
+using Blog.Fu.Entities.DomainModels.Life;
 
 namespace Blog.Fu.EFCore;
 
@@ -200,6 +201,19 @@ public partial class BlogDBContext
         _ = modelBuilder.Entity<FriendLink>().HasIndex(x => new { x.IsVisible, x.Sort });
         _ = modelBuilder.Entity<NewsletterSubscriber>().HasIndex(x => x.Email).IsUnique();
         _ = modelBuilder.Entity<NewsletterSubscriber>().HasIndex(x => x.Token);
+
+        // 新增人：fgz
+        // 新增时间：2026-12-24 11:00
+        // 新增内容：生活助手与刷题模块的默认值、唯一约束与常用查询索引。
+        _ = modelBuilder.Entity<ExamQuestion>().Property(x => x.Difficulty).HasDefaultValue(1);
+        _ = modelBuilder.Entity<TodoItem>().HasIndex(x => new { x.UserID, x.IsCompleted, x.DueDate });
+        _ = modelBuilder.Entity<Habit>().HasIndex(x => x.UserID);
+        _ = modelBuilder.Entity<HabitCheckin>().HasIndex(x => new { x.HabitID, x.CheckinDate }).IsUnique();
+        _ = modelBuilder.Entity<HabitCheckin>().HasIndex(x => new { x.UserID, x.CheckinDate });
+        _ = modelBuilder.Entity<StudyRecord>().HasIndex(x => new { x.UserID, x.QuestionID }).IsUnique();
+        _ = modelBuilder.Entity<StudyRecord>().HasIndex(x => new { x.UserID, x.NextReviewTime });
+        _ = modelBuilder.Entity<StudyPracticeLog>().HasIndex(x => new { x.UserID, x.CreateTime });
+        _ = modelBuilder.Entity<StudyPracticeLog>().HasIndex(x => new { x.UserID, x.LibraryID });
         #endregion
 
         #region 全局过滤器

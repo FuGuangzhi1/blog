@@ -67,3 +67,37 @@ public sealed class AiContentRequestDto
 
     public string? Content { get; set; }
 }
+
+// 新增人：fgz
+// 新增时间：2026-12-24 11:00
+// 新增内容：AI 模拟面试 DTO：生成面试题与评估回答。
+/// <summary>
+/// AI 生成面试题入参
+/// </summary>
+public sealed class AiInterviewGenerateRequestDto
+{
+    /// <summary>
+    /// 目标岗位，例如：.NET 后端工程师
+    /// </summary>
+    public string? Role { get; set; }
+
+    /// <summary>
+    /// 技术主题，例如：Redis、并发编程
+    /// </summary>
+    public string? Topic { get; set; }
+
+    /// <summary>
+    /// 难度 1-5
+    /// </summary>
+    public int Difficulty { get; set; } = 3;
+}
+
+/// <summary>
+/// AI 评估面试回答入参
+/// </summary>
+public sealed class AiInterviewEvaluateRequestDto
+{
+    public string? Role { get; set; }
+    public string? Question { get; set; }
+    public string? Answer { get; set; }
+}

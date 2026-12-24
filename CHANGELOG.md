@@ -20,6 +20,16 @@
 - 邮件订阅：页脚订阅新文章通知，发布新文章时向订阅者发送邮件。
 - 前台 PWA（manifest + Service Worker 离线外壳）与 SEO 增强（OG/Twitter 元信息、JSON-LD）。
 - 新增 EF Core 迁移 `AddContentFeaturePack` 与接口契约基线更新（321 个 operation）。
+- 面试刷题与 AI 模拟面试：题库/题目管理、随机/错题本/到期复习、掌握度曲线与连续打卡统计，
+  AI 生成面试题/参考答案/考察要点并评估回答（`/api/study`、`/api/aiInterview`）。
+- 生活助手：个人待办（优先级/截止日期/完成/编辑）与习惯每日打卡（连续天数、近 7 天记录），
+  前台新增登录可见的 `/life` 页面（`TodoItem`、`Habit`、`HabitCheckin`、`/api/life`）。
+- 系统状态监控：运行时长、内存/GC、数据库连接与延迟、内容数据量、AI/邮件配置及定时发布任务状态
+  （`/api/systemStatus`，后台「系统状态」页面）。
+- 新增 EF Core 迁移 `AddStudyAndLifeFeatures` 与接口契约基线更新（343 个 operation）。
+- React 前台聊天页：公共聊天室与好友私聊、联系人搜索、未读数、已读回执、断线重连与自动滚动，
+  与 Angular 后台共用 `/api/v1/hub` SignalR Hub，两端可互相实时收发消息。
+- Angular 聊天增强：断线/重连后的连接状态提示、房间组重加入、私聊已读/未读状态与已读回执，时间精确到分钟。
 
 ### Security
 
@@ -44,6 +54,7 @@
 - 登录查询 NoTracking 导致失败计数/密码升级不落库。
 - 文件不存在时下载接口抛异常；ZIP 解压失败返回 500。
 - Release 工作流 Angular 产物路径、测试环境 React Vite 变量、Docker 网关 `X-Forwarded-Proto` 被覆盖。
+- SignalR Hub 路由改为 `/api/v1/hub` 并强制鉴权，修复版本前缀重写导致的聊天连接异常；补消息长度校验与后端多语言文案。
 
 ### Tests / CI
 
