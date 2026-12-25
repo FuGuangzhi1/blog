@@ -403,3 +403,8 @@ wwwroot/video/*.mp4
 !Blog.Fu.Entities/DomainModels/Log/
 !Blog.Fu.Entities/DomainModels/Log/*.cs
 
+# 新增人：fgz
+# 新增时间：2026-12-25 17:17
+# 新增内容：wwwroot/video 下的 zip 资源只保留在本地，不再提交到仓库。
+Blog.Fu.API/wwwroot/video/*.zip
+
